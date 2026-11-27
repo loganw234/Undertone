@@ -35,17 +35,31 @@ Round 4's ten timed generations on the card averaged 2,828 ms ([CARD-e0.md](../s
 - Multiprocessing: the slots in chunks across worker processes, each running one-op, either pickled to the workers or through shared memory.
 - The C++ parse through `ctypes`.
 
-**Set A**, 2026-11-27 12:00:25 to 12:01:20. The TimeSheet said FREE before each run. The desktop was shared with another project's verifier (B0452) and with this round's other parcels, whose load is not known here. Each cell is the best and the median of 5 to 9 repeats, in ms; `parse_slot`'s is the better of 2. The C++ is a 64-bit DLL built by `/c/msys64/mingw64/bin/g++.exe` (MinGW's x86_64 compiler, not the box's), loaded into the desktop's 64-bit Python (HP4, HP5):
+**Two sets of timings,** each on a desktop the TimeSheet called FREE before every run, and each shared with work whose load is not known here:
+- **Set A**, 2026-11-27 12:00:25 to 12:01:20, by the parcel's scratch scripts, with Python's cyclic collector on. The desktop was shared with another project's verifier (B0452) and with this round's other parcels (HP4, HP5).
+- **Set B**, 14:32:13 to 14:35:49, by the committed `hw/e0c/routes.py` with the collector off, as `timed.py` runs. Booked beside it were this round's two verifiers (B0470, B0473) and another project's two windows (B0461, B0467), by the lead's ledger (HP17).
 
-| route | flow | flow-again | moved | rich |
-|---|---|---|---|---|
-| `parse_slot` | 2,792 | 3,036 | 2,908 | 2,828 |
-| `iter_unpack`, checks over the buffer | 232 / 234 | 256 / 257 | 225 / 245 | 247 / 295 |
-| one-op (`parse_packed`) | 65 / 76 | 59 / 76 | 68 / 71 | 58 / 62 |
-| 4 workers, shared memory | 47 / 50 | 54 / 67 | 45 / 50 | 45 / 51 |
-| C++ through `ctypes`, 64-bit, columns in bytearrays | 20 / 22 | 18 / 22 | 17 / 21 | 15 / 19 |
+Each cell is the best and the median of 5 to 9 repeats, in ms; `parse_slot`'s is the best of 2. The C++ is a 64-bit DLL built by `/c/msys64/mingw64/bin/g++.exe` (MinGW's x86_64 compiler, not the box's), loaded into the desktop's 64-bit Python:
 
-**Also measured** (HP6):
+| route | set | flow | flow-again | moved | rich |
+|---|---|---|---|---|---|
+| `parse_slot` | A | 2,792 | 3,036 | 2,908 | 2,828 |
+| `parse_slot` | B | 3,600 | 3,030 | 2,796 | 2,873 |
+| `iter_unpack`, checks over the buffer | A | 232 / 234 | 256 / 257 | 225 / 245 | 247 / 295 |
+| `iter_unpack`, checks over the buffer | B | 128 / 162 | 95 / 110 | 88 / 92 | 92 / 104 |
+| one-op (`parse_packed`) | A | 65 / 76 | 59 / 76 | 68 / 71 | 58 / 62 |
+| one-op (`parse_packed`) | B | 104 / 113 | 62 / 66 | 63 / 71 | 51 / 53 |
+| 4 workers, chunks pickled | B | 158 / 179 | 115 / 139 | 108 / 116 | 99 / 111 |
+| 4 workers, shared memory | A | 47 / 50 | 54 / 67 | 45 / 50 | 45 / 51 |
+| 4 workers, shared memory | B | 52 / 54 | 40 / 42 | 38 / 47 | 40 / 48 |
+| C++ through `ctypes`, 64-bit, columns in bytearrays | A | 20 / 22 | 18 / 22 | 17 / 21 | 15 / 19 |
+| C++ through `ctypes`, 64-bit, columns in bytearrays | B | 29 / 34 | 22 / 24 | 19 / 21 | 14 / 16 |
+| the XRT backend's Python copy of a Fetch | A | 20 / 22 | 29 / 30 | 21 / 22 | 22 / 23 |
+| the XRT backend's Python copy of a Fetch | B | 31 / 32 | 21 / 24 | 17 / 21 | 18 / 18 |
+
+Set B's first run, flow's, was slower on every route than its other three, which is BELIEVED to be the load beside it. **`iter_unpack` is about half as fast with the collector on (set A) as off (set B):** it makes 1,280,128 tuples, and a full collection walks them. The other routes make few objects and move less between the sets. In set B every route was also EQUAL and the same as `parse_slot` on all 27 plants of the tree (below), and each run of `routes.py` took 49 to 62 s whole (HP18).
+
+**Also measured, in set A** (HP6):
 - The workers with their chunks pickled lose to one process: 141 to 214 ms for 2 to 6 workers. Each pool's start took 430 to 624 ms, outside those figures.
 - The C++ parse alone, by its own clock: 9.3 to 17.4 ms built 64-bit, and **13.0 to 17.6 ms built 32-bit by the PATH's g++**, MSYS2's mingw32.
 - The XRT backend's Python copy of a Fetch of a generation's bytes, a `ctypes` buffer and its `.raw`, took best 19.6 to 28.6 ms and median 21.7 to 30.1. That copy is inside every route's fetch, the new one too (limit 4).
@@ -63,12 +77,13 @@ Round 4's ten timed generations on the card averaged 2,828 ms ([CARD-e0.md](../s
 - Multiprocessing is not chosen. It loses to one-op when pickled, and to the C++ with shared memory, and it costs half a second of start and four processes. **`multiprocessing` stays off the library's list of modules.** The box's script still times it (section 7).
 - numpy is not a route: Logan's answer to the plan's question 5.
 
-**The rest of a generation**, over `host.fake` on the desktop (HP10):
-- `start` took 102 to 121 ms. Of that, 36 to 39 ms is the library's own checks of the table and the schedule before any write, and 8 to 10 ms is the pattern's bytes.
-- The score's 20,000 reads took 15.8 to 20.2 ms from dicts, and 5.7 to 9.2 ms from the packed columns.
-- The records' canonical bytes took 1,136 to 1,279 ms from dicts, and 113 to 127 ms from the packed columns.
+**The rest of a generation**, over `host.fake` on the desktop, three repeats each: set A at 12:06 by the scratch `gen_parts.py`, collector on (HP10); set B at 14:36:43 by the scratch `gen_parts_b.py` over the committed code, collector off (HP19):
+- `start` took 102 to 121 ms (A) and 105 to 126 (B). Of that, the library's own checks of the table and the schedule before any write were 36 to 39 (A) and 29 to 47 (B), and the pattern's bytes 8 to 10 (A) and 9 to 11 (B). A second start into the kept buffer took 82 to 137 ms (B), no better than a first over the fake, whose Allocate is only a bytearray.
+- The score's 20,000 reads took 15.8 to 20.2 ms (A) and 11.3 to 13.0 (B) from dicts, and 5.7 to 9.2 (A) and 4.5 to 5.4 (B) from the packed columns.
+- The records' canonical bytes took 1,136 to 1,279 ms (A) and 1,012 to 1,078 (B) from dicts, and 113 to 127 (A) and 102 to 153 (B) from the packed columns.
+- `packed` itself, the fake's Fetch with the Python path, took 81 to 98 ms (B), against `records`' 2,592 to 2,966.
 
-On the card, round 4's `start` was 94 ms, of which its Allocate took 9.7 to 10.2 ms and its Fill 7.5 to 7.8 (HP11). **So keeping the buffer saves about a tenth of `start`, and most of `start` is the library's own Python** (limit 9).
+On the card, round 4's `start` was 94 ms, of which its Allocate took 9.7 to 10.2 ms and its Fill 7.5 to 7.8 (HP11). **So keeping the buffer saves about a tenth of `start` (HP15), and most of `start` is the library's own Python** (limit 9).
 
 ## 4. The new call: `Library.packed(first=0, count=None, parse=None)`
 
@@ -122,7 +137,7 @@ A shim built without it still works. `Backend.parse_slots` is then None, and `pa
 - The device is opened in generation 0 and closed after the last. One `Library` serves the ten, each generation starting with `keep=True` and having a trace of its own.
 - "open" is 0 after generation 0, and "close" is 0 before the last. So each sum is its parts', and the total holds one open and one close.
 - An end that is not done still resets, reads the kernel's answer, closes, and stops the ten.
-- The ten would otherwise hold ten buffers of 41 MB until the close (limit 7).
+- The ten would otherwise hold ten buffers of 41 MB until the close (HP16, limit 7).
 
 **Both ways** the timed run now reads by `packed`:
 - with the backend's `parse_slots` when it has one, and the library's Python path otherwise;
@@ -144,7 +159,7 @@ The script uses the standard library, `host/`, `spec/` and `model.refusal` alone
     g++ -std=c++17 -O2 -Wall -shared -fPIC host/slot_parse.cpp -o <folder>/libundertone_parse.so
     nice -n 19 timeout 600 python3 hw/e0c/routes.py --parse <folder>/libundertone_parse.so --workers 4,8,16 [--records <a records.bin>]
 
-ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar of 50 ms decides whether the Arc gets a trial;** on the desktop the best is the C++ at 15 to 22 ms.
+ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar of 50 ms decides whether the Arc gets a trial;** on the desktop the best is the C++ at 14 to 29 ms best, 16 to 34 median, over both sets.
 
 ## 8. The tests and the controls
 
@@ -187,7 +202,7 @@ Each is stated by the behaviour it concedes.
    - Round 4's slot-by-slot parse on the box, 1.70 us a slot, was no slower than this desktop's 2.18 to 2.37 (HP2, HP4). That the box is no slower for the new routes is BELIEVED; `routes.py` on the box measures it.
 2. **The first size holds the C++ as the PATH's 32-bit g++ builds it**, through a driver, and the binding through a `ctypes` stand-in. The box's own build of the shim first meets `parse_slot` in `routes.py`, and its records first meet the model in F1.
 3. **A parse that answers "none" for a slot that is not a record is not seen when it runs.** The library cannot see it without a second scan, which is what the parse saves. Each parse is held to `parse_slot` by the tests and by `routes.py`.
-4. **The Fetch's Python copy stays:** a median of 21.7 to 30.1 ms here, for every route (HP6). A fetch and parse in one, from the buffer object's own memory, would need an eighth operation of the seam in `host/ops.py` and in every backend. That is not HOSTP's (the lead's ruling).
+4. **The Fetch's Python copy stays:** a median of 18 to 32 ms here over both sets, for every route (HP6, HP17). A fetch and parse in one, from the buffer object's own memory, would need an eighth operation of the seam in `host/ops.py` and in every backend. That is not HOSTP's (the lead's ruling).
 5. **`records`, `host/run_case.py` and E0's 20 pieces still parse slot by slot,** about 11 s of each piece's 6.4 million records at round 4's rate (COMPUTED, HP2).
 6. **`packed` is not driven over the simulated kernel.** It makes only `records`' Fetch, which that backend answers, but no bench runs it. Its first size is over `host.fake`, which models no block.
 7. **Kept open:** what XRT and the card do across ten runs in one open is F1's to see. Without the kept buffer, ten would be held until the close, and whether the card's memory group would take ten is not read.
@@ -206,7 +221,7 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP1 | Round 4's ten timed generations averaged 2,828 ms: records 2,232 (the fetch 53 inside), finish 256, open 208, start 94, close 23, score 13 | READ | [CARD-e0.md](../studies/CARD-e0.md), CE12 and "The timed runs" | that record |
 | HP2 | Round 4's parse on the box was 1.70 us a slot: (2,232 - 53) ms over 1,280,128 slots; E0's piece of 6.4 million records is then about 11 s of parse | COMPUTED | HP1; 2,179 / 1,280,128; 6,400,000 x 1.70 us | a timed parse on the box |
 | HP3 | The four runs' records are 4,194,304, 4,194,304, 4,194,304 and 7,340,032 (19,922,944 in all), and a generation's slots are 40,964,096 bytes | MEASURED | the scratch `routes.py make` (11:56:50) and `whole` (12:03:30 to 12:04:51) | those files |
-| HP4 | Set A's table of section 3: each route's best and median on each run's generation | MEASURED | the scratch `routes.py time <slots>` for each run, 12:00:25 to 12:01:20, its output files `time-<run>-2.txt`; the DLL by `/c/msys64/mingw64/bin/g++.exe -std=c++17 -O2 -Wall -Wextra -shared -static` | a rerun, or `hw/e0c/routes.py` on the same slots |
+| HP4 | Set A's rows of section 3's table: each route's best and median on each run's generation | MEASURED | the scratch `routes.py time <slots>` for each run, 12:00:25 to 12:01:20, its output files `time-<run>-2.txt`; the DLL by `/c/msys64/mingw64/bin/g++.exe -std=c++17 -O2 -Wall -Wextra -shared -static` | a rerun, or `hw/e0c/routes.py` on the same slots |
 | HP5 | The desktop at set A: FREE on the TimeSheet before each run; shared with another project's verifier (B0452) and this round's parcels; Python 3.12.15, 64-bit, 12 threads | MEASURED | `timesheet.py check desktop --short` before each run; the lead's entry of 11:50; `python -c` of `struct.calcsize('P')` and `os.cpu_count()` | the TimeSheet's log |
 | HP6 | Pickled pools of 2, 4 and 6 workers took 185 to 214, 162 to 163 and 141 to 142 ms (best), each pool's start 430 to 624 ms. The C++ parse alone took 9.3 to 17.4 ms in 64-bit and 13.0 to 17.6 ms in 32-bit. A `ctypes` buffer of the generation and its `.raw` took best 19.6 to 28.6 ms, median 21.7 to 30.1 | MEASURED | the scratch `routes.py time` at 11:57 and 11:58 (`time-flow-1.txt`, `time-moved-1.txt`) and 12:00 to 12:01; `slot_parse64.exe` and `slot_parse32.exe slots-moved.bin 9` at 12:00:00 | a rerun |
 | HP7 | Every route's fields equal `parse_slot`'s on all 19,922,944 records, and no record has a flag set | MEASURED | the scratch `routes.py whole`, 12:03:30 to 12:04:51, `whole.txt` | a record that differs |
@@ -214,6 +229,11 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP9 | The C++ in the XRT backend with one-op beside it is the route; multiprocessing and numpy are not | DECISION | the design, ruled by the lead, 2026-11-27 12:13; the plan's question 5 | not applicable |
 | HP10 | Over `host.fake`, `start` took 102 to 121 ms (its checks 36 to 39, its pattern 8 to 10); the score 15.8 to 20.2 ms from dicts and 5.7 to 9.2 from columns; the canonical bytes 1,136 to 1,279 ms from dicts and 113 to 127 from columns | MEASURED | the scratch `gen_parts.py slots-moved.bin`, 12:06:14 to 12:06:29, three repeats | a rerun |
 | HP11 | Round 4's start on the card held an Allocate of 9.7 to 10.2 ms and a Fill of 7.5 to 7.8 ms | READ | [e0-card/timed.json](../studies/e0-card/timed.json), each generation's `trace_ns` | that file |
-| HP12 | `routes.py` on the box takes about 2 minutes at a generation's size: `parse_slot` 2 x 3 s, the plants about 24 x 1 s through `parse_slot`, the rest under a second each | ESTIMATE | HP4 and HP6, at the box's rate of HP2 | the lead's run |
+| HP12 | `routes.py` on the box takes about 2 minutes at a generation's size with `--workers 4,8,16`: three pools in place of the desktop's one, at about the desktop's rate | ESTIMATE | HP18's 49 to 62 s with one pool; HP2 | the lead's run |
 | HP13 | HOSTP's tests are 51 in five files, and pass | MEASURED | `python -m pytest -q -s -p no:cacheprovider tests/test_hostp_*.py`, 2026-11-27 12:59:08 to 12:59:30: "51 passed" | that command |
 | HP14 | Of 32 faults planted alone in a copy, each is seen by its tests: 28 of 30 at the first pass, 32 of 32 after the plants and two mutants were added | MEASURED | the parcel's scratch `mutate.py <tree> <copy>`, 12:45 to 12:48 (`mutate-1.txt`), 12:54 to 12:58 (`mutate-3.txt`), and the mask mutant again at 12:58:56 (`mutate-3b.txt`) | a planted fault the tests pass |
+| HP15 | Keeping the buffer saves the Allocate alone, about a tenth of round 4's `start` on the card: 9.7 to 10.2 ms of 94 | COMPUTED | HP1, HP11; 10.2 / 94 = 0.11 | a timed start with the buffer kept |
+| HP16 | A generation's buffer is the guard and its slots, 40,968,064 bytes, about 41 MB; ten of them 409,680,640 bytes | COMPUTED | `host/library.py`, GUARD 3,968 and SLOT 32; 3,968 + 1,280,128 x 32; x 10 | the definition's slot |
+| HP17 | Set B's rows of section 3's table, and every route EQUAL and the same as `parse_slot` on 27 of 27 plants, on each run; each pool of 4 started in 420 to 576 ms. The desktop FREE before each run, with B0470, B0473, B0461 and B0467 booked beside it | MEASURED | `python hw/e0c/routes.py --records <run>/records.bin --parse <the DLL> --workers 4 --reps 5` on the tree at 31e6740 with `routes.py`'s shared-memory change, for each run, 14:32:13 to 14:35:49 (`setb-<run>.txt` in the parcel's scratch); the DLL of `host/slot_parse.cpp` (SHA-256 1152506a...) by mingw64's g++, SHA-256 b124a443...; `timesheet.py check desktop --short` before each; the lead's ledger, entries 12:57 to 14:26 | a rerun |
+| HP18 | Each run of `routes.py` at a generation's size, with one pool of 4, took 62, 52, 49 and 52 s whole on the desktop | MEASURED | the start and exit times in each `setb-<run>.txt` (HP17) | a rerun |
+| HP19 | Over `host.fake` with the committed code and the collector off: `start` 104.5 to 125.6 ms, a kept second start 82.0 to 137.1, its checks 28.9 to 46.9, its pattern 8.5 to 11.4; `records` 2,592 to 2,966 and `packed` 81.4 to 97.8; the score 11.3 to 13.0 from dicts and 4.5 to 5.4 packed; the canonical bytes 1,012 to 1,078 from dicts and 101.7 to 152.6 packed | MEASURED | the scratch `gen_parts_b.py slots-moved.bin <tree>`, 14:36:43 to 14:36:57, three repeats (`setb-gen-parts.txt`) | a rerun |

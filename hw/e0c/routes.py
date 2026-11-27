@@ -142,15 +142,9 @@ _attached = {}
 def _shared_work(job):
     from multiprocessing import shared_memory
     name_in, name_out, n, start, count = job
-    if name_in not in _attached:
+    if name_in not in _attached:       # attached once a worker; the parent alone unlinks, after the pool has ended
         for name in (name_in, name_out):
             _attached[name] = shared_memory.SharedMemory(name=name)
-            if os.name == "posix":       # this process attaches; the parent alone owns and unlinks (Python 3.12)
-                try:
-                    from multiprocessing import resource_tracker
-                    resource_tracker.unregister(_attached[name]._name, "shared_memory")
-                except Exception:
-                    pass
     src = _attached[name_in].buf[start * SLOT:(start + count) * SLOT]
     cols, place = L.parse_packed(src, count)
     del src
