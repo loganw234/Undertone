@@ -500,9 +500,12 @@ def test_bld_watch_the_command_line_refuses_without_proc_a_floor_or_a_command(ca
         wl.main(["run", "--out", "x", "--temp-dir", "x", "--vpp-log", "x", "--", "v++"])     # no floor
     with pytest.raises(SystemExit):
         wl.main(["run", "--out", "x", "--temp-dir", "x", "--vpp-log", "x", "--floor-mib", "8192"])   # no command
-    with pytest.raises(SystemExit):
-        wl.main(["run", "--out", "x", "--temp-dir", "x", "--vpp-log", "x", "--floor-mib", "8192", "--threshold",
-                 "0", "--", "v++"])
+    for bad in (["--threshold", "0"], ["--end-after-min", "0"], ["--floor-mib", "-1"]):
+        with pytest.raises(SystemExit):
+            wl.main(["run", "--out", "x", "--temp-dir", "x", "--vpp-log", "x", "--floor-mib", "8192"] + bad
+                    + ["--", "v++"])
+    with pytest.raises(ValueError):
+        wl.Watcher(None, "x", "x", None)
     if not os.path.isdir("/proc/self"):
         assert wl.main(["run", "--out", "x", "--temp-dir", "x", "--vpp-log", "x", "--floor-mib", "8192", "--",
                         "v++"]) == 2

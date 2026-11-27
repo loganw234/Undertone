@@ -6,7 +6,7 @@ Written by parcel BLD in round 6, 2026-11-27, on Logan's word of that morning: "
 
 ## 1. Why
 
-- Round 5 made four links of the kernel. Two did not finish routing, one stopped after 9 h 21 min and one failing after 7 h 27 min (the plan, L3 and L6).
+- Round 5 made four links of the kernel. Two did not finish routing: one was stopped after 9 h 21 min and one failed after 7 h 27 min (the plan, L3 and L6).
 - At the end of placement, 1.5 to 3 h in, the placer's own estimate of global congestion already separated them from the two that routed (the plan, L7). Of the nine links whose implementation logs are kept, the two that did not route are the two with a global estimate of 64x64 (B1).
 - Nothing in the build read that estimate, nothing stopped a link that was going to fail, and nothing watched the box's memory beside the lead's own scripts.
 
@@ -102,7 +102,7 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
 
 1. `python3 hw/watch_link.py selftest`. It starts its own sleeping processes in two new sessions and holds the pause, the stop and the never-resume with real setsid and signals. It prints `SELFTEST-PASS`, or what failed. It uses no Vivado, and is run before the first live link.
 2. `python3 hw/judge_place.py --ended <runme.log>` on each implementation log still on the box, and on track A3's new placement of 5db05d9. It reads only.
-3. `nice -n 19 bash hw/ooc.sh learn 100 s16x1 <out>` against SL10. The run SL10 reports took 11 min (B19). Its memory was not recorded.
+3. `nice -n 19 bash hw/ooc.sh learn 100 s16x1 <out>` against SL10. The run SL10 reports took 10 min 51 s (B19). Its memory was not recorded.
 4. **A placement-only run of the round's tree, with the judge and the guard live:** `setsid nohup nice -n 19 bash hw/build.sh hw 100 <out> --place-only --watch --mem-floor-mib 8192 --end-after-min 10 --synth-jobs 8 > <log> 2>&1 < /dev/null &`. Its time is ESTIMATE, from the plan's L7 (B20). MemAvailable fell 21.9 to 24.1 GB in the first 17 min of each of round 5's links (the plan, L10). It is not before 19:00 on 2026-11-27 (the lead's ruling).
 5. `--from-step vpl.impl.route_design --watch ...` on that folder if it passed, for `from_step_replaced`.
 6. Track D's `--reference <routed dcp>` trial, W6, in wave 3.
@@ -152,7 +152,7 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
 6. **`--from_step`'s continuation, the placed checkpoint, the reference checkpoint's passage through v++, and a strategy's run name** are BELIEVED until the lead's trials (B9, B11). `--reference` with `--strategy` is refused for that reason.
 7. **The HBM clock asked for is not read anywhere.** No option asks for it, and the platform's figure is not in the image's info. The manifest says so.
 8. **The packaging step is not watched,** nor guarded: the watcher starts with v++. `-t hw_emu` takes no option.
-9. **`hw/build.sh`'s tests run the shell under stubs:** they hold what the script hands each tool, not what v++ or Vivado do with it. The box's shell is not this desktop's. They start the shell at least once a test, and are the slowest of this parcel's tests.
+9. **`hw/build.sh`'s tests run the shell under stubs:** they hold what the script hands each tool, not what v++ or Vivado do with it. The box's shell is not this desktop's. Each run they read is declared once and run once, eight side by side, in a tree of its own; the paths of that tree are compared as `<tree>`, so a fault that shows only in a tree's own path is not seen.
 10. **The out-of-context check measures a module alone,** its inputs free, synthesis's delays, as SYN-learn's limits say; it decides nothing. A module that takes no `SAMPLE_BITS` or `CHANNELS` must be run with `none`.
 11. **The fixtures of round 3's five links are lines `reports/a1b.txt` printed on the box** with `grep` and `cut`, not the logs themselves; their sources' SHA-256 are as that report gives them.
 
@@ -178,6 +178,6 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
 | B16 | The floor the lead runs is 8,192 MiB | DECISION | the round's ledger, lead.md, 2026-11-27 12:05 (cft-fp256's floor, entry 11:57) | the lead's ruling |
 | B17 | DEBRIS-M's terms: a job the guard paused that stays under the floor for 10 minutes is ended; each job at -jobs 8 or fewer | READ | the round's ledger, lead.md, 2026-11-27 11:48 | DEBRIS-M's lead |
 | B18 | The lead's out-of-context synthesis of `learn` under s16x1 at 10.000 ns: 19,668 LUTs, 3,814 as memory, 26,557 registers, 12 DSP slices, WNS +5.747 ns, 0 of 79,706 endpoints failing | READ | `docs/studies/SYN-learn.md`, SL10; its reports in round 5's `syn-t/out` (`vectors/bld/ooc-*`) | those reports |
-| B19 | SL10's run took 11 min: 03:36:51 to 03:47:42 on 2026-11-26 | READ | `docs/studies/SYN-learn.md`, SL10 | that row |
+| B19 | SL10's run took 10 min 51 s: 03:36:51 to 03:47:42 on 2026-11-26 | COMPUTED | `docs/studies/SYN-learn.md`, SL10's times; 03:47:42 less 03:36:51 | arithmetic |
 | B20 | A placement-only run of the learner's kernel takes about 1.5 to 3 h | ESTIMATE | the plan, L7: round 5's placements ended 1:26:18 to 2:59:30 after each link's start | that run |
 | B21 | `vectors/bld/build-2ea88d1.sh` is `hw/build.sh` at 2ea88d1, SHA-256 3e239b0a...; `hw/floorplan_split.tcl` without BLD's paragraph is 70e3956's `hw/floorplan_learn.tcl`, SHA-256 7cb315df... | MEASURED | `git show 2ea88d1:hw/build.sh` and `git show 70e3956:hw/floorplan_learn.tcl`, each through `sha256sum`; tests/test_bld_build.py and tests/test_krnl_floorplan.py hold both | those commands |
