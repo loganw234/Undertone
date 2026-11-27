@@ -454,6 +454,12 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading:* a draft plan on the local branch `r6-plan`, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md), past a verifier before it goes to him with its questions. It takes up the clock from his word of 2026-11-25 and leaves the host's parse for later.
 
+**2026-11-27, about 10:20,** after reading the third draft:
+
+> Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster
+
+*The lead's reading:* the round's clock target is 100 MHz, the clock round 5's learner image missed, and no link above it is made in this round. The plan gains a host track: the host's per-generation work, chiefly the parse of the records, measured first on the CPU's own routes; the box's Arc A750 is tried where the measurements leave it room to win. A fourth draft, past a narrow pass, goes back to him. The plan's other questions are still open.
+
 ## Standing rules
 
 **Carried over by Logan's word of 2026-11-21** (question 5 of D0). These are rules he set for cft-fp256, read that day from that project's lead notes, which are not in its repository.
@@ -484,7 +490,7 @@ It is not leave to push. Then, the same evening:
 
 | round | what | state |
 |---|---|---|
-| `2026-11-27-r6-plan` | the draft plan for round 6, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build's time and the clock | drafted 2026-11-27 on the local branch `r6-plan`, cut from `main` at `264fa7a`; three drafts, past two verifier passes on Sonnet (VR6P, and the narrow VR6N), which found six of seven planted faults; put to Logan on 2026-11-27 |
+| `2026-11-27-r6-plan` | the draft plan for round 6, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build, and the host, at 100 MHz | drafted 2026-11-27 on the local branch `r6-plan`, cut from `main` at `264fa7a`; three drafts, past two verifier passes on Sonnet (VR6P, and the narrow VR6N), which found six of seven planted faults; put to Logan on 2026-11-27; a fourth draft on his word of about 10:20 |
 | `2026-11-25-r5` | round 5: learning in the fabric, in simulation, and stage E3 in software on real noise | approved 2026-11-25; its branch `r5`, cut from `r5-plan`'s tip, and its briefs made that evening; its parcels start on 2026-11-26; not pushed. *Restated by the lead at its close, 2026-11-27:* begun that evening on Logan's word, and taken onto the card by his later words. Eight parcels merged (VIZ, LRN-B, E3S, RTL-L, KRNL-L, LRN-C, E1C, POOLRAM), each built on Opus and past verifiers on Sonnet, with the lead's floorplan in POOLRAM's line, 40 of 45 planted faults found with the plan's passes (45 of 50 with the closing verifier and its narrow pass). Two card days: stage E1 on the card, and learning in the fabric on the card, each PASS. Four links. Pushed on Logan's word of 2026-11-27: `main` is `r5`'s tip. The record is in [VALIDATION.md](VALIDATION.md) |
 | `2026-11-25-r5-plan` | the draft plan for round 5, [plans/R5-learning-in-fabric-and-real-noise.md](plans/R5-learning-in-fabric-and-real-noise.md), and two verifier passes over its drafts | drafted 2026-11-25 on the local branch `r5-plan`, cut from `main` at round 4's push, on Logan's word "Begin drafting round 5's plan ..."; three drafts, two passes on Sonnet, 7 of 7 planted faults found; approved by Logan on 2026-11-25 with every recommendation |
 | `2026-11-25-r4` | round 4: stage E0 on the card, and stage E2 in software | running from 2026-11-25 on the local branch `r4`, cut from `r4-plan`'s tip; not pushed. *Restated by the lead at its close, 2026-11-25:* two parcels merged (E0C, E2L), each built on Opus and past verifiers on Sonnet, four passes, 9 of 11 planted faults found; the lead's `e1` in the definition, the card day and three runs in software; its closing verifier next. *Restated after its narrow pass:* the closing verifier and a narrow pass reported and were answered, 15 of 17 planted faults found in the round; not pushed. *Then* a second narrow pass: 17 of 19. Pushed on Logan's word of 2026-11-25; `main` is `r4`'s tip, and its commits went out with it. The record is in [VALIDATION.md](VALIDATION.md) |
