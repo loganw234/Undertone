@@ -2148,6 +2148,35 @@ edits = [["            wb_v <= 1'b0; wb_a <= 1'b0; wb_b <= 1'b0; wb_k <= 2'd0; w
 must_fail = ["reset_with_a_word_in_flight"]
 kind = "WORD"
 
+# Each operand of the narrow word count one bit narrower: at its bound it wraps, and the count is wrong.
+[[bench.mutant]]
+name = "narrow-count-taps"
+file = "rtl/core/core.sv"
+edits = [["localparam int TW = $clog2(B_TAPS + 1);", "localparam int TW = $clog2(B_TAPS + 1) - 1;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "narrow-count-filters"
+file = "rtl/core/core.sv"
+edits = [["localparam int FW = $clog2(B_FILTERS + 1);", "localparam int FW = $clog2(B_FILTERS + 1) - 1;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "narrow-count-hidden"
+file = "rtl/core/core.sv"
+edits = [["localparam int HW = $clog2(B_HIDDEN + 1);", "localparam int HW = $clog2(B_HIDDEN + 1) - 1;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "narrow-count-rows"
+file = "rtl/core/core.sv"
+edits = [["localparam int RW = $clog2(B_FILTERS * CHANNELS + 1);", "localparam int RW = $clog2(B_FILTERS * CHANNELS + 1) - 1;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
 [[bench]]
 name = "rtlt-core-s24x3"
 toplevel = "core_small"
