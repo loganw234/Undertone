@@ -2194,6 +2194,15 @@ edits = [["            if (wb_v) begin\n                if (wb_k == 2'd0) begin"
 must_fail = ["stream_then_commit_at_once"]
 kind = "WORD"
 
+# configure's view of the shape not made from zero under reset: after a reset of one clock, a configure at the next
+# edge reads the shape the reset cleared.
+[[bench.mutant]]
+name = "pre-not-zeroed-under-reset"
+file = "rtl/core/core.sv"
+edits = [["        if (rst) begin\n            nx_sb = '0;", "        if (1'b0) begin\n            nx_sb = '0;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
 # The store four clocks after the word, not one: the set's last coefficient lands after the commit at the next clock
 # and its swap's first frame have read it.
 [[bench.mutant]]
@@ -2254,7 +2263,7 @@ profiles = ["s24x3"]
 identity = ["boundary_at_every_clock"]
 limit = 600
 
-# Writes to the core nine clocks after the bus, reads two: the read that follows a write reaches the core first.
+# Writes to the core nine clocks after the bus, reads one: the read that follows a write reaches the core first.
 # (A host's next operation reaches the bus 3 clocks after a write at the soonest, and 5 under cocotbext-axi's
 # master, measured by write_then_read_at_once: a write held fewer clocks than that still lands first.)
 [[bench.mutant]]

@@ -5,9 +5,11 @@ it could move, under each profile, on the small top.
                                      each shape register and mask word, written back to back into `configure`:
                                      its fault as the last write (its name), and the fault then the right value
                                      as the last write (taken); the right shape with the count one off each way
-                                     (WEIGHT_COUNT); and the narrow count at each operand's bound, with and without
-                                     a hidden layer (taken, and WEIGHT_COUNT one off). Each case's latched number is
-                                     held against the name stated here by hand, through `harness.hold`
+                                     (WEIGHT_COUNT); the narrow count at each operand's bound, with and without a
+                                     hidden layer (taken, and WEIGHT_COUNT one off); and a configured core reset for
+                                     one clock, then `configure` at the very next edge and at the one after (the
+                                     shape is zero: PROFILE_UNKNOWN). Each case's latched number is held against the
+                                     name stated here by hand, through `harness.hold`
   stream_then_start_at_once          A SHADOW WORD IS STORED ONE CLOCK AFTER IT IS TAKEN (wb_*). The set's last
                                      word, `start` at the next clock, and a frame at every clock from the next:
                                      every record against the model's
@@ -179,6 +181,33 @@ async def configure_after_each_shape_write(dut):
         seen.append(await host.take_refusal(dut))
         want.append(host.code(name))
         labels.append(label)
+    # A reset of one clock, and a `configure` at the very next edge or the one after: the shape is zero after the
+    # reset, so the configure is refused PROFILE_UNKNOWN (sample bits 0 are not the profile's). `pre` must be made
+    # from zero at the reset's own edge, since the reset is too short for it to be made again from the cleared shape.
+    base = base_shape(caps)
+    for later in (0, 1):
+        await harness.reset(dut)
+        await host.write_many(dut, shape_writes(base) + [(host.offset("configure"), host.words_in(base))])
+        seen.append(await host.take_refusal(dut))           # the base shape's own configure, before the reset: taken
+        want.append(0)
+        labels.append("the base shape's configure, before a one-clock reset")
+        await FallingEdge(dut.clk)
+        dut.rst.value = 1                                   # high for one rising edge
+        await FallingEdge(dut.clk)
+        dut.rst.value = 0
+        for _ in range(later):
+            await FallingEdge(dut.clk)
+        dut.reg_valid.value = 1                             # the configure, at the edge after the reset's (or the next)
+        dut.reg_we.value = 1
+        dut.reg_addr.value = host.offset("configure")
+        dut.reg_wdata.value = host.words_in(base)
+        await FallingEdge(dut.clk)
+        dut.reg_valid.value = 0
+        dut.reg_we.value = 0
+        seen.append(await host.take_refusal(dut))
+        want.append(host.code("PROFILE_UNKNOWN"))
+        labels.append("a one-clock reset of a configured core, configure %s" % (
+            "at the very next edge" if later == 0 else "two edges after the reset"))
     assert len(seen) >= 30, len(seen)
     try:
         host.hold_words(test, "%d configures, each one clock after its last shape write" % len(seen), seen, want)
