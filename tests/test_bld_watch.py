@@ -278,6 +278,24 @@ def test_bld_watch_control__a_resume_by_the_lead_is_seen_and_the_next_low_sample
     assert [s for _p, s in box.procs.record] == ["STOP", "STOP", "STOP", "STOP"]
 
 
+def test_bld_watch_a_process_that_joins_a_paused_session_is_paused_at_the_next_low_sample(box):
+    w, c = watcher(box)
+    box.procs.set_mem(FLOOR - 1)
+    w.sample(c(), False)
+    late = sleeper()
+    try:
+        box.procs.add(late.pid, box.sid, proc=late)
+        c.sleep(30)
+        w.sample(c(), False)
+        assert signalled(box, late.pid) == ["STOP"] and box.procs.stat(late.pid)[0] == "T"
+        assert any(line.startswith("GUARD-PAUSED-MORE") and str(late.pid) in line for line in box.lines)
+        assert late.pid in w.paused and signalled(box, box.b.pid) == []
+    finally:
+        if late.poll() is None:
+            late.kill()
+            late.wait(timeout=30)
+
+
 def test_bld_watch_control__a_paused_build_is_ended_after_m_minutes_under_the_floor_only_when_asked(box):
     w, c = watcher(box, end_after_min=10)
     box.procs.set_mem(FLOOR - 1)

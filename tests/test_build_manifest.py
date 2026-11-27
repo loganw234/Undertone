@@ -364,6 +364,15 @@ def test_build_manifest_reads_a_refused_placement_and_counts_lines_of_incrementa
     assert "judge_verdict: PLACE-CONGESTED" in lines and "place_46_14: 1" in lines and "incremental_lines: 2" in lines
 
 
+def test_build_manifest_does_not_count_the_placers_own_phase_as_incremental_implementation():
+    """Every implementation log of ours prints "Phase 2.1.1.3 PBP: Discrete Incremental" twice, with no reference
+    checkpoint (round 5's four links, lines 993 to 1000; track A3's, lines 1000 and 1001): not evidence of one."""
+    phase = "Phase 2.1.1.3 PBP: Discrete Incremental\nPhase 2.1.1.3 PBP: Discrete Incremental | Checksum: 10abff912\n"
+    assert manifest.incremental_lines(phase) == 0
+    assert manifest.incremental_lines(phase + "read_checkpoint -incremental ref.dcp\n") == 1
+    assert manifest.incremental_lines("INFO: Incremental Implementation\n") == 1
+
+
 def test_build_manifest_reads_the_one_implementation_run_when_it_is_not_impl_1(built):
     root, out = built
     runs = out / "_x_hw" / "link" / "vivado" / "vpl" / "prj" / "prj.runs"

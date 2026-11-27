@@ -45,6 +45,10 @@ clock writes it and checks it alike, and passes both the check and its control: 
 Only tests/test_build_manifest.py, on two images' text as printed, holds the reader itself. And a field can say
 "unread" under 2022.2 too: the third link's `kernel_util_report` does, since no file named `kernel_util_routed`
 was found where this reader looks; why not is not known (the round's closing verifier, 2026-11-25).
+Round 6's fields concede more: the HBM clock asked for is read nowhere (no option asks it; the platform's figure
+is not in the image's info); the judge's lines are hw/judge_place.py's reading of the run's log after the link, not
+the watcher's live verdict, which watch_event and judge.txt keep; the options are the build script's word; and
+incremental_lines counts lines that name incremental implementation, which is evidence and no verdict.
 """
 import argparse
 import hashlib
@@ -269,7 +273,17 @@ def round6_fields(a, out, root, put, info, image):
         put("placed_dcp", "none found")
     for n in (n for n in placed if n.endswith(".rpt")):
         put("placed_report", "%s %s" % (n, sha256_file(os.path.join(imp, n))))
-    put("incremental_lines", sum(1 for line in text.splitlines() if "ncremental" in line))
+    put("incremental_lines", incremental_lines(text))
+
+
+# The placer's own phase of that name is printed twice in every implementation log of ours, with or without a
+# reference checkpoint (round 5's four links and track A3's placement, 2026-11-27): it is not counted.
+PLACER_PHASE = "PBP: Discrete Incremental"
+
+
+def incremental_lines(text):
+    """How many lines of an implementation log name incremental implementation, the placer's own phase aside."""
+    return sum(1 for line in text.splitlines() if "incremental" in line.lower() and PLACER_PHASE not in line)
 
 
 def first(paths):
