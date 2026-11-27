@@ -1,6 +1,6 @@
 # Round 6: routing, the build, and the host - the draft plan
 
-Drafted by the lead on 2026-11-27, after round 5's push, on Logan's word: "Lets draft a plan for round 6 based on improving routing more, ideally making building new bitstreams faster and less likely to cause issue on new additions, as well as trying to up the clock speed if we can". Three drafts went past two verifier passes on Sonnet, VR6P and the narrow VR6N, listed near the end. **This is the fourth draft, on his word after reading the third:** "Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster". A narrow pass reads the fourth draft's changes before it goes back to him.
+Drafted by the lead on 2026-11-27, after round 5's push, on Logan's word: "Lets draft a plan for round 6 based on improving routing more, ideally making building new bitstreams faster and less likely to cause issue on new additions, as well as trying to up the clock speed if we can". **This is the fifth draft.** The fourth was made on his word after reading the third: "Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster". Three verifier passes on Sonnet read the drafts, each listed near the end: VR6P the first, the narrow VR6N the second's changes, and the narrow VR6H the fourth's. The third draft's changes, which answered VR6N, and the fifth's, which answer VR6H, were read by no verifier.
 
 Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. An ESTIMATE or SURVEY figure drives no decision here until it is measured.
 
@@ -18,6 +18,7 @@ Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION.
   - "faster": less wall time from a change to an image, and less time lost on a link that was going to fail;
   - "less likely to cause issue on new additions": a check every new block passes before a link, a rule for any block that sits across the boundary between the two SLRs, and room left for the next block;
   - "the clock" and "the python host side": an image of the learner's kernel that closes at 100 MHz, the clock its card day was meant to have; and a host whose generations an hour are measured against round 4's 1,273, by the faster of a better parse on the box's CPU or the box's Arc GPU.
+  - **"The work" is read as the host's work in each generation:** reading the records back, parsing and checking them, and scoring, 2.2 s of a generation's 2.8, with the device's open, start and close about 0.3 s more (L20). Two other readings are not taken. The detector's own work is the card's, and is what the round's image is for. The model's long runs on the desktop, which judge each card day (L28), are the authority, and a copy of them on a GPU could not judge anything (D0, section 2). Question 4 asks whether he meant either.
 
 ## What rounds 3 to 5 leave
 
@@ -44,12 +45,12 @@ The four links of round 5 are read from their saved logs. The lines this plan ci
 | L17 | The build today passes one hook, `--linkhook.do_first` on the placement step. It sources `hw/floorplan_learn.tcl`, which puts the learner in SLR1 and names nothing else | READ | `hw/build.sh`, line 46; `hw/floorplan_learn.tcl` | those files |
 | L18 | A floorplan pins what it names and nothing else, and a parent cell reports no pblock once its child has one | READ | CLAUDE.md, trap 23 | that trap |
 | L19 | The routed checkpoints of 9bf71d7 (394,586,327 bytes) and e67967d (243,176,704 bytes) are on the box, under `/data/undertone-r5`. The build folders of 5db05d9 and f9477c5 were removed after their logs were copied back, so neither failed placement is on the box. /data had 15 GB free at 09:00. Round 3's build folders, named for 31aaec1, 3fa9b2b and 955284c, and its sweep's folder are on the box too. Whether each still holds its implementation log is not read | MEASURED | the lead's listing on the box, 2026-11-27 09:16, kept in the plan's round folder; round 5's ledger, `lead.md`, entries 14:29 of 2026-11-26 (f9477c5's folder removed) and 09:00 of 2026-11-27 (5db05d9's) | `ls` and `df` on the box |
-| L20 | On the card, a generation is bound by the host. Of a generation, the records' read and parse in Python is 2,232 ms (79%) and the card's run 256 ms (9%). Open, start, close and score make up the rest, 338 ms. A generation runs 1,280,128 frames | READ | `docs/studies/CARD-e0.md`, CE12 and "The timed runs" | a timed generation |
+| L20 | On the card, a generation is bound by the host. Of a generation, the records' read and parse in Python is 2,232 ms (79%) and the card's run 256 ms (9%). The rest, 338 ms, is the device's open (208 ms, with the image's load), start (94: the buffer allocated and filled, and the run started), close (23) and score (13). A generation runs 1,280,128 frames. The mean of round 4's ten timed generations was 2,828 ms, 1,273 an hour, each opening the device | READ | `docs/studies/CARD-e0.md`, CE12 and "The timed runs" | a timed generation |
 | L21 | The box is shared this weekend. DEBRIS-M's B0321 runs from Friday 15:00 to Monday 07:30: its weekend run, 24 hours a day, one of its tracks on 18 workers, then its audit. cft-fp256's S004 runs from Friday 18:00 to Monday 07:45. Both are shared bookings. The card is held by cft-fp256's S002, sensitive, from Friday 18:00 to Monday 07:45, and S001 from Monday 18:00 to Tuesday 07:45 | READ | `timesheet.py list --days 4` for box and u50, 2026-11-27 09:18; B0321's whole line read again before 09:45 | the TimeSheet |
 | L22 | The core's latency is eleven clocks, from a frame taken to its record out. The bench `latency_is_eleven_clocks` asserts exactly that, and the mutant `one-stage-longer` fails it. The chain's last record comes 63 clocks after the source's last frame, against the kernel's drain of 128 | READ | `docs/rtl/core.md`, C3 and its mutants table; `docs/rtl/krnl.md`, K13 | those rows |
 | L23 | Round 3's first two links failed in placement, before the third closed with one attribute on the core's delay line | READ | `docs/ROADMAP.md`, round 3 under "Where the project stands" | round 3's ledger |
-| L24 | **Of the records' 2,232 ms, the fetch from the card is 53 ms; the rest is the parse.** The library's `parse_slot` unpacks one 32-byte slot at a time with `struct`, checks that its 11 bytes past the record are zero (RECORD_SLOT) and that no reserved flag is set (RESERVED_BITS), and builds a dict a record. On the desktop it took 1.70 to 2.10 us a slot and held 252 bytes a record | READ | `docs/studies/CARD-e0.md`, "The timed runs"; `host/library.py`, `parse_slot` and `records`; `docs/host/e0c.md`, X13 | a timed parse |
-| L25 | **The box runs the host under Python 3.12.3 with the standard library alone.** The tests of E0C, E1C and LRN-C hold that nothing the box runs imports numpy or needs more than the standard library. The host's C++ shim, `host/xrt_shim.cpp`, is compiled on the box by whoever runs it | READ | `docs/host/e0c.md`, "The box" and its test list; `docs/host/e1c.md`; `docs/host/lrn-c.md`; `docs/host/host.md`, section 7 | those tests |
+| L24 | **Of the records' 2,232 ms, the fetch from the card is 53 ms; the rest is the parse.** `records` yields a `Fetch` to the backend, then parses in Python, so one code serves the simulated backend and XRT, and hands back a list of dicts. Its `parse_slot` unpacks one 32-byte slot at a time with `struct`. It checks first that the slot's 11 bytes past the record are zero (RECORD_SLOT), then that no reserved flag is set (RESERVED_BITS), and builds a dict a record. Slots are taken in order, so the first bad slot is the one refused. On the desktop it took 1.70 to 2.10 us a slot and held 252 bytes a record | READ | `docs/studies/CARD-e0.md`, "The timed runs"; `host/library.py`, `parse_slot` and `records`; `docs/host/e0c.md`, X13 | a timed parse |
+| L25 | **The box runs the host under Python 3.12.3 with the standard library alone.** The tests of E0C, E1C and LRN-C hold that nothing the box runs imports numpy or needs more than the standard library. **The library itself is held tighter:** `tests/test_host_independence.py` forbids numpy in `host/`, allows `ctypes` only in `host/backend_xrt.py`, holds every file to Python 3.10's grammar, and allows only nine standard modules (argparse, collections, ctypes, hashlib, json, os, struct, sys, time). The host's C++ shim, `host/xrt_shim.cpp`, is compiled on the box by whoever runs it, and reached through `ctypes` in the XRT backend | READ | `docs/host/e0c.md`, "The box" and its test list; `docs/host/e1c.md`; `docs/host/lrn-c.md`; `tests/test_host_independence.py`, its docstring, `STANDARD_310`, `ONLY_IN` and `NEVER`; `docs/host/host.md`, section 7 | those tests |
 | L26 | **The box holds an Intel Arc A750,** booked on the TimeSheet as `arc-a750`, with `box` booked beside it because its runs load the box's CPUs. On 2026-11-11 cft-fp256 ran OpenCL 3.0 on it through Intel's NEO runtime 23.43. Its fp256 kernel ran at 5.18e7 a second alone and 2.69e7 end to end | READ | `timesheet.py resources`; `<repos>/cft-fp256/docs/studies/GPU-D-opencl.md`, the note of 2026-11-11 | that study; a run of ours |
 | L27 | A run's saved `records.bin` holds each record's first 21 bytes, the slot without its padding, so a slot is that and 11 zero bytes. The learner's card day's four runs are on the desktop in round 5's folder: `records.bin` of 88,080,384 bytes for each of flow, flow-again and moved, which is 4,194,304 records, and 154,140,672 for rich, 7,340,032 records | MEASURED | `host/run_case.py`, line 354; the files' sizes under round 5's `card-l/runs/run-080028`, 2026-11-27 10:30, over 21 bytes a record | those files |
 | L28 | The E-stages' card days are judged on the desktop against the model's own run, which went at 19 to 21 us a frame | READ | `docs/host/e0c.md`, X16 | a rerun |
@@ -120,39 +121,53 @@ New mutants plant the faults a register could bring: an enable one clock late, a
 Then one full link of the choice at 100 MHz. **The image closes when v++ lowers no clock it was asked for:** DATA_CLK achieved at 100 MHz, read from the image (trap 20). The HBM clock is recorded as achieved, and its lowering reported; it is not a target here (T8). That image is the round's, and its routed checkpoint the reference for an incremental trial: a small change linked from it, timed against e67967d's 3 h 13 min. No link above 100 MHz is made in this round, on his word.
 
 **E. The host.** A parcel, HOSTP, in `host/`, `hw/e0c/`, `docs/host/` and `tests/`. It is held to the library's own parse word for word, and on the card to the model:
-- **Measure first, on the desktop, with no card.** The learner's card day's saved records, made back into slots (L27), are parsed by each route, all 1,280,128 slots of a generation's size, timed. Every route's records must equal `parse_slot`'s, field for field, and each must refuse a planted unwritten slot (RECORD_SLOT) and a planted reserved flag (RESERVED_BITS) at the same slot as `parse_slot` does. The routes:
+- **Measure first, on the desktop, with no card.** The learner's card day's saved records, made back into slots (L27), are parsed by each route, all 1,280,128 slots of a generation's size, timed. Every route's records must equal `parse_slot`'s, field for field.
+- **Each route must refuse as `parse_slot` does:** the first bad slot in order, and within a slot RECORD_SLOT before RESERVED_BITS (L24). A route that checks in bulk must still name that slot. Its controls plant:
+  - an unwritten slot;
+  - a reserved flag;
+  - both in one slot;
+  - a reserved flag in an earlier slot and an unwritten slot in a later one.
+- **The routes:**
   - the library's own `parse_slot`, as today (L24);
-  - the standard library in bulk: `struct.iter_unpack` over the whole buffer, the padding and flag checks made over the buffer, not slot by slot, and no dict until a caller asks for one;
-  - a parse in C++ beside the shim, compiled where it runs (L25), handing back the fields as packed arrays;
-  - numpy, only if question 5 allows it on the box (L25).
-- **The rest of a generation,** measured the same way and kept only where the library's refusals stay as `docs/host/host.md` section 5 states them:
+  - the standard library in bulk: `struct.iter_unpack` over the whole buffer, with the padding and flag checks made over the buffer, not slot by slot;
+  - the same over chunks in several processes, through `multiprocessing`. The box has 36 threads; the library's list of modules would gain one (L25);
+  - a parse in C++ beside the shim, compiled where it runs and reached through `ctypes` in the XRT backend, the one file allowed it (L25). It hands back the fields as packed arrays;
+  - numpy, only if question 5 allows it. The library's rule forbids it today (L25).
+- **Where a faster parse sits.** `records` keeps its present answer, a list of dicts, and its refusals. The faster routes answer a new call, which hands back the fields packed, and which E0C's timed run and its score use. A route in the XRT backend needs a path in Python beside it that gives the same answer on the fake backend, so that the library stays one code and its tests run in the first size (`docs/host/host.md`, sections 2 and 8). The design says how `records` is built on the new call, or beside it.
+- **The rest of a generation.** Each is measured the same way, and kept only where the library's refusals stay as `docs/host/host.md` sections 3 and 5 and `tests/test_host_library.py` hold them:
   - the device kept open from one generation to the next, against 208 ms of open and 23 of close each time (L20);
   - the buffer allocated once and filled again, against 94 ms of start;
-  - the score's reads of each trial made from the packed arrays.
-- **The Arc A750, only if it can win** (question 4). If the best route on the CPU still takes more than 50 ms of a generation, one trial on the Arc: the slots copied to it, parsed and checked there through OpenCL, and the fields copied back, timed from end to end on the box, its records equal to `parse_slot`'s word for word. The trial is in C through `libOpenCL`, as cft-fp256's harness was (L26), so that the box's Python gains nothing. It is booked `arc-a750` and `box`. That it will not beat the CPU's best is BELIEVED (T10): a parse reads each byte once, and the copy to the GPU and back costs more than the reading.
-- **The chosen route goes into the library,** with `records` keeping its present answer and refusals, and E0C's timed run taking the faster path. Its tests run in the first size, on the fake backend, as the library's do (`docs/host/host.md`, section 8).
+  - the score's reads of each trial made from the packed fields.
+- **Which CPU decides.** The desktop's timings choose the routes worth taking to the box. The box's own timing of the best of them decides the next step: a short run in `hw/e0c/`'s way, booked if ten minutes or more, with cft-fp256's lead told.
+- **The Arc A750, only if it might be faster** (question 4). The bar is the lead's DECISION, put to him: if the box's best CPU route still takes more than 50 ms of a generation, the Arc gets one trial.
+  - The trial copies the slots to the GPU, parses and checks them there through OpenCL, and copies the fields back. It is timed end to end on the box, its records equal to `parse_slot`'s word for word, with the same refusals.
+  - The program is built once, outside the timing: cft-fp256 measured 2.2 s cold and 1.3 ms cached (L26).
+  - The trial is in C through `libOpenCL`, as cft-fp256's harness was (L26), so that the box's Python gains nothing. Whether the box still has Intel's OpenCL runtime is read first; that it does is BELIEVED, from cft-fp256's run of 2026-11-11.
+  - It is booked `arc-a750` and `box`.
+  - That the Arc will not beat the CPU's best is BELIEVED, on T10's estimate: a parse reads each byte once, and the copies to the GPU and back cost about as much as a good CPU parse.
+- **The chosen route goes into the library,** and E0C's timed run takes it. Its tests run in the first size, on the fake backend, as the library's do (`docs/host/host.md`, section 8).
 
-*Shows:* how fast a generation's host work can go on each route, by measurement, and, on the card in F, generations an hour against round 4's 1,273. *Does not show:* anything about the model's own runs on the desktop, which judge each card day (L28); a faster copy of the model could never be the authority (D0, section 2).
+*Shows:* how fast a generation's host work can go on each route, by measurement. On the card in F1, it shows generations an hour against round 4's 1,273, both with the device opened each generation as round 4's were, and with it kept open. *Does not show:* anything about the model's own runs on the desktop, which judge each card day (L28).
 
-**F. A card day on the round's image, with the round's host.** On D's image at 100 MHz, with E's host:
-- LRN-C's four runs, each the model's word for word;
-- E0's ten timed generations, each the model's word for word, and their generations an hour.
+**F. Two card days.** E's host does not wait for D's image:
+- **F1, the host, on the image the card already has:** e67967d's, at 93.9 MHz. It runs as soon as E is merged and the card is booked, Monday at the earliest (L21). E0's ten timed generations through E's host, each the model's word for word, timed both ways (E's *Shows*).
+- **F2, the round's image, at 100 MHz, with E's host:** LRN-C's four runs and E0's ten timed generations, each the model's word for word. It waits for D's image. If D's link does not close, F2 is not made, and F1 stands alone.
 
-*Shows:* bit identity on the new image and through the new host, and the host's speed on the card. Nothing about sensitivity.
+*Shows:* bit identity through the new host, and on the new image; and the host's speed on the card. Nothing about sensitivity.
 
 **Not in this round:**
 - a clock above 100 MHz, on his word ("Leave 100MHz as the goal clock for now");
 - an image of s24x3 (L14). Its learner is about four times the LUTs of s16x1's (L13), and the build has no profile switch (BELIEVED: `hw/build.sh` names no profile). It is the largest known next addition. B's placement-only mode is the way to try it when its round comes;
-- the model's own runs (L28);
+- the model's own runs (L28), and the detector's work, on the Arc or anywhere but the card (the reading of "the work" above);
 - stage E2 on the card;
 - the provenance gate.
 
-**Recommended: A, B, C and E in parallel, then D, then F.**
-- A is the lead's, on the box. E measures on the desktop and needs no box until F.
+**Recommended: A, B, C and E in parallel, then D and F1, then F2.**
+- A is the lead's, on the box. E measures on the desktop first. It needs the box in wave 2 for a short timing of its best CPU route, and for the Arc's trial if one is made; it needs the card in F1.
 - B's files are `hw/` outside `hw/e0c/`, `tests/` and `docs/rtl/README.md`. C's are `rtl/`, `rtl/tb/benches.toml`, `docs/rtl/` and `tests/`. E's are `host/`, `hw/e0c/`, `docs/host/` and `tests/`. They meet in `tests/gates.toml`, merged by trap 15's rule; in `docs/rtl/`, where B writes only `README.md`'s rule and C only its own pages; and in `tests/`, where each writes only its own files.
 - C's design takes its first two items now. It takes A's path list into its design before the lead rules on it.
 - B's judge is ruled only after A's reading of the older links has fixed its threshold.
-- D needs B's placement mode and C's merge. F needs D's image and E's merge.
+- D needs B's placement mode and C's merge. F1 needs E's merge alone. F2 needs D's image and E's merge.
 
 ## The waves
 
@@ -160,10 +175,10 @@ Then one full link of the choice at 100 MHz. **The image closes when v++ lowers 
 |---|---|---|---|
 | 0 | the round's branch `r6`, cut from `main`; the record of round 5's last two links onto it: K35 to K38 from the two lead branches, with K36 and K38 marked as decisions their links overtook, and a new row for 5db05d9's failure | the lead | approval |
 | 1 | A on the box: the two checkpoints, the older links' logs, 5db05d9 placed again; BLD's, RTL-T's and HOSTP's designs, HOSTP's with its measurements on the desktop | the lead; parcels | wave 0; for the box, question 6 |
-| 2 | BLD's build, its threshold fixed from A; RTL-T's build, A's path list in its ruled design; HOSTP's build, its route chosen from its measurements, and the Arc's trial if question 4's rule calls for it | parcels; the lead for the Arc | A; each design ruled |
-| 3 | D: three placement trials, then one link at 100 MHz; the incremental trial | the lead | BLD and RTL-T merged |
-| 4 | F: the card day | the lead | D's image; HOSTP merged; a card booking |
-| 5 | the round's close: its verifier, the narrow passes, VALIDATION.md, the ROADMAP | the lead | wave 4 |
+| 2 | BLD's build, its threshold fixed from A; RTL-T's build, A's path list in its ruled design; HOSTP's build, its route chosen from its measurements; the box's timing of the best CPU route, and the Arc's trial if question 4's bar calls for it | parcels; the lead on the box | A; each design ruled |
+| 3 | D: three placement trials, then one link at 100 MHz; the incremental trial. F1: the host's card day on e67967d's image | the lead | D: BLD and RTL-T merged. F1: HOSTP merged; a card booking |
+| 4 | F2: the round's image's card day | the lead | D's image; HOSTP merged; a card booking |
+| 5 | the round's close: its verifier, the narrow passes, VALIDATION.md, the ROADMAP | the lead | wave 4, or wave 3 if D's link does not close |
 
 ## What the round is for
 
@@ -173,12 +188,12 @@ Then one full link of the choice at 100 MHz. **The image closes when v++ lowers 
 | W2 | A link the judge refuses stops at the end of its placement, 1.5 to 3 h after its start, not 7 to 9 h | BELIEVED | L7, on the links the threshold is fitted to | the round's links |
 | W3 | An image of the learner's kernel closes at 100 MHz, as D defines closing, with no global estimate above 16x16 at its placement | BELIEVED | L5 and L11: e67967d's congestion was low, it missed 100 MHz by 0.649 ns, and its worst path crosses SLRs, which C and D remove | D's link |
 | W4 | Each host route E measures gives `parse_slot`'s records field for field and its refusals at the same slots, with its time for a generation's 1,280,128 slots, in a study committed with its commands | DECISION | track E | HOSTP's measurements |
-| W5 | On the card, on D's image at 100 MHz and through E's host, LRN-C's four runs and E0's ten timed generations are each the model's word for word | BELIEVED | each card day so far | F |
+| W5 | On the card through E's host, E0's ten timed generations are each the model's word for word on e67967d's image (F1); and on D's image at 100 MHz, if it closes, so are LRN-C's four runs and E0's ten (F2) | BELIEVED | each card day so far | F1 and F2 |
 | W6 | The time of an incremental link of a small change is measured against e67967d's 3 h 13 min. The plan sets no figure for it before that | DECISION | tracks B and D | that link |
 | W7 | Every new block passes the out-of-context check before a link, with its row in its doc, and a block that crosses an SLR has registered ports there. `docs/rtl/README.md` says so | DECISION | track B | the next addition |
 | W8 | Nothing earlier breaks. Both sizes of the gate pass. No definition change is made, so no record goes stale. The RTL and host changes are held word for word, and any bench, test or mutant that changed was ruled first | BELIEVED | each round so far; tracks C and E's rules | the gate |
 | W9 | The study `docs/studies/BUILD-r5-links.md` records every link whose log the box still holds, with its placement estimate and outcome, the cells in 5db05d9's congested windows, and the paths that keep the kernel from 100 MHz | DECISION | track A | that study |
-| W10 | The generations an hour through E's host on the card are measured in F, by E0C's timed run, against round 4's 1,273 | DECISION | tracks E and F | F's timed generations |
+| W10 | The generations an hour through E's host on the card are measured in F1, by E0C's timed run, against round 4's 1,273: once with the device opened each generation, as round 4's were, and once with it kept open | DECISION | tracks E and F | F1's timed generations |
 
 ## Other figures
 
@@ -192,8 +207,8 @@ Then one full link of the choice at 100 MHz. **The image closes when v++ lowers 
 | T6 | The round takes three to five days by the clock, bounded by the box and its bookings. No card day is possible before Monday 2026-11-30 07:45 | ESTIMATE | T5; L21 | the round |
 | T7 | A generation's records are 1,280,128 slots of 32 bytes, 41 MB, written in 256 ms: about 160 MB a second at 100 MHz | COMPUTED | L20; `docs/rtl/krnl.md`, K1 (a slot of 32 bytes); 1,280,128 x 32 / 0.256 | a card run's timing |
 | T8 | A lowered HBM clock does not slow the card's run at 100 MHz, which stays bound by the kernel's clocks: e67967d's learner card day ran with the HBM clock at 382 MHz, every record the model's. Its runs' times against their clocks are not read here, and no capacity of the card's memory is read to set against T7 | BELIEVED | T4, T7; L5; `docs/studies/CARD-learn.md` | a timed generation on the new image |
-| T9 | If E's host parses in tens of ms and keeps the device open and the buffer reused, a generation is about 370 to 440 ms: the card's run 256, the fetch 53, the parse and checks 20 to 50, start and score 40 to 80. That is about 8,000 to 10,000 generations an hour, against 1,273, and the card's run becomes 58 to 69% of a generation. Only then would a faster clock pay: 51 ms at 125 MHz is 12 to 14% of such a generation | ESTIMATE | L20, L24; the parts after E are not measured; 3,600,000 / 440 and / 370; 256 / 440 and / 370; 51.2 / 440 and / 370 | F's timed generations |
-| T10 | The Arc's trial must copy a generation's 41 MB to the GPU and the fields back. Over PCIe 3.0 x16 at about 12 GB a second, that is about 3.4 ms each way, before OpenCL's own costs. cft-fp256's fp256 kernel on the same card ran at half its own rate end to end (L26). So the Arc can win only if the CPU's best parse is well above about 10 ms, and 50 ms is the bar this plan sets for trying it | ESTIMATE | 41 MB / 12 GB a second; the slot's link width and speed are not read on the box; L26 | the Arc's trial, if made |
+| T9 | If E's host parses in tens of ms and keeps the device open and the buffer reused, a generation is about 370 to 440 ms: the card's run 256, the fetch 53, the parse and checks 20 to 50, start and score 40 to 80. That is about 8,000 to 10,000 generations an hour, against 1,273, and the card's run becomes 58 to 69% of a generation. Only then would a faster clock pay: 51 ms at 125 MHz is 12 to 14% of such a generation | ESTIMATE | L20, L24; the parts after E are not measured; 3,600,000 / 440 and / 370; 256 / 440 and / 370; 51.2 / 440 and / 370 | F1's timed generations |
+| T10 | The Arc's trial must copy a generation's 41 MB of slots to the GPU, and its 27 MB of fields back, at most 21 bytes a record. Over PCIe 3.0 x16 at about 12 GB a second, that is about 3.4 ms in and 2.2 ms out, before OpenCL's own costs. So the Arc can win only if the CPU's best parse is well above about 6 ms | ESTIMATE | 1,280,128 x 32 and x 21 bytes, over 12 GB a second; the slot's link width and speed are not read on the box | the Arc's trial, if made |
 
 ## How the round is held
 
@@ -229,7 +244,7 @@ As round 5, with what it taught:
   - L6 gives why the link was held;
   - T4 shows why the card's run scales with the clock;
   - routing time and congestion are no longer called cause and effect;
-  - question 1's second option no longer leaves D without what it needs;
+  - question 1's option without RTL changes now says D's split then crosses without registers;
   - track A has a W row, W9;
   - the README rule is now B's;
   - DEBRIS-M's weekend run is named in L21 and question 6;
@@ -250,16 +265,35 @@ The total over the two passes: six of seven planted faults found.
 **2026-11-27, about 10:20:** "Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster".
 
 - **The clock:** track E of the third draft, links at 125 and 150 MHz, is gone. D's link at 100 MHz is the round's image, and W3 its target. Track A's path lists are those that keep the kernel from 100 MHz. T1 is now the 0.649 ns to come off. The third draft's question 3, on the target, is answered and dropped.
-- **The host:** a new track E. It measures the host's routes on the desktop first, tries the Arc only where the numbers leave it room to win, and puts the faster route into the library, held word for word. New rows L24 to L28, W4, W10, T9 and T10, and questions 4 and 5. F's card day now also times E0's generations through the new host.
-- **Not re-read by a verifier yet:** these changes go past a narrow pass before the plan goes back to him.
+- **The host:** a new track E. It measures the host's routes on the desktop first, tries the Arc only where the numbers leave it room to win, and puts the faster route into the library, held word for word. New rows L24 to L28, W4, W10, T9 and T10, and questions 4 and 5. The card days now time E0's generations through the new host (F1 and F2, after VR6H).
+- **These changes went past a narrow pass,** VR6H, below.
+
+**VR6H,** the narrow pass on Sonnet, read the fourth draft's changes in about three minutes. It found both of the two faults the lead planted in them. Over the three passes, eight of nine planted faults were found. Its other findings, each checked and taken:
+- **The library's own rule forbids numpy in `host/`, and allows `ctypes` in the XRT backend alone** (`tests/test_host_independence.py`). L25 now says so. Track E puts the C++ route in the XRT backend with a Python path beside it, and question 5 says what numpy would cost.
+- **`records` hands back dicts, and other code uses them,** so it keeps its answer; the faster routes answer a new call.
+- **A bulk check could name a different slot from `parse_slot`'s.** E's controls now plant both faults in one slot, and in two slots in each order.
+- **`multiprocessing`** is now a route.
+- **The 50 ms bar was set on the desktop's timings for a decision on the box's.** The box's own timing now decides. The bar is the lead's DECISION, not a figure drawn from T10's estimate.
+- **The fields come back in 27 MB, not 41.** T10 now says so, and no longer compares the parse with cft-fp256's fp256 kernel, which is bound by its arithmetic, not by its memory.
+- **E was said to need no box until F, but its Arc trial is on the box.** It now says when it needs the box.
+- **E's host could not reach the card if D's link did not close.** F1 now carries it on e67967d's image as soon as E is merged; F2 is D's image.
+- **Round 4's 1,273 opened the device each generation.** W10 now times both ways.
+- **The header had lost the line saying the third draft's changes were read by no verifier.** It is back, with the fifth's.
+- **Smaller points:**
+  - L20 now gives open, start and close, which E cites;
+  - the refusals E keeps are cited to host.md's sections 3 and 5 and to `tests/test_host_library.py`;
+  - E's Arc line says BELIEVED on T10's ESTIMATE;
+  - the OpenCL program's build time is outside the trial's timing, and the runtime is read on the box first;
+  - the reading of "the work" is stated, with what it leaves out;
+  - a stale reference to question 1's options is mended.
 
 ## Questions for Logan
 
-1. **Which tracks?** *(Recommended)* A, B, C and E in parallel, then D and F. That is: measure; a build that refuses a congested placement and tries placements cheaply; the registers that close 100 MHz; the host; then the floorplan and the round's image at 100 MHz, and a card day on it through the new host. Or B and E alone: the build's tools and the host, with no RTL change and no new image. Or A, B, D and E, with no RTL change: wave 3 then waits for BLD alone, and D's split crosses without registers.
+1. **Which tracks?** *(Recommended)* A, B, C and E in parallel, then D and F1, then F2. That is: measure; a build that refuses a congested placement and tries placements cheaply; the registers that close 100 MHz; the host; then the floorplan and the round's image at 100 MHz. Two card days: the new host on the present image, then the new image. Or B and E alone: the build's tools and the host, with no RTL change and no new image, and F1 alone on the card. Or A, B, D and E, with no RTL change: wave 3 then waits for BLD alone, and D's split crosses without registers.
 2. **AMD's guides.** *(Recommended)* Read, for study and not to be copied into the tree, on the terms of his UG901 ruling: UG904 (implementation, incremental runs and strategies), UG906 (design analysis), UG949 (methodology, crossings between SLRs) and UG1393 (Vitis, v++'s link options and hooks). Or UG901 alone, as now.
 3. **Registers in the RTL.** *(Recommended)* Off the score path only, the core's latency left at eleven clocks, since 100 MHz needs 0.649 ns (T1). Or also on the score path, with its latency bench and mutant changed only on the lead's ruling, if A's list says it is needed. Or no RTL change this round.
-4. **The host's route.** *(Recommended)* The CPU first: the standard library in bulk, or a parse in C++ beside the shim, whichever is faster while equal word for word. The Arc is tried only if the CPU's best leaves more than 50 ms of a generation (T10). Or try the Arc in any case, for the record, booked as cft-fp256's projects book it.
-5. **What the box's Python may need.** *(Recommended)* Nothing new: the box keeps the standard library alone (L25), the C++ parse is compiled with the shim, and an Arc trial is in C through `libOpenCL`. Or numpy on the box, in our own environment with `--no-cache-dir`, if the desktop's measurements show it is the fastest route.
+4. **The host's route, and "the work".** *(Recommended)* The CPU first: the standard library in bulk, in one process or several, or a parse in C++ beside the shim, whichever is fastest on the box while equal word for word. The Arc gets one trial only if the box's best leaves more than 50 ms of a generation (T10). "The work" is the host's work in each generation. Or try the Arc in any case, for the record. Or, if he meant more by "the work": the model's long runs, or the detector's own work, on the Arc, which the plan leaves out for the reasons given under "What binds it".
+5. **What the box's Python may need.** *(Recommended)* Nothing new: the box keeps the standard library alone, and the library gains at most `multiprocessing` on its list of standard modules (L25). The C++ parse is compiled with the shim and reached through the XRT backend's `ctypes`, and an Arc trial is in C through `libOpenCL`. Or numpy on the box, in our own environment with `--no-cache-dir`, if the desktop's measurements show it is the fastest route. The library's rule against numpy (L25) and the box's tests would then change, on his word.
 6. **The box this weekend.** *(Recommended)* Ask DEBRIS-M's lead and cft-fp256's lead first, with our memory figures (L10). Then run one thing at a time at nice 19, on our own bookings, only on their word, with B's memory guard once it exists. Or no box work until Monday 07:30.
 7. **Models.** *(Recommended)* Parcels on Opus and verifiers on Sonnet, as round 5. Or verifiers on Opus.
 8. **Round 5's last two links in the record.** *(Recommended)* In wave 0, rows K35 to K38 come onto `r6` from the two lead branches, with a new row for 5db05d9's failure. The hook stays in `hw/build.sh` until D's choice, and the branches' code is not merged. Or leave the branches as they are, and keep the record in round 5's ledger alone.
