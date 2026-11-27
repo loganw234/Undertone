@@ -6,10 +6,12 @@
 // BUILD, by whoever runs it, on the machine with XRT (the lead: cft2204 for hardware emulation, the box for
 // the card), with XRT's settings sourced so that XILINX_XRT is set:
 //
-//     g++ -std=c++17 -O2 -Wall -shared -fPIC host/xrt_shim.cpp -I"$XILINX_XRT/include" -L"$XILINX_XRT/lib" -lxrt_coreutil -o <a folder outside the tree>/libundertone_xrt.so
+//     g++ -std=c++17 -O2 -Wall -shared -fPIC host/xrt_shim.cpp host/slot_parse.cpp -I"$XILINX_XRT/include" -L"$XILINX_XRT/lib" -lxrt_coreutil -o <a folder outside the tree>/libundertone_xrt.so
 //
 // and hand its path to host.backend_xrt.Backend (shim_path=...) or set UNDERTONE_XRT_SHIM. The .so is not
-// committed. IT HAS NEVER BEEN COMPILED AGAINST XRT by its author: the desktop it was written on has no XRT. Its
+// committed. host/slot_parse.cpp (round 6, parcel HOSTP) is the C++ parse of a run's slots that the library's
+// `packed` uses through Backend.parse_slots; built without it, the shim works as before and `packed` reads by the
+// library's own Python (docs/host/hostp.md). IT HAS NEVER BEEN COMPILED AGAINST XRT by its author: the desktop it was written on has no XRT. Its
 // author checked its C++ alone, with g++ -std=c++17 -Wall -Wextra -fsyntax-only against stub headers of its own
 // that declare what it believes XRT has (which caught a most vexing parse); that says nothing of XRT. Its calls
 // are the ones the lead's C++ trial under hw_emu made on XRT 2.14 (lead.md, 2026-11-24 10:17): xrt::device,

@@ -29,6 +29,7 @@ that); a refusal of a block it did not write in that call, until a later call
 reads it; whether a write landed, other than through a register that says so.
 """
 import struct
+import sys
 
 from spec import constants as C
 from model.refusal import Refusal
@@ -64,6 +65,29 @@ if RECORD_BYTES > SLOT:
     raise ImportError("a score record of %d bytes does not fit a slot of %d" % (RECORD_BYTES, SLOT))
 SLOT_FORMAT = struct.Struct("<" + "".join(_CODES[(bits, sign)] for _n, bits, sign in SCORE) + "%ds" % (SLOT - RECORD_BYTES))
 
+# The packed reader (round 6, parcel HOSTP; docs/host/hostp.md), built from the same definition at import: each field
+# of the score record, and each piece of the slot past it, is read for every slot by ONE strided copy of the slots
+# viewed as items of its width. A width must divide the slot for that view's stride.
+_UNSIGNED = {1: "B", 2: "H", 4: "I", 8: "Q"}
+PACKED_FIELDS = []               # (name, its first byte in the slot, its width in bytes, its struct code)
+_at = 0
+for _name, _bits, _sign in SCORE:
+    if SLOT % (_bits // 8):
+        raise ImportError("host/library.py packs a field whose width divides the slot; %s's %d bytes do not divide %d"
+                          % (_name, _bits // 8, SLOT))
+    PACKED_FIELDS.append((_name, _at, _bits // 8, _CODES[(_bits, _sign)]))
+    _at += _bits // 8
+PADDING = []                     # (first byte, width): the bytes past the record, each piece the widest its place allows
+_at = RECORD_BYTES
+while _at < SLOT:
+    _w = [w for w in (8, 4, 2, 1) if _at % w == 0 and _at + w <= SLOT and SLOT % w == 0][0]
+    PADDING.append((_at, _w))
+    _at += _w
+_FIELD = dict((f[0], f) for f in PACKED_FIELDS)
+if "flags" not in _FIELD or _FIELD["flags"][2] != 1:
+    raise ImportError("host/library.py reads the score record's flags as one byte")
+RESERVED_TABLE = bytes(1 if v & C.FLAGS_RESERVED_MASK else 0 for v in range(256))   # a flags byte -> 1 if reserved
+
 PROCEDURES = ("open", "reset", "load", "write_shadow", "commit", "swap", "start", "step", "finish", "run",
               "records", "refusals", "raw_read", "raw_write")
 
@@ -72,6 +96,8 @@ PROCEDURES = ("open", "reset", "load", "write_shadow", "commit", "swap", "start"
 # driven by host.drive.run_by_calls and run_by_coroutines, which take any procedure (the lead's ruling,
 # 2026-11-26 03:57, question 2).
 LEARNER_PROCEDURES = ("lrn_open", "lrn_update", "lrn_commit", "lrn_write_shadow", "lrn_clear", "lrn_registers")
+# The packed read (round 6, parcel HOSTP; docs/host/hostp.md), `packed`, is outside PROCEDURES for the same reason,
+# and is driven the same way (the lead's ruling, 2026-11-27 12:13, question 4).
 LRN_CAPS = ("lrn_cap_count_bits", "lrn_cap_update_frames")
 LRN_COUNTS = ("lrn_count0", "lrn_count1", "lrn_skip_start", "lrn_skip_busy", "lrn_skip_full", "lrn_made",
               "lrn_unmade", "lrn_early")
@@ -181,6 +207,79 @@ def parse_slot(data, n):
     if record["flags"] & C.FLAGS_RESERVED_MASK:
         raise Refusal("RESERVED_BITS", "slot %d: flags 0x%02X" % (n, record["flags"]))
     return record
+
+
+def _plane(view, count, at, width):
+    """Bytes `at` to `at + width` of each of `count` slots, packed in order: one strided copy of the slots viewed,
+    from byte `at` to the last slot's item, as `width`-byte items. Copied, never interpreted."""
+    return view[at:at + SLOT * (count - 1) + width].cast(_UNSIGNED[width])[0::SLOT // width].tobytes()
+
+
+def parse_packed(data, count):
+    """This library's own parse of `count` slots, over the buffer and not slot by slot (round 6, HOSTP).
+
+    Returns (columns, place): for each field of the score record its bytes for every slot in order, and the place
+    (from 0) of the first slot in order that is not a record, or None. Not a record is what `parse_slot` refuses:
+    a byte past the record not zero, or a reserved flag set. It names the place and raises nothing: `Library.packed`
+    hands that one slot to `parse_slot`, so the refusal is parse_slot's own. The XRT backend's C++ parse
+    (host/slot_parse.cpp) answers in the same form."""
+    view = memoryview(data).cast("B")
+    if len(view) != count * SLOT:
+        raise ValueError("%d bytes are not %d slots" % (len(view), count))
+    if count == 0:
+        return dict((name, b"") for name, _a, _w, _c in PACKED_FIELDS), None
+    columns = dict((name, _plane(view, count, at, width)) for name, at, width, _c in PACKED_FIELDS)
+    first = count
+    for at, width in PADDING:
+        piece = _plane(view, count, at, width)
+        if piece != bytes(len(piece)):
+            first = min(first, (len(piece) - len(piece.lstrip(b"\0"))) // width)
+    reserved = columns["flags"].translate(RESERVED_TABLE)
+    if reserved != bytes(count):
+        first = min(first, count - len(reserved.lstrip(b"\0")))
+    return columns, (None if first == count else first)
+
+
+class Packed:
+    """A run's score records as packed fields: what `Library.packed` hands back (round 6, HOSTP).
+
+    `first` and `count` are the slots read; `columns` holds, for each field of the score record by name, that
+    field's little-endian bytes for each slot in order, `count` times its width. `value`, `record` and `canonical`
+    read them on any host; `column` is a memoryview in the host's own byte order, so it is refused (ValueError) on a
+    host that is not little-endian."""
+
+    def __init__(self, first, count, columns):
+        self.first, self.count, self.columns = first, count, columns
+
+    def __len__(self):
+        return self.count
+
+    def value(self, name, i):
+        """The field `name` of the record at place `i` (slot `first + i`)."""
+        _n, _at, width, code = _FIELD[name]
+        if type(i) is not int or not 0 <= i < self.count:
+            raise IndexError("place %r of %d records" % (i, self.count))
+        return struct.unpack_from("<" + code, self.columns[name], width * i)[0]
+
+    def column(self, name):
+        """The field `name` of every record, as a memoryview of ints, without a copy."""
+        if sys.byteorder != "little":
+            raise ValueError("a column's memoryview reads in the host's byte order, and this host is %s-endian; "
+                             "read it by value()" % sys.byteorder)
+        return memoryview(self.columns[name]).cast(_FIELD[name][3])
+
+    def record(self, i):
+        """The record at place `i` as `parse_slot` gives it: a dict of every field."""
+        return dict((name, self.value(name, i)) for name, _a, _w, _c in PACKED_FIELDS)
+
+    def canonical(self):
+        """The records' canonical bytes, RECORD_BYTES each in order: what host/run_case.py writes to records.bin."""
+        out = bytearray(RECORD_BYTES * self.count)
+        for name, at, width, _c in PACKED_FIELDS:
+            column = self.columns[name]
+            for b in range(width):
+                out[at + b::RECORD_BYTES] = column[b::width]
+        return bytes(out)
 
 
 class RunState:
@@ -399,8 +498,18 @@ class Library:
         return {"next_index_before": before, "next_index_after": after, "first_shadow_op": first_shadow,
                 "accepting_op": accepting, "at": at}
 
-    def start(self, seed, table, frames, schedule, ahead=None):
-        """Everything a run needs, written, and the kernel started. Returns the run's buffer."""
+    kept = None                  # the buffer a start with keep=True allocated (round 6, HOSTP); a class default, so
+                                 # that Library.__init__ stays as it was
+
+    def start(self, seed, table, frames, schedule, ahead=None, keep=False):
+        """Everything a run needs, written, and the kernel started. Returns the run's buffer.
+
+        `keep=True` (round 6, HOSTP) uses again the buffer an earlier start with keep=True allocated, when its size
+        is this run's, in place of a new Allocate; the new one is kept otherwise. EVERY start fills its buffer with
+        the pattern, kept or not, so a slot nothing wrote in this run is RECORD_SLOT. `reset` does not forget the
+        kept buffer, which the backend holds until its close. `keep=False`, the default, is today's start exactly."""
+        if type(keep) is not bool:
+            raise ValueError("keep is True or False, not %r" % (keep,))
         ident = yield from self._ident()
         caps = ident["caps"]
         if not _is_int(seed, 0, INDEX_LIMIT - 1):
@@ -415,8 +524,14 @@ class Library:
         # A refusal already latched is raised before anything below the seam changes: before the buffer is
         # allocated or filled, and before the last run's state is replaced, whose records stay readable.
         yield from self._latched(tuple(r for _b, r in CHAIN), "start")
-        buffer = yield Allocate(self.guard + frames * SLOT)
-        yield Fill(buffer, 0, bytes([self.pattern]) * (self.guard + frames * SLOT))
+        size = self.guard + frames * SLOT
+        if keep and self.kept is not None and self.kept.size == size:
+            buffer = self.kept
+        else:
+            buffer = yield Allocate(size)
+            if keep:
+                self.kept = buffer
+        yield Fill(buffer, 0, bytes([self.pattern]) * size)
         state = RunState(buffer, frames, schedule, ahead)
         self.run_state = state
         pairs = self._table_pairs(table) + words_of("src_seed", seed)
@@ -560,6 +675,43 @@ class Library:
         if len(data) != count * SLOT:
             raise ValueError("the backend handed back %d bytes for %d" % (len(data), count * SLOT))
         return [parse_slot(data[i * SLOT:(i + 1) * SLOT], first + i) for i in range(count)]
+
+    def packed(self, first=0, count=None, parse=None):
+        """The last run's score records as packed fields, a `Packed` (round 6, HOSTP; docs/host/hostp.md): `count`
+        slots from `first`, by default every record the kernel said it wrote. It makes `records`' operations exactly
+        (one Fetch of the same bytes) and refuses as `records` does: the same ValueErrors and RUN_LENGTH before the
+        Fetch, and the first slot in order that is not a record handed to `parse_slot`, which raises RECORD_SLOT or
+        RESERVED_BITS in its own words. It is not in PROCEDURES: drive it by host.drive.run_by_calls.
+
+        `parse(data, count) -> (columns, place or None)` reads the slots: the XRT backend's C++ parse
+        (`Backend.parse_slots`), or by default this library's own `parse_packed`. What the library holds of its
+        answer is a ValueError: a place outside the slots, a place parse_slot reads as a record, or columns that are
+        not the score record's fields at `count` each. A parse that answers None for a slot that is not a record is
+        not seen here (docs/host/hostp.md, limits)."""
+        state = self.run_state
+        if state is None or state.records is None:
+            raise ValueError("no run has finished through this library")
+        if count is None and state.records > state.frames:
+            raise Refusal("RUN_LENGTH", "the kernel says it wrote %d records of a run of %d: past the buffer's slots, "
+                          "and none is read" % (state.records, state.frames))
+        count = state.records - first if count is None else count
+        if not _is_int(first, 0, INDEX_LIMIT - 1) or not _is_int(count, 0, INDEX_LIMIT - 1) or first + count > state.frames:
+            raise ValueError("slots %r to %r of a run of %d" % (first, count, state.frames))
+        if count == 0:
+            return Packed(first, 0, dict((name, b"") for name, _a, _w, _c in PACKED_FIELDS))
+        data = yield Fetch(state.buffer, self.guard + first * SLOT, count * SLOT)
+        if len(data) != count * SLOT:
+            raise ValueError("the backend handed back %d bytes for %d" % (len(data), count * SLOT))
+        columns, place = (parse_packed if parse is None else parse)(data, count)
+        if place is not None:
+            if not _is_int(place, 0, count - 1):
+                raise ValueError("the parse named place %r of %d slots" % (place, count))
+            parse_slot(data[place * SLOT:(place + 1) * SLOT], first + place)
+            raise ValueError("the parse named slot %d as not a record, and parse_slot reads it as one" % (first + place))
+        if (not isinstance(columns, dict) or set(columns) != set(_FIELD)
+                or any(len(columns[name]) != width * count for name, _a, width, _c in PACKED_FIELDS)):
+            raise ValueError("the parse's columns are not the score record's fields, %d slots of each" % count)
+        return Packed(first, count, columns)
 
     def refusals(self):
         """Each block's refusal register, by name or None. Clears nothing."""
