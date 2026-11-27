@@ -5,7 +5,9 @@ WHAT THIS HOLDS.
     mingw32 g++, which builds 32-bit code; the box's is 64-bit Linux g++, so this holds the source as this compiler
     builds it, and nothing of the box's build): on 20,000 seeded slots and on every plant of
     tests/test_hostp_refusals.py, its columns and the place it names are `host.library.parse_packed`'s, byte for
-    byte; and it refuses, rc 1 with its message, each layout it cannot take.
+    byte; on a layout made here with one field of each width, 1, 2, 4 and 8 (the score record has no field of 2
+    bytes, so its own layout never runs that copy), its columns and place are struct's over the same bytes, clean
+    and with faults planted; and it refuses, rc 1 with its message, each layout it cannot take.
   - SlotParse, over a stand-in `ut_parse_slots` that ctypes calls back into (this file's, from the layout it is
     handed, slot by slot): the argument types, the layout made from the definition, the columns handed by address
     and the place handed back give `parse_packed`'s answer on the seeded slots and every plant; a non-zero return
@@ -18,6 +20,7 @@ columns it hands back differ from parse_packed's, and the stand-in shows the off
 """
 import ctypes
 import os
+import random
 import shutil
 import struct
 import subprocess
@@ -123,11 +126,13 @@ def run_driver(driver, slots, n=None, slot=SLOT, record=RB, offsets=OFFSETS, wid
     out = (d / "out.bin").read_bytes()
     rc, bad = struct.unpack_from("<iQ", out, 0)
     message = out[12:12 + 256].split(b"\0")[0].decode()
-    columns, at = {}, 12 + 256
+    columns, at = [], 12 + 256
     if rc == 0:
-        for (name, _o, width, _c) in L.PACKED_FIELDS:
-            columns[name] = out[at:at + n * width]
+        for width in widths:                       # the columns in the order of the layout handed in
+            columns.append(out[at:at + n * width])
             at += n * width
+    if rc == 0 and (offsets, widths) == (OFFSETS, WIDTHS):
+        columns = dict(zip([f[0] for f in L.PACKED_FIELDS], columns))
     return rc, (None if bad == n else bad), columns, message
 
 
@@ -142,6 +147,50 @@ def test_hostp_cxx_parse_is_the_python_paths_on_seeded_slots_and_every_plant(dri
         rc, place, columns, _m = run_driver(driver, slots)
         want_columns, want_place = L.parse_packed(slots, R.N)
         assert rc == 0 and place == want_place == slot and columns == want_columns, what
+
+
+def by_struct(slots, n, slot, record, offsets, widths, flags, mask):
+    """What ut_parse_slots must answer, made without it: each field's values by struct over the slots, packed again
+    little-endian, and the first slot whose bytes past the record are not zero or whose flags hold a masked bit."""
+    columns = []
+    for at, width in zip(offsets, widths):
+        code = {1: "B", 2: "H", 4: "I", 8: "Q"}[width]
+        values = [struct.unpack_from("<" + code, slots, i * slot + at)[0] for i in range(n)]
+        columns.append(struct.pack("<%d%s" % (n, code), *values))
+    bad = [i for i in range(n) if slots[i * slot + flags] & mask or any(slots[i * slot + record:(i + 1) * slot])]
+    return columns, (bad[0] if bad else None)
+
+
+def test_hostp_cxx_parse_copies_a_field_of_each_width_on_a_layout_of_each(driver):
+    """The score record has fields of 8, 4 and 1 bytes and none of 2, so no layout of the definition runs the C++'s
+    copy of a 2-byte field (VHOSTP's finding, the lead's entry of 15:13). A layout made here has one field of each
+    width, 1, 2, 4 and 8, each but the first at an offset its width does not divide, in a record of 15 bytes and a
+    slot of 24, the 1-byte field the flags with bits 4 to 7 reserved: the C++'s columns and place are struct's, on
+    3,000 slots whose fields are drawn at random, clean and with each kind of fault planted."""
+    rng = random.Random(2026112715)
+    n, slot, record, offsets, widths, flags, mask = 3000, 24, 15, [0, 1, 3, 7], [1, 2, 4, 8], 0, 0xF0
+    clean = bytearray()
+    for _i in range(n):
+        clean += bytes([rng.randrange(16)]) + rng.randbytes(record - 1) + bytes(slot - record)
+    clean = bytes(clean)
+    two = struct.unpack_from("<%dH" % n, by_struct(clean, n, slot, record, offsets, widths, flags, mask)[0][1])
+    assert sum(1 for v in two if v >> 8 and v & 0xFF) > n // 2, "the 2-byte field's two bytes both vary"
+    cases = [("clean", clean)]
+    for what, changes in (("a byte past the record at 1000", [(1000, 20, 1)]), ("a reserved flag at 1000", [(1000, 0, 0x80)]),
+                          ("a byte past the record at 2000, a reserved flag at 1000", [(2000, 15, 4), (1000, 0, 0x10)]),
+                          ("the last byte of the last slot", [(n - 1, slot - 1, 0xFF)])):
+        b = bytearray(clean)
+        for k, at, byte in changes:
+            b[k * slot + at] |= byte
+        cases.append((what, bytes(b)))
+    for what, slots in cases:
+        rc, place, columns, message = run_driver(driver, slots, n=n, slot=slot, record=record, offsets=offsets,
+                                                 widths=widths, flags=flags, mask=mask)
+        want_columns, want_place = by_struct(slots, n, slot, record, offsets, widths, flags, mask)
+        assert (rc, message) == (0, ""), what
+        assert place == want_place and columns == want_columns, what
+    assert [by_struct(s, n, slot, record, offsets, widths, flags, mask)[1] for _w, s in cases] == \
+        [None, 1000, 1000, 1000, n - 1], "the plants are what they say"
 
 
 def test_hostp_cxx_parse_refuses_a_layout_it_cannot_take(driver):
