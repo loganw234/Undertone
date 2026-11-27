@@ -27,6 +27,10 @@
 // range. The core's port is learn_port's: the host's access the kernel routes to the core, and in a
 // clock with none the learner's write; while an update is unfinished the host's commit, shadow_begin
 // and shadow_data are held back, and the learner latches UPDATE_UNFINISHED in lrn_refusal.
+// Since round 6 (parcel RTL-T, docs/rtl/rtlt.md) the boundary is registered both ways: the core takes at each edge
+// what learn_port chose at the edge before, so a read waits one clock more for the four words; the learner and
+// learn_port read their own copy of the bus (lb_*); and the core's wide views reach the learner through registers
+// on its side (lv_*, lt_take), the next index and the commit made good for the last edge.
 // What this kernel takes for itself and does not forward:
 //     a write whose strobes are not all four bytes        REGISTER_ACCESS (no block has byte enables)
 //     a write below the definition's first offset         REGISTER_ACCESS (nothing sits there)
@@ -222,17 +226,31 @@ module undertone_krnl #(
     wire               core_valid   = bus_valid && (!bus_we || hit_core);
     wire               source_valid = bus_valid && (!bus_we || hit_source);
     wire               inject_valid = bus_valid && (!bus_we || hit_inject);
-    wire               learn_valid  = bus_valid && (!bus_we || hit_learner || hit_core);
+    // THE LEARNER'S COPY OF THE BUS (parcel RTL-T, docs/rtl/rtlt.md): lb_* are set beside bus_* at each of their
+    // assignments, so the two are equal at every clock; the learner and learn_port read this copy, so that it can sit
+    // with them. `keep`, so that synthesis does not take the two for one.
+    (* keep = "true" *) logic            lb_valid, lb_we;
+    (* keep = "true" *) logic [A-1:0]    lb_addr;
+    (* keep = "true" *) logic [WORD-1:0] lb_wdata;
+    wire  [A:0]        lb_at         = {1'b0, lb_addr};
+    wire               lb_hit_core   = (lb_at >= BLOCK_CORE_FIRST)    && (lb_at < BLOCK_CORE_END);
+    wire               lb_hit_learner = (lb_at >= BLOCK_LEARNER_FIRST) && (lb_at < BLOCK_LEARNER_END);
+    wire               lb_core_valid = lb_valid && (!lb_we || lb_hit_core);
+    wire               learn_valid  = lb_valid && (!lb_we || lb_hit_learner || lb_hit_core);
 
     // ------------------------------------------------------------------ the chain
     logic            src_valid, inj_valid, rec_valid;
     logic [W-1:0]    src_frame, inj_frame, core_frame;
     logic [WORD-1:0] src_rdata, inj_rdata, core_rdata, learn_rdata;
     logic [REC-1:0]  rec_word;
-    // the core's register port, as learn_port hands it over
+    // the core's register port: learn_port's choice of the edge before (RTL-T, the block `core_port` below)
     logic            c_valid, c_we;
     logic [A-1:0]    c_addr;
     logic [WORD-1:0] c_wdata;
+    // learn_port's choice at this edge: the host's access, or the learner's write
+    logic            p_valid, p_we;
+    logic [A-1:0]    p_addr;
+    logic [WORD-1:0] p_wdata;
     // learn_port and the learner, to each other
     logic            lp_hold, lp_intercept, lp_host, l_hold_q, l_hold_end_q, l_lw_valid;
     logic [A-1:0]    l_lw_addr;
@@ -331,10 +349,10 @@ module undertone_krnl #(
     wire l_take   = inj_valid && v_running;
 
     learn_port u_port (
-        .reg_valid(core_valid),
-        .reg_we(bus_we),
-        .reg_addr(bus_addr),
-        .reg_wdata(bus_wdata),
+        .reg_valid(lb_core_valid),
+        .reg_we(lb_we),
+        .reg_addr(lb_addr),
+        .reg_wdata(lb_wdata),
         .take(l_take),
         .hold_q(l_hold_q),
         .hold_end_q(l_hold_end_q),
@@ -344,11 +362,48 @@ module undertone_krnl #(
         .hold(lp_hold),
         .intercept(lp_intercept),
         .host(lp_host),
-        .c_valid(c_valid),
-        .c_we(c_we),
-        .c_addr(c_addr),
-        .c_wdata(c_wdata)
+        .c_valid(p_valid),
+        .c_we(p_we),
+        .c_addr(p_addr),
+        .c_wdata(p_wdata)
     );
+
+    // THE CORE'S REGISTER PORT, REGISTERED (RTL-T, docs/rtl/rtlt.md): the core takes at each edge what learn_port
+    // chose at the edge before, in the same order, one an edge. learn_port still judges hold and intercept at the
+    // bus's own edge, with that edge's frame. So every core operation lands one clock later against the frames, and
+    // the kernel's read waits one clock more for the core's word (S_RD_WAIT). Floorplan: c_* with u_core.
+    always @(posedge ap_clk) begin : core_port
+        if (chain_rst) begin
+            c_valid <= 1'b0; c_we <= 1'b0; c_addr <= '0; c_wdata <= '0;
+        end else begin
+            c_valid <= p_valid; c_we <= p_we; c_addr <= p_addr; c_wdata <= p_wdata;
+        end
+    end
+
+    // THE CORE'S VIEWS, REGISTERED ON THE LEARNER'S SIDE (RTL-T, docs/rtl/rtlt.md). Each lv_* is the view as it stood
+    // before the last edge, and lt_take the frame the core took at that edge. So:
+    //   l_next equals the core's next index at every edge (it rises only by a frame taken; `start` writes 0 over 0);
+    //   l_commit equals the core's commit_valid, lv_commit_at its commit_at and the shape views its cfg_*, at every
+    //   edge but the one after a commit or a configure landed. The learner reads the commit and its index only at a
+    //   host's naming, and the shape only while the core runs or at a naming; a naming lands at least two clocks
+    //   after the core took any host operation. running, partial and closed stay direct.
+    // Floorplan: lv_* and lt_* with u_learn.
+    logic                        lt_take;
+    logic [SCORE_INDEX_BITS-1:0] lv_next, lv_commit_at;
+    logic                        lv_commit, lv_rect_abs, lv_no_hidden;
+    logic [WORD-1:0]             lv_taps, lv_filters, lv_rows, lv_pool, lv_shift;
+    always @(posedge ap_clk) begin : learner_views
+        if (chain_rst) begin
+            lt_take <= 1'b0; lv_next <= '0; lv_commit_at <= '0; lv_commit <= 1'b0; lv_rect_abs <= 1'b0;
+            lv_no_hidden <= 1'b0; lv_taps <= '0; lv_filters <= '0; lv_rows <= '0; lv_pool <= '0; lv_shift <= '0;
+        end else begin
+            lt_take <= l_take; lv_next <= v_next; lv_commit_at <= v_commit_at; lv_commit <= v_commit;
+            lv_rect_abs <= v_rect_abs; lv_no_hidden <= v_no_hidden; lv_taps <= v_taps; lv_filters <= v_filters;
+            lv_rows <= v_rows; lv_pool <= v_pool; lv_shift <= v_shift;
+        end
+    end
+    wire [SCORE_INDEX_BITS-1:0] l_next   = lv_next + lt_take;
+    wire                        l_commit = lv_commit && !(lt_take && (lv_next == lv_commit_at));
 
     learn #(
         .SAMPLE_BITS(SAMPLE_BITS),
@@ -362,24 +417,24 @@ module undertone_krnl #(
         .in_valid(inj_valid),
         .in_frame(core_frame),
         .core_running(v_running),
-        .core_next_index(v_next),
-        .core_taps(v_taps),
-        .core_filters(v_filters),
-        .core_rows(v_rows),
-        .core_pool(v_pool),
-        .core_score_shift(v_shift),
-        .core_rect_abs(v_rect_abs),
-        .core_no_hidden(v_no_hidden),
-        .core_commit(v_commit),
-        .core_commit_at(v_commit_at),
+        .core_next_index(l_next),
+        .core_taps(lv_taps),
+        .core_filters(lv_filters),
+        .core_rows(lv_rows),
+        .core_pool(lv_pool),
+        .core_score_shift(lv_shift),
+        .core_rect_abs(lv_rect_abs),
+        .core_no_hidden(lv_no_hidden),
+        .core_commit(l_commit),
+        .core_commit_at(lv_commit_at),
         .core_partial(v_partial),
         .core_closed(v_closed),
         .truth_valid(t_push),
         .truth_index(t_index),
         .reg_valid(learn_valid),
-        .reg_we(bus_we),
-        .reg_addr(bus_addr),
-        .reg_wdata(bus_wdata),
+        .reg_we(lb_we),
+        .reg_addr(lb_addr),
+        .reg_wdata(lb_wdata),
         .reg_rdata(learn_rdata),
         .port_hold(lp_hold),
         .port_intercept(lp_intercept),
@@ -400,7 +455,8 @@ module undertone_krnl #(
     logic [3:0]      st;
     logic [2:0]      rst_left;
     localparam logic [3:0] S_IDLE = 4'd0, S_WR = 4'd1, S_RD = 4'd2, S_RD_TAKE = 4'd3, S_B = 4'd4, S_R = 4'd5,
-                           S_LO = 4'd6, S_HI = 4'd7, S_ST = 4'd8, S_ST_CHK = 4'd9, S_RST = 4'd10;
+                           S_LO = 4'd6, S_HI = 4'd7, S_ST = 4'd8, S_ST_CHK = 4'd9, S_RST = 4'd10,
+                           S_RD_WAIT = 4'd11;                    // RTL-T: the core takes the read a clock later
 
     // the arguments, the run, the refusal
     logic [63:0]     k_buffer, k_size, k_frames;
@@ -504,6 +560,7 @@ module undertone_krnl #(
             st <= S_IDLE; rst_left <= '0; chain_rst_req <= 1'b0;
             s_axi_control_bvalid <= 1'b0; s_axi_control_rvalid <= 1'b0; s_axi_control_rdata <= '0;
             bus_valid <= 1'b0; bus_we <= 1'b0; bus_addr <= '0; bus_wdata <= '0;
+            lb_valid  <= 1'b0; lb_we  <= 1'b0; lb_addr  <= '0; lb_wdata  <= '0;
             k_buffer <= '0; k_size <= '0; k_frames <= '0;
             running <= 1'b0; done <= 1'b0; halted <= 1'b0; mem_err <= 1'b0; refusal <= '0;
             src_count <= '0; rec_in <= '0; answered <= '0; issued <= '0; drain_left <= '0; rec_hold <= '0; peak <= '0;
@@ -578,6 +635,7 @@ module undertone_krnl #(
                             bus_valid <= 1'b1; bus_we <= 1'b1;
                             bus_addr  <= REG_SRC_FRAMES_OFFSET;
                             bus_wdata <= k_frames[31:0];
+                            lb_valid  <= 1'b1; lb_we  <= 1'b1; lb_addr <= REG_SRC_FRAMES_OFFSET; lb_wdata <= k_frames[31:0];
                             st <= S_LO;
                         end else if (go_reset) begin
                             chain_rst_req <= 1'b1;
@@ -585,6 +643,7 @@ module undertone_krnl #(
                             st <= S_RST;
                         end else if (forward) begin
                             bus_valid <= 1'b1; bus_we <= 1'b1; bus_addr <= aw_q; bus_wdata <= w_q;
+                            lb_valid  <= 1'b1; lb_we  <= 1'b1; lb_addr  <= aw_q; lb_wdata  <= w_q;
                             st <= S_WR;
                         end else begin
                             s_axi_control_bvalid <= 1'b1;
@@ -603,17 +662,23 @@ module undertone_krnl #(
                             st <= S_R;
                         end else begin
                             bus_valid <= 1'b1; bus_we <= 1'b0; bus_addr <= ar_q;
+                            lb_valid  <= 1'b1; lb_we  <= 1'b0; lb_addr  <= ar_q;
                             st <= S_RD;
                         end
                     end
                 end
                 S_WR: begin                                     // the write is taken at this edge
                     bus_valid <= 1'b0; bus_we <= 1'b0;
+                    lb_valid  <= 1'b0; lb_we  <= 1'b0;
                     s_axi_control_bvalid <= 1'b1;
                     st <= S_B;
                 end
-                S_RD: begin                                     // the read is taken at this edge
+                S_RD: begin                                     // the read is taken at this edge, and by the core at the next
                     bus_valid <= 1'b0;
+                    lb_valid  <= 1'b0;
+                    st <= S_RD_WAIT;
+                end
+                S_RD_WAIT: begin                                // the core takes the read at this edge (RTL-T)
                     st <= S_RD_TAKE;
                 end
                 S_RD_TAKE: begin                                // the blocks' words are out: the addressed one's
@@ -638,15 +703,20 @@ module undertone_krnl #(
                 S_LO: begin                                     // the lower word is taken; the upper starts the source
                     bus_addr  <= REG_SRC_FRAMES_OFFSET + WBYTES;
                     bus_wdata <= k_frames[63:32];
+                    lb_addr   <= REG_SRC_FRAMES_OFFSET + WBYTES;
+                    lb_wdata  <= k_frames[63:32];
                     st <= S_HI;
                 end
                 S_HI: begin                                     // the source starts at this edge; read its status
                     bus_we   <= 1'b0;
                     bus_addr <= REG_SRC_STATUS_OFFSET;
+                    lb_we    <= 1'b0;
+                    lb_addr  <= REG_SRC_STATUS_OFFSET;
                     st <= S_ST;
                 end
                 S_ST: begin                                     // the read is taken at this edge
                     bus_valid <= 1'b0;
+                    lb_valid  <= 1'b0;
                     st <= S_ST_CHK;
                 end
                 S_ST_CHK: begin

@@ -38,6 +38,11 @@
 // first one since the latch was cleared is the one kept. The names this block raises, and the
 // order in which one write's faults are named, are the chain of `wcode` below, read upward.
 //
+// TWO REGISTERS IN THE CHECKS (parcel RTL-T, round 6, docs/rtl/rtlt.md), so that no write enable waits on a
+// multiply: what a `configure` reads of the shape is made at the edge before it (the block `pre`), and a shadow
+// word is stored into its bank at the edge after the one that takes it (wb_*). Neither moves a refusal, a record
+// or a word this port answers, at any clock.
+//
 // WHAT IT DOES NOT DO, each a stated limit of docs/rtl/core.md: it checks no hash and sees no
 // blob; it has no way back to the stopped state but reset; the shadow cannot be read back; a
 // weight position the shape does not use is zero only because reset made it so; nothing here
@@ -178,6 +183,22 @@ module core #(
     logic [7:0] refusal;
     logic       refused_again;
     logic [WORD-1:0] ni_hold;                                  // next_index's upper word, held by a read of its lower
+    // configure's view of the shape, one clock ahead (parcel RTL-T, docs/rtl/rtlt.md): what a `configure` at an edge
+    // reads, made at the edge before it from the shape as that edge leaves it. Bit n of pre_bad is shape_faults' n
+    localparam int TW = $clog2(B_TAPS + 1);                    // the narrow count's operands, each wide enough for its bound
+    localparam int FW = $clog2(B_FILTERS + 1);
+    localparam int HW = $clog2(B_HIDDEN + 1);
+    localparam int RW = $clog2(B_FILTERS * CHANNELS + 1);
+    logic [10:0]          pre_bad;
+    logic [WORD-1:0]      pre_rows, pre_words;
+    logic                 pre_row_used [0:B_ROWS-1];
+    logic [7:0]           pre_row_filt [0:B_ROWS-1];
+    logic [7:0]           pre_row_chan [0:B_ROWS-1];
+    // the shadow word taken at the last edge, stored at this one (RTL-T)
+    logic                         wb_v, wb_a, wb_b;            // a word to store; into bank a; into bank b
+    logic [1:0]                   wb_k;                        // 0: a coefficient. 1: a hidden weight (unit 0's with no hidden layer). 2: a head weight
+    logic [WORD-1:0]              wb_i;                        // its place in that store
+    logic signed [COEFF_BITS-1:0] wb_w;
 
     // the two banks
     logic signed [COEFF_BITS-1:0]   coef_a [0:NCOEF-1];        // row r, delay-line position m at r*B_TAPS + m
@@ -218,6 +239,88 @@ module core #(
     wire in_block = (reg_addr >= BLOCK_CORE_FIRST) && (reg_addr < BLOCK_CORE_END);
     wire aligned  = ((reg_addr % WBYTES) == 0);
 
+    // ------------------------------------------------------------------ configure's view of the shape, one clock ahead (RTL-T)
+    // configure's eleven checks of a shape, bit n the n-th of the chain from PROFILE_UNKNOWN to SHAPE_ROWS. The lines
+    // are ctl's own of round 2 without their "w_cfg &&"; the shape is given as the control block holds it.
+    function automatic logic [10:0] shape_faults(
+            input logic [WORD-1:0] shp_sample_bits, shp_channels, shp_filters, shp_taps, shp_rectifier,
+            input logic [WORD-1:0] shp_score_shift, shp_pool, shp_hidden, shp_hidden_shift, shp_between,
+            input logic            mask_bad,
+            input logic [WORD-1:0] n_rows);
+        logic [10:0] f;
+        f[0]  = (shp_sample_bits != SAMPLE_BITS) || (shp_channels != CHANNELS);
+        f[1]  = (shp_filters < 1) || (shp_filters > B_FILTERS);
+        f[2]  = (shp_taps < 1) || (shp_taps > B_TAPS);
+        f[3]  = (shp_rectifier != RECTIFIER_PASS) && (shp_rectifier != RECTIFIER_ABS);
+        f[4]  = (shp_score_shift > B_SCORE_SHIFT);
+        f[5]  = (shp_pool < 1) || (shp_pool > B_POOL);
+        f[6]  = (shp_hidden > B_HIDDEN) || ((shp_hidden == 0) && ((shp_hidden_shift != 0) || (shp_between != 0)));
+        f[7]  = (shp_hidden != 0) && (shp_hidden_shift > B_HIDDEN_SHIFT);
+        f[8]  = (shp_hidden != 0) && (shp_between != RECTIFIER_PASS) && (shp_between != RECTIFIER_ABS);
+        f[9]  = mask_bad;
+        f[10] = (n_rows > B_ROWS);
+        shape_faults = f;
+    endfunction
+
+    // A shape write is taken exactly when the core is STOPPED: of the names a write can be refused under, only
+    // SWAP_SHAPE can reach one (docs/rtl/rtlt.md, section 2). So the shape as this edge leaves it is each register, or
+    // the word a shape write gives it at this edge, or zero under reset; and from it this block makes what a
+    // `configure` at the next edge reads. The word count is made at narrow widths: it differs from the 32-bit count
+    // only when an operand is past its bound, and then SHAPE_TAPS, SHAPE_FILTERS or SHAPE_HIDDEN is named before it.
+    always @(posedge clk) begin : pre
+        logic [WORD-1:0]                       nx_sb, nx_ch, nx_k, nx_t, nx_rc, nx_ss, nx_p, nx_h, nx_hs, nx_bt, mk, nr_w;
+        logic [REG_SHAPE_MASKS_WORDS*WORD-1:0] nx_m;
+        logic                                  go, bad;
+        int                                    nr;
+        go    = reg_valid && reg_we && !running && !loading;
+        nx_sb = (go && (reg_addr == REG_SHAPE_SAMPLE_BITS_OFFSET))  ? reg_wdata : shp_sample_bits;
+        nx_ch = (go && (reg_addr == REG_SHAPE_CHANNELS_OFFSET))     ? reg_wdata : shp_channels;
+        nx_k  = (go && (reg_addr == REG_SHAPE_FILTERS_OFFSET))      ? reg_wdata : shp_filters;
+        nx_t  = (go && (reg_addr == REG_SHAPE_TAPS_OFFSET))         ? reg_wdata : shp_taps;
+        nx_rc = (go && (reg_addr == REG_SHAPE_RECTIFIER_OFFSET))    ? reg_wdata : shp_rectifier;
+        nx_ss = (go && (reg_addr == REG_SHAPE_SCORE_SHIFT_OFFSET))  ? reg_wdata : shp_score_shift;
+        nx_p  = (go && (reg_addr == REG_SHAPE_POOL_OFFSET))         ? reg_wdata : shp_pool;
+        nx_h  = (go && (reg_addr == REG_SHAPE_HIDDEN_OFFSET))       ? reg_wdata : shp_hidden;
+        nx_hs = (go && (reg_addr == REG_SHAPE_HIDDEN_SHIFT_OFFSET)) ? reg_wdata : shp_hidden_shift;
+        nx_bt = (go && (reg_addr == REG_SHAPE_BETWEEN_OFFSET))      ? reg_wdata : shp_between;
+        for (int j = 0; j < REG_SHAPE_MASKS_WORDS; j++) begin
+            nx_m[j*WORD +: WORD] = (go && (reg_addr == REG_SHAPE_MASKS_OFFSET + j * WBYTES)) ? reg_wdata
+                                                                                            : shp_masks[j*WORD +: WORD];
+        end
+        if (rst) begin
+            nx_sb = '0; nx_ch = '0; nx_k = '0; nx_t = '0; nx_rc = '0; nx_ss = '0; nx_p = '0; nx_h = '0; nx_hs = '0;
+            nx_bt = '0; nx_m = '0;
+        end
+        // the rows and whether a mask is wrong, as configure's loop made them
+        nr_w = '0;
+        bad  = 1'b0;
+        for (int r = 0; r < B_ROWS; r++) begin
+            pre_row_used[r] <= 1'b0; pre_row_filt[r] <= '0; pre_row_chan[r] <= '0;
+        end
+        nr = 0;
+        for (int k = 0; k < B_FILTERS; k++) begin
+            if (k < nx_k) begin
+                mk = nx_m[k*WORD +: WORD];
+                if ((mk == 0) || ((mk >> CHANNELS) != 0)) bad = 1'b1;
+                for (int c = 0; c < CHANNELS; c++) begin
+                    if (mk[c]) begin
+                        if (nr < B_ROWS) begin
+                            pre_row_used[nr] <= 1'b1;
+                            pre_row_filt[nr] <= k;
+                            pre_row_chan[nr] <= c;
+                        end
+                        nr = nr + 1;
+                        nr_w = nr_w + 1;
+                    end
+                end
+            end
+        end
+        pre_bad   <= shape_faults(nx_sb, nx_ch, nx_k, nx_t, nx_rc, nx_ss, nx_p, nx_h, nx_hs, nx_bt, bad, nr_w);
+        pre_rows  <= nr_w;
+        pre_words <= nr_w[RW-1:0] * nx_t[TW-1:0]
+                     + ((nx_h != 0) ? (nx_h[HW-1:0] * nx_k[FW-1:0] + nx_h[HW-1:0]) : nx_k[FW-1:0]);
+    end
+
     // ------------------------------------------------------------------ the frame, the store, the writes
     always @(posedge clk) begin : ctl
         logic                        take, swap_now, sel_n, cv_n, closed_n, pend_n, stopped, settle_bit;
@@ -230,11 +333,10 @@ module core #(
         logic                        x_shape_taps, x_shape_rectifier, x_shape_shift, x_shape_pool, x_shape_hidden;
         logic                        x_shape_hshift, x_shape_between, x_shape_channel, x_shape_rows;
         logic                        x_swap_pending, x_swap_index, x_swap_epoch, x_weight_count, x_weight_range;
-        logic                        mask_bad, wv_ok, again_n;
-        logic [WORD-1:0]             mk, n_rows, n_words, ci, hi;
+        logic                        wv_ok, again_n;
+        logic [WORD-1:0]             ci, hi;
         logic [7:0]                  wcode, fcode, ref_n;
         logic signed [COEFF_BITS-1:0] wv;
-        int                          nr;
 
         if (rst) begin
             shp_sample_bits <= '0; shp_channels <= '0; shp_filters <= '0; shp_taps <= '0; shp_rectifier <= '0;
@@ -259,7 +361,24 @@ module core #(
             vld <= '0;
             for (int i = ST_S1; i <= ST_H4; i++) tg[i] <= '0;
             for (int i = 0; i < CHANNELS*B_TAPS; i++) dl[i] <= '0;
+            wb_v <= 1'b0; wb_a <= 1'b0; wb_b <= 1'b0; wb_k <= 2'd0; wb_i <= '0; wb_w <= '0;
         end else begin
+            // ---- the shadow word taken at the last edge, stored at this one (RTL-T). No frame reads that bank at
+            // this edge or the next: docs/rtl/rtlt.md, section 2 ----
+            wb_v <= 1'b0;
+            if (wb_v) begin
+                if (wb_k == 2'd0) begin
+                    if (wb_a) coef_a[wb_i] <= wb_w;
+                    if (wb_b) coef_b[wb_i] <= wb_w;
+                end else if (wb_k == 2'd1) begin
+                    if (wb_a) hid_a[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;
+                    if (wb_b) hid_b[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;
+                end else begin
+                    if (wb_a) out_a[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;
+                    if (wb_b) out_b[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;
+                end
+            end
+
             // ---- the frame, first. model/weights.py, Store.step, line for line ----
             take       = in_valid && running;
             swap_now   = take && commit_valid && (next_index == commit_at);
@@ -328,19 +447,8 @@ module core #(
             w_shape = w_sb || w_ch || w_k || w_t || w_rc || w_ss || w_p || w_h || w_hs || w_bt || w_mask;
             w_known = w_shape || w_cfg || w_begin || w_data || w_start || w_clo || w_chi || w_rfs;
 
-            // what `configure` reads of the shape: its rows, and whether a mask is wrong
-            n_rows   = '0;
-            mask_bad = 1'b0;
-            for (int k = 0; k < B_FILTERS; k++) begin
-                if (k < shp_filters) begin
-                    mk = shp_masks[k*WORD +: WORD];
-                    if ((mk == 0) || ((mk >> CHANNELS) != 0)) mask_bad = 1'b1;
-                    for (int c = 0; c < CHANNELS; c++) begin
-                        if (mk[c]) n_rows = n_rows + 1;
-                    end
-                end
-            end
-            n_words = n_rows * shp_taps + ((shp_hidden != 0) ? (shp_hidden * shp_filters + shp_hidden) : shp_filters);
+            // what `configure` reads of the shape (its faults, its rows, its count) is the block `pre`'s, made at the
+            // edge before from the shape as that edge left it (RTL-T)
             at      = {reg_wdata, commit_lo};
             // a weight word is the blob's: 32 bits, two's complement. It is in range when every bit
             // from the coefficient's top bit up is the same.
@@ -350,22 +458,21 @@ module core #(
             x_register_access = w_any && (!aligned || !w_known || (w_rfs && (reg_wdata != 0)));
             x_core_stopped    = (w_chi && !running) || ((w_begin || w_data || w_start) && stopped);
             x_swap_shape      = ((w_shape || w_cfg) && !stopped) || (w_start && running);
-            x_profile         = w_cfg && ((shp_sample_bits != SAMPLE_BITS) || (shp_channels != CHANNELS));
-            x_shape_filters   = w_cfg && ((shp_filters < 1) || (shp_filters > B_FILTERS));
-            x_shape_taps      = w_cfg && ((shp_taps < 1) || (shp_taps > B_TAPS));
-            x_shape_rectifier = w_cfg && (shp_rectifier != RECTIFIER_PASS) && (shp_rectifier != RECTIFIER_ABS);
-            x_shape_shift     = w_cfg && (shp_score_shift > B_SCORE_SHIFT);
-            x_shape_pool      = w_cfg && ((shp_pool < 1) || (shp_pool > B_POOL));
-            x_shape_hidden    = w_cfg && ((shp_hidden > B_HIDDEN)
-                                          || ((shp_hidden == 0) && ((shp_hidden_shift != 0) || (shp_between != 0))));
-            x_shape_hshift    = w_cfg && (shp_hidden != 0) && (shp_hidden_shift > B_HIDDEN_SHIFT);
-            x_shape_between   = w_cfg && (shp_hidden != 0) && (shp_between != RECTIFIER_PASS) && (shp_between != RECTIFIER_ABS);
-            x_shape_channel   = w_cfg && mask_bad;
-            x_shape_rows      = w_cfg && (n_rows > B_ROWS);
+            x_profile         = w_cfg && pre_bad[0];
+            x_shape_filters   = w_cfg && pre_bad[1];
+            x_shape_taps      = w_cfg && pre_bad[2];
+            x_shape_rectifier = w_cfg && pre_bad[3];
+            x_shape_shift     = w_cfg && pre_bad[4];
+            x_shape_pool      = w_cfg && pre_bad[5];
+            x_shape_hidden    = w_cfg && pre_bad[6];
+            x_shape_hshift    = w_cfg && pre_bad[7];
+            x_shape_between   = w_cfg && pre_bad[8];
+            x_shape_channel   = w_cfg && pre_bad[9];
+            x_shape_rows      = w_cfg && pre_bad[10];
             x_swap_pending    = (w_chi && pend_n) || ((w_begin || w_data) && running && (cv_n || closed_n));
             x_swap_index      = w_chi && (at < index_n);
             x_swap_epoch      = w_chi && (&epoch_n);
-            x_weight_count    = (w_cfg && (reg_wdata != n_words)) || (w_begin && (reg_wdata != cfg_words))
+            x_weight_count    = (w_cfg && (reg_wdata != pre_words)) || (w_begin && (reg_wdata != cfg_words))
                                 || (w_data && !(ld_partial && !ld_spoiled)) || (w_start && !ld_whole)
                                 || (w_chi && ld_partial);
             x_weight_range    = w_data && !wv_ok;
@@ -419,23 +526,14 @@ module core #(
                     cfg_hidden_shift <= shp_hidden_shift[7:0];
                     cfg_rect_abs     <= (shp_rectifier == RECTIFIER_ABS);
                     cfg_between_abs  <= (shp_between == RECTIFIER_ABS);
-                    cfg_rows         <= n_rows;
-                    cfg_words        <= n_words;
-                    // the rows, in the blob's order: filter 0's by ascending channel, then filter 1's
-                    nr = 0;
-                    for (int k = 0; k < B_FILTERS; k++) begin
-                        if (k < shp_filters) begin
-                            mk = shp_masks[k*WORD +: WORD];
-                            for (int c = 0; c < CHANNELS; c++) begin
-                                if (mk[c]) begin
-                                    if (nr < B_ROWS) begin
-                                        row_used[nr] <= 1'b1;
-                                        row_filt[nr] <= k;
-                                        row_chan[nr] <= c;
-                                    end
-                                    nr = nr + 1;
-                                end
-                            end
+                    cfg_rows         <= pre_rows;
+                    cfg_words        <= pre_words;
+                    // the rows, in the blob's order: filter 0's by ascending channel, then filter 1's (made by `pre`)
+                    for (int r = 0; r < B_ROWS; r++) begin
+                        if (pre_row_used[r]) begin
+                            row_used[r] <= 1'b1;
+                            row_filt[r] <= pre_row_filt[r];
+                            row_chan[r] <= pre_row_chan[r];
                         end
                     end
                 end
@@ -447,12 +545,17 @@ module core #(
 
                 if (w_data) begin
                     wv = $signed(reg_wdata[COEFF_BITS-1:0]);
-                    // Before the start a word goes into both banks; while running, into the shadow.
+                    // Before the start a word goes into both banks; while running, into the shadow. It is stored at
+                    // the next edge, from wb_* (RTL-T): the banks and the place are chosen here, at this edge.
+                    wb_v <= 1'b1;
+                    wb_w <= wv;
+                    wb_a <= loading || sel_n;
+                    wb_b <= loading || !sel_n;
                     if (ld_phase == 2'd0) begin
                         // coefficient j of a row meets the sample T-1-j frames old: position T-1-j
                         ci = ld_a * B_TAPS + (cfg_taps - 1 - ld_b);
-                        if (loading || sel_n)  coef_a[ci] <= wv;
-                        if (loading || !sel_n) coef_b[ci] <= wv;
+                        wb_k <= 2'd0;
+                        wb_i <= ci;
                         if (ld_b == cfg_taps - 1) begin
                             ld_b <= '0;
                             if (ld_a == cfg_rows - 1) begin
@@ -466,8 +569,8 @@ module core #(
                         end
                     end else if (ld_phase == 2'd1) begin
                         hi = ld_a * B_FILTERS + ld_b;
-                        if (loading || sel_n)  hid_a[hi*COEFF_BITS +: COEFF_BITS] <= wv;
-                        if (loading || !sel_n) hid_b[hi*COEFF_BITS +: COEFF_BITS] <= wv;
+                        wb_k <= 2'd1;
+                        wb_i <= hi;
                         if (ld_b == cfg_filters - 1) begin
                             ld_b <= '0;
                             if (ld_a == cfg_hidden - 1) begin
@@ -480,14 +583,9 @@ module core #(
                             ld_b <= ld_b + 1;
                         end
                     end else begin
-                        if (cfg_no_hidden) begin
-                            // no hidden layer: the K head weights are unit 0's weights (the one route)
-                            if (loading || sel_n)  hid_a[ld_a*COEFF_BITS +: COEFF_BITS] <= wv;
-                            if (loading || !sel_n) hid_b[ld_a*COEFF_BITS +: COEFF_BITS] <= wv;
-                        end else begin
-                            if (loading || sel_n)  out_a[ld_a*COEFF_BITS +: COEFF_BITS] <= wv;
-                            if (loading || !sel_n) out_b[ld_a*COEFF_BITS +: COEFF_BITS] <= wv;
-                        end
+                        // no hidden layer: the K head weights are unit 0's weights (the one route)
+                        wb_k <= cfg_no_hidden ? 2'd1 : 2'd2;
+                        wb_i <= ld_a;
                         ld_a <= ld_a + 1;
                     end
                     ld_count <= ld_count + 1;
