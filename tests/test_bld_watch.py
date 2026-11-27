@@ -202,8 +202,11 @@ def test_bld_watch_control__a_process_that_ignores_term_is_killed_after_the_boun
 
 
 def test_bld_watch_the_stop_called_as_the_watcher_calls_it_waits_120_s_listing_every_5_s_before_any_kill(box):
-    """The watcher's own stops (on a refusal, by the guard, in its finally) call Session.stop with its defaults.
-    With a process that ignores TERM: the KILL comes at 120 s by the clock, after 24 listings 5 s apart."""
+    """Session.stop with its defaults, as the watcher's own stops call it. With a process that ignores TERM: the
+    KILL comes at 120 s by the clock, after 24 listings 5 s apart. The refusal's stop is held through the watcher
+    by the next test. The guard's, the finally's and the watcher's other stops call stop the same way, but no test
+    holds them call by call: a bound given at one of those calls passes (VBLD's narrow pass, round 6; a known limit,
+    restated by the lead at the merge)."""
     c = Clock()
     box.procs.ignores_term.add(box.a2.pid)
     assert session(box).stop(c(), c, c.sleep)
