@@ -201,6 +201,25 @@ def test_bld_watch_control__a_process_that_ignores_term_is_killed_after_the_boun
     assert box.a2.poll() is not None and box.b.poll() is None
 
 
+def test_bld_watch_the_stop_called_as_the_watcher_calls_it_waits_120_s_listing_every_5_s_before_any_kill(box):
+    """The watcher's own stops (on a refusal, by the guard, in its finally) call Session.stop with its defaults.
+    With a process that ignores TERM: the KILL comes at 120 s by the clock, after 24 listings 5 s apart."""
+    c = Clock()
+    box.procs.ignores_term.add(box.a2.pid)
+    assert session(box).stop(c(), c, c.sleep)
+    assert c.t - 1_800_000_000.0 == 120 and c.slept == 24
+    assert signalled(box, box.a2.pid) == ["TERM", "CONT", "KILL"]
+
+
+def test_bld_watch_a_refusal_through_the_watcher_waits_the_default_bound_too(box):
+    w, c = watcher(box)
+    box.procs.ignores_term.add(box.a2.pid)
+    put_impl_log(box, "5db05d9")
+    w.sample(c(), False)
+    assert w.outcome == "refused" and signalled(box, box.a2.pid) == ["TERM", "CONT", "KILL"]
+    assert c.t - 1_800_000_000.0 == 120 and c.slept == 24
+
+
 def test_bld_watch_a_stop_that_cannot_end_a_process_says_so(box):
     c = Clock()
     box.procs.ignores_term.add(box.a2.pid)

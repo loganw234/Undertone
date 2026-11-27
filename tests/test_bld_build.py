@@ -25,11 +25,14 @@ import os
 import re
 import shutil
 import subprocess
+import sys
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "hw"))
+import watch_link as wl  # noqa: E402  the watcher's exit codes, which hw/build.sh branches on as literals
 VEC = os.path.join(ROOT, "vectors", "bld")
 FROZEN = os.path.join(VEC, "build-2ea88d1.sh")
 HW_FILES = ("build.sh", "floorplan_learn.tcl", "floorplan_split.tcl", "package_kernel.tcl", "link.cfg")
@@ -133,9 +136,15 @@ SCENARIOS = {
     "watch": (hw(*WATCH), "new", {}, None),
     "plant-watch": (hw(*WATCH), "watch", {}, None),
     "plant-manifest-order": (hw(), "manifest-order", {}, None),
-    "refused-10": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": "10", "STUB_JUDGE": "PLACE-CONGESTED"}, None),
-    "refused-11": (hw(*WATCH, "--end-after-min", "10"), "new", {"STUB_WATCH_EXIT": "11"}, None),
+    # The stub watcher exits with watch_link.py's own constants, so build.sh's literals must be the same numbers.
+    "refused-10": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": str(wl.EXIT_REFUSED), "STUB_JUDGE": "PLACE-CONGESTED"}, None),
+    "refused-11": (hw(*WATCH, "--end-after-min", "10"), "new", {"STUB_WATCH_EXIT": str(wl.EXIT_GUARD_ENDED)}, None),
+    "refused-12": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": str(wl.EXIT_WATCHER)}, None),
     "died": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": "137"}, None),
+    # The branch `WRC -ge 128` (a watcher killed by a signal: the shell reports 128 + its number), at its edge.
+    "exit-127": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": "127"}, None),
+    "exit-128": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": "128"}, None),
+    "exit-129": (hw(*WATCH), "new", {"STUB_WATCH_EXIT": "129"}, None),
     "vpp-10": (hw(), "new", {"STUB_VPP_EXIT": "10", "STUB_NO_IMAGE": "1"}, None),
     "from-step": (hw(*ROUTE), "new", {}, "PASS"),
     "from-step-past": (hw(*ROUTE, "--past-refusal"), "new", {}, "PLACE-CONGESTED"),
@@ -489,12 +498,38 @@ def test_bld_build_a_refusal_by_the_watcher_ends_the_build_refused_with_a_manife
     assert "--no-image" in a and a[a.index("--vpp-exit") + 1] == "10"
     r = result(ran, "refused-11")
     assert r["code"] == 1 and "REFUSED: GUARD-ENDED" in r["out"] and "--no-image" in manifest_call(r["calls"])[1]
+    r = result(ran, "refused-12")
+    assert r["code"] == 1 and "REFUSED: WATCH-STOPPED" in r["out"] and "--no-image" in manifest_call(r["calls"])[1]
+
+
+def test_bld_build_the_watchers_exit_codes_are_the_numbers_build_sh_branches_on():
+    """watch_link.py names them; hw/build.sh, a shell script, writes them as literals. They must be the same three,
+    distinct, and under 128, which the shell keeps for a process killed by a signal."""
+    codes = (wl.EXIT_REFUSED, wl.EXIT_GUARD_ENDED, wl.EXIT_WATCHER)
+    assert len(set(codes)) == 3 and all(0 < c < 128 for c in codes), codes
+    with open(os.path.join(ROOT, "hw", "build.sh"), encoding="utf-8") as f:
+        text = f.read()
+    branch = '[ "$WRC" -eq %d ] || [ "$WRC" -eq %d ] || [ "$WRC" -eq %d ]' % codes
+    assert text.count(branch) == 1, "build.sh's branch on the watcher's exits is not %r" % branch
+    arms = re.findall(r"^    (\d+)\) NAME=", text, re.M)
+    assert arms == [str(wl.EXIT_REFUSED), str(wl.EXIT_GUARD_ENDED)], arms
 
 
 def test_bld_build_a_watcher_killed_outright_is_said_and_no_manifest_written(ran):
     r = result(ran, "died")
     assert r["code"] == 1 and "WATCH-DIED" in r["out"] and "WATCH-SESSION 4242" in r["out"]
     assert not [a for n, a in r["calls"] if n == "python3" and a[0] == "hw/manifest.py"]
+
+
+@pytest.mark.parametrize("code, died", [(127, False), (128, True), (129, True)])
+def test_bld_build_an_exit_of_128_or_more_from_the_watcher_is_a_watcher_that_died(ran, code, died):
+    """At 128 and above the watcher was killed by a signal and wrote no end: WATCH-DIED, no manifest. At 127 it is
+    an ordinary failure: the build reads it as v++'s, finds no image, and says LINK-FAILED."""
+    r = result(ran, "exit-%d" % code)
+    assert r["code"] == 1
+    assert ("WATCH-DIED" in r["out"]) == died and ("LINK-FAILED" in r["out"]) == (not died), r["out"]
+    manifests = [a for n, a in r["calls"] if n == "python3" and a[0] == "hw/manifest.py"]
+    assert manifests == []
 
 
 def test_bld_build_without_watch_an_exit_of_v_plus_plus_is_not_read_as_the_watchers(ran):
@@ -542,6 +577,29 @@ def test_bld_build_a_floorplan_missing_from_the_tree_is_refused_before_any_tool_
     assert r["code"] == 2 and "REFUSED: no hw/%s in the tree" % name in r["out"] and r["calls"] == [], r["out"]
     r = result(ran, "no-floorplans-none")
     assert r["code"] == 0 and "--linkhook.do_first" not in tool(r["calls"], "v++")[0], r["out"]
+
+
+def test_bld_build_every_pointer_into_build_md_names_the_section_it_means():
+    """Each "docs/rtl/build.md, section N" in BLD's files names a section that exists, and the OOC check's two files
+    the section of the OOC check (VBLD found ooc.sh pointing at section 6). And every row of build.md's tables opens
+    and closes with a pipe (VBLD found B9's without its closing one, which the claims stage does not see)."""
+    with open(os.path.join(ROOT, "docs", "rtl", "build.md"), encoding="utf-8") as f:
+        doc = f.read()
+    heads = dict(re.findall(r"^## (\d+)\. (.+)$", doc, re.M))
+    files = ["hw/%s" % n for n in ("ooc.sh", "ooc.tcl", "watch_link.py", "judge_place.py", "build.sh", "manifest.py")]
+    files += ["tests/%s" % n for n in sorted(os.listdir(os.path.join(ROOT, "tests"))) if n.startswith("test_bld_")]
+    seen = 0
+    for rel in files:
+        with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+            text = f.read()
+        for n in re.findall(r"docs/rtl/build\.md, section (\d+)", text):
+            seen += 1
+            assert n in heads, "%s points at section %s, which build.md has not" % (rel, n)
+            if rel.startswith("hw/ooc."):
+                assert "out-of-context" in heads[n], "%s points at section %s, %r" % (rel, n, heads[n])
+    assert seen >= 3
+    rows = [l for l in doc.splitlines() if l.startswith("|")]
+    assert rows and all(l.rstrip().endswith("|") for l in rows), [l[:20] for l in rows if not l.rstrip().endswith("|")]
 
 
 def test_bld_build_every_fixture_names_its_source():

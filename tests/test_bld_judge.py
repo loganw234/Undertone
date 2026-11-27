@@ -6,7 +6,7 @@ are worked by hand from the tables as the sources print them, against the lead's
 round's ledger, lead.md, 2026-11-27 11:48), and written in links.json: never produced by the judge.
 
 What these tests cannot see: a log of a placer of another version, or of a strategy whose table is laid out
-otherwise; the judge on the box itself (hw/watch_link.py runs it there; docs/rtl/build.md, section 8).
+otherwise; the judge on the box itself (hw/watch_link.py runs it there; docs/rtl/build.md, section 9).
 """
 import json
 import os
@@ -159,6 +159,20 @@ def test_bld_judge_control__place_46_14_alone_refuses_nothing():
     got = judge_place.judge(log_of(table_of(LOW), before=[warn, warn]))
     assert got["verdict"] == "PASS" and got["place_46_14"] == 2
     assert judge_place.judge(log_of(table_of(LOW)))["place_46_14"] == 0
+
+
+@pytest.mark.parametrize("end", ["place_design completed successfully", "place_design failed",
+                                 "place_design: Time (s): cpu = 00:01:00 ; elapsed = 00:01:00 .",
+                                 "ERROR: [Common 17-69] Command failed: Placer could not place all instances",
+                                 "ERROR: [Common 17-39] 'place_design' failed due to earlier errors.",
+                                 "Command: phys_opt_design", "INFO: [Common 17-206] Exiting Vivado at Fri Nov 27"])
+def test_bld_judge_each_end_of_placement_alone_ends_it(end):
+    """Each of the lines the judge reads as the end of placement, alone after the table: the verdict; without it,
+    NOT-YET. 955284c's own log has two of them, so no fixture holds `place_design failed` alone."""
+    head = "Command: opt_design\nCommand: place_design\n" + "\n".join(table_of(LOW)) + "\n"
+    assert judge_place.judge(head)["verdict"] == "NOT-YET"
+    assert judge_place.judge(head + end + "\n")["verdict"] == "PASS", end
+    assert judge_place.judge("Command: place_design\n" + end + "\n")["verdict"] == "PLACE-UNREAD", end
 
 
 def test_bld_judge_control__placement_ended_with_no_table_is_unread():

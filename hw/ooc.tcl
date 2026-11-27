@@ -1,4 +1,4 @@
-# The out-of-context synthesis of one module, for hw/ooc.sh. Parcel BLD, round 6; docs/rtl/build.md, section 6.
+# The out-of-context synthesis of one module, for hw/ooc.sh. Parcel BLD, round 6; docs/rtl/build.md, section 8.
 # After the lead's ooc5t.tcl of round 5 (docs/studies/SYN-learn.md, "A timing estimate, made after"):
 #
 #   vivado -mode batch -nojournal -log <name>.log -source hw/ooc.tcl \

@@ -158,6 +158,7 @@ if [ -n "$WATCH" ]; then
   if [ -n "$END_AFTER" ]; then WARGS+=(--end-after-min "$END_AFTER"); fi
   if [ -n "$PAST" ]; then WARGS+=(--past-refusal); fi
   if [ "$MODE" = place-only ]; then WARGS+=(--judge-only); fi
+  : > "$OUT/link_$T.log"   # there even if the watcher never starts v++ (an exit of 127: no python3), for LINK-FAILED's grep
   python3 hw/watch_link.py run "${WARGS[@]}" -- "${VPP[@]}" || WRC=$?
   if [ "$WRC" -ge 128 ]; then
     echo "WATCH-DIED: the watcher ended with $WRC and wrote no end; the build may go on unwatched: $(head -1 "$OUT/watch.log" 2>/dev/null)" >&2

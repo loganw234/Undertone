@@ -1,6 +1,6 @@
 #!/bin/bash
 # The out-of-context check for a new block: synthesise one named module alone, for the U50's part, at a named clock
-# and profile, and print its utilisation and its WNS. Parcel BLD, round 6; docs/rtl/build.md, section 6, and the
+# and profile, and print its utilisation and its WNS. Parcel BLD, round 6; docs/rtl/build.md, section 8, and the
 # rule for additions in docs/rtl/README.md. After the lead's runs of docs/studies/SYN-learn.md (round 5), by hand.
 # The lead runs it on amd-arc-box, from the root of a tree exported by commit, at nice 19:
 #

@@ -119,12 +119,13 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
   - a direction twice or missing, a cell not square or missing, two tables, no header (each unread);
   - only the last placement read;
   - every prefix of six logs, cut every seventh character and at the end line's last character: NOT-YET until the end of placement's line, then the verdict worked by hand;
+  - each of the seven lines read as the end of placement, alone after a table, gives the verdict, and without it NOT-YET;
   - the threshold moved to 32, 65 and 128 moves the verdicts;
   - the command line's exit codes.
 - **The watcher** (`tests/test_bld_watch.py`), over a `/proc` the test writes for real processes it starts:
   - the stop ends the session's two and signals neither the other session's process, the other uid's, nor the watcher;
   - a process that joins during the stop is stopped;
-  - one that ignores TERM is killed after the bound, and one that cannot be killed is written `STOP-INCOMPLETE`;
+  - one that ignores TERM is killed after the bound: 120 s and a listing every 5 s by default, which is how the watcher's own stops call it, pinned both called alone and through a refusal; one that cannot be killed is written `STOP-INCOMPLETE`;
   - the guard pauses below the floor and the session alone, does nothing at or above it, never sends CONT over a fall and a rise, sees the lead's resume and pauses again, ends after M minutes only when asked, and restarts the minutes when memory comes back;
   - a refusal is written and stopped, and passed with `--past-refusal`;
   - a placement-only run is judged and nothing stopped for it;
@@ -134,7 +135,8 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
   - with no option, 2ea88d1's records and files, for hw and hw_emu;
   - each option's effect on v++'s arguments and the manifest's call;
   - `--watch` runs the same v++ line under the watcher, and each watch option reaches it;
-  - a refusal by the watcher ends refused with a manifest and no image, and a watcher killed outright is said;
+  - a refusal by the watcher ends refused with a manifest and no image, for each of its three exits, which the stub watcher takes from `hw/watch_link.py`'s constants, and a test ties those constants to the literals `hw/build.sh` branches on;
+  - a watcher's exit of 128 or 129 is one that died, `WATCH-DIED` and no manifest, and 127 is read as v++'s, `LINK-FAILED`;
   - `--from-step`'s refusals and its packaging skipped;
   - every malformed option refused by name before any tool runs.
   - **The controls:** each option's own line taken out of a copy of the script, alone, fails its check; and a manifest argument put before today's last is caught.
@@ -168,7 +170,7 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
 | B6 | UG1393 2022.2: `--to_step` stops after a named step and `--from_step` starts at one, in the same project directory, with `--save-temps`; an optional step must be enabled first; `--reuse_impl` packages an implemented checkpoint | READ | UG1393 2022.2, "v++ General Options" and "Using -to_step and Launching Vivado Interactively", read on 2026-11-27 (BLD's ledger, 12:03) | the guide |
 | B7 | UG1393 does not say whether `--from_step` after placement keeps the placement | READ | the same pages | the guide |
 | B8 | A full link writes no placed checkpoint: the only checkpoint e67967d's implementation wrote is the routed one | READ | e67967d's impl `runme.log`, lines 2402 and 2403, the only lines naming a checkpoint written | that log |
-| B9 | `--to_step vpl.impl.place_design` with `--save-temps` leaves a placed checkpoint on disk: v++ exited 0 and left `impl_1/level0_wrapper_placed.dcp`, 228,593,121 bytes | MEASURED | the lead's track A3, `box/box_a3.sh` and `a3_steps.sh` in the round's folder, on the box, 2026-11-27 12:35:04 to 13:53:05; its `ls -la` of `*placed*.dcp`; the round's ledger, lead.md 13:54 | the next placement-only run
+| B9 | `--to_step vpl.impl.place_design` with `--save-temps` leaves a placed checkpoint on disk: v++ exited 0 and left `impl_1/level0_wrapper_placed.dcp`, 228,593,121 bytes | MEASURED | the lead's track A3, `box/box_a3.sh` and `a3_steps.sh` in the round's folder, on the box, 2026-11-27 12:35:04 to 13:53:05; its `ls -la` of `*placed*.dcp`; the round's ledger, lead.md 13:54 | the next placement-only run |
 | B10 | In project mode the run property INCREMENTAL_CHECKPOINT names the reference checkpoint for incremental implementation | READ | UG904 2022.2, "Using Incremental Implementation in Project Mode", read on 2026-11-27 | the guide |
 | B11 | v++ passes `run.impl_1.INCREMENTAL_CHECKPOINT=<dcp>` through `--vivado.prop` to the implementation run | BELIEVED | v++ passes a run property this way: `hw/link.cfg`'s `prop=run.ulp_undertone_krnl_1_0_synth_1...`, which e67967d's command line shows as `--vivado.prop` (its `undertone_hw.xclbin.info`, Command Line) | W6's trial |
 | B12 | The floorplan's `--linkhook.do_first` runs inside the implementation's own Vivado, just after `_full_place_pre.tcl` | READ | 9bf71d7's impl `runme.log`, lines 925 and 927 | that log |
