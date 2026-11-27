@@ -35,7 +35,7 @@ Round 4's ten timed generations on the card averaged 2,828 ms ([CARD-e0.md](../s
 - Multiprocessing: the slots in chunks across worker processes, each running one-op, either pickled to the workers or through shared memory.
 - The C++ parse through `ctypes`.
 
-**Set A**, 2026-11-27 12:00:25 to 12:01:20. The TimeSheet said FREE before each run. The desktop was shared with another project's verifier (B0452) and with this round's other parcels, whose load is not known here. Each cell is the best and the median of 5 to 9 repeats (2 for `parse_slot`), in ms. The C++ is a 64-bit DLL built by `/c/msys64/mingw64/bin/g++.exe` (MinGW's x86_64 compiler, not the box's), loaded into the desktop's 64-bit Python (HP4, HP5):
+**Set A**, 2026-11-27 12:00:25 to 12:01:20. The TimeSheet said FREE before each run. The desktop was shared with another project's verifier (B0452) and with this round's other parcels, whose load is not known here. Each cell is the best and the median of 5 to 9 repeats, in ms; `parse_slot`'s is the better of 2. The C++ is a 64-bit DLL built by `/c/msys64/mingw64/bin/g++.exe` (MinGW's x86_64 compiler, not the box's), loaded into the desktop's 64-bit Python (HP4, HP5):
 
 | route | flow | flow-again | moved | rich |
 |---|---|---|---|---|
@@ -50,7 +50,13 @@ Round 4's ten timed generations on the card averaged 2,828 ms ([CARD-e0.md](../s
 - The C++ parse alone, by its own clock: 9.3 to 17.4 ms built 64-bit, and **13.0 to 17.6 ms built 32-bit by the PATH's g++**, MSYS2's mingw32.
 - The XRT backend's Python copy of a Fetch of a generation's bytes, a `ctypes` buffer and its `.raw`, took best 19.6 to 28.6 ms and median 21.7 to 30.1. That copy is inside every route's fetch, the new one too (limit 4).
 
-**Every route is `parse_slot`'s, field for field, on every record there is:** all 19,922,944 records of the four runs (HP7). **No record of the four has a flag set**, so the tests make the allowed values 1 to 3 themselves. **Every route refuses as `parse_slot` does** on 24 plants, by the same name and detail. They are the four section 6 names, the fourth's reverse, a non-zero byte at each of the 11 bytes past the record, each of the 6 reserved bits, and slot 0 and the last slot unwritten (HP8).
+**Every route is `parse_slot`'s, field for field, on every record there is:** all 19,922,944 records of the four runs (HP7). **No record of the four has a flag set**, so the tests make the allowed values 1 to 3 themselves. **Every route refuses as `parse_slot` does** on 24 plants, by the same name and detail. They are the brief's four (an unwritten slot; a reserved flag; both in one slot; a reserved flag in an earlier slot and an unwritten slot in a later one), the fourth's reverse, a non-zero byte at each of the 11 bytes past the record, each of the 6 reserved bits, and slot 0 and the last slot unwritten (HP8).
+
+**The tree holds 27 plants, three more than set A had.** My own mutant pass found that the 24 did not hold the one-op parse to taking the least place, first over the padding and the flags, then over the padding's pieces (HP14).
+- The first gap is there because an unwritten slot's flags byte, 0xA5, is itself reserved. So "an unwritten slot early, a reserved flag later" has a reserved flag early too. The new plant is a single byte past the record in an earlier slot and a reserved flag in a later one.
+- The second gap is there because every plant marked one slot, or a whole slot. The new plants are byte 21 of an earlier slot and byte 30 of a later one, and the reverse.
+
+`tests/test_hostp_refusals.py` and `hw/e0c/routes.py` carry all 27.
 
 **The choice** (HP9):
 - **The C++ parse in the XRT backend, with one-op beside it in Python**, giving the same answer on the fake backend and on a shim built without the C++.
@@ -129,7 +135,7 @@ The part named "records" keeps its name, so `e0c.py timed-judge` and `tests/test
 
 The script uses the standard library, `host/`, `spec/` and `model.refusal` alone, which `tests/test_e0c_compare.py`'s own box check holds.
 - **What it times,** with the collector off and every repeat printed: `parse_slot`, `iter_unpack`, the library's `parse_packed`, pools of workers pickled and shared for each `--workers` count, and the C++ of `--parse`. Apart, it times the Fetch's Python copy.
-- **What it holds:** every route equal to `parse_slot` field for field, and the same as `parse_slot` on each of the 24 plants of section 3.
+- **What it holds:** every route equal to `parse_slot` field for field, and the same as `parse_slot` on each of the 27 plants of section 3.
 - **Its last line** is `ROUTES: ...` with each route's best and median, exit 0. Otherwise it is `ROUTES-DIFFER: ...` and exit 1.
 - **Its slots** are a run's records.bin given by `--records`, or a fixed rule's slots, which set the flags 0 to 3.
 
@@ -147,12 +153,12 @@ ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar o
 | file | holds |
 |---|---|
 | `test_hostp_packed.py` | `packed` is `records` field for field: on 20,000 seeded records reaching every field's ends and the flags 0 to 3, under both profiles, and on the scripted kernel's run. `value`, `record`, `column` and `canonical` agree, `canonical` is `timed.canonical`'s bytes, and the operations are `records`' by both drivers. Also covered: the refusals before the fetch, RUN_LENGTH, a short fetch, what the library holds of a parse's answer, the layout from the definition, and `column` refused on a big-endian host |
-| `test_hostp_refusals.py` | the 24 plants of section 3 (on 3,000 slots) and the slot past what the kernel wrote: `packed` refuses each exactly as `records` does, under both profiles. A bad slot read from `first` is named by its place in the run |
-| `test_hostp_cxx.py` | `host/slot_parse.cpp` compiled with a driver by the PATH's g++, `-Werror`: its columns and place are `parse_packed`'s on 20,000 seeded slots and every plant, and it refuses 7 layouts with its messages. `SlotParse` through a `ctypes` stand-in gives `parse_packed`'s answer and the definition's layout, and raises C's failure as an OSError. `parse_of`; the XRT backend over `test_host_xrt.py`'s fake shim carrying the parse, read by `packed` as `records` reads |
+| `test_hostp_refusals.py` | the 27 plants of section 3 (on 3,000 slots) and the slot past what the kernel wrote: `packed` refuses each exactly as `records` does, under both profiles. A bad slot read from `first` is named by its place in the run |
+| `test_hostp_cxx.py` | `host/slot_parse.cpp` compiled with a driver by the PATH's g++, `-Werror`: its columns and place are `parse_packed`'s on 20,000 seeded slots and all 27 plants, and it refuses 7 layouts with its messages. `SlotParse` through a `ctypes` stand-in gives `parse_packed`'s answer and the definition's layout, and raises C's failure as an OSError. `parse_of`; the XRT backend over `test_host_xrt.py`'s fake shim carrying the parse, read by `packed` as `records` reads |
 | `test_hostp_keep.py` | `keep=False` and no `keep` are the hand-worked `start_v1`, and so is a first kept start. A second kept start is that without the Allocate, filling the same buffer again; `reset` keeps it, and another size allocates anew. The slot a run did not write into a kept buffer is RECORD_SLOT by `packed` and `records`. A latched refusal before a kept start, in each of the four registers, changes nothing below the seam. `keep` must be a bool |
 | `test_hostp_timed.py` | `--keep-open` over one stand-in for the ten: one open and one close, one Allocate, the parts, the "buffer" and "parse" fields, records.bin equal to the default mode's, and `timed-judge` PASS. An end not done stops the ten. `score_packed` is `score`. `routes.py`'s imports; a short run of it, from made slots and from a records.bin; `box_e0.sh`'s second run |
 
-**The named controls,** each made inside a test and never a change to the shipped code. Each is first shown to pass the clean case. Their output, as printed (2026-11-27 12:32):
+**The named controls,** each made inside a test and never a change to the shipped code. Each is first shown to pass the clean case. Their output, as printed (2026-11-27 12:59, HP13's run):
 
 | control | what saw it |
 |---|---|
@@ -163,7 +169,13 @@ ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar o
 | a binding that hands C the offsets reversed | "the stand-in was handed offsets [13, 9, 8, 0]; the columns that differ: ['epoch', 'flags', 'index', 'score']" |
 | a library whose second start skips its Fill | "slot 59 read as" run 1's record there, `{'index': 12245449001360183253, ...}` for both, where RECORD_SLOT was due |
 | sets 3 and 4 exchanged under `--keep-open` | "gen 3 gen3.blob DIFFERENT; found 3, noise 1 (the model's 0, 1) DIFFER" and "gen 4 gen4.blob DIFFERENT; found 0, noise 1 (the model's 3, 1) DIFFER" |
-| a route in `routes.py` that holds no flags | "PLANTS python 16 of 24 the same as parse_slot's" and a last line beginning "ROUTES-DIFFER:", exit 1 |
+| a route in `routes.py` that holds no flags | `PLANTS python           19 of 27 the same as parse_slot's`, and the last line `ROUTES-DIFFER: parse_slot 1.5 / 1.5 ms EQUAL; iter_unpack 0.1 / 0.1 ms EQUAL; python 0.2 / 0.2 ms DIFFERS; c++ NOT RUN (no --parse)`, exit 1 |
+
+**My own pass as a verifier would make it** (HP14). I planted 32 faults, each alone, in a copy of the tree: 16 in `host/library.py`, 3 in the binding, 4 in the C++, 5 in `timed.py`, 1 in `routes.py`, 1 in `box_e0.sh`, and 2 more in `host/library.py` added after the first pass. For each I ran the tests named for it.
+- The first pass, on the commit of 12:45, saw 28 of 30.
+- Not seen: "the flags place not the least" (the 24 plants did not separate it, section 3), and "packed holds no fetch length" (my mutant had left the check in place, so it was not the fault its name says; I rewrote it).
+- With the 27 plants and the two padding mutants, the third pass saw 32 of 32.
+- The C++ mask mutant was at first seen only by `-Werror` (an unused variable), not by a comparison. It was rewritten to keep the low four bits of the mask, and the comparison then saw it.
 
 ## 9. Limits
 
@@ -203,4 +215,5 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP10 | Over `host.fake`, `start` took 102 to 121 ms (its checks 36 to 39, its pattern 8 to 10); the score 15.8 to 20.2 ms from dicts and 5.7 to 9.2 from columns; the canonical bytes 1,136 to 1,279 ms from dicts and 113 to 127 from columns | MEASURED | the scratch `gen_parts.py slots-moved.bin`, 12:06:14 to 12:06:29, three repeats | a rerun |
 | HP11 | Round 4's start on the card held an Allocate of 9.7 to 10.2 ms and a Fill of 7.5 to 7.8 ms | READ | [e0-card/timed.json](../studies/e0-card/timed.json), each generation's `trace_ns` | that file |
 | HP12 | `routes.py` on the box takes about 2 minutes at a generation's size: `parse_slot` 2 x 3 s, the plants about 24 x 1 s through `parse_slot`, the rest under a second each | ESTIMATE | HP4 and HP6, at the box's rate of HP2 | the lead's run |
-| HP13 | HOSTP's tests are 51 in five files, and pass | MEASURED | `python -m pytest -q -p no:cacheprovider tests/test_hostp_*.py`, 2026-11-27 12:33: "51 tests collected" and every one passed | that command |
+| HP13 | HOSTP's tests are 51 in five files, and pass | MEASURED | `python -m pytest -q -s -p no:cacheprovider tests/test_hostp_*.py`, 2026-11-27 12:59:08 to 12:59:30: "51 passed" | that command |
+| HP14 | Of 32 faults planted alone in a copy, each is seen by its tests: 28 of 30 at the first pass, 32 of 32 after the plants and two mutants were added | MEASURED | the parcel's scratch `mutate.py <tree> <copy>`, 12:45 to 12:48 (`mutate-1.txt`), 12:54 to 12:58 (`mutate-3.txt`), and the mask mutant again at 12:58:56 (`mutate-3b.txt`) | a planted fault the tests pass |

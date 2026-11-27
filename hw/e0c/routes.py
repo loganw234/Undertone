@@ -26,9 +26,11 @@ and apart, the XRT backend's Python copy of a Fetch of the same bytes (a ctypes 
 
 EACH IS HELD: its fields equal parse_slot's for every slot, field for field; and on each plant below, its refusal is
 parse_slot's, name and detail. A route that names a place hands that slot to parse_slot, as `packed` does. The
-plants, in copies of the slots: an unwritten slot (every byte 0xA5); a reserved flag; both in one slot; a reserved
-flag in an earlier slot and an unwritten slot in a later one, and the reverse; one non-zero byte at each byte past
-the record; each reserved flag bit; slot 0 and the last slot unwritten.
+27 plants, in copies of the slots: an unwritten slot (every byte 0xA5); a reserved flag; both in one slot; a
+reserved flag in an earlier slot and an unwritten slot in a later one, and the reverse; one byte past the record in
+an earlier slot and a reserved flag in a later one; the first and the next-to-last byte past the record in two
+slots, each way; one non-zero byte at each byte past the record; each reserved flag bit; slot 0 and the last slot
+unwritten.
 
 THE LAST LINE is "ROUTES: ..." with each route's best and median in ms, exit 0, only when every route is EQUAL and
 the SAME on every plant; else "ROUTES-DIFFER: ..." and exit 1.
@@ -222,7 +224,10 @@ def plants(data, n):
            ("a reserved flag at %d" % a, put(reserved(a, bits[0]))),
            ("both in slot %d" % a, put(reserved(a, bits[-1]) + [(a, RB, 1)])),
            ("a reserved flag at %d, an unwritten slot at %d" % (a, b), put(reserved(a, bits[1]) + unwritten(b))),
-           ("an unwritten slot at %d, a reserved flag at %d" % (a, b), put(unwritten(a) + reserved(b, bits[2])))]
+           ("an unwritten slot at %d, a reserved flag at %d" % (a, b), put(unwritten(a) + reserved(b, bits[2]))),
+           ("a byte past the record at %d, a reserved flag at %d" % (a, b), put([(a, RB + 5, 1)] + reserved(b, bits[3]))),
+           ("byte %d of slot %d and byte %d of slot %d" % (RB, a, SLOT - 2, b), put([(a, RB, 1), (b, SLOT - 2, 1)])),
+           ("byte %d of slot %d and byte %d of slot %d" % (SLOT - 2, a, RB, b), put([(a, SLOT - 2, 1), (b, RB, 1)]))]
     out += [("byte %d of slot %d not zero" % (p, b), put([(b, p, 0x40)])) for p in range(RB, SLOT)]
     out += [("reserved bit %d of slot 0" % bit, put(reserved(0, bit))) for bit in bits]
     out += [("slot 0 unwritten", put(unwritten(0))), ("the last slot unwritten", put(unwritten(n - 1)))]

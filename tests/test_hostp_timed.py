@@ -198,8 +198,8 @@ def test_hostp_routes_script_short_run_holds_every_route_to_parse_slot():
     assert last.startswith("ROUTES: ") and "DIFFERS" not in last and last.endswith("c++ NOT RUN (no --parse)")
     for name in ("parse_slot", "iter_unpack", "python", "pool-pickled-2", "pool-shared-2"):
         assert "%s " % name in last
-        assert "PLANTS %-16s 24 of 24 the same as parse_slot's" % name in lines
-    assert sum(1 for x in lines if x.startswith("PLANT ")) == 24
+        assert "PLANTS %-16s 27 of 27 the same as parse_slot's" % name in lines
+    assert sum(1 for x in lines if x.startswith("PLANT ")) == 27
 
 
 def test_hostp_routes_script_reads_a_runs_records(tmp_path):
@@ -225,7 +225,7 @@ def test_hostp_control_routes_script_says_differ_for_a_route_that_misses_a_flag(
     print("CONTROL routes, a python route that holds no flags:\n" + "\n".join(
         x for x in lines if x.startswith("PLANTS python") or x.startswith("ROUTES")))
     assert lines[-1].startswith("ROUTES-DIFFER: ") and "python " in lines[-1] and "DIFFERS" in lines[-1]
-    assert "PLANTS python           16 of 24 the same as parse_slot's" in lines, "the 8 whose first bad slot is a flag"
+    assert "PLANTS python           19 of 27 the same as parse_slot's" in lines, "the 8 whose first bad slot is a flag"
 
 
 def test_hostp_box_e0_runs_the_timed_ten_twice_the_second_kept_open():

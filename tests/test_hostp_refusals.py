@@ -4,8 +4,11 @@ WHAT THIS HOLDS. On every plant below, in a run's slots over `host.fake`, `Libra
 refusal `records` raises, name and detail (so `parse_slot`'s: the first bad slot in order, RECORD_SLOT before
 RESERVED_BITS within a slot), by the library's own Python path, under both profiles. The plants are the brief's
 four (an unwritten slot; a reserved flag; both in one slot; a reserved flag in an earlier slot and an unwritten
-slot in a later one), the fourth's reverse, a non-zero byte at each byte past the record, each reserved flag bit,
-slot 0 and the last slot unwritten, and the slot past what the kernel wrote.
+slot in a later one), the fourth's reverse, one byte past the record in an earlier slot and a reserved flag in a
+later one (an unwritten slot's own flags byte, 0xA5, is reserved too), a byte past the record at byte 21 of an
+earlier slot and at byte 30 of a later one and the reverse (two pieces of the padding), a non-zero byte at each
+byte past the record, each reserved flag bit, slot 0 and the last slot unwritten: 27; and the slot past what the
+kernel wrote.
 
 ITS CONTROLS, each a parse or a library made here, never a change to the shipped code, each with the plant that
 must see it: a parse that checks the padding and not the flags; one that names the LAST bad slot; a library that
@@ -53,6 +56,14 @@ def plants(slots):
          ("RESERVED_BITS", A)),
         ("an unwritten slot early, a reserved flag later", put(slots, unwritten(A) + reserved(slots, B, BITS[2])),
          ("RECORD_SLOT", A)),
+        # an unwritten slot's flags byte is 0xA5, itself reserved, so the plant above has a reserved flag at A too;
+        # this one has only a byte past the record at A, so the place must be the least over the padding and flags
+        ("a byte past the record early, a reserved flag later",
+         put(slots, [(A, RB + 5, 1)] + reserved(slots, B, BITS[3])), ("RECORD_SLOT", A)),
+        # two bytes past the record in two of the padding's pieces, in two slots, each way: the place must be the
+        # least over the pieces, not the last piece's nor the first's
+        ("byte 21 early, byte 30 later", put(slots, [(A, RB, 1), (B, SLOT - 2, 1)]), ("RECORD_SLOT", A)),
+        ("byte 30 early, byte 21 later", put(slots, [(A, SLOT - 2, 1), (B, RB, 1)]), ("RECORD_SLOT", A)),
     ]
     out += [("byte %d not zero" % p, put(slots, [(B, p, 0x80)]), ("RECORD_SLOT", B)) for p in range(RB, SLOT)]
     out += [("reserved bit %d" % bit, put(slots, reserved(slots, 0, bit)), ("RESERVED_BITS", 0)) for bit in BITS]
@@ -79,7 +90,7 @@ def both(profile, slots, frames=None, library=None, parse=None):
 
 
 def test_hostp_the_plants_are_what_they_say():
-    assert len(PLANTS) == 5 + (SLOT - RB) + len(BITS) + 2 == 24
+    assert len(PLANTS) == 8 + (SLOT - RB) + len(BITS) + 2 == 27
     for what, slots, (name, slot) in PLANTS:
         got = refusal(lambda: [L.parse_slot(slots[i * SLOT:(i + 1) * SLOT], i) for i in range(N)])
         assert got is not None and got[0] == name and got[1].startswith("slot %d" % slot), what
