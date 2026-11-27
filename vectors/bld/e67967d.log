@@ -1,0 +1,25 @@
+Command: link_design -part xcu50-fsvh2104-2-e -reconfig_partitions level0_i/ulp
+Command: opt_design
+Command: place_design
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-0.733. For the most accurate timing information please run report_timing.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|              16x16|              16x16|              32x32|
+|___________|___________________|___________________|___________________|
+|      South|                8x8|              16x16|              32x32|
+|___________|___________________|___________________|___________________|
+|       East|                8x8|                4x4|              32x32|
+|___________|___________________|___________________|___________________|
+|       West|              16x16|                2x2|              32x32|
+|___________|___________________|___________________|___________________|
+
+place_design completed successfully
+place_design: Time (s): cpu = 01:13:13 ; elapsed = 00:36:43 . Memory (MB): peak = 12780.234 ; gain = 2934.465 ; free physical = 12191 ; free virtual = 36195
+Command: phys_opt_design
+Command: route_design
+Command: report_power
+Command: write_bitstream -force -cell level0_i/ulp level0_i_ulp_my_rm_partial.bit
+INFO: [Common 17-206] Exiting Vivado at Fri Nov 27 01:17:23 2026...
