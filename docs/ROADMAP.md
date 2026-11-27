@@ -58,9 +58,9 @@ Round 5 ran on the branch `r5`. What the round leaves for him:
    - a fourth link, the pin taken out, started overnight on the lead's own initiative and past no verifier;
    - the learner's card day run on the new image at its lowered clocks.
 3. **Two branches left unmerged:**
-   - `lead/krnl-l-nohook` (`5db05d9`, the pin taken out; its link stopped and unjudged; *restated:* stopped through the card day, resumed at 08:50, unjudged at the close);
+   - `lead/krnl-l-nohook` (`5db05d9`, the pin taken out; its link stopped and unjudged; *restated:* stopped through the card day, resumed at 08:50, unjudged at the close; *restated after the push:* it failed in routing at 08:59, 31,380 signals unrouted, with the whole kernel in SLR0 at 56% of its CLBs: round 5's ledger, entry 09:00);
    - `lead/krnl-l-split` (`70e3956`, a second fallback, never linked).
-4. **What round 6 is.** Nothing is drafted. Among the routes the round leaves:
+4. **What round 6 is.** Nothing is drafted. *Restated on 2026-11-27:* on his word of about 09:15, a draft is on `r6-plan`, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build's time and the clock. Among the routes the round leaves:
    - stage E1 with its sets learned in the fabric, on the card;
    - the URAM pool's image at 100 MHz, which the pin's removal may give;
    - stage E2 on the card, which needs `e1` in the fabric;
@@ -448,6 +448,12 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading:* the round's close is written and goes past a closing verifier; then `main` moves to `r5`'s tip and is pushed. Only `main` is pushed. It is his word for round 5's push, not a standing word for later ones.
 
+**2026-11-27, about 09:15,** after round 5's push:
+
+> Lets draft a plan for round 6 based on improving routing more, ideally making building new bitstreams faster and less likely to cause issue on new additions, as well as trying to up the clock speed if we can
+
+*The lead's reading:* a draft plan on the local branch `r6-plan`, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md), past a verifier before it goes to him with its questions. It takes up the clock from his word of 2026-11-25 and leaves the host's parse for later.
+
 ## Standing rules
 
 **Carried over by Logan's word of 2026-11-21** (question 5 of D0). These are rules he set for cft-fp256, read that day from that project's lead notes, which are not in its repository.
@@ -478,6 +484,7 @@ It is not leave to push. Then, the same evening:
 
 | round | what | state |
 |---|---|---|
+| `2026-11-27-r6-plan` | the draft plan for round 6, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build's time and the clock | drafted 2026-11-27 on the local branch `r6-plan`, cut from `main` at `264fa7a`; not yet past a verifier or put to Logan |
 | `2026-11-25-r5` | round 5: learning in the fabric, in simulation, and stage E3 in software on real noise | approved 2026-11-25; its branch `r5`, cut from `r5-plan`'s tip, and its briefs made that evening; its parcels start on 2026-11-26; not pushed. *Restated by the lead at its close, 2026-11-27:* begun that evening on Logan's word, and taken onto the card by his later words. Eight parcels merged (VIZ, LRN-B, E3S, RTL-L, KRNL-L, LRN-C, E1C, POOLRAM), each built on Opus and past verifiers on Sonnet, with the lead's floorplan in POOLRAM's line, 40 of 45 planted faults found with the plan's passes (45 of 50 with the closing verifier and its narrow pass). Two card days: stage E1 on the card, and learning in the fabric on the card, each PASS. Four links. Pushed on Logan's word of 2026-11-27: `main` is `r5`'s tip. The record is in [VALIDATION.md](VALIDATION.md) |
 | `2026-11-25-r5-plan` | the draft plan for round 5, [plans/R5-learning-in-fabric-and-real-noise.md](plans/R5-learning-in-fabric-and-real-noise.md), and two verifier passes over its drafts | drafted 2026-11-25 on the local branch `r5-plan`, cut from `main` at round 4's push, on Logan's word "Begin drafting round 5's plan ..."; three drafts, two passes on Sonnet, 7 of 7 planted faults found; approved by Logan on 2026-11-25 with every recommendation |
 | `2026-11-25-r4` | round 4: stage E0 on the card, and stage E2 in software | running from 2026-11-25 on the local branch `r4`, cut from `r4-plan`'s tip; not pushed. *Restated by the lead at its close, 2026-11-25:* two parcels merged (E0C, E2L), each built on Opus and past verifiers on Sonnet, four passes, 9 of 11 planted faults found; the lead's `e1` in the definition, the card day and three runs in software; its closing verifier next. *Restated after its narrow pass:* the closing verifier and a narrow pass reported and were answered, 15 of 17 planted faults found in the round; not pushed. *Then* a second narrow pass: 17 of 19. Pushed on Logan's word of 2026-11-25; `main` is `r4`'s tip, and its commits went out with it. The record is in [VALIDATION.md](VALIDATION.md) |
