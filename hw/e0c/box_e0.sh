@@ -1,5 +1,7 @@
 # Stage E0 on the card, on the box, the lead's (round 4, track A): every piece of the five amplitudes, the flip
-# control, then the ten timed runs. Modelled on hw/card/box_card20.sh, which ran round 3's card day.
+# control, then the ten timed runs, twice since round 6 (parcel HOSTP, docs/host/hostp.md): the device opened each
+# generation as round 4's were, then kept open with one buffer (timed.py --keep-open), each into its own folder.
+# Modelled on hw/card/box_card20.sh, which ran round 3's card day.
 # Run detached (CLAUDE.md, trap 19):
 #   setsid nohup bash box_e0.sh <host tree> <build folder> <cases folder> > <log> 2>&1 < /dev/null &
 # <host tree>: a snapshot of the merge holding host/, model/, spec/, hw/e0c/ and the shim built there
@@ -21,7 +23,7 @@ LIB=$H/libundertone_xrt.so
 BDF=0000:02:00.1
 . /opt/xilinx/xrt/setup.sh >/dev/null 2>&1
 echo "== $(date '+%H:%M:%S') E0 on the card at $R; host tree $H; image $IMG; cases $CASES"
-sha256sum "$IMG" "$LIB" "$H/hw/e0c/run_piece.py" "$H/hw/e0c/timed.py" "$H/hw/e0c/box_e0.sh"
+sha256sum "$IMG" "$LIB" "$H/hw/e0c/run_piece.py" "$H/hw/e0c/timed.py" "$H/hw/e0c/box_e0.sh" "$H/host/slot_parse.cpp"
 
 health() {  # before | after
     for r in dynamic-regions electrical thermal; do
@@ -68,9 +70,14 @@ L0=$(date +%s%N)
 (cd "$H" && timeout 900 python3 hw/e0c/timed.py --xclbin "$IMG" --shim "$LIB" --cases "$CASES/timed" \
     --out "$R/timed" --launched-ns "$L0") > "$R/timed.log" 2>&1
 echo "timed exit $?"; tail -12 "$R/timed.log"
+echo "== $(date '+%H:%M:%S') the ten timed runs again, the device kept open"
+L0=$(date +%s%N)
+(cd "$H" && timeout 900 python3 hw/e0c/timed.py --xclbin "$IMG" --shim "$LIB" --cases "$CASES/timed" \
+    --out "$R/timed-kept" --launched-ns "$L0" --keep-open) > "$R/timed-kept.log" 2>&1
+echo "timed-kept exit $?"; tail -12 "$R/timed-kept.log"
 
 echo "== $(date '+%H:%M:%S') health after"
 health after
 echo "processes holding the card's device files:"; (command -v fuser >/dev/null && fuser -v /dev/xfpga/* /dev/dri/renderD* 2>&1 | head -8) || echo "(fuser not found)"
-(cd "$R" && sha256sum */records.bin */report.json timed/timed.json > SHA256SUMS 2>/dev/null); echo "SHA256SUMS: $(wc -l < "$R/SHA256SUMS") files"
+(cd "$R" && sha256sum */records.bin */report.json timed/timed.json timed-kept/timed.json > SHA256SUMS 2>/dev/null); echo "SHA256SUMS: $(wc -l < "$R/SHA256SUMS") files"
 echo "== $(date '+%H:%M:%S') end"
