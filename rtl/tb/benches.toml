@@ -2111,3 +2111,134 @@ file = "rtl/core/core.sv"
 edits = [["fwd_sel <= vld[ST_S4] && (pool_wp == pool_rp);", "fwd_sel <= (pool_wp == pool_rp);"]]
 must_fail = ["bit_identity_pool_collisions", "s4_old_at_every_edge"]
 kind = "WORD"
+
+# ---- Parcel RTL-T, round 6: the registers that close the learner's kernel at 100 MHz (docs/rtl/rtlt.md). ----
+# The core's two registers in its checks, each at the edge it could move, on the small top.
+[[bench]]
+name = "rtlt-core-s16x1"
+toplevel = "core_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/core/core_small.sv"]
+module = "bench_rtlt_core"
+profiles = ["s16x1"]
+identity = ["stream_then_start_at_once", "stream_then_commit_at_once", "reset_with_a_word_in_flight", "writes_at_the_swaps_edge"]
+limit = 150
+
+# configure's view of the shape made from the shape before the edge, not as the edge leaves it: one clock stale.
+[[bench.mutant]]
+name = "precheck-one-clock-stale"
+file = "rtl/core/core.sv"
+edits = [["        go    = reg_valid && reg_we && !running && !loading;", "        go    = 1'b0;"]]
+must_fail = ["configure_after_each_shape_write"]
+kind = "WORD"
+
+# The store's enable a clock later than the word it stores: on a stream of words, each store takes the next word's
+# place and value, so the stream's first word is never stored.
+[[bench.mutant]]
+name = "staged-enable-late"
+file = "rtl/core/core.sv"
+edits = [["    logic signed [COEFF_BITS-1:0] wb_w;", "    logic signed [COEFF_BITS-1:0] wb_w;\n    logic                         wb_v2 = 1'b0;"], ["            wb_v <= 1'b0;\n            if (wb_v) begin", "            wb_v <= 1'b0;\n            wb_v2 <= wb_v;\n            if (wb_v2) begin"]]
+must_fail = ["stream_then_start_at_once"]
+kind = "WORD"
+
+# The staged word not cleared by reset: a word taken at the edge before a reset is stored after it.
+[[bench.mutant]]
+name = "staged-write-survives-reset"
+file = "rtl/core/core.sv"
+edits = [["            wb_v <= 1'b0; wb_a <= 1'b0; wb_b <= 1'b0; wb_k <= 2'd0; wb_i <= '0; wb_w <= '0;", "            wb_k <= wb_k;"]]
+must_fail = ["reset_with_a_word_in_flight"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlt-core-s24x3"
+toplevel = "core_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/core/core_small.sv"]
+module = "bench_rtlt_core"
+profiles = ["s24x3"]
+identity = ["stream_then_start_at_once", "stream_then_commit_at_once", "reset_with_a_word_in_flight", "writes_at_the_swaps_edge"]
+limit = 150
+
+# A staged word dropped when the operation at its store's edge is a commit: the set's last word, a head weight.
+[[bench.mutant]]
+name = "staged-write-dropped-at-a-commit"
+file = "rtl/core/core.sv"
+edits = [["            if (wb_v) begin\n                if (wb_k == 2'd0) begin", "            if (wb_v && !(reg_valid && reg_we && (reg_addr == REG_COMMIT_AT_OFFSET + WBYTES))) begin\n                if (wb_k == 2'd0) begin"]]
+must_fail = ["stream_then_commit_at_once"]
+kind = "WORD"
+
+# The store four clocks after the word, not one: the set's last coefficient lands after the commit at the next clock
+# and its swap's first frame have read it.
+[[bench.mutant]]
+name = "set-lands-after-its-commit"
+file = "rtl/core/core.sv"
+edits = [["    logic signed [COEFF_BITS-1:0] wb_w;", "    logic signed [COEFF_BITS-1:0] wb_w;\n    logic [3+2+WORD+COEFF_BITS-1:0] wd1 = '0, wd2 = '0, wd3 = '0;\n    wire dv = wd3[WORD+COEFF_BITS+4], da = wd3[WORD+COEFF_BITS+3], db = wd3[WORD+COEFF_BITS+2];\n    wire [1:0] dk = wd3[WORD+COEFF_BITS +: 2];\n    wire [WORD-1:0] di = wd3[COEFF_BITS +: WORD];\n    wire signed [COEFF_BITS-1:0] dw = wd3[COEFF_BITS-1:0];"], ["            wb_v <= 1'b0;\n            if (wb_v) begin\n                if (wb_k == 2'd0) begin\n                    if (wb_a) coef_a[wb_i] <= wb_w;\n                    if (wb_b) coef_b[wb_i] <= wb_w;\n                end else if (wb_k == 2'd1) begin\n                    if (wb_a) hid_a[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;\n                    if (wb_b) hid_b[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;\n                end else begin\n                    if (wb_a) out_a[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;\n                    if (wb_b) out_b[wb_i*COEFF_BITS +: COEFF_BITS] <= wb_w;", "            wb_v <= 1'b0;\n            wd1 <= {wb_v, wb_a, wb_b, wb_k, wb_i, wb_w}; wd2 <= wd1; wd3 <= wd2;\n            if (dv) begin\n                if (dk == 2'd0) begin\n                    if (da) coef_a[di] <= dw;\n                    if (db) coef_b[di] <= dw;\n                end else if (dk == 2'd1) begin\n                    if (da) hid_a[di*COEFF_BITS +: COEFF_BITS] <= dw;\n                    if (db) hid_b[di*COEFF_BITS +: COEFF_BITS] <= dw;\n                end else begin\n                    if (da) out_a[di*COEFF_BITS +: COEFF_BITS] <= dw;\n                    if (db) out_b[di*COEFF_BITS +: COEFF_BITS] <= dw;"]]
+must_fail = ["stream_then_commit_at_once"]
+kind = "WORD"
+
+# The kernel's boundary, registered both ways, on the packaged top.
+[[bench]]
+name = "rtlt-krnl-s16x1"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlt_krnl"
+profiles = ["s16x1"]
+identity = ["boundary_at_every_clock"]
+limit = 400
+
+# The core's port's valid a clock after its address and data: each operation lands with the next clock's.
+[[bench.mutant]]
+name = "port-enable-late"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["    always @(posedge ap_clk) begin : core_port", "    logic pv_late = 1'b0;\n    always @(posedge ap_clk) begin : core_port"], ["            c_valid <= p_valid; c_we <= p_we; c_addr <= p_addr; c_wdata <= p_wdata;", "            pv_late <= p_valid; c_valid <= pv_late; c_we <= p_we; c_addr <= p_addr; c_wdata <= p_wdata;"]]
+must_fail = ["write_then_read_at_once"]
+kind = "WORD"
+
+# The learner's next index not made good for the frame of the last edge: one below the core's for a clock.
+[[bench.mutant]]
+name = "view-next-uncompensated"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["    wire [SCORE_INDEX_BITS-1:0] l_next   = lv_next + lt_take;", "    wire [SCORE_INDEX_BITS-1:0] l_next   = lv_next;"]]
+must_fail = ["boundary_at_every_clock"]
+kind = "WORD"
+
+# The learner's commit not made good for the swap of the last edge: still scheduled for a clock after it.
+[[bench.mutant]]
+name = "view-commit-uncompensated"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["    wire                        l_commit = lv_commit && !(lt_take && (lv_next == lv_commit_at));", "    wire                        l_commit = lv_commit;"]]
+must_fail = ["boundary_at_every_clock"]
+kind = "WORD"
+
+# The learner's copy of the bus not set beside the bus at one assignment, the end of a write.
+[[bench.mutant]]
+name = "learner-bus-misses-an-assignment"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["                    lb_valid  <= 1'b0; lb_we  <= 1'b0;\n                    s_axi_control_bvalid <= 1'b1;", "                    s_axi_control_bvalid <= 1'b1;"]]
+must_fail = ["boundary_at_every_clock"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlt-krnl-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlt_krnl"
+profiles = ["s24x3"]
+identity = ["boundary_at_every_clock"]
+limit = 600
+
+# Writes to the core nine clocks after the bus, reads two: the read that follows a write reaches the core first.
+# (A host's next operation reaches the bus 3 clocks after a write at the soonest, and 5 under cocotbext-axi's
+# master, measured by write_then_read_at_once: a write held fewer clocks than that still lands first.)
+[[bench.mutant]]
+name = "host-write-after-its-read"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["    always @(posedge ap_clk) begin : core_port", "    logic [A+WORD+1:0] wq1 = '0, wq2 = '0, wq3 = '0, wq4 = '0, wq5 = '0, wq6 = '0, wq7 = '0, wq8 = '0;\n    always @(posedge ap_clk) begin : core_port"], ["            c_valid <= p_valid; c_we <= p_we; c_addr <= p_addr; c_wdata <= p_wdata;", "            wq1 <= {p_valid && p_we, p_we, p_addr, p_wdata}; wq2 <= wq1; wq3 <= wq2; wq4 <= wq3; wq5 <= wq4; wq6 <= wq5; wq7 <= wq6; wq8 <= wq7;\n            if (p_valid && !p_we) {c_valid, c_we, c_addr, c_wdata} <= {p_valid, p_we, p_addr, p_wdata};\n            else {c_valid, c_we, c_addr, c_wdata} <= wq8;"]]
+must_fail = ["write_then_read_at_once"]
+kind = "WORD"
+
+# The kernel's read not waiting for the core: it takes the four words before the core has answered.
+[[bench.mutant]]
+name = "read-not-waited"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["                    st <= S_RD_WAIT;", "                    st <= S_RD_TAKE;"]]
+must_fail = ["write_then_read_at_once"]
+kind = "WORD"
