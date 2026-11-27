@@ -1,0 +1,23 @@
+Command: link_design -part xcu50-fsvh2104-2-e -reconfig_partitions level0_i/ulp
+Command: opt_design
+Command: place_design
+INFO: [Place 30-746] Post Placement Timing Summary WNS=-0.900. For the most accurate timing information please run report_timing.
+WARNING: [Place 46-14] The placer has determined that this design is highly congested and may have difficulty routing. Run report_design_analysis -congestion for a detailed report.
+INFO: [Place 30-612] Post-Placement Estimated Congestion 
+ ________________________________________________________________________
+|           | Global Congestion | Long Congestion   | Short Congestion  |
+| Direction | Region Size       | Region Size       | Region Size       |
+|___________|___________________|___________________|___________________|
+|      North|              16x16|              32x32|            128x128|
+|___________|___________________|___________________|___________________|
+|      South|              32x32|              16x16|              64x64|
+|___________|___________________|___________________|___________________|
+|       East|              64x64|              16x16|            128x128|
+|___________|___________________|___________________|___________________|
+|       West|              64x64|              16x16|            128x128|
+|___________|___________________|___________________|___________________|
+
+place_design completed successfully
+place_design: Time (s): cpu = 03:13:02 ; elapsed = 01:45:03 . Memory (MB): peak = 16814.840 ; gain = 4361.812 ; free physical = 9371 ; free virtual = 34380
+Command: phys_opt_design
+Command: route_design

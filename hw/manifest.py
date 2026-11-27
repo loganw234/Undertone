@@ -2,8 +2,22 @@
 """Write a built image's manifest from the tools' own reports, and check an image against its manifest.
 
     python3 hw/manifest.py write --out DIR --target hw|hw_emu --mhz N --commit C --started T --platform P --part P
+                                 [the build's options, each recorded] [--no-image]
     python3 hw/manifest.py check --xclbin FILE --manifest FILE
     python3 hw/manifest.py control --xclbin FILE --manifest FILE --scratch DIR
+    python3 hw/manifest.py ooc --util FILE --timing FILE
+
+ROUND 6 (parcel BLD; docs/rtl/build.md) added, after every field above and in this order, the fields of the
+build's options and of the placement: mode, impl_options, floorplan and its SHA-256, strategy, the reference
+checkpoint and its SHA-256, synth_jobs, watch, from_step, vpp_exit, xo_sha256, impl_run, the kernel clock asked
+and achieved as "System Clocks" prints them, the HBM clock as "Scalable Clocks" prints it, v++'s clock line
+[v++ 60-1230], the judge's verdict read again from the implementation log as hw/judge_place.py reads it
+(the link over), the watcher's events from watch.log, from_step_replaced, the placed checkpoints and reports
+found, and the count of lines that name incremental implementation. Today's fields come first, unchanged in order
+and value. --no-image writes a manifest with no image (a placement-only run, or a link the watcher stopped):
+artifact, sha256, bytes and the kernel clock say none. A placement-only run's manifest is
+undertone_<target>.place.manifest.txt. `ooc` prints what hw/ooc.sh's reports say: the utilisation's rows and the
+design's timing summary, as printed.
 
 The lead's (round 3, BUILD). `write` runs at the end of hw/build.sh, where the build ran. `check` and `control`
 run wherever `xclbinutil` is, the card day's machine above all. Nothing here runs in the gate: there is no
@@ -31,6 +45,10 @@ clock writes it and checks it alike, and passes both the check and its control: 
 Only tests/test_build_manifest.py, on two images' text as printed, holds the reader itself. And a field can say
 "unread" under 2022.2 too: the third link's `kernel_util_report` does, since no file named `kernel_util_routed`
 was found where this reader looks; why not is not known (the round's closing verifier, 2026-11-25).
+Round 6's fields concede more: the HBM clock asked for is read nowhere (no option asks it; the platform's figure
+is not in the image's info); the judge's lines are hw/judge_place.py's reading of the run's log after the link, not
+the watcher's live verdict, which watch_event and judge.txt keep; the options are the build script's word; and
+incremental_lines counts lines that name incremental implementation, which is evidence and no verdict.
 """
 import argparse
 import hashlib
@@ -111,6 +129,163 @@ def kernel_util_rows(report, kernel):
     return [" ".join(line.split()) for line in report.splitlines() if kernel in line]
 
 
+# Round 6 (BLD): the clocks an image carries besides DATA_CLK's whole MHz.
+SYSTEM_KERNEL = re.compile(r"Name:\s+ulp_ucs_aclk_kernel_00\s*\n\s*Type:\s+\S+\s*\n\s*Default Freq:\s+[\d.]+ MHz\s*\n"
+                           r"\s*Requested Freq:\s+([\d.]+) MHz\s*\n\s*Achieved Freq:\s+([\d.]+) MHz")
+HBM = re.compile(r"Name:\s+hbm_aclk\s*\n\s*Index:\s+\d+\s*\n\s*Type:\s+SYSTEM\s*\n\s*Frequency:\s+(\d+)\s+MHz")
+
+
+def kernel_clock_asked_achieved(info):
+    """(requested, achieved) of the kernel's clock, ulp_ucs_aclk_kernel_00 in "System Clocks", as printed (e67967d's
+    100 and 93.9). None when it is not there, or is there twice."""
+    found = SYSTEM_KERNEL.findall(info)
+    return found[0] if len(found) == 1 else None
+
+
+def hbm_clock_mhz(info):
+    """The HBM clock an image carries, hbm_aclk in "Scalable Clocks", whole MHz. None when absent or twice."""
+    found = HBM.findall(info)
+    return int(found[0]) if len(found) == 1 else None
+
+
+def clocks_selected(link_log):
+    """v++'s line that says which frequencies it selected, [v++ 60-1230], as printed; None unless exactly one."""
+    found = [line.strip() for line in link_log.splitlines() if "[v++ 60-1230]" in line]
+    return found[0] if len(found) == 1 else None
+
+
+# The out-of-context check's readers (hw/ooc.sh): the rows of report_utilization it prints, and the timing summary.
+UTIL_SITES = ("CLB LUTs", "LUT as Memory", "CLB Registers", "CARRY8", "F7 Muxes", "F8 Muxes", "Block RAM Tile",
+              "URAM", "DSPs")
+
+
+def util_rows(report):
+    """{site: used} for each of UTIL_SITES, from the first row of the report whose first cell is that site (a
+    trailing * dropped), as printed; a site with no row is absent."""
+    out = {}
+    for line in report.splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) < 2 or not line.lstrip().startswith("|"):
+            continue
+        site = cells[0].rstrip("*").strip()
+        if site in UTIL_SITES and site not in out and re.match(r"^\d+$", cells[1]):
+            out[site] = int(cells[1])
+    return out
+
+
+def timing_summary(report):
+    """The design's WNS, TNS, failing and total endpoints and WHS: the first row of numbers under "Design Timing
+    Summary", as printed. None if absent."""
+    on = False
+    for line in report.splitlines():
+        if "Design Timing Summary" in line:
+            on = True
+        elif on:
+            parts = line.split()
+            if len(parts) >= 5 and re.match(r"^-?\d+\.\d+$", parts[0]):
+                return {"wns_ns": parts[0], "tns_ns": parts[1], "failing_endpoints": parts[2],
+                        "total_endpoints": parts[3], "whs_ns": parts[4]}
+    return None
+
+
+def ooc(a):
+    util = util_rows(read(a.util))
+    timing = timing_summary(read(a.timing))
+    lines = ["ooc_%s: %s" % (site.lower().replace(" ", "_"), util.get(site, "unread")) for site in UTIL_SITES]
+    for k in ("wns_ns", "tns_ns", "failing_endpoints", "total_endpoints", "whs_ns"):
+        lines.append("ooc_%s: %s" % (k, timing[k] if timing else "unread"))
+    print("\n".join(lines))
+    return 0 if timing and len(util) == len(UTIL_SITES) else 1
+
+
+ROUND6 = ("mode", "impl_options", "floorplan", "strategy", "reference", "synth_jobs", "watch", "floor_mib",
+          "end_after_min", "past_refusal", "threshold", "from_step", "vpp_exit")
+
+WATCH_EVENTS = ("WATCH-SESSION", "GUARD-", "JUDGED", "STOPPING", "ALL-GONE", "STOP-INCOMPLETE", "PAST-REFUSAL",
+                "JUDGE-ONLY", "WATCH-ENDED", "WATCH-GIVES-UP", "LEFT-AFTER", "WATCH-ERROR", "WATCH-EXIT")
+
+
+def impl_dir(out, target):
+    """The implementation run's folder: impl_1 if it is there (every link so far), else the one impl_* holding a
+    runme.log, else impl_1."""
+    runs = os.path.join(out, "_x_%s" % target, "link", "vivado", "vpl", "prj", "prj.runs")
+    one = os.path.join(runs, "impl_1")
+    if os.path.isdir(one):
+        return one
+    found = sorted(d for d in (os.path.join(runs, n) for n in (os.listdir(runs) if os.path.isdir(runs) else []))
+                   if os.path.basename(d).startswith("impl_") and os.path.isfile(os.path.join(d, "runme.log")))
+    return found[0] if len(found) == 1 else one
+
+
+def round6_fields(a, out, root, put, info, image):
+    """The fields round 6 added, after today's, in their order."""
+    import judge_place
+    put("mode", a.mode)
+    put("impl_options", a.impl_options)
+    plan = os.path.join(root, "hw", "floorplan_%s.tcl" % a.floorplan)
+    put("floorplan", a.floorplan)
+    put("floorplan_sha256", sha256_file(plan) if a.floorplan != "none" and os.path.isfile(plan) else "none")
+    put("strategy", a.strategy)
+    put("reference_dcp", a.reference)
+    put("reference_sha256", sha256_file(a.reference) if a.reference != "none" and os.path.isfile(a.reference)
+        else "none")
+    put("synth_jobs", a.synth_jobs)
+    put("watch", "off" if a.watch != "on" else "on floor %s MiB end-after %s past-refusal %s" % (
+        a.floor_mib, a.end_after_min, a.past_refusal))
+    put("from_step", a.from_step)
+    put("vpp_exit", a.vpp_exit)
+    xo = os.path.join(out, "undertone_krnl.xo")
+    put("xo_sha256", sha256_file(xo) if os.path.isfile(xo) else "none")
+    imp = impl_dir(out, a.target)
+    put("impl_run", os.path.basename(imp) if os.path.isdir(imp) else "none")
+    asked = kernel_clock_asked_achieved(info) if image else None
+    put("kernel_clock_requested_mhz", asked[0] if asked else ("none" if not image else "unread"))
+    put("kernel_clock_achieved_mhz", asked[1] if asked else ("none" if not image else "unread"))
+    hbm = hbm_clock_mhz(info) if image else None
+    put("hbm_clock_mhz", hbm if hbm is not None else ("none" if not image else "unread"))
+    put("hbm_clock_asked", "the platform's, not read")
+    link_log = os.path.join(out, "link_%s.log" % a.target)
+    sel = clocks_selected(read(link_log)) if os.path.isfile(link_log) else None
+    put("clocks_selected", sel or "unread")
+    runme = os.path.join(imp, "runme.log")
+    text = read(runme) if os.path.isfile(runme) else ""
+    threshold = judge_place.RULED_THRESHOLD if a.threshold == "ruled" else int(a.threshold)
+    for line in judge_place.lines_of(judge_place.judge(text, ended=True, threshold=threshold)):
+        k, _sep, v = line.partition(": ")
+        put(k, v)
+    put("judge_source", "%s, read again after the link" % (runme if text else "no implementation log"))
+    watch_log = os.path.join(out, "watch.log")
+    if os.path.isfile(watch_log):
+        for line in read(watch_log).splitlines():
+            if line.startswith(WATCH_EVENTS):
+                put("watch_event", line)
+    if a.mode == "from-step":
+        put("from_step_replaced", "unread" if not text else
+            ("yes" if any(line.startswith("Command: place_design") for line in text.splitlines()) else "no"))
+    else:
+        put("from_step_replaced", "n/a")
+    placed = sorted(n for n in (os.listdir(imp) if os.path.isdir(imp) else []) if "_placed." in n)
+    dcps = [n for n in placed if n.endswith(".dcp")]
+    for n in dcps:
+        p = os.path.join(imp, n)
+        put("placed_dcp", "%s %d %s" % (n, os.path.getsize(p), sha256_file(p)))
+    if not dcps:
+        put("placed_dcp", "none found")
+    for n in (n for n in placed if n.endswith(".rpt")):
+        put("placed_report", "%s %s" % (n, sha256_file(os.path.join(imp, n))))
+    put("incremental_lines", incremental_lines(text))
+
+
+# The placer's own phase of that name is printed twice in every implementation log of ours, with or without a
+# reference checkpoint (round 5's four links and track A3's placement, 2026-11-27): it is not counted.
+PLACER_PHASE = "PBP: Discrete Incremental"
+
+
+def incremental_lines(text):
+    """How many lines of an implementation log name incremental implementation, the placer's own phase aside."""
+    return sum(1 for line in text.splitlines() if "incremental" in line.lower() and PLACER_PHASE not in line)
+
+
 def first(paths):
     for p in paths:
         if os.path.isfile(p):
@@ -128,28 +303,32 @@ def info_of(xclbin):
     return r.stdout + r.stderr
 
 
-def write_manifest(a):
+def write_manifest(a, info=None):
+    """`info` is `xclbinutil --info`'s text for the image; read from the image when not given (a test gives it)."""
     out = os.path.abspath(a.out)
     xb = os.path.join(out, "undertone_%s.xclbin" % a.target)
+    image = not getattr(a, "no_image", False)
     lines = []
 
     def put(key, value):
         lines.append("%s: %s" % (key, value))
 
-    put("artifact", os.path.basename(xb))
-    put("sha256", sha256_file(xb))
-    put("bytes", os.path.getsize(xb))
+    if image and info is None:
+        info = info_of(xb)
+    put("artifact", os.path.basename(xb) if image else "none")
+    put("sha256", sha256_file(xb) if image else "none")
+    put("bytes", os.path.getsize(xb) if image else "none")
     put("target", a.target)
     put("commit", a.commit)
     put("tree_sha256", tree_hash(os.getcwd()))
     put("platform", a.platform)
     put("part", a.part)
     put("clock_asked_mhz", a.mhz)
-    clock = kernel_clock_mhz(info_of(xb))
-    put("kernel_clock_mhz", clock if clock is not None else "unread")
+    clock = kernel_clock_mhz(info) if image else None
+    put("kernel_clock_mhz", clock if clock is not None else ("unread" if image else "none"))
     put("started", a.started)
     if a.target == "hw":
-        imp = os.path.join(out, "_x_hw", "link", "vivado", "vpl", "prj", "prj.runs", "impl_1")
+        imp = impl_dir(out, a.target)
         rpt = first([os.path.join(imp, n) for n in ("hw_bb_locked_timing_summary_postroute_physopted.rpt",
                                                     "hw_bb_locked_timing_summary_routed.rpt",
                                                     "dr_timing_summary.rpt")])
@@ -164,7 +343,10 @@ def write_manifest(a):
         if util:
             for row in kernel_util_rows(read(util), "undertone_krnl"):
                 put("kernel_util", row)
-    with open(os.path.join(out, "undertone_%s.manifest.txt" % a.target), "w", encoding="utf-8", newline="\n") as f:
+    if getattr(a, "mode", None) is not None:
+        round6_fields(a, out, os.getcwd(), put, info or "", image)
+    name = "undertone_%s.%smanifest.txt" % (a.target, "place." if getattr(a, "mode", None) == "place-only" else "")
+    with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))
     return 0
@@ -229,6 +411,14 @@ def main():
     w = sub.add_parser("write")
     for k in ("--out", "--target", "--mhz", "--commit", "--started", "--platform", "--part"):
         w.add_argument(k, required=True)
+    # Round 6 (BLD): the build's options, each recorded; given by hw/build.sh, all of them or none.
+    for k in ("--mode", "--impl-options", "--floorplan", "--strategy", "--reference", "--synth-jobs", "--watch",
+              "--floor-mib", "--end-after-min", "--past-refusal", "--threshold", "--from-step", "--vpp-exit"):
+        w.add_argument(k, default=None)
+    w.add_argument("--no-image", action="store_true")
+    o = sub.add_parser("ooc")
+    o.add_argument("--util", required=True)
+    o.add_argument("--timing", required=True)
     c = sub.add_parser("check")
     c.add_argument("--xclbin", required=True)
     c.add_argument("--manifest", required=True)
@@ -238,7 +428,13 @@ def main():
     k.add_argument("--scratch", required=True)
     a = ap.parse_args()
     if a.what == "write":
+        given = [k for k in ROUND6 if getattr(a, k) is not None]
+        if given and len(given) != len(ROUND6):
+            ap.error("the build's options come all together or not at all; missing: %s"
+                     % ", ".join("--" + k.replace("_", "-") for k in ROUND6 if getattr(a, k) is None))
         return write_manifest(a)
+    if a.what == "ooc":
+        return ooc(a)
     if a.what == "check":
         said = check(a.xclbin, a.manifest)
         print("OK manifest: the image's SHA-256 and kernel clock are the manifest's" if said is None

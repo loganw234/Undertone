@@ -1,0 +1,34 @@
+Scalable Clocks
+---------------
+   Name:      hbm_aclk
+   Index:     0
+   Type:      SYSTEM
+   Frequency: 450 MHz
+
+   Name:      KERNEL_CLK
+   Index:     1
+   Type:      KERNEL
+   Frequency: 500 MHz
+
+   Name:      DATA_CLK
+   Index:     2
+   Type:      DATA
+   Frequency: 100 MHz
+
+System Clocks
+------
+   Name:           ulp_ucs_aclk_kernel_00 
+   Type:           SCALABLE 
+   Default Freq:   300 MHz
+   Requested Freq: 100 MHz
+   Achieved Freq:  100 MHz
+
+   Name:           ulp_ucs_aclk_kernel_01 
+   Type:           SCALABLE 
+   Default Freq:   500 MHz
+   Requested Freq: 500 MHz
+   Achieved Freq:  500 MHz
+
+   Name:           _bd_top_blp_s_aclk_freerun_ref_00 
+   Type:           FIXED 
+   Default Freq:   100 MHz

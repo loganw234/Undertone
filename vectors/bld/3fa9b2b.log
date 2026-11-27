@@ -1,0 +1,3 @@
+Command: link_design -part xcu50-fsvh2104-2-e -reconfig_partitions level0_i/ulp
+Command: opt_design
+Command: place_design

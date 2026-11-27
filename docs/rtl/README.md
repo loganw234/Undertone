@@ -77,6 +77,16 @@ What the two designs were ruled to share, and the definition now says:
 - **Two bounds the fabric has and the model does not** (`[fabric]`): the most entries of a noise table, and the most truth records the injector holds.
 - **Each pulse sample is in the package and the header**, an integer a sample, beside the pulse's id and length.
 
+## Adding a block: the rule
+
+Round 6's rule, parcel BLD's, for every new block of the kernel's RTL. [build.md](build.md) has the commands and the reasons. Logan's word that asked for it was building new bitstreams "less likely to cause issue on new additions". The lead's reading of it is in [the round's plan](../plans/R6-routing-build-and-clock.md).
+
+1. **It passes the out-of-context check before any link:** `nice -n 19 bash hw/ooc.sh <module> <MHz> <profile> <out>` on the box. It is run under each profile the block is built for, at the clock the link will ask. Its figures go into the block's own doc, each with a register row naming that command and the commit: the utilisation's rows, the WNS, the failing endpoints. A block whose WNS there is below zero does not go to a link until its design says why it will close in the kernel, and the lead rules it.
+2. **A block that sits across the boundary between the two SLRs has a register on each of its ports there:** a block the placer may put on both sides, or one that talks to a block on the other side. A crossing then runs from a register to a register. Round 5's image of e67967d missed its clock on a path that crossed three times in one clock (the plan, L11).
+3. **A new floorplan names every block it moves.** It holds each by the pblocks of the block's primitives, not of its parent, since a floorplan pins only what it names (CLAUDE.md, trap 23). It becomes one more choice of `hw/build.sh --floorplan`, held by `tests/test_krnl_floorplan.py` as `learn` and `split` are. It is tried first as a placement-only run, `bash hw/build.sh hw <MHz> <out> --floorplan <name> --place-only --watch --mem-floor-mib <F>`, and goes to a full link only on that run's PASS.
+
+Nothing in the gate holds these three rules. They are the author's, at the design, and the lead's, at its ruling, and what shows them kept is the block's doc and the placement's manifest.
+
 ## Limits
 
 1. **One simulator.** Everything here has run on Icarus Verilog 12.0 and on nothing else. A construct Icarus accepts and a synthesis tool does not is not seen.

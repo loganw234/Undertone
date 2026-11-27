@@ -1,0 +1,47 @@
+{
+  "what": "Where each of parcel BLD's fixtures that is not a link's placement log (those are in links.json) was cut from. Each is text our own runs printed, cut by line, unchanged; none carries text of any guide.",
+  "files": {
+    "build-2ea88d1.sh": {
+      "source": "hw/build.sh at commit 2ea88d1 (git show 2ea88d1:hw/build.sh), whole",
+      "source_sha256": "3e239b0af6d3b109b2da63249d25bad6004f0ab6683ab46168080c46e6795802",
+      "lines": "all",
+      "for": "tests/test_bld_build.py: with no option the build hands each tool what this script did"
+    },
+    "info-e67967d.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/e67967d-logs/logs.tar, member build-e67967d/out/undertone_hw.xclbin.info",
+      "source_sha256": "d12d871fedafa88681d8d9ad564a30b2e4a1479478a14f9bd3a1aa6daa7b006c",
+      "lines": "37 to 70: Scalable Clocks and System Clocks",
+      "for": "tests/test_build_manifest.py: the kernel clock asked 100 and achieved 93.9, the HBM clock 382"
+    },
+    "info-9bf71d7.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/9bf71d7-logs/logs.tar, member build-9bf71d7/out/undertone_hw.xclbin.info",
+      "source_sha256": "903eb81be43465cf561f87036f39e7369ca548b06f44ab48529ec735f48e0204",
+      "lines": "37 to 70: Scalable Clocks and System Clocks",
+      "for": "tests/test_build_manifest.py: the kernel clock asked 100 and achieved 100, the HBM clock 450"
+    },
+    "clocks-e67967d.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/e67967d-logs/logs.tar, member build-e67967d/out/link_hw.log",
+      "source_sha256": "7b65c9cb255a3f6bf7eebaaa14638e67e9d1436827f3e50779b0e61021d0b63d",
+      "lines": "263: [v++ 60-1230]",
+      "for": "tests/test_build_manifest.py: v++'s clock line, as printed"
+    },
+    "clocks-9bf71d7.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/9bf71d7-logs/logs.tar, member build-9bf71d7/out/link_hw.log",
+      "source_sha256": "5ff84e079d40b567c4b85ca0509fe0df5a2b026cfeba5de7728a659cd368f325",
+      "lines": "269: [v++ 60-1230]",
+      "for": "tests/test_build_manifest.py: v++'s clock line, as printed"
+    },
+    "ooc-learn_s16x1_t.util.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/syn-t/out/learn_s16x1_t.util.rpt (the lead's out-of-context synthesis of learn under s16x1 at 10.000 ns, 2026-11-26; docs/studies/SYN-learn.md, SL10)",
+      "source_sha256": "fd079e2ac4f8270447d9dbdcb4223df9bc615d9ba78b8745cfddc772c80ec535",
+      "lines": "33 to 51, 75 to 85, 89 to 97: the tables of CLB Logic, BLOCKRAM and ARITHMETIC",
+      "for": "tests/test_bld_ooc.py: the out-of-context check's reader of the utilisation, against SL10's figures"
+    },
+    "ooc-learn_s16x1_t.timing.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/syn-t/out/learn_s16x1_t.timing.rpt (the same run)",
+      "source_sha256": "62973e290a8d99794c00cc1a077e77d165ec7e8b51a2963d74ad8eb574fbf903",
+      "lines": "133 to 141: the Design Timing Summary",
+      "for": "tests/test_bld_ooc.py: the reader of the timing summary, against SL10's WNS +5.747 ns"
+    }
+  }
+}
