@@ -1,6 +1,6 @@
 # Round 6: routing, the build, and the host - the draft plan
 
-Drafted by the lead on 2026-11-27, after round 5's push, on Logan's word: "Lets draft a plan for round 6 based on improving routing more, ideally making building new bitstreams faster and less likely to cause issue on new additions, as well as trying to up the clock speed if we can". **This is the fifth draft.** The fourth was made on his word after reading the third: "Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster". Three verifier passes on Sonnet read the drafts, each listed near the end: VR6P the first, the narrow VR6N the second's changes, and the narrow VR6H the fourth's. The third draft's changes, which answered VR6N, and the fifth's, which answer VR6H, were read by no verifier.
+Drafted by the lead on 2026-11-27, after round 5's push, on Logan's word: "Lets draft a plan for round 6 based on improving routing more, ideally making building new bitstreams faster and less likely to cause issue on new additions, as well as trying to up the clock speed if we can". **This is the fifth draft.** The fourth was made on his word after reading the third: "Leave 100MHz as the goal clock for now, along with also including a plan to either optimize the python host side or move the work to the arc gpu present on the same machine as the U50 if it might be faster". Three verifier passes on Sonnet read the drafts, each listed near the end: VR6P the first, the narrow VR6N the second's changes, and the narrow VR6H the fourth's. The third draft's changes, which answered VR6N, and the fifth's, which answer VR6H, were read by no verifier. **Approved by Logan on 2026-11-27, at about 11:36, with every recommendation. His word, and the lead's reading of it, are at the end; where they differ from the text above, his word governs.**
 
 Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. An ESTIMATE or SURVEY figure drives no decision here until it is measured.
 
@@ -299,3 +299,22 @@ The total over the two passes: six of seven planted faults found.
 8. **Round 5's last two links in the record.** *(Recommended)* In wave 0, rows K35 to K38 come onto `r6` from the two lead branches, with a new row for 5db05d9's failure. The hook stays in `hw/build.sh` until D's choice, and the branches' code is not merged. Or leave the branches as they are, and keep the record in round 5's ledger alone.
 
 The push at the round's close is asked as every round's is: the lead asks him before `main` moves.
+
+## Logan's word (2026-11-27, verbatim)
+
+The lead had put the eight questions to him, each with its recommendation, as one question: "Approve round 6's plan with every recommendation?"
+
+> Approve as recommended
+
+*The lead's reading.* Round 6 runs as this plan has it, each question answered as recommended:
+
+1. Tracks A, B, C and E in parallel, then D and F1, then F2.
+2. AMD's UG904, UG906, UG949 and UG1393 may be read for study, on the terms of his UG901 ruling: cited in our own words by section, labelled READ, and no passage copied into a committed file.
+3. Registers in the RTL off the score path only; the core's latency stays at eleven clocks.
+4. The host's route on the CPU first, the box's own timing deciding; the Arc gets one trial only if the box's best CPU route leaves more than 50 ms of a generation. "The work" is the host's work in each generation.
+5. Nothing new in the box's Python: the standard library alone, `multiprocessing` added to the library's list if that route is taken; a C++ parse through the XRT backend's `ctypes`; an Arc trial in C through `libOpenCL`.
+6. The box this weekend: DEBRIS-M's lead and cft-fp256's lead are asked first, with our memory figures, and one thing runs at a time at nice 19, on our own bookings, only on their word.
+7. **Parcels on Opus and verifiers on Sonnet,** named in every dispatch.
+8. In wave 0, rows K35 to K38 come onto `r6` from the two lead branches, with a new row for 5db05d9's failure; the hook stays in `hw/build.sh` until D's choice; the branches' code is not merged.
+
+The waves run as written above. His word is not leave to push.
