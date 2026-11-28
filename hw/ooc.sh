@@ -21,6 +21,7 @@
 # What it cannot see: the block in the kernel, where the tool may share, trim or duplicate its logic and where its
 # ports are driven; placement and routing; any delay but synthesis's estimate. It measures, and decides nothing.
 set -euo pipefail
+export PYTHONDONTWRITEBYTECODE=1   # no bytecode in the tree, as hw/build.sh
 
 M=${1:?usage: ooc.sh <module> <MHz> <s16x1|s24x3|none> <out> [--clock-port NAME] [--file F ...]}
 F=${2:?the clock in MHz}

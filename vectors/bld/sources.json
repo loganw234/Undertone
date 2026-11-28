@@ -31,6 +31,30 @@
       "lines": "269: [v++ 60-1230]",
       "for": "tests/test_build_manifest.py: v++'s clock line, as printed"
     },
+    "d-split-from-step.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-27-r6/reports/d-split/d-split-logs.tar (SHA-256 77a346a677f480b62c9e1da2f4a9592e733984646a166322a285d88ffa4fca21), member _x_hw/link/vivado/vpl/prj/prj.runs/impl_1/runme.log: the round's split placed by --place-only and carried on by --from-step vpl.impl.route_design on the box, 2026-11-27 19:08 to 23:27 (lead.md 21:15 and 00:04)",
+      "source_sha256": "90e3910ec54c5ec4e579115f922bd4705256ee064a3a3c06b98d9fba82a2955d",
+      "lines": "26, 710, 940, 1250, 1275 to 1288, 1308, 1309, 1321, 1334, 1504, 1525, 1867, 2189, 2580 of 2,580: the lines the judge reads, as for the links in links.json; the two sessions' Exiting Vivado (1321, 2580) and the resumed session's Command: open_checkpoint level0_wrapper_placed.dcp (1334)",
+      "for": "tests/test_build_manifest.py: from_step_replaced no and from_step_reused, where the manifest of that run said yes"
+    },
+    "info-d-split.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-27-r6/reports/d-split/d-split-logs.tar, member undertone_hw.xclbin.info: the --from-step image, e9493a6c...",
+      "source_sha256": "02649e7ac9c2362f970c0763c71177cad02ffabb668ec8aab937354595a76788",
+      "lines": "37 to 62: Scalable Clocks and System Clocks, the latter two nameless CT_UNKNOWN entries",
+      "for": "tests/test_build_manifest.py: system_clocks blank; the kernel clock asked and achieved unread; DATA_CLK 100"
+    },
+    "info-d-split-full.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-27-r6/reports/d-split-full/d-split-full-logs.tar (SHA-256 574c37b169a7236938bb4b5c66138efdab094a9d88f44d8a7147a543462ee672), member undertone_hw.xclbin.info: the full link of the same tree, 2ceb1ff0...",
+      "source_sha256": "7a882c43bd5e5a8141ae0401991b119f3589a6518ae69b15de5ce7ffac546f35",
+      "lines": "37 to 70: Scalable Clocks and System Clocks",
+      "for": "tests/test_build_manifest.py: system_clocks filled; the kernel clock asked 100 and achieved 100"
+    },
+    "vpp-82-3861.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-27-r6/reports/d-none-strategy-link_hw.log: v++'s log of the no-floorplan trial asked with --strategy Congestion_SSI_SpreadLogic_high and --place-only, on the box, 2026-11-28 06:15 to 06:16 (lead.md 06:21)",
+      "source_sha256": "2e0606cb62d62c2ee2c31224d78fc756c0f91b95823d3d0040969817da5574f2",
+      "lines": "2: [v++ 82-3861]",
+      "for": "tests/test_bld_build.py: the build refuses --strategy with --place-only or --from-step, STRATEGY-WITH-STEP, as v++ refused it"
+    },
     "ooc-learn_s16x1_t.util.txt": {
       "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/syn-t/out/learn_s16x1_t.util.rpt (the lead's out-of-context synthesis of learn under s16x1 at 10.000 ns, 2026-11-26; docs/studies/SYN-learn.md, SL10)",
       "source_sha256": "fd079e2ac4f8270447d9dbdcb4223df9bc615d9ba78b8745cfddc772c80ec535",

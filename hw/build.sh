@@ -36,6 +36,9 @@
 # What it cannot see: whether the exported tree is the commit it names (the export writes both; nothing here
 # checks the one against the other); whether the build's reports are complete; anything about the card.
 set -euo pipefail
+# The build's own Python writes no bytecode into the tree it hashes (round 6, the box, 2026-11-28; hw/manifest.py's
+# tree_hash also leaves __pycache__ out). An environment variable, so that no command line changes.
+export PYTHONDONTWRITEBYTECODE=1
 
 T=${1:?usage: build.sh <hw|hw_emu> <MHz> <out> [option ...]}
 F=${2:?the kernel clock in MHz, asked for explicitly}
@@ -80,6 +83,9 @@ if [ -n "$REFERENCE" ]; then
   [ -z "$STRATEGY" ] || refuse "REFERENCE-WITH-STRATEGY: under a strategy the run may not be impl_1"
   REFERENCE="$(cd "$(dirname "$REFERENCE")" && pwd)/$(basename "$REFERENCE")"
 fi
+# v++ 2022.2 takes no strategy with a step of vpl.impl: "[v++ 82-3861] --vivado.impl.strategies cannot be used with
+# --from_step/--to_step vpl.impl.* steps" (the box, 2026-11-28 06:16). Refused here first, before any tool runs.
+if [ -n "$STRATEGY" ] && [ "$MODE" != full ]; then refuse "STRATEGY-WITH-STEP: v++ takes no --strategy with --place-only or --from-step (its 82-3861); a strategy goes in a full link"; fi
 case "$FROM_STEP" in ''|vpl.impl.phys_opt_design|vpl.impl.route_design) ;; *) refuse "OPTION-VALUE: --from-step takes vpl.impl.phys_opt_design or vpl.impl.route_design, not '$FROM_STEP'";; esac
 if [ -n "$WATCH" ] && [ -z "$FLOOR" ]; then refuse "WATCH-NO-FLOOR: --watch needs --mem-floor-mib, which has no default"; fi
 if [ -z "$WATCH" ] && { [ -n "$FLOOR" ] || [ -n "$END_AFTER" ]; }; then refuse "OPTION-VALUE: --mem-floor-mib and --end-after-min go with --watch"; fi

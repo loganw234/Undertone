@@ -48,7 +48,9 @@ STUBS = {
            "[ -n \"$STUB_NO_IMAGE\" ] || [ -n \"$place\" ] || : > \"$o\"\nexit ${STUB_VPP_EXIT:-0}\n",
     "emconfigutil": "",
     # As the watcher: it writes its files and runs what comes after `--` (the stub v++), its output to --vpp-log.
-    "python3": "case \"$1\" in hw/watch_link.py)\n"
+    # Each call also writes, to a record of its own, whether it was asked to write no bytecode.
+    "python3": "printf '%s\\n' \"${PYTHONDONTWRITEBYTECODE:-unset}\" >> \"$REC/pyenv\"\n"
+               "case \"$1\" in hw/watch_link.py)\n"
                "  out=$4; log=; prev=\n"
                "  while [ $# -gt 0 ]; do [ \"$prev\" = --vpp-log ] && log=$1; if [ \"$1\" = -- ]; then shift; break; fi;"
                " prev=$1; shift; done\n"
@@ -111,12 +113,15 @@ REFUSALS = [
     (["hw", "100", "out", "--watch", "--mem-floor-mib", "8192", "--end-after-min", "0"], "OPTION-VALUE"),
     (["hw", "100", "out", "--synth-jobs", "0"], "OPTION-VALUE"),
     (["hw", "100", "out", "--place-only", "--from-step", "vpl.impl.route_design"], "OPTION-VALUE"),
+    (["hw", "100", "out", "--strategy", "Congestion_SSI_SpreadLogic_high", "--place-only"], "STRATEGY-WITH-STEP"),
+    (["hw", "100", "out", "--place-only", "--strategy", "Flow_Quick"], "STRATEGY-WITH-STEP"),
+    (["hw", "100", "out", "--strategy", "Flow_Quick", "--from-step", "vpl.impl.route_design"], "STRATEGY-WITH-STEP"),
     (["hw_emu", "100", "out", "--strategy", "Flow_Quick"], "OPTION-HW-ONLY"),
     (["hw_emu", "100", "out", "--floorplan", "none"], "OPTION-HW-ONLY"),
 ]
 FROM_STEP_REFUSALS = [
     ("no placement", None, ROUTE, "FROM-STEP-NOT-PLACED"),
-    ("other options", "PASS", ROUTE + ["--strategy", "Performance_Explore"], "FROM-STEP-OPTIONS"),
+    ("other options", "PASS", ROUTE + ["--synth-jobs", "8"], "FROM-STEP-OPTIONS"),
     ("a refused placement", "PLACE-CONGESTED", ROUTE, "FROM-STEP-NOT-PLACED"),
     ("a step of no name", "PASS", ["--from-step", "vpl.impl.write_bitstream"], "OPTION-VALUE"),
     ("a kernel object not the placement's", "PASS-OTHER-XO", ROUTE, "FROM-STEP-OPTIONS"),
@@ -238,6 +243,7 @@ def run_one(shell, base, n, key):
     rec = base / ("bldrec%d" % n)
     rec.mkdir()
     env = dict(os.environ)
+    env.pop("PYTHONDONTWRITEBYTECODE", None)            # what the script asks for, not what the gate's shell has
     env["PATH"] = str(base / "bin") + os.pathsep + env.get("PATH", "")
     env["REC"] = posix(rec)
     env["PLATFORM_REPO_PATHS"] = posix(base / "platforms")
@@ -254,7 +260,9 @@ def run_one(shell, base, n, key):
     files = []
     for b, _dirs, names in os.walk(t / "out"):
         files += [os.path.relpath(os.path.join(b, x), t / "out").replace("\\", "/") for x in names]
-    return key, {"code": r.returncode, "out": normal(r.stdout + r.stderr), "calls": calls, "files": sorted(files)}
+    pyenv = (rec / "pyenv").read_text(encoding="utf-8").split() if (rec / "pyenv").exists() else []
+    return key, {"code": r.returncode, "out": normal(r.stdout + r.stderr), "calls": calls, "files": sorted(files),
+                 "pyenv": pyenv}
 
 
 @pytest.fixture(scope="module")
@@ -577,6 +585,29 @@ def test_bld_build_a_floorplan_missing_from_the_tree_is_refused_before_any_tool_
     assert r["code"] == 2 and "REFUSED: no hw/%s in the tree" % name in r["out"] and r["calls"] == [], r["out"]
     r = result(ran, "no-floorplans-none")
     assert r["code"] == 0 and "--linkhook.do_first" not in tool(r["calls"], "v++")[0], r["out"]
+
+
+def test_bld_build_a_strategy_is_refused_with_a_step_as_v_plus_plus_refused_it_on_the_box(ran):
+    """v++ 2022.2 on the box, 2026-11-28 06:16 (vectors/bld/vpp-82-3861.txt, the second line of
+    reports/d-none-strategy-link_hw.log): a strategy cannot go with --to_step or --from_step on vpl.impl steps. The
+    build refuses the pair by its own name before any tool runs (the refusals above); a strategy in a full link
+    still reaches v++ (opt-strategy)."""
+    with open(os.path.join(VEC, "vpp-82-3861.txt"), encoding="utf-8") as f:
+        said = f.read()
+    assert "[v++ 82-3861]" in said and "--vivado.impl.strategies" in said and "--to_step" in said
+    with open(os.path.join(ROOT, "hw", "build.sh"), encoding="utf-8") as f:
+        assert "STRATEGY-WITH-STEP" in f.read()
+    assert checked(ran, "opt-strategy", "strategy") is None
+
+
+def test_bld_build_the_builds_python_writes_no_bytecode_into_the_tree(ran):
+    """The box, 2026-11-28: the watcher's import of judge_place wrote hw/__pycache__ into the tree the manifest
+    hashes. Every python3 the build starts (the manifest's, the watcher's) is asked to write none; 2ea88d1's script
+    asked nothing of the kind."""
+    for key in ("new-hw", "watch", "opt-place-only", "from-step"):
+        env = result(ran, key)["pyenv"]
+        assert env and all(v == "1" for v in env), (key, env)
+    assert result(ran, "frozen-hw")["pyenv"] == ["unset"]
 
 
 def test_bld_build_every_pointer_into_build_md_names_the_section_it_means():

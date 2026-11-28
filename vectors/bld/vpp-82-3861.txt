@@ -1,0 +1,1 @@
+ERROR: [v++ 82-3861] --vivado.impl.strategies cannot be used with --from_step/--to_step vpl.impl.* steps
