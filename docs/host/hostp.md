@@ -151,7 +151,7 @@ The part named "records" keeps its name, so `e0c.py timed-judge` and `tests/test
 The script uses the standard library, `host/`, `spec/` and `model.refusal` alone, which `tests/test_e0c_compare.py`'s own box check holds.
 - **What it times,** with the collector off and every repeat printed: `parse_slot`, `iter_unpack`, the library's `parse_packed`, pools of workers pickled and shared for each `--workers` count, and the C++ of `--parse`. Apart, it times the Fetch's Python copy.
 - **What it holds:** every route equal to `parse_slot` field for field, and the same as `parse_slot` on each of the 27 plants of section 3.
-- **Its last line** is `ROUTES: ...` with each route's best and median, exit 0. Otherwise it is `ROUTES-DIFFER: ...` and exit 1.
+- **Its last line of standard output** is `ROUTES: ...` with each route's best and median, exit 0. Otherwise it is `ROUTES-DIFFER: ...` and exit 1. It is printed before any cleanup (below), and every line is flushed as it is printed.
 - **Its slots** are a run's records.bin given by `--records`, or a fixed rule's slots, which set the flags 0 to 3.
 
 **The lead's run on the box,** after 19:00 or another day (the lead's ruling), in a snapshot of the merge holding `host/`, `spec/`, `model/` and `hw/e0c/`:
@@ -159,11 +159,39 @@ The script uses the standard library, `host/`, `spec/` and `model.refusal` alone
     g++ -std=c++17 -O2 -Wall -shared -fPIC host/slot_parse.cpp -o <folder>/libundertone_parse.so
     nice -n 19 timeout 600 python3 hw/e0c/routes.py --parse <folder>/libundertone_parse.so --workers 4,8,16 [--records <a records.bin>]
 
-ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar of 50 ms decides whether the Arc gets a trial;** on the desktop the best is the C++ at 14 to 29 ms best, 16 to 34 median, over both sets.
+**The box's run, set C** (the lead's, 2026-11-27 19:04:08 to 19:05:58, the g++ build included). It ran on an export of `f437835`, under Python 3.12.3 and g++ 13.3.0, on 1,280,128 slots of the fixed rule, the box at a load average of about 27 on its 36 threads. Its log is `reports/s1.log` in the round's folder (HP21, HP22):
+
+| route | best ms | median ms |
+|---|---|---|
+| `parse_slot` | 5,926.9 | 5,969.6 |
+| `iter_unpack`, checks over the buffer | 268.1 | 268.1 |
+| one-op (`parse_packed`) | 148.2 | 148.2 |
+| 4, 8 and 16 workers, chunks pickled | 166.9, 105.2, 85.4 | 168.0, 106.5, 91.5 |
+| 4, 8 and 16 workers, shared memory | 42.3, 33.0, 26.5 | 42.7, 41.4, 33.6 |
+| **C++ through `ctypes`** | **27.3** | **27.3** |
+| the XRT backend's Python copy of a Fetch | 63.7 | 64.0 |
+
+- Every route was EQUAL to `parse_slot`, and the same as `parse_slot` on 27 of 27 plants.
+- The pools started in 15 to 43 ms, against 420 to 624 on the desktop: Linux forks its workers, and Windows spawns them.
+- **So the Arc gets no trial** (HP23): the best route the library can take on the box, the C++, is 27.3 ms, under the lead's bar of 50, at a load of 27.
+- 16 workers through shared memory were as fast, but are not a route the library takes (section 3).
+- **The Fetch's own Python copy, 63.7 ms on the loaded box, is now the larger host cost.** It is `host/ops.py`'s and every backend's, and a later round's (limit 4).
+
+**The run ended in a traceback, and the cleanup is mended** (HP24):
+- **What happened.** Every figure and plant was printed first. Then the cleanup's `shm.unlink()` raised FileNotFoundError for a segment already gone, so the `ROUTES:` line was never printed, and the run exited 1.
+- **The cause is BELIEVED, from the log and Python 3.12's `multiprocessing`; it ran on Linux only in the lead's run.**
+  - The pool of 4 was made before the shared memory. So on Linux its workers were forked before the parent's resource tracker existed, and each started a tracker of its own when it attached the segments.
+  - At their end those trackers unlinked the segments as "leaked". The log's warnings, "There appear to be 2 leaked shared_memory objects" and then ENOENT for both names, are theirs.
+- **The mend:**
+  - the `ROUTES:` line is printed before the cleanup;
+  - the cleanup, `release`, tries each step alone, writes a failure to stderr as a `CLEANUP:` line, and raises nothing;
+  - the one pair of segments is made before any pool;
+  - every line is flushed as it is printed.
+- **What the desktop's tests can reach.** Windows has no unlink and spawns its workers, so neither the box's trackers nor its FileNotFoundError can happen here. The tests plant the failures in the parent's own objects (section 8). **That the new order stops the trackers' unlink only the box can show** (limit 13).
 
 ## 8. The tests and the controls
 
-`python -m pytest -q -p no:cacheprovider tests/test_hostp_*.py`: 52 tests (HP13). With no `g++` on the PATH, the C++ tests skip by name, `HOSTP-NO-CXX`; a gate run that counts that skip is not a plain pass.
+`python -m pytest -q -p no:cacheprovider tests/test_hostp_*.py`: 57 tests (HP13). With no `g++` on the PATH, the C++ tests skip by name, `HOSTP-NO-CXX`; a gate run that counts that skip is not a plain pass.
 
 | file | holds |
 |---|---|
@@ -171,7 +199,7 @@ ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar o
 | `test_hostp_refusals.py` | the 27 plants of section 3 (on 3,000 slots) and the slot past what the kernel wrote: `packed` refuses each exactly as `records` does, under both profiles. A bad slot read from `first` is named by its place in the run |
 | `test_hostp_cxx.py` | `host/slot_parse.cpp` compiled with a driver by the PATH's g++, `-Werror`: its columns and place are `parse_packed`'s on 20,000 seeded slots and all 27 plants. On a layout made in the test with one field of each width, 1, 2, 4 and 8, its columns and place are `struct`'s over the same bytes, on 3,000 random slots clean and with four faults planted. It refuses 7 layouts with its messages. `SlotParse` through a `ctypes` stand-in gives `parse_packed`'s answer and the definition's layout, and raises C's failure as an OSError. `parse_of`; the XRT backend over `test_host_xrt.py`'s fake shim carrying the parse, read by `packed` as `records` reads |
 | `test_hostp_keep.py` | `keep=False` and no `keep` are the hand-worked `start_v1`, and so is a first kept start. A second kept start is that without the Allocate, filling the same buffer again; `reset` keeps it, and another size allocates anew. The slot a run did not write into a kept buffer is RECORD_SLOT by `packed` and `records`. A latched refusal before a kept start, in each of the four registers, changes nothing below the seam. `keep` must be a bool |
-| `test_hostp_timed.py` | `--keep-open` over one stand-in for the ten: one open and one close, one Allocate, the parts, the "buffer" and "parse" fields, records.bin equal to the default mode's, and `timed-judge` PASS. An end not done stops the ten. `score_packed` is `score`. `routes.py`'s imports; a short run of it, from made slots and from a records.bin; `box_e0.sh`'s second run |
+| `test_hostp_timed.py` | `--keep-open` over one stand-in for the ten: one open and one close, one Allocate, the parts, the "buffer" and "parse" fields, records.bin equal to the default mode's, and `timed-judge` PASS. An end not done stops the ten. `score_packed` is `score`. `routes.py`'s imports; a short run of it, from made slots and from a records.bin; `box_e0.sh`'s second run. **`routes.py`'s cleanup:** the `ROUTES:` line printed before `release`. With every unlink raising FileNotFoundError, as on the box, the result is still the last line and the exit 0, each failure a `CLEANUP:` line on stderr, both segments closed and unlinked, and both made before any pool. With a close raising BufferError the run still goes on to every step. `release` itself tries every step in order and raises nothing |
 
 **The named controls,** each made inside a test and never a change to the shipped code. Each is first shown to pass the clean case. Their output, as printed (2026-11-27 12:59, HP13's run):
 
@@ -184,6 +212,7 @@ ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar o
 | a binding that hands C the offsets reversed | "the stand-in was handed offsets [13, 9, 8, 0]; the columns that differ: ['epoch', 'flags', 'index', 'score']" |
 | a library whose second start skips its Fill | "slot 59 read as" run 1's record there, `{'index': 12245449001360183253, ...}` for both, where RECORD_SLOT was due |
 | sets 3 and 4 exchanged under `--keep-open` | "gen 3 gen3.blob DIFFERENT; found 3, noise 1 (the model's 0, 1) DIFFER" and "gen 4 gen4.blob DIFFERENT; found 0, noise 1 (the model's 3, 1) DIFFER" |
+| `routes.py` with its cleanup as it was on the box, every unlink raising FileNotFoundError (2026-11-28 08:28) | "CONTROL routes, the old cleanup: FileNotFoundError: [Errno 2] No such file or directory: '/psm_planted'", with the first segment unlinked and the second never reached |
 | a route in `routes.py` that holds no flags | `PLANTS python           19 of 27 the same as parse_slot's`, and the last line `ROUTES-DIFFER: parse_slot 1.5 / 1.5 ms EQUAL; iter_unpack 0.1 / 0.1 ms EQUAL; python 0.2 / 0.2 ms DIFFERS; c++ NOT RUN (no --parse)`, exit 1 |
 
 **My own pass as a verifier would make it** (HP14). I planted 32 faults, each alone, in a copy of the tree: 16 in `host/library.py`, 3 in the binding, 4 in the C++, 5 in `timed.py`, 1 in `routes.py`, 1 in `box_e0.sh`, and 2 more in `host/library.py` added after the first pass. For each I ran the tests named for it.
@@ -192,6 +221,7 @@ ESTIMATE about 2 minutes (HP12). **The box's best route against the lead's bar o
 - With the 27 plants and the two padding mutants, the third pass saw 32 of 32.
 - The C++ mask mutant was at first seen only by `-Werror` (an unused variable), not by a comparison. It was rewritten to keep the low four bits of the mask, and the comparison then saw it.
 - **The verifier VHOSTP found what my pass missed: the C++'s copy of a 2-byte field ran under no test.** The score record has fields of 8, 4 and 1 bytes and none of 2, so no layout of the definition reaches that branch, and a mutant copying 1 byte there passed every test. `SlotParse` makes its layout from the definition alone, so the new test reaches `ut_parse_slots` through its own driver. It uses a layout with one field of each width, each but the first at an offset its width does not divide, held against `struct` over the same bytes. Two mutants of the 2-byte copy, one byte copied and the copy one byte late, pass the earlier test of the same file and fail the new one (HP20).
+- **The box found the cleanup's fault** (section 7), and five faults of the mended cleanup, each planted alone, are each seen by its tests (HP24). One of those mutants was itself broken at first (an indentation error, seen only as a collection error). It was mended, and then failed the ordering test.
 
 ## 9. Limits
 
@@ -203,7 +233,7 @@ Each is stated by the behaviour it concedes.
    - Round 4's slot-by-slot parse on the box, 1.70 us a slot, was no slower than this desktop's 2.18 to 2.37 (HP2, HP4). That the box is no slower for the new routes is BELIEVED; `routes.py` on the box measures it.
 2. **The first size holds the C++ as the PATH's 32-bit g++ builds it**, through a driver, and the binding through a `ctypes` stand-in. The box's own build of the shim first meets `parse_slot` in `routes.py`, and its records first meet the model in F1.
 3. **A parse that answers "none" for a slot that is not a record is not seen when it runs.** The library cannot see it without a second scan, which is what the parse saves. Each parse is held to `parse_slot` by the tests and by `routes.py`.
-4. **The Fetch's Python copy stays:** a median of 18 to 32 ms here over both sets, for every route (HP6, HP17). A fetch and parse in one, from the buffer object's own memory, would need an eighth operation of the seam in `host/ops.py` and in every backend. That is not HOSTP's (the lead's ruling).
+4. **The Fetch's Python copy stays:** a median of 18 to 32 ms here over both sets, and 64.0 ms on the loaded box, more than the C++ parse's 27.3 there, for every route (HP6, HP17, HP21). A fetch and parse in one, from the buffer object's own memory, would need an eighth operation of the seam in `host/ops.py` and in every backend. That is not HOSTP's (the lead's ruling).
 5. **`records`, `host/run_case.py` and E0's 20 pieces still parse slot by slot,** about 11 s of each piece's 6.4 million records at round 4's rate (COMPUTED, HP2).
 6. **`packed` is not driven over the simulated kernel.** It makes only `records`' Fetch, which that backend answers, but no bench runs it. Its first size is over `host.fake`, which models no block.
 7. **Kept open:** what XRT and the card do across ten runs in one open is F1's to see. Without the kept buffer, ten would be held until the close, and whether the card's memory group would take ten is not read.
@@ -212,6 +242,10 @@ Each is stated by the behaviour it concedes.
 10. **The stand-ins model no block.** `--keep-open`'s is a `ModelKernel` taking each set at its reset. A real kernel's state across runs in one open is not modelled.
 11. **The C++ trusts the sizes it is handed;** `SlotParse` makes them the fetched bytes and `count` times each width.
 12. **Nothing here is evidence about sensitivity, or about the card.**
+13. **What only the box can show of `routes.py`'s cleanup.**
+    - Its tests on the desktop plant FileNotFoundError and BufferError in the parent's own objects. Windows has no unlink, and spawns its workers rather than forking them, so the box's cause cannot happen here.
+    - That making the segments before any pool stops the trackers' unlink is BELIEVED, until a run on the box ends with its `ROUTES:` line and no warning of leaked shared memory.
+    - Under any cause, the `ROUTES:` line now comes before the cleanup, and no failure of the cleanup changes the exit.
 
 ## 10. Register
 
@@ -230,8 +264,8 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP9 | The C++ in the XRT backend with one-op beside it is the route; multiprocessing and numpy are not | DECISION | the design, ruled by the lead, 2026-11-27 12:13; the plan's question 5 | not applicable |
 | HP10 | Over `host.fake`, `start` took 102 to 121 ms (its checks 36 to 39, its pattern 8 to 10); the score 15.8 to 20.2 ms from dicts and 5.7 to 9.2 from columns; the canonical bytes 1,136 to 1,279 ms from dicts and 113 to 127 from columns | MEASURED | the scratch `gen_parts.py slots-moved.bin`, 12:06:14 to 12:06:29, three repeats | a rerun |
 | HP11 | Round 4's start on the card held an Allocate of 9.7 to 10.2 ms and a Fill of 7.5 to 7.8 ms | READ | [e0-card/timed.json](../studies/e0-card/timed.json), each generation's `trace_ns` | that file |
-| HP12 | `routes.py` on the box takes about 2 minutes at a generation's size with `--workers 4,8,16`: three pools in place of the desktop's one, at about the desktop's rate | ESTIMATE | HP18's 49 to 62 s with one pool; HP2 | the lead's run |
-| HP13 | HOSTP's tests are 52 in five files, and pass; the controls printed section 8's lines | MEASURED | `python -m pytest -q -p no:cacheprovider tests/test_hostp_*.py`, 2026-11-27 15:15:50 to 15:16:11: "52 passed"; the controls' lines from the same files with `-s`, 12:59:08 to 12:59:30, when they were 51 | that command |
+| HP12 | `routes.py` on the box takes about 2 minutes at a generation's size with `--workers 4,8,16`: three pools in place of the desktop's one, at about the desktop's rate. *Restated 2026-11-28:* the box's run took 1 min 50 s, the C++'s build included (HP22) | ESTIMATE | HP18's 49 to 62 s with one pool; HP2 | the lead's run |
+| HP13 | HOSTP's tests are 57 in five files, and pass; the controls printed section 8's lines | MEASURED | `python -m pytest -q -p no:cacheprovider tests/test_hostp_*.py`, 2026-11-28 08:28:13 to 08:28:36: "57 passed"; the controls' lines from the same files with `-s`, 2026-11-27 12:59:08 to 12:59:30 (when they were 51) and 2026-11-28 08:27:55 (the old cleanup's) | that command |
 | HP14 | Of 32 faults planted alone in a copy, each is seen by its tests: 28 of 30 at the first pass, 32 of 32 after the plants and two mutants were added | MEASURED | the parcel's scratch `mutate.py <tree> <copy>`, 12:45 to 12:48 (`mutate-1.txt`), 12:54 to 12:58 (`mutate-3.txt`), and the mask mutant again at 12:58:56 (`mutate-3b.txt`) | a planted fault the tests pass |
 | HP15 | Keeping the buffer saves the Allocate alone, about a tenth of round 4's `start` on the card: 9.7 to 10.2 ms of 94 | COMPUTED | HP1, HP11; 10.2 / 94 = 0.11 | a timed start with the buffer kept |
 | HP16 | A generation's buffer is the guard and its slots, 40,968,064 bytes, about 41 MB; ten of them 409,680,640 bytes | COMPUTED | `host/library.py`, GUARD 3,968 and SLOT 32; 3,968 + 1,280,128 x 32; x 10 | the definition's slot |
@@ -239,3 +273,7 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP18 | Each run of `routes.py` at a generation's size, with one pool of 4, took 62, 52, 49 and 52 s whole on the desktop | MEASURED | the start and exit times in each `setb-<run>.txt` (HP17) | a rerun |
 | HP19 | Over `host.fake` with the committed code and the collector off: `start` 104.5 to 125.6 ms, a kept second start 82.0 to 137.1, its checks 28.9 to 46.9, its pattern 8.5 to 11.4; `records` 2,592 to 2,966 and `packed` 81.4 to 97.8; the score 11.3 to 13.0 from dicts and 4.5 to 5.4 packed; the canonical bytes 1,012 to 1,078 from dicts and 101.7 to 152.6 packed | MEASURED | the scratch `gen_parts_b.py slots-moved.bin <tree>`, 14:36:43 to 14:36:57, three repeats (`setb-gen-parts.txt`) | a rerun |
 | HP20 | The C++ copying 1 byte of a 2-byte field, and copying it from one byte late, each fail `test_hostp_cxx_parse_copies_a_field_of_each_width_on_a_layout_of_each`, after the file's first test passed | MEASURED | the parcel's scratch `mutate.py` with `HOSTP_ONLY="2-byte field"`, 15:15:25 to 15:15:40 (`mutate-4.txt`): "1 failed, 1 passed" for each | a 2-byte copy the test passes |
+| HP21 | The box's set C, section 7's table: each route's best and median on 1,280,128 slots of the fixed rule (SHA-256 e28f23ad...), every route EQUAL and 27 of 27 plants the same, the pools started in 19.9, 15.4 and 43.2 ms, at a load average of 26.996 | READ | the lead's run, `reports/s1.log` in the round's folder (SHA-256 9c75a9aa...), its lines 106 to 179; `lead.md`, entry 2026-11-27 19:08 | that log |
+| HP22 | The box's run was 19:04:08 to 19:05:58, the C++ built there by g++ 13.3.0 (6bec6259...), on an export of `f437835` under Python 3.12.3; it ended at its cleanup in FileNotFoundError for `/psm_164e3203`, exit 1, with no `ROUTES:` line, after the leaked-memory warnings of trackers | READ | `reports/s1.log`, lines 103 to 189 | that log |
+| HP23 | The Arc gets no trial: the box's best route the library takes, the C++, 27.3 ms, is under the bar of 50 ms | DECISION | the plan's question 4 as answered; the lead's entry of 2026-11-27 19:08 | not applicable |
+| HP24 | With every unlink planted to raise FileNotFoundError, `routes.py` ends `ROUTES:` with exit 0, each failure on stderr; each of 5 faults planted alone in a copy is seen (the result after the cleanup, a failure not caught, a stop at the first failure, the failures on stdout, a pool made before the segments) | MEASURED | `tests/test_hostp_timed.py`'s cleanup tests, 2026-11-28 08:28; the parcel's scratch `mutate.py` with `HOSTP_ONLY="cleanup:"`, 08:29:07 to 08:30:33 (`mutate-5.txt`), the first fault again after its mutant was mended, 08:30:50 (`mutate-5b.txt`) | a planted fault the tests pass |

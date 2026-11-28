@@ -32,8 +32,17 @@ an earlier slot and a reserved flag in a later one; the first and the next-to-la
 slots, each way; one non-zero byte at each byte past the record; each reserved flag bit; slot 0 and the last slot
 unwritten.
 
-THE LAST LINE is "ROUTES: ..." with each route's best and median in ms, exit 0, only when every route is EQUAL and
-the SAME on every plant; else "ROUTES-DIFFER: ..." and exit 1.
+THE LAST LINE of its standard output is "ROUTES: ..." with each route's best and median in ms, exit 0, only when
+every route is EQUAL and the SAME on every plant; else "ROUTES-DIFFER: ..." and exit 1. Every line is flushed as it
+is printed, so that a log keeps the order of stdout against stderr.
+
+THE CLEANUP (round 6, the box's run of 2026-11-27 19:04; docs/host/hostp.md). The ROUTES line is printed BEFORE the
+pools are ended and the shared memory freed, and the cleanup, `release`, tries each step alone, writes a step that
+fails to stderr as "CLEANUP: ...", and raises nothing: no failure of it can lose the result or change the exit
+code. On the box a segment was already gone at its unlink (FileNotFoundError), and the script ended in a traceback
+with no ROUTES line. The cause is BELIEVED to be the pool of 4, forked before the parent's resource tracker existed:
+its workers each started a tracker of their own on attaching, and each tracker unlinked the segments at its
+worker's end. So every segment is now made before any pool, and every worker forks with the parent's tracker.
 
 WHAT IT CANNOT SEE: XRT (no device is opened: the Fetch's sync and read are not here, only its Python copy); a box
 busy with other work (it prints the load average where the platform has one, and nothing else of it).
@@ -244,7 +253,37 @@ def summary(times):
     return s[0] / 1e6, s[len(s) // 2] / 1e6
 
 
-def main(argv=None, out=print):
+def say(line):
+    """A line of the standard output, flushed at once."""
+    print(line, flush=True)
+
+
+def release(pools, shms, err=None):
+    """End every pool and free every shared-memory segment, each step alone, and raise nothing.
+
+    A step that fails (a segment already unlinked, FileNotFoundError on the box; a segment whose buffer is still
+    exported, BufferError on Windows; anything else) is written to `err` (stderr by default) as a line beginning
+    "CLEANUP:", and the steps after it are still made. Returns those lines."""
+    err = sys.stderr if err is None else err
+    said = []
+    steps = [("pool", "terminate", p.terminate) for p in pools] + [("pool", "join", p.join) for p in pools]
+    for shm in shms:
+        steps += [("shared memory %s" % shm.name, "close", shm.close), ("shared memory %s" % shm.name, "unlink", shm.unlink)]
+    for what, step, call in steps:
+        try:
+            call()
+        except Exception as e:
+            said.append("CLEANUP: %s %s: %s: %s" % (what, step, type(e).__name__, e))
+    for line in said:
+        try:
+            print(line, file=err, flush=True)
+        except Exception:
+            pass
+    return said
+
+
+def main(argv=None, out=None):
+    out = say if out is None else out
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--parse", help="a compiled library exporting ut_parse_slots (host/slot_parse.cpp)")
     ap.add_argument("--records", help="a run's records.bin, 21 bytes a record")
@@ -276,15 +315,17 @@ def main(argv=None, out=print):
         if workers:
             import multiprocessing
             from multiprocessing import shared_memory
+            # The segments BEFORE any pool: on Linux the first starts the parent's resource tracker, and every
+            # worker forked after it shares that tracker rather than starting one that unlinks at its end.
+            shms.append(shared_memory.SharedMemory(create=True, size=len(data)))
+            shms.append(shared_memory.SharedMemory(create=True, size=RB * n))
+            shm_in, shm_out = shms
             for k in workers:
                 t0 = time.perf_counter_ns()
                 pool = multiprocessing.Pool(k)
+                pools.append(pool)
                 pool.map(_pickled_work, [bytes(SLOT)] * k)
                 out("pool of %d workers started in %.1f ms" % (k, (time.perf_counter_ns() - t0) / 1e6))
-                shm_in = shared_memory.SharedMemory(create=True, size=len(data))
-                shm_out = shared_memory.SharedMemory(create=True, size=RB * n)
-                pools.append(pool)
-                shms += [shm_in, shm_out]
                 routes.append(("pool-pickled-%d" % k, route_pool_pickled(pool, k), a.reps))
                 routes.append(("pool-shared-%d" % k, route_pool_shared(pool, k, shm_in, shm_out), a.reps))
         if a.parse:
@@ -323,20 +364,15 @@ def main(argv=None, out=print):
                     out("PLANT %s, %s: parse_slot %r, the route %r" % (name, what, want, got))
             row[4] = same
             out("PLANTS %-16s %d of %d the same as parse_slot's" % (name, same, len(planted)))
+        ok = all(r[3] and r[4] == len(planted) for r in results)
+        line = "; ".join("%s %.1f / %.1f ms %s" % (r[0], r[1], r[2], "EQUAL" if r[3] and r[4] == len(planted)
+                                                   else "DIFFERS") for r in results)
+        line += "" if a.parse else "; c++ NOT RUN (no --parse)"
+        out(("ROUTES: " if ok else "ROUTES-DIFFER: ") + line)      # the result, before any cleanup
     finally:
-        for pool in pools:
-            pool.terminate()
-            pool.join()
-        for shm in shms:
-            shm.close()
-            shm.unlink()
+        release(pools, shms)
         if was:
             gc.enable()
-    ok = all(r[3] and r[4] == len(planted) for r in results)
-    line = "; ".join("%s %.1f / %.1f ms %s" % (r[0], r[1], r[2], "EQUAL" if r[3] and r[4] == len(planted) else "DIFFERS")
-                     for r in results)
-    line += "" if a.parse else "; c++ NOT RUN (no --parse)"
-    out(("ROUTES: " if ok else "ROUTES-DIFFER: ") + line)
     return 0 if ok else 1
 
 

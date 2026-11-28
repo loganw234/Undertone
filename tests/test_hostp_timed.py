@@ -228,6 +228,151 @@ def test_hostp_control_routes_script_says_differ_for_a_route_that_misses_a_flag(
     assert "PLANTS python           19 of 27 the same as parse_slot's" in lines, "the 8 whose first bad slot is a flag"
 
 
+# ------------------------------------------------------------------ routes.py's cleanup (the box's run of 2026-11-27 19:04)
+#
+# On the box, Linux and fork, a shared-memory segment was already unlinked when routes.py's cleanup came to it, and
+# the run ended in a traceback with no ROUTES line (the lead's entry of 2026-11-28 08:24; reports/s1.log). Windows
+# has no unlink of its own (SharedMemory.unlink does nothing there) and starts its workers by spawn, so neither the
+# trackers nor that FileNotFoundError can happen here: these tests plant the failures in the parent's objects.
+
+class Events:
+    def __init__(self):
+        self.seen = []
+
+
+def planted_memory(monkeypatch, events, unlink_raises=None, close_raises_first=None):
+    """multiprocessing.shared_memory.SharedMemory in the parent (the workers, spawned, have their own) replaced by a
+    subclass that records each creation, close and unlink in `events`, and raises after the real step: on unlink
+    `unlink_raises`, and on the first segment's close `close_raises_first`."""
+    from multiprocessing import shared_memory
+    real = shared_memory.SharedMemory
+
+    class Planted(real):
+        made = 0
+
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            Planted.made += 1
+            self.number = Planted.made
+            events.seen.append("segment")
+
+        def close(self):
+            super().close()
+            events.seen.append("close %d" % self.number)
+            if close_raises_first is not None and self.number == 1 and events.seen.count("close 1") == 1:
+                raise close_raises_first          # once: the object's own __del__ closes it again, quietly
+
+        def unlink(self):
+            super().unlink()
+            events.seen.append("unlink %d" % self.number)
+            if unlink_raises is not None:
+                raise unlink_raises
+    monkeypatch.setattr(shared_memory, "SharedMemory", Planted)
+    return Planted
+
+
+def planted_pools(monkeypatch, events):
+    import multiprocessing
+    real = multiprocessing.Pool
+
+    def pool(k):
+        events.seen.append("pool")
+        return real(k)
+    monkeypatch.setattr(multiprocessing, "Pool", pool)
+
+
+def test_hostp_routes_script_prints_its_result_before_its_cleanup(monkeypatch):
+    lines = []
+    real = routes.release
+
+    def recorded(pools, shms, err=None):
+        lines.append("RELEASE %d pools %d segments" % (len(pools), len(shms)))
+        return real(pools, shms, err)
+    monkeypatch.setattr(routes, "release", recorded)
+    assert routes.main(["--slots", "600", "--reps", "1", "--workers", "2"], out=lines.append) == 0
+    assert lines[-1] == "RELEASE 1 pools 2 segments" and lines[-2].startswith("ROUTES: "), lines[-2:]
+
+
+def test_hostp_routes_script_keeps_its_result_when_a_segment_is_already_gone(monkeypatch, capsys):
+    """The box's fault, planted: every unlink raises FileNotFoundError, as a segment a tracker had already unlinked
+    did. The ROUTES line is still the last of stdout, the exit 0, each failure a CLEANUP line on stderr, and both
+    segments closed and unlinked; the segments were made before any pool."""
+    events = Events()
+    planted_memory(monkeypatch, events, unlink_raises=FileNotFoundError(2, "No such file or directory", "/psm_planted"))
+    planted_pools(monkeypatch, events)
+    lines = []
+    assert routes.main(["--slots", "600", "--reps", "1", "--workers", "2,3"], out=lines.append) == 0
+    assert lines[-1].startswith("ROUTES: ") and "DIFFERS" not in lines[-1]
+    err = [x for x in capsys.readouterr().err.split("\n") if x.startswith("CLEANUP: ")]
+    assert len(err) == 2 and all(" unlink: FileNotFoundError: " in x for x in err), err
+    assert events.seen[:4] == ["segment", "segment", "pool", "pool"], "every segment before any pool"
+    assert sorted(events.seen[4:]) == ["close 1", "close 2", "unlink 1", "unlink 2"]
+
+
+def test_hostp_routes_script_goes_on_past_a_close_that_fails(monkeypatch, capsys):
+    """The first segment's close raises BufferError, as Windows' close does while a view of its buffer is held: the
+    other segment is still closed, both are still unlinked, and the result stands."""
+    events = Events()
+    planted_memory(monkeypatch, events, close_raises_first=BufferError("cannot close exported pointers exist"))
+    lines = []
+    assert routes.main(["--slots", "600", "--reps", "1", "--workers", "2"], out=lines.append) == 0
+    assert lines[-1].startswith("ROUTES: ")
+    err = [x for x in capsys.readouterr().err.split("\n") if x.startswith("CLEANUP: ")]
+    assert len(err) == 1 and " close: BufferError: cannot close exported pointers exist" in err[0]
+    assert sorted(events.seen[2:]) == ["close 1", "close 2", "unlink 1", "unlink 2"]
+
+
+def test_hostp_routes_release_tries_every_step_and_raises_nothing():
+    import io
+    done = []
+
+    class Thing:
+        def __init__(self, name, fails):
+            self.name, self.fails = name, fails
+
+        def __getattr__(self, step):
+            def call():
+                done.append("%s %s" % (self.name, step))
+                if step in self.fails:
+                    raise self.fails[step]
+            return call
+    pools = [Thing("p1", {"terminate": RuntimeError("gone")}), Thing("p2", {})]
+    shms = [Thing("s1", {"unlink": FileNotFoundError(2, "No such file or directory")}),
+            Thing("s2", {"close": BufferError("held"), "unlink": OSError("busy")})]
+    err = io.StringIO()
+    said = routes.release(pools, shms, err)
+    assert done == ["p1 terminate", "p2 terminate", "p1 join", "p2 join", "s1 close", "s1 unlink", "s2 close",
+                    "s2 unlink"]
+    assert said == ["CLEANUP: pool terminate: RuntimeError: gone",
+                    "CLEANUP: shared memory s1 unlink: FileNotFoundError: [Errno 2] No such file or directory",
+                    "CLEANUP: shared memory s2 close: BufferError: held",
+                    "CLEANUP: shared memory s2 unlink: OSError: busy"]
+    assert err.getvalue() == "".join(x + "\n" for x in said)
+    assert routes.release([], []) == []
+
+
+def test_hostp_control_routes_with_its_old_cleanup_loses_its_exit_to_a_segment_already_gone(monkeypatch):
+    """The control: the cleanup as it was on the box (each pool ended, each segment closed and unlinked, nothing
+    caught), with the box's fault planted, ends the run in FileNotFoundError: the exit is lost."""
+    events = Events()
+    planted_memory(monkeypatch, events, unlink_raises=FileNotFoundError(2, "No such file or directory", "/psm_planted"))
+
+    def as_it_was(pools, shms, err=None):
+        for pool in pools:
+            pool.terminate()
+            pool.join()
+        for shm in shms:
+            shm.close()
+            shm.unlink()
+    monkeypatch.setattr(routes, "release", as_it_was)
+    lines = []
+    with pytest.raises(FileNotFoundError) as e:
+        routes.main(["--slots", "600", "--reps", "1", "--workers", "2"], out=lines.append)
+    print("CONTROL routes, the old cleanup: %s: %s; the last line printed %r" % (type(e.value).__name__, e.value,
+                                                                               lines[-1][:30]))
+    assert events.seen.count("unlink 1") == 1 and "unlink 2" not in events.seen, "it stopped at the first"
+
+
 def test_hostp_box_e0_runs_the_timed_ten_twice_the_second_kept_open():
     text = open(os.path.join(ROOT, "hw", "e0c", "box_e0.sh"), encoding="utf-8").read()
     lines = text.split("\n")
