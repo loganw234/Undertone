@@ -174,7 +174,7 @@ The script uses the standard library, `host/`, `spec/` and `model.refusal` alone
 - Every route was EQUAL to `parse_slot`, and the same as `parse_slot` on 27 of 27 plants.
 - The pools started in 15 to 43 ms, against 420 to 624 on the desktop: Linux forks its workers, and Windows spawns them.
 - **So the Arc gets no trial** (HP23): the best route the library can take on the box, the C++, is 27.3 ms, under the lead's bar of 50, at a load of 27.
-- 16 workers through shared memory were as fast, but are not a route the library takes (section 3).
+- 16 workers through shared memory were as fast at their best (26.5 ms against the C++'s 27.3) and slower at their median (33.6 against 27.3), and are not a route the library takes (section 3). *Restated by the lead at the merge, from VHOSTP's narrow pass.*
 - **The Fetch's own Python copy, 63.7 ms on the loaded box, is now the larger host cost.** It is `host/ops.py`'s and every backend's, and a later round's (limit 4).
 
 **The run ended in a traceback, and the cleanup is mended** (HP24):
@@ -246,6 +246,7 @@ Each is stated by the behaviour it concedes.
     - Its tests on the desktop plant FileNotFoundError and BufferError in the parent's own objects. Windows has no unlink, and spawns its workers rather than forking them, so the box's cause cannot happen here.
     - That making the segments before any pool stops the trackers' unlink is BELIEVED, until a run on the box ends with its `ROUTES:` line and no warning of leaked shared memory.
     - Under any cause, the `ROUTES:` line now comes before the cleanup, and no failure of the cleanup changes the exit.
+14. **Two parts of that cleanup are held by no test** (VHOSTP's narrow pass on HOSTP-2). Every line of the standard output, the `ROUTES:` line among them, is printed with `flush=True` (`say`), so that it reaches the log before a cleanup that could stop the process; and each `CLEANUP:` line is printed inside a guard of its own, so that a failing stderr cannot itself escape `release()`. Either could be removed and every test would still pass. *Added by the lead at the merge.*
 
 ## 10. Register
 
