@@ -104,6 +104,7 @@ def run_one(shell, base, n, key):
     rec = base / ("oocrec%d" % n)
     rec.mkdir()
     env = dict(os.environ)
+    env.pop("PYTHONDONTWRITEBYTECODE", None)            # what the script asks for, not what the gate's shell has
     env.update(PATH=str(base / "bin") + os.pathsep + env.get("PATH", ""), REC=posix(rec), FIX=posix(VEC))
     env.update(stub_env)
     r = subprocess.run([shell, "hw/ooc.sh", *args], cwd=str(t), env=env, capture_output=True, text=True,
@@ -116,8 +117,11 @@ def run_one(shell, base, n, key):
             else:
                 calls[-1].append(TREE.sub("<tree>", line))
     shas = t / "out" / ("%s_%s_%smhz.sources.sha256" % (args[0], args[2], args[1]))
+    pyenv = (rec / "pyenv").read_text(encoding="utf-8").split() if (rec / "pyenv").exists() else []
+    pycache = sorted(str(p.relative_to(t)) for p in t.rglob("__pycache__"))
     return key, {"code": r.returncode, "out": TREE.sub("<tree>", r.stdout + r.stderr), "calls": calls,
-                 "sources_listed": shas.read_text(encoding="utf-8").count("\n") if shas.exists() else None}
+                 "sources_listed": shas.read_text(encoding="utf-8").count("\n") if shas.exists() else None,
+                 "pyenv": pyenv, "pycache": pycache}
 
 
 @pytest.fixture(scope="module")
@@ -130,7 +134,8 @@ def ran(tmp_path_factory):
     with open(b / "vivado", "w", encoding="utf-8", newline="\n") as f:
         f.write(VIVADO)
     with open(b / "python3", "w", encoding="utf-8", newline="\n") as f:
-        f.write("#!/bin/sh\nexec '%s' \"$@\"\n" % posix(sys.executable))
+        f.write("#!/bin/sh\nprintf '%%s\\n' \"${PYTHONDONTWRITEBYTECODE:-unset}\" >> \"$REC/pyenv\"\nexec '%s' \"$@\"\n"
+                % posix(sys.executable))
     with ThreadPoolExecutor(max_workers=8) as pool:
         return dict(pool.map(lambda kv: run_one(shell, base, *kv), enumerate(SCENARIOS)))
 
@@ -206,6 +211,14 @@ def test_bld_ooc_prints_the_reports_figures_and_its_result_line(ran):
 def test_bld_ooc_refuses_by_name_before_vivado_runs(ran, n):
     r = result(ran, "refuse-%d" % n)
     assert r["code"] == 2 and "REFUSED: %s" % REFUSALS[n][1] in r["out"] and r["calls"] == [], r["out"]
+
+
+def test_bld_ooc_its_python_writes_no_bytecode_into_the_tree(ran):
+    """The profile is read by importing spec/constants.py, and the reports by hw/manifest.py, which imports
+    hw/judge_place.py: each would leave a __pycache__ in the tree the manifest hashes. Neither does."""
+    r = result(ran, "s16x1")
+    assert len(r["pyenv"]) == 2 and all(v == "1" for v in r["pyenv"]), r["pyenv"]
+    assert r["pycache"] == []
 
 
 def test_bld_ooc_refuses_outside_a_trees_root(ran):

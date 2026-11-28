@@ -10,10 +10,11 @@
 ROUND 6 (parcel BLD; docs/rtl/build.md) added, after every field above and in this order, the fields of the
 build's options and of the placement: mode, impl_options, floorplan and its SHA-256, strategy, the reference
 checkpoint and its SHA-256, synth_jobs, watch, from_step, vpp_exit, xo_sha256, impl_run, the kernel clock asked
-and achieved as "System Clocks" prints them, the HBM clock as "Scalable Clocks" prints it, v++'s clock line
-[v++ 60-1230], the judge's verdict read again from the implementation log as hw/judge_place.py reads it
-(the link over), the watcher's events from watch.log, from_step_replaced, the placed checkpoints and reports
-found, and the count of lines that name incremental implementation. Today's fields come first, unchanged in order
+and achieved as "System Clocks" prints them, what that section holds (system_clocks: a --from-step image's was
+blank), the HBM clock as "Scalable Clocks" prints it, v++'s clock line [v++ 60-1230], the judge's verdict read
+again from the implementation log as hw/judge_place.py reads it (the link over), the watcher's events from
+watch.log, from_step_replaced and from_step_reused (read in the log's last Vivado session), the placed checkpoints
+and reports found, and the count of lines that name incremental implementation. Today's fields come first, unchanged in order
 and value. --no-image writes a manifest with no image (a placement-only run, or a link the watcher stopped):
 artifact, sha256, bytes and the kernel clock say none. A placement-only run's manifest is
 undertone_<target>.place.manifest.txt. `ooc` prints what hw/ooc.sh's reports say: the utilisation's rows and the
@@ -68,13 +69,18 @@ def sha256_file(path):
 
 
 def tree_hash(root):
-    """SHA-256 over every file under rtl/, hw/ and spec/: its path, a zero byte, its bytes, a zero byte, sorted."""
+    """SHA-256 over every file under rtl/, hw/ and spec/: its path, a zero byte, its bytes, a zero byte, sorted.
+    Python's bytecode is left out, any folder named __pycache__ and any file ending .pyc: running the build's own
+    Python writes it into the tree (round 6, the box, 2026-11-28: hw/__pycache__/judge_place.cpython-312.pyc made
+    f437835's hash 7f90d5e9... where the clean tree's is 1c2e183a...). It is no file of the commit."""
     h = hashlib.sha256()
     names = []
     for top in ("rtl", "hw", "spec"):
-        for base, _dirs, files in os.walk(os.path.join(root, top)):
+        for base, dirs, files in os.walk(os.path.join(root, top)):
+            dirs[:] = [d for d in dirs if d != "__pycache__"]
             for n in files:
-                names.append(os.path.relpath(os.path.join(base, n), root).replace(os.sep, "/"))
+                if not n.endswith(".pyc"):
+                    names.append(os.path.relpath(os.path.join(base, n), root).replace(os.sep, "/"))
     for rel in sorted(names):
         with open(os.path.join(root, rel), "rb") as f:
             h.update(rel.encode() + b"\0" + f.read() + b"\0")
@@ -241,6 +247,7 @@ def round6_fields(a, out, root, put, info, image):
     asked = kernel_clock_asked_achieved(info) if image else None
     put("kernel_clock_requested_mhz", asked[0] if asked else ("none" if not image else "unread"))
     put("kernel_clock_achieved_mhz", asked[1] if asked else ("none" if not image else "unread"))
+    put("system_clocks", system_clocks(info) if image else "none")
     hbm = hbm_clock_mhz(info) if image else None
     put("hbm_clock_mhz", hbm if hbm is not None else ("none" if not image else "unread"))
     put("hbm_clock_asked", "the platform's, not read")
@@ -260,10 +267,12 @@ def round6_fields(a, out, root, put, info, image):
             if line.startswith(WATCH_EVENTS):
                 put("watch_event", line)
     if a.mode == "from-step":
-        put("from_step_replaced", "unread" if not text else
-            ("yes" if any(line.startswith("Command: place_design") for line in text.splitlines()) else "no"))
+        replaced, reused = from_step_reading(text)
+        put("from_step_replaced", replaced)
+        put("from_step_reused", reused)
     else:
         put("from_step_replaced", "n/a")
+        put("from_step_reused", "n/a")
     placed = sorted(n for n in (os.listdir(imp) if os.path.isdir(imp) else []) if "_placed." in n)
     dcps = [n for n in placed if n.endswith(".dcp")]
     for n in dcps:
@@ -274,6 +283,51 @@ def round6_fields(a, out, root, put, info, image):
     for n in (n for n in placed if n.endswith(".rpt")):
         put("placed_report", "%s %s" % (n, sha256_file(os.path.join(imp, n))))
     put("incremental_lines", incremental_lines(text))
+
+
+def last_session(text):
+    """The lines of an implementation log's last Vivado session: after the last `Exiting Vivado` that a later line
+    follows, or, when the log ends on its `Exiting Vivado`, after the one before that. A run carried on by
+    --from-step keeps the placement-only run's session in the same runme.log, and starts a second (d-split, the box,
+    2026-11-27: the first exits at line 1321, the second opens the placed checkpoint at 1334)."""
+    lines = text.splitlines()
+    exits = [i for i, line in enumerate(lines) if "Exiting Vivado" in line]
+    ends = [i for i in exits if i < len(lines) - 1 and any(l.strip() for l in lines[i + 1:])]
+    return lines[ends[-1] + 1:] if ends else lines
+
+
+def from_step_reading(text):
+    """(from_step_replaced, from_step_reused) of a run carried on by --from-step: whether its own session placed
+    again (`Command: place_design` in it), and the `Command: open_checkpoint` of a placed checkpoint that shows the
+    placement reused, or none. Both unread when there is no log."""
+    if not text:
+        return "unread", "unread"
+    session = last_session(text)
+    replaced = "yes" if any(line.startswith("Command: place_design") for line in session) else "no"
+    reused = [line.strip() for line in session if line.startswith("Command: open_checkpoint") and "_placed.dcp" in line]
+    return replaced, reused[0] if reused else "none"
+
+
+def system_clocks(info):
+    """What `xclbinutil --info`'s "System Clocks" section holds: `filled` (every entry has a name, as a full link's
+    have), `blank` (every entry is nameless, as the image of the round's --from-step link's were: two of type
+    CT_UNKNOWN, Default Freq 0 MHz), `mixed`, `empty` (a heading and no entry) or `absent` (no such section)."""
+    lines = info.splitlines()
+    at = [i for i, line in enumerate(lines) if line.strip() == "System Clocks"]
+    if not at:
+        return "absent"
+    names = []
+    for line in lines[at[0] + 1:]:
+        if line and not line[0].isspace() and not line.startswith("-"):
+            break                                                   # the next section's heading
+        m = re.match(r"^\s+Name:(.*)$", line)
+        if m:
+            names.append(m.group(1).strip())
+    if not names:
+        return "empty"
+    if all(names):
+        return "filled"
+    return "blank" if not any(names) else "mixed"
 
 
 # The placer's own phase of that name is printed twice in every implementation log of ours, with or without a

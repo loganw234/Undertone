@@ -160,6 +160,24 @@ def test_build_manifest_tree_hash_moves_with_one_byte_of_rtl_hw_or_spec(tmp_path
     assert manifest.tree_hash(str(tmp_path)) == first             # only rtl/, hw/ and spec/
 
 
+def test_build_manifest_tree_hash_leaves_out_pythons_bytecode(tmp_path):
+    """The box, 2026-11-28: running the watcher wrote hw/__pycache__/judge_place.cpython-312.pyc into the tree, and
+    the manifest's tree_sha256 took it in. A tree with bytecode in it hashes as the clean tree does; a source file
+    in it still moves the hash."""
+    for top in ("rtl", "hw", "spec"):
+        (tmp_path / top).mkdir()
+        (tmp_path / top / "a.txt").write_text("x\n", encoding="utf-8")
+    clean = manifest.tree_hash(str(tmp_path))
+    (tmp_path / "hw" / "__pycache__").mkdir()
+    (tmp_path / "hw" / "__pycache__" / "judge_place.cpython-312.pyc").write_bytes(b"\x00bytecode")
+    (tmp_path / "spec" / "constants.cpython-312.pyc").write_bytes(b"\x00bytecode")
+    (tmp_path / "rtl" / "__pycache__").mkdir()
+    (tmp_path / "rtl" / "__pycache__" / "notes.txt").write_bytes(b"anything in such a folder")
+    assert manifest.tree_hash(str(tmp_path)) == clean
+    (tmp_path / "hw" / "judge_place.py").write_text("x = 1\n", encoding="utf-8")
+    assert manifest.tree_hash(str(tmp_path)) != clean
+
+
 # ---- Round 6, parcel BLD: the fields of the build's options, the clocks and the placement (docs/rtl/build.md) ----
 #
 # Held on our own links' text (vectors/bld/, sources.json and links.json say where each was cut): the clock sections
@@ -244,9 +262,10 @@ TODAYS = ["artifact", "sha256", "bytes", "target", "commit", "tree_sha256", "pla
           "kernel_clock_mhz", "started", "timing_report", "kernel_util_report"]
 NEW = ["mode", "impl_options", "floorplan", "floorplan_sha256", "strategy", "reference_dcp", "reference_sha256",
        "synth_jobs", "watch", "from_step", "vpp_exit", "xo_sha256", "impl_run", "kernel_clock_requested_mhz",
-       "kernel_clock_achieved_mhz", "hbm_clock_mhz", "hbm_clock_asked", "clocks_selected", "judge_verdict",
-       "judge_detail", "judge_threshold", "place_estimate", "place_46_14", "place_wns_estimate_ns", "judge_source",
-       "watch_event", "from_step_replaced", "placed_dcp", "placed_report", "incremental_lines"]
+       "kernel_clock_achieved_mhz", "system_clocks", "hbm_clock_mhz", "hbm_clock_asked", "clocks_selected",
+       "judge_verdict", "judge_detail", "judge_threshold", "place_estimate", "place_46_14", "place_wns_estimate_ns",
+       "judge_source", "watch_event", "from_step_replaced", "from_step_reused", "placed_dcp", "placed_report",
+       "incremental_lines"]
 
 
 def keys(lines):
@@ -345,13 +364,64 @@ def test_build_manifest_says_whether_a_from_step_run_placed_again(built):
     root, out = built
     imp = out / "_x_hw" / "link" / "vivado" / "vpl" / "prj" / "prj.runs" / "impl_1"
     lines = written(out, build_args(out, mode="from-step", from_step="vpl.impl.route_design"), vec("info-e67967d.txt"))
-    assert "from_step_replaced: yes" in lines                      # e67967d's log has its Command: place_design
+    assert "from_step_replaced: yes" in lines                      # e67967d's log, one session, places
+    assert "from_step_reused: none" in lines
     (imp / "runme.log").write_text("Command: route_design\nINFO: [Common 17-206] Exiting Vivado\n", encoding="utf-8")
     lines = written(out, build_args(out, mode="from-step", from_step="vpl.impl.route_design"), vec("info-e67967d.txt"))
     assert "from_step_replaced: no" in lines
     (imp / "runme.log").unlink()
     lines = written(out, build_args(out, mode="from-step", from_step="vpl.impl.route_design"), vec("info-e67967d.txt"))
     assert "from_step_replaced: unread" in lines and "judge_verdict: PLACE-UNREAD" in lines
+    assert "from_step_reused: unread" in lines
+
+
+def test_build_manifest_reads_the_box_s_from_step_run_as_a_placement_reused(built):
+    """The round's split, carried on by --from-step on the box (d-split, 2026-11-27): its runme.log holds the
+    placement-only session, which placed and exited (line 1321), and the resumed one, which opened
+    level0_wrapper_placed.dcp (line 1334) and placed nothing. Its manifest then said yes; the answer is no, and
+    the judge's verdict is the placement-only session's, PASS."""
+    root, out = built
+    imp = out / "_x_hw" / "link" / "vivado" / "vpl" / "prj" / "prj.runs" / "impl_1"
+    shutil.copyfile(os.path.join(VEC, "d-split-from-step.txt"), imp / "runme.log")
+    lines = written(out, build_args(out, mode="from-step", from_step="vpl.impl.route_design"), vec("info-d-split.txt"))
+    assert "from_step_replaced: no" in lines
+    assert "from_step_reused: Command: open_checkpoint level0_wrapper_placed.dcp" in lines
+    assert "judge_verdict: PASS" in lines and "place_estimate: north global 16x16 long 16x16 short 32x32" in lines
+
+
+def test_build_manifest_control__a_second_session_that_places_again_is_a_placement_paid_twice():
+    text = vec("d-split-from-step.txt")
+    assert manifest.from_step_reading(text) == ("no", "Command: open_checkpoint level0_wrapper_placed.dcp")
+    again = text.replace("Command: open_checkpoint level0_wrapper_placed.dcp\n",
+                         "Command: opt_design\nCommand: place_design\n")
+    assert manifest.from_step_reading(again) == ("yes", "none")
+    running = text[:text.index("Command: route_design")]                       # the resumed session still going
+    assert manifest.from_step_reading(running) == ("no", "Command: open_checkpoint level0_wrapper_placed.dcp")
+    assert manifest.from_step_reading("") == ("unread", "unread")
+
+
+def test_build_manifest_records_a_blank_system_clocks_and_leaves_the_kernels_asked_and_achieved_unread(built):
+    """The from-step image (d-split): its System Clocks is two nameless CT_UNKNOWN entries, Default Freq 0 MHz; the
+    full link of the same tree (d-split-full) fills it: 100 asked, 100 achieved. DATA_CLK is 100 in both."""
+    assert manifest.system_clocks(vec("info-d-split.txt")) == "blank"
+    assert manifest.system_clocks(vec("info-d-split-full.txt")) == "filled"
+    assert manifest.system_clocks(vec("info-e67967d.txt")) == "filled"
+    assert manifest.system_clocks(INFO) == "empty"                         # cut at the heading, as its docstring says
+    assert manifest.system_clocks(INFO.replace("System Clocks\n", "")) == "absent"
+    assert manifest.system_clocks("System Clocks\n------\n\nMemory Configuration\n") == "empty"
+    mixed = vec("info-d-split-full.txt").replace("Name:           ulp_ucs_aclk_kernel_01 ", "Name:            ")
+    assert manifest.system_clocks(mixed) == "mixed"
+    assert manifest.kernel_clock_asked_achieved(vec("info-d-split.txt")) is None
+    assert manifest.kernel_clock_asked_achieved(vec("info-d-split-full.txt")) == ("100", "100")
+    assert manifest.kernel_clock_mhz(vec("info-d-split.txt")) == 100 == manifest.kernel_clock_mhz(
+        vec("info-d-split-full.txt"))
+    root, out = built
+    lines = written(out, build_args(out, mode="from-step", from_step="vpl.impl.route_design"), vec("info-d-split.txt"))
+    assert "system_clocks: blank" in lines and "kernel_clock_mhz: 100" in lines
+    assert "kernel_clock_requested_mhz: unread" in lines and "kernel_clock_achieved_mhz: unread" in lines
+    lines = written(out, build_args(out), vec("info-d-split-full.txt"))
+    assert "system_clocks: filled" in lines and "kernel_clock_requested_mhz: 100" in lines
+    assert "kernel_clock_achieved_mhz: 100" in lines
 
 
 def test_build_manifest_reads_a_refused_placement_and_counts_lines_of_incremental_implementation(built):
