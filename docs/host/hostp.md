@@ -188,6 +188,11 @@ The script uses the standard library, `host/`, `spec/` and `model.refusal` alone
   - the one pair of segments is made before any pool;
   - every line is flushed as it is printed.
 - **What the desktop's tests can reach.** Windows has no unlink and spawns its workers, so neither the box's trackers nor its FileNotFoundError can happen here. The tests plant the failures in the parent's own objects (section 8). **That the new order stops the trackers' unlink only the box can show** (limit 13).
+- **The box's second run** (the lead's, 2026-11-28 09:03:24 to 09:05:04, on an export of `cb27304`, at a load average of about 29; HP25):
+  - It exited 0, and its last line was `ROUTES:`, every route EQUAL and 27 of 27 plants the same.
+  - Its stderr was empty: no `CLEANUP:` line, no warning of leaked shared memory, no traceback. No `psm_` segment was left in `/dev/shm`, and there was none before.
+  - The C++ was 27.4 ms best and 27.5 median, where the first run gave 27.3. 16 workers through shared memory gave 36.4 best and 41.5 median.
+  - So the failure did not come again in one run. That making the segments first is why stays BELIEVED (limit 13). *Added by the lead.*
 
 ## 8. The tests and the controls
 
@@ -244,7 +249,7 @@ Each is stated by the behaviour it concedes.
 12. **Nothing here is evidence about sensitivity, or about the card.**
 13. **What only the box can show of `routes.py`'s cleanup.**
     - Its tests on the desktop plant FileNotFoundError and BufferError in the parent's own objects. Windows has no unlink, and spawns its workers rather than forking them, so the box's cause cannot happen here.
-    - That making the segments before any pool stops the trackers' unlink is BELIEVED, until a run on the box ends with its `ROUTES:` line and no warning of leaked shared memory.
+    - That making the segments before any pool stops the trackers' unlink is BELIEVED. One run on the box has since ended with its `ROUTES:` line, exit 0, and no warning of leaked shared memory (section 7, HP25). One run without the failure does not show its cause.
     - Under any cause, the `ROUTES:` line now comes before the cleanup, and no failure of the cleanup changes the exit.
 14. **Two parts of that cleanup are held by no test** (VHOSTP's narrow pass on HOSTP-2). Every line of the standard output, the `ROUTES:` line among them, is printed with `flush=True` (`say`), so that it reaches the log before a cleanup that could stop the process; and each `CLEANUP:` line is printed inside a guard of its own, so that a failing stderr cannot itself escape `release()`. Either could be removed and every test would still pass. *Added by the lead at the merge.*
 
@@ -278,3 +283,4 @@ Set A's commands are the parcel's scratch scripts (`routes.py`, `slot_parse.cpp`
 | HP22 | The box's run was 19:04:08 to 19:05:58, the C++ built there by g++ 13.3.0 (6bec6259...), on an export of `f437835` under Python 3.12.3; it ended at its cleanup in FileNotFoundError for `/psm_164e3203`, exit 1, with no `ROUTES:` line, after the leaked-memory warnings of trackers | READ | `reports/s1.log`, lines 103 to 189 | that log |
 | HP23 | The Arc gets no trial: the box's best route the library takes, the C++, 27.3 ms, is under the bar of 50 ms | DECISION | the plan's question 4 as answered; the lead's entry of 2026-11-27 19:08 | not applicable |
 | HP24 | With every unlink planted to raise FileNotFoundError, `routes.py` ends `ROUTES:` with exit 0, each failure on stderr; each of 5 faults planted alone in a copy is seen (the result after the cleanup, a failure not caught, a stop at the first failure, the failures on stdout, a pool made before the segments) | MEASURED | `tests/test_hostp_timed.py`'s cleanup tests, 2026-11-28 08:28; the parcel's scratch `mutate.py` with `HOSTP_ONLY="cleanup:"`, 08:29:07 to 08:30:33 (`mutate-5.txt`), the first fault again after its mutant was mended, 08:30:50 (`mutate-5b.txt`) | a planted fault the tests pass |
+| HP25 | The box's second run of `routes.py`, 2026-11-28 09:03:24 to 09:05:04, on an export of `cb27304`: exit 0, its last line `ROUTES:` with every route EQUAL; stderr empty (0 `CLEANUP:` lines, 0 warnings of leaked shared memory, 0 tracebacks); 0 `psm_` segments in `/dev/shm` before and after; c++ 27.4 / 27.5 ms, pool-shared-16 36.4 / 41.5 ms (best / median); load average 29.29 at its start | READ | the lead's run, `box/box_s2.sh` (SHA-256 5b0dcd8d...); `reports/s2/` in the round's folder: `s2.log` (d77685c2...), `s2.out` (6fbb15cc...), `s2.err` (empty, e3b0c442...), the same on the box and the desktop | a run on the box that fails at its cleanup |
