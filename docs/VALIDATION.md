@@ -2662,3 +2662,45 @@ Every piece of round 6's work went past a verifier but:
 - track D's rows K40 to K43 and krnl.md's paragraph;
 - the card day's record and its test. The test was shown, before its commit, to fail on each of five faults the lead planted in what it reads: a judge output's line, a box sum, a kept buffer, a register line, and the card unhealthy.
 - this entry, the ROADMAP's, the plan's and CLAUDE.md's lines on the round's close, which the round's closing verifier reads next.
+
+## 2026-11-30 - round 6: the closing verifier on the record: its planted faults found, six points of the lead's, the test's limits, and the answers
+
+### What ran
+
+- **VCLOSE6, on Sonnet,** on a sealed clone of `r6`, 08:11:30 to 08:14:23 by its own clock. The card day's record and the closing record (`272984d`, `091ab5c`) were one commit there, with four faults the lead planted.
+- It checked about 150 figures, names, commits and times against the round's ledger, the copied-back runs, the judges' outputs and the tree.
+- It ran the card record's test, and planted faults of its own in copies of the record, each with its hashes changed in step.
+- Its document stages, run `20261130-081328-cbf8f74`: PASS for the selected stages. The test: `5 passed`.
+
+### Measured
+
+**The planted faults: 4 of 4 found.**
+1. CARD-r6's table gave 472.9 ms for 427.9.
+2. VALIDATION's VBLD row said 4 of 4 for 3 of 4, against its own total.
+3. CLAUDE.md's trap 30 gave 3 h 31 min for 3 h 13 min.
+4. **The test's assertion on the kept and allocated buffers was taken out,** its docstring still claiming it. VCLOSE6 found that the list was computed and never asserted. That is the kind of fault rounds 4 and 5 missed, and VBLD's first pass in this round.
+
+**Round 6: 28 of 30**, the plan's passes among them; 20 of 21 on the round's own work.
+
+### The lead's own text, and the answers
+
+| VCLOSE6's point | the answer |
+|---|---|
+| CR8's later opens "98 to 271 ms": the most is 270.47 | 270, in both places |
+| CLAUDE.md trap 27 said a from-step image ran on the card "at its DATA_CLK", which CARD-r6 holds as BELIEVED (limit 4) | it ran, every record the model's; the clock is BELIEVED |
+| "427 to 455 ms at T9's top": 454.6 is above T9's 440 | restated in CARD-r6 and the plan's close: 426.6 and 427.9 at its top, 454.6 above it |
+| an 18 ms parse set against round 4's 2,232 ms, a total that held the 53 ms fetch | round 4's parse alone was about 2,179 ms |
+| trap 30: reading the reference took "as much as placement saved" | 28 minutes, more than the 25 placement saved |
+| limit 2's "about 2.4 GB" | about 2.45 GB, without the traces |
+| hostp.md's limit 4 gave the Fetch's copy as 64.0 ms where section 7 gives 63.7 | 64.0 is the median and 63.7 the best; both now named |
+| the ROADMAP's quote of 06:22 had no source in the ledger | it has one now: the ledger's entry of this pass gives it, with its time from this session's transcript |
+
+**The test's limits, as VCLOSE6 found them,** each now stated in its docstring and in CARD-r6 (limit 8). With a file and its hashes changed in step, each of these passed:
+- the LRN-C reports' truth records, slack and queue peak;
+- the timed generations' parts and truth records;
+- the day's times and the bookings.
+They are held only by the files' hashes. And no test reads CARD-r6.md, which is how a miscopied figure there passed. These are known limits, not regressions (the standing rule); none is a fault of the record's files.
+
+### Changed after the last pass, and not seen by a verifier
+
+The answers above, and this entry, which the narrow pass reads next.

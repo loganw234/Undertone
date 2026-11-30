@@ -105,11 +105,11 @@ Read on 2026-11-21 from `<repos>/cft-fp256/CLAUDE.md`, which has the addresses. 
 26. **A start on the box is one `nohup setsid bash <script> ... > <log> 2>&1 < /dev/null &` and nothing else in that ssh** (2026-11-27 and 28, twice). `cd ... && cp ... && nohup setsid ... &` sends the whole `&&` list to the background as a subshell. It holds the ssh's channel, and the desktop's ssh hangs. Do any `cd`, copy or check in an ssh of its own before it.
 27. **Three things about v++ 2022.2's steps** (2026-11-27 and 28; `docs/rtl/build.md`):
     - It refuses `--vivado.impl.strategies` with `--to_step` or `--from_step` on a `vpl.impl.*` step (`[v++ 82-3861]`); `hw/build.sh` refuses the pair first, `STRATEGY-WITH-STEP`.
-    - An image made by `--from_step` has a blank "System Clocks" section, though its Scalable Clocks are right. One such image ran on the card at its DATA_CLK (2026-11-30). Read the clock from Scalable Clocks (trap 20).
+    - An image made by `--from_step` has a blank "System Clocks" section, though its Scalable Clocks are right. One such image ran on the card, every record the model's (2026-11-30). That it ran at its DATA_CLK is BELIEVED: no clock was read on the card (`docs/studies/CARD-r6.md`, limit 4). Read the clock from Scalable Clocks (trap 20).
     - The implementation's `runme.log` keeps the placement-only session's text, so a resumed run's log holds two Vivado sessions: read the last.
 28. **Python writes bytecode into the tree it runs from, and a hash of the tree then moves** (2026-11-28). The watcher's import put `hw/__pycache__/` into the tree the manifest hashed. `hw/build.sh` and `hw/ooc.sh` now set `PYTHONDONTWRITEBYTECODE=1`, and `tree_hash` leaves `__pycache__` and `.pyc` out. Any new hash of a tree must do the same.
 29. **`timesheet.py check <resource> --short` names only sensitive windows** (2026-11-30). A script that checks for its own exclusive booking there finds none: the card day's first start refused at 07:50 for that. Check an exclusive booking with the full `check <resource>`.
-30. **An incremental link (`--reference`) saved only routing on a small change** (2026-11-28, W6; `docs/rtl/build.md`, B28). 3 h 13 min against a full link's 4 h 00 min: routing took 26 minutes against 79. Reading the reference took 28 minutes, as much as placement saved, and synthesis is paid whole.
+30. **An incremental link (`--reference`) saved only routing on a small change** (2026-11-28, W6; `docs/rtl/build.md`, B28). 3 h 13 min against a full link's 4 h 00 min: routing took 26 minutes against 79. Reading the reference took 28 minutes, more than the 25 that placement saved, and synthesis is paid whole.
 
 ## The discipline that matters most here
 

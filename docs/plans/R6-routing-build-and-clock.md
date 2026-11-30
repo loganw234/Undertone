@@ -356,7 +356,7 @@ His later words in the round, each verbatim with the lead's reading, are in the 
 - **T2:** no link failed this round.
 - **T4 and T7:** the card's run of a generation was 256.0 ms at 100 MHz, as computed.
 - **T8 is put in doubt.** On e67967d's image, 93.9 MHz with HBM at 382, the run took 284.5 ms, where its kernel clock alone gives 272.6. The 12 ms is not explained (CARD-r6.md, limit 5).
-- **T9:** kept open, 427 to 455 ms a generation, at the top of its 370 to 440. The card's run is 60% of one on the round's image.
+- **T9:** kept open, 426.6 and 427.9 ms a generation on the 100 MHz images, at the top of its 370 to 440, and 454.6 on e67967d's, above it (*restated after the closing verifier*). The card's run is 60% of one on the round's image.
 - **T5:** D's and W6's runs on the box took 15 h 34 min:
   - three placement trials, 6 h 09 min;
   - the split's route, 2 h 12 min;

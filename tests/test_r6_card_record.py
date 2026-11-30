@@ -44,6 +44,11 @@ What it cannot see:
   - the LRN-C control's first difference: it needs both models' records. Its line is held as printed;
   - the times: each part is as timed.py measured it on a box held quiet (B0496); nothing here measures again, and
     the rates are the judge's COMPUTED lines;
+  - what is held only by a file's hash (the closing verifier, VCLOSE6, changed each with its hashes in step and
+    the tests passed): each LRN-C report's truth records, least slack and queue peak, and each timed generation's
+    parts and its truth records; the day's times (CR1) and the bookings (CR10);
+  - docs/studies/CARD-r6.md itself: no test reads the study, so a figure miscopied there from the record is seen
+    only by reading the two side by side;
   - whether the judges are right: their own gates are E0C's and LRN-C's, in tests/test_e0c_*.py and
     tests/test_lrn_c_*.py.
 """
