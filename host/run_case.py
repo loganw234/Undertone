@@ -18,8 +18,9 @@ model, wherever it runs, and the records are compared with the model's there.
                         rounds of waiting for that, whichever is first: the swap is made either way, and
                         report.json's "swap" gives the index the core had reached
   --learn               the learner's script (round 5, parcel LRN-C; docs/host/lrn-c.md): a JSON list, in
-                        order, of {"op": "update" | "commit" | "write_shadow" | "clear", "after": n, and "arg": an
-                        int for update and commit, or "blob": a file beside the script for write_shadow}. Each
+                        order, of {"op": "update" | "commit" | "write_shadow" | "clear" | "reset", "after": n, and
+                        "arg": an int for update, commit and reset (round 7, parcel E2C; docs/host/e2c.md), or
+                        "blob": a file beside the script for write_shadow}. Each
                         operation is made once a read of next_index is at least its "after", through the
                         library's lrn_ calls; a refusal of one is its outcome, recorded by name, and the run
                         goes on. Not with --swap-blob. --count-bits and --update-frames are what the case's
@@ -225,12 +226,13 @@ def main(argv=None):
 
 # ---------------------------------------------------------------- the learner's script (round 5, parcel LRN-C)
 
-LEARN_OPS = {"update": "lrn_update", "commit": "lrn_commit", "write_shadow": "lrn_write_shadow", "clear": "lrn_clear"}
+LEARN_OPS = {"update": "lrn_update", "commit": "lrn_commit", "write_shadow": "lrn_write_shadow", "clear": "lrn_clear",
+             "reset": "lrn_reset"}          # "reset": round 7, parcel E2C (docs/host/e2c.md)
 
 
 def read_script(path, frames):
     """The learner's script from its file, its form checked: a list of operations in order, each a dict of
-    exactly "op" and "after" and its argument ("arg" an int for update and commit; "blob" a file beside the
+    exactly "op" and "after" and its argument ("arg" an int for update, commit and reset; "blob" a file beside the
     script for write_shadow, whose bytes are read here; nothing for clear), "after" an int 0..frames that never
     falls. A form that is not so is a ValueError, which main() hands argparse; a file that cannot be read raises
     Python's own error. Returns a list of dicts, write_shadow's with its bytes under "bytes"."""
@@ -243,7 +245,7 @@ def read_script(path, frames):
         if not isinstance(op, dict) or not isinstance(op.get("op"), str) or op["op"] not in LEARN_OPS:
             raise ValueError("operation %d is not a dict whose op is one of %s" % (k, ", ".join(sorted(LEARN_OPS))))
         want = {"update": {"op", "after", "arg"}, "commit": {"op", "after", "arg"},
-                "write_shadow": {"op", "after", "blob"}, "clear": {"op", "after"}}[op["op"]]
+                "write_shadow": {"op", "after", "blob"}, "clear": {"op", "after"}, "reset": {"op", "after", "arg"}}[op["op"]]
         if set(op) != want:
             raise ValueError("operation %d (%s) has the keys %s, not %s" % (k, op["op"], sorted(op), sorted(want)))
         after = op["after"]

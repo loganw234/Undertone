@@ -95,14 +95,16 @@ PROCEDURES = ("open", "reset", "load", "write_shadow", "commit", "swap", "start"
 # drivers of host/drive.py are made from and tests/test_host_drivers.py holds at its fourteen names: they are
 # driven by host.drive.run_by_calls and run_by_coroutines, which take any procedure (the lead's ruling,
 # 2026-11-26 03:57, question 2).
-LEARNER_PROCEDURES = ("lrn_open", "lrn_update", "lrn_commit", "lrn_write_shadow", "lrn_clear", "lrn_registers")
+LEARNER_PROCEDURES = ("lrn_open", "lrn_update", "lrn_commit", "lrn_write_shadow", "lrn_clear", "lrn_registers",
+                      "lrn_reset")
+# `lrn_reset` is round 7's (parcel E2C; docs/host/e2c.md): the learner's reset of its sums, at lrn_reset_at.
 # The packed read (round 6, parcel HOSTP; docs/host/hostp.md), `packed`, is outside PROCEDURES for the same reason,
 # and is driven the same way (the lead's ruling, 2026-11-27 12:13, question 4).
 LRN_CAPS = ("lrn_cap_count_bits", "lrn_cap_update_frames")
 LRN_COUNTS = ("lrn_count0", "lrn_count1", "lrn_skip_start", "lrn_skip_busy", "lrn_skip_full", "lrn_made",
               "lrn_unmade", "lrn_early")
 LRN_STATUS = C.REGISTER_BITS["lrn_status"]
-for _name in LRN_CAPS + LRN_COUNTS + ("lrn_update_at", "lrn_status", "lrn_refusal"):
+for _name in LRN_CAPS + LRN_COUNTS + ("lrn_update_at", "lrn_status", "lrn_refusal", "lrn_reset_at"):
     if _name not in C.REGISTERS:
         raise ImportError("host/library.py reads the learner's register %s, which the definition does not declare" % _name)
 
@@ -810,6 +812,22 @@ class Library:
         yield from self._lrn_after(False, "the update at %d" % at)
         return {"at": at}
 
+    def lrn_reset(self, at):
+        """Name a reset of the learner's sums and counts at output index `at` (round 7, parcel E2C; docs/host/e2c.md):
+        lrn_reset_at's lower word, then its upper word, which names it. The model makes it in the step that takes
+        frame `at` (model/learner.py, THE RESET). SWAP_INDEX before any write for an `at` that is not an int 0..2^64 - 1
+        (a bool is not an int here). A code already latched in lrn_refusal is raised with nothing written. Then
+        lrn_refusal read back: the fabric's CORE_STOPPED, the learner's RESET_PENDING (a reset is named and not made)
+        or SWAP_INDEX (`at` below the next index), cleared and raised. The core's refusal is not read: the row is the
+        learner's own, and nothing of the core is written."""
+        yield from self._lrn()
+        if not _is_int(at, 0, INDEX_LIMIT - 1):
+            raise Refusal("SWAP_INDEX", "a reset at %r; a reset's index is an int inside 0..2^64 - 1" % (at,))
+        yield from self._lrn_latched(False, "lrn_reset")
+        yield WriteMany(tuple(words_of("lrn_reset_at", at)))
+        yield from self._lrn_after(False, "the reset at %d" % at)
+        return {"at": at}
+
     def lrn_commit(self, at):
         """`commit`'s writes, read back from the learner as well as the core: UPDATE_UNFINISHED (the learner held
         the commit back, and counted it lrn_early), or the core's SWAP_PENDING, SWAP_INDEX, SWAP_EPOCH."""
@@ -841,9 +859,12 @@ class Library:
         return None if code == 0 else NAME_OF.get(code, "code %d" % code)
 
     def lrn_registers(self):
-        """Every learner register, read and nothing cleared: lrn_update_at, lrn_status (its word and its six
-        bits), lrn_refusal by name, the eight counts and the two caps. Each 64-bit counter is read lower word
-        then upper word, one after the other: the lower read holds that counter's upper word for the next."""
+        """Every learner register, read and nothing cleared: lrn_update_at, lrn_status (its word and every bit the
+        definition names: seven since round 7's reset_named), lrn_refusal by name, the eight counts, the two caps, and
+        last lrn_reset_at (round 7, parcel E2C: r while a reset is named and not made, else 0), so that every earlier
+        read keeps its place. Each 64-bit counter is read lower word then upper word, one after the other: the lower
+        read holds that counter's upper word for the next. lrn_reset_at's two words are read the same way, and nothing
+        holds them: a reset made between the two reads would read r's lower word and 0 (docs/host/e2c.md, limits)."""
         yield from self._lrn()
         out = {"lrn_update_at": (yield from self._value("lrn_update_at"))}
         word = yield Read(offset("lrn_status"))
@@ -857,4 +878,5 @@ class Library:
         out["caps"] = {}
         for name in LRN_CAPS:
             out["caps"][name] = yield from self._value(name)
+        out["lrn_reset_at"] = yield from self._value("lrn_reset_at")
         return out
