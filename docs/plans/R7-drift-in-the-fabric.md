@@ -222,3 +222,21 @@ As round 6, with what it taught:
 | question 7's booking names had no source in the tree | the TimeSheet, read that day |
 
 This third draft went past no verifier.
+
+## Logan's word (2026-11-30, verbatim)
+
+The lead had put the seven questions to him, each with its recommendation, as one question: "Approve round 7's plan with every recommendation?", with the plan's file sent to him.
+
+> Approved
+
+*The lead's reading.* Round 7 runs as this plan has it, each question answered as recommended:
+
+1. **The reset learner alone** goes into the fabric. Its last snapshot is the reported model, named before the run. The adaptive window is not built.
+2. **One register for the reset** in the definition, in the learner block's free words. The lead makes the stale records again: E1, E2, the premise, and E3 if its recordings are on disk. The LRN-C and round 6 card records are made again on the card day; E0C's and E1C's stay stale by name.
+3. **No capability** naming the injector's pulses.
+4. **E2 on the card:** the short form in one run, and the full run in four pieces, the first with the learner and a probe stretch. The frozen and e1 filter models run on the card as host-loaded sets of the same pieces.
+5. **The build's default floorplan** is made the split, with BLD's tests restated.
+6. **Parcels on Opus and verifiers on Sonnet,** named in every dispatch.
+7. **The card day** is in a weekday daytime window booked with cft-fp256's lead. Box links run at nice 19 on our own shared bookings in their windows.
+
+The waves run as written above. His word is not leave to push.
