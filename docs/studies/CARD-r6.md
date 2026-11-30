@@ -101,7 +101,7 @@ The sum also holds ready, identity, reset and load, under 2 ms together.
   - `hw/lrnc/box_lrnc.sh`, as committed;
   - a start script that refused a run outside its booking or beside another.
   - Each ran detached, one at a time, and each was read, copied back and judged before the next.
-- **The copy back:** every file of each run's SHA256SUMS was the same on the desktop. That was 537.7 MB for each timed run's folder and 418.4 MB for each LRN-C run's, without the traces. The day's folders were then removed from the box.
+- **The copy back:** every file of each run's SHA256SUMS was the same on the desktop. That was 537.7 MB for each timed run's folder and 418.4 MB for each LRN-C run's. The copy left out every `trace.json`: the lead's copy-back script tars with `--exclude=trace.json`. Each LRN-C run writes one. The two LRN-C folders were 887 MiB on the box (`du -sh`, 07:57) against 798 MiB copied back (836,805,997 bytes). The timed runs write none. The day's folders were then removed from the box, traces with them. *Restated after the narrow pass,* which found no source for "without the traces".
 - **The judges,** on the desktop at `e0177a9`: each exited 0, its last line its verdict.
 - **The card's health:** HEALTHY before and after every run. Power was 22.08 W before the first run, with cft-fp256's image loaded (16658FE4...), and 14.3 to 14.4 W after. The FPGA was at 33 to 37 C, and HBM at 30 to 32 (CR12).
 
@@ -121,7 +121,7 @@ LRN-C's expectations are round 5's, committed under [learn-card/expect/](learn-c
 ## Limits
 
 1. **One card, one sample format, s16x1,** at each image's own clock. Nothing here is shown of s24x3, or of a faster clock.
-2. **The records are held by their hashes.** About 2.45 GB of card records, without the traces, and the model's own are not committed. The test holds each records hash against the model's, and the judges' block-by-block comparisons are the day's.
+2. **The records are held by their hashes.** About 2.45 GB of card records as copied back, the LRN-C runs' traces left out, and the model's own are not committed. The test holds each records hash against the model's, and the judges' block-by-block comparisons are the day's.
 3. **Ten generations a way.** The rates are means of ten, COMPUTED by the judge from the measured parts. A day's run of thousands is not made. The kept way holds one buffer, and what ten thousand runs in one open do to XRT or the card is not seen (hostp.md, limit 7).
 4. **The from-step image's clock is not read on the card.** It is BELIEVED to run at DATA_CLK 100 from Scalable Clocks. Its run took the full link's 256.0 ms, which a lower clock would have lengthened.
 5. **The 12 ms between e67967d's run and the 100 MHz images' is not explained.** It is beyond the kernel clocks' ratio. The HBM clock, the placement and the polling's grain are each untested.

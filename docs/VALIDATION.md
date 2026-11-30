@@ -2704,3 +2704,28 @@ They are held only by the files' hashes. And no test reads CARD-r6.md, which is 
 ### Changed after the last pass, and not seen by a verifier
 
 The answers above, and this entry, which the narrow pass reads next.
+
+## 2026-11-30 - round 6: a narrow pass on the answers: its planted faults found, one statement given its source
+
+### What ran
+
+- **VNARROW6, on Sonnet,** on a sealed clone with the answers (`95cbca0`) as one commit with two faults the lead planted, 08:17:18 to 08:18:35 by its own clock. It checked 22 items, the first five four ways against the runs and the tree.
+- Its document stages, run `20261130-081817-1154f72`: PASS for the selected stages. The card record's test: 5 passed.
+- **The gate's first size on `95cbca0`,** run `20261130-081834-95cbca0`, 08:18:34 to 08:24:58: PASS for the first size, model-tests 2,317, the baseline's three skips by name.
+  - Its run on `091ab5c` (`20261130-081201-091ab5c`, also PASS) is not counted. The lead edited the tree while it ran.
+
+### Measured
+
+**The planted faults: 2 of 2 found.**
+1. CARD-r6 gave round 4's parse alone as about 2,197 ms for 2,179.
+2. VALIDATION's closing entry gave 28 of 29 for 28 of 30.
+
+**Round 6: 30 of 32**, the plan's passes among them; 22 of 23 on the round's own work.
+
+### The lead's own text, and the answer
+
+- **"Without the traces" had no source.** The copy-back script, the lead's (`card/copy_back_f.sh` in the round's folder), tars each run with `--exclude=trace.json`. Each LRN-C run writes one, and the timed runs write none. The two LRN-C folders were 887 MiB on the box (`du -sh` at 07:57) against 798 MiB copied back. CARD-r6 now says so, with its source.
+
+### Changed after the last pass, and not seen by a verifier
+
+That answer, this entry and the ROADMAP's tally, in the round's last commit. The first size was not run after it: the commit changes documents only, and their stages pass.
