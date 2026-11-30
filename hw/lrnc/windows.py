@@ -179,6 +179,7 @@ def run_script(profile, seed, sigma, frames, schedule, blob, script, placed, upd
     learner = learner_class(blob, truth, update_frames, count_bits, epoch)
     do = {"update": learner.update, "commit": learner.commit,
           "write_shadow": lambda name: learner.write_shadow(blobs[name])}
+    do["reset"] = learner.reset          # round 7, parcel E2C: the learner's reset, made as an update is (lead, 11:22)
     outcomes, latch, seen, k, made = [], [], 0, 0, 0
     stream = iter(injected)
 
@@ -228,12 +229,13 @@ def end_registers(learner, latch, update_frames, count_bits):
     lrn_update_at (u while an update is unfinished, else 0), lrn_status's bits, lrn_refusal, the eight counts,
     the two caps.
 
-    Round 7's definition adds the bit reset_named (a reset of the sums named and not made). The model's learner on
-    r7 has no reset yet (parcel LRN-D adds one); a learner with no reset never has one named, so the bit reads 0
-    here. Once the reset is in the model, parcel E2C reads it from the learner instead."""
+    Round 7's definition adds the bit reset_named (a reset of the sums named and not made). It is read from the
+    model's learner, `reset_status()` (parcel LRN-D's), by parcel E2C: 0 for a learner that never had a reset named.
+    lrn_reset_at is not in this dict; E2C's judge adds it (hw/e2c/)."""
     status = learner.status()
     unfinished = status["named"] or status["running"]
-    bits = dict(status, refused=int(bool(latch)), refused_again=int(len(latch) > 1), reset_named=0)
+    bits = dict(status, refused=int(bool(latch)), refused_again=int(len(latch) > 1),
+                reset_named=learner.reset_status()["reset_named"])
     return {"lrn_update_at": learner_named_u(learner) if unfinished else 0,
             "lrn_status": dict((b, bits[b]) for b in sorted(C.REGISTER_BITS["lrn_status"],
                                                             key=lambda b: C.REGISTER_BITS["lrn_status"][b])),

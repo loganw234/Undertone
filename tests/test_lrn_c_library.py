@@ -83,8 +83,9 @@ def loaded(backend):
 def test_lrn_c_procedures_is_the_fourteen_names_it_was_and_the_learner_calls_are_beside_it():
     assert L.PROCEDURES == ("open", "reset", "load", "write_shadow", "commit", "swap", "start", "step", "finish", "run",
                             "records", "refusals", "raw_read", "raw_write")
+    # Round 7, parcel E2C: the learner's seventh call, lrn_reset (the lead's ruling, 2026-11-30 11:22, Q1 (a)).
     assert L.LEARNER_PROCEDURES == ("lrn_open", "lrn_update", "lrn_commit", "lrn_write_shadow", "lrn_clear",
-                                    "lrn_registers")
+                                    "lrn_registers", "lrn_reset")
     assert not set(L.LEARNER_PROCEDURES) & set(L.PROCEDURES)
     for name in L.LEARNER_PROCEDURES:
         assert callable(getattr(L.Library, name))
@@ -92,9 +93,11 @@ def test_lrn_c_procedures_is_the_fourteen_names_it_was_and_the_learner_calls_are
 
 def _learner_sequence(lib_call):
     """Every learner call once, in a run's order, against a learner kernel with a matched shape loaded."""
+    # Round 7, parcel E2C: lrn_reset in the sequence, so that every learner call is driven (the lead's ruling,
+    # 2026-11-30 11:22, Q1 (b)).
     out = [lib_call("open"), lib_call("load", matched()), lib_call("lrn_open", 32, 256),
            lib_call("lrn_update", (1 << 32) + 5), lib_call("lrn_commit", 9000), lib_call("lrn_write_shadow", blank()),
-           lib_call("lrn_clear"), lib_call("lrn_registers")]
+           lib_call("lrn_clear"), lib_call("lrn_registers"), lib_call("lrn_reset", (3 << 32) + 7)]
     return out
 
 
@@ -110,7 +113,7 @@ def test_lrn_c_both_drivers_make_the_same_operations_and_results_for_every_learn
         out = []
         for name, args in (("open", ()), ("load", (matched(),)), ("lrn_open", (32, 256)),
                            ("lrn_update", ((1 << 32) + 5,)), ("lrn_commit", (9000,)), ("lrn_write_shadow", (blank(),)),
-                           ("lrn_clear", ()), ("lrn_registers", ())):
+                           ("lrn_clear", ()), ("lrn_registers", ()), ("lrn_reset", ((3 << 32) + 7,))):
             out.append(await run_by_coroutines(getattr(async_lib, name)(*args), backend, async_trace, name))
         return out
     got_async = asyncio.run(go())
@@ -384,7 +387,8 @@ def test_lrn_c_lrn_clear_reads_the_latch_clears_a_code_and_returns_its_name_with
 def test_lrn_c_lrn_registers_reads_every_learner_register_each_64_bit_counter_lower_word_then_upper():
     backend = kernel()
     values = {"lrn_update_at": (3 << 32) + 11, "lrn_count0": 12, "lrn_count1": 13, "lrn_skip_start": (5 << 32) + 1,
-              "lrn_skip_busy": 2, "lrn_skip_full": 3, "lrn_made": 4, "lrn_unmade": 5, "lrn_early": (1 << 63) + 6}
+              "lrn_skip_busy": 2, "lrn_skip_full": 3, "lrn_made": 4, "lrn_unmade": 5, "lrn_early": (1 << 63) + 6,
+              "lrn_reset_at": (9 << 32) + 14}
     for name, v in values.items():
         backend.words.update(fake.value_words(name, v))
     backend.words[0xD08] = 0b100101
@@ -396,16 +400,18 @@ def test_lrn_c_lrn_registers_reads_every_learner_register_each_64_bit_counter_lo
     assert got["lrn_update_at"] == values["lrn_update_at"]
     assert got["lrn_status_word"] == 0b100101
     # Round 7's definition adds the bit reset_named (6), read from the definition like the others; it is 0 in this
-    # word. The library does not yet read lrn_reset_at (0xD50): parcel E2C adds it, and this test with it.
+    # word. Round 7, parcel E2C: the library reads lrn_reset_at (0xD50, 0xD54) last, so that every earlier read keeps
+    # its place (the lead's ruling, 2026-11-30 11:22, Q1 (c)).
     assert got["lrn_status"] == {"named": 1, "running": 0, "made": 1, "unmade": 0, "refused": 0, "refused_again": 1,
                                  "reset_named": 0}
     assert got["lrn_refusal"] == "QUANTISE_INPUT"
     assert got["counts"] == dict((n, values[n]) for n in L.LRN_COUNTS)
     assert got["caps"] == {"lrn_cap_count_bits": 32, "lrn_cap_update_frames": 256}
+    assert got["lrn_reset_at"] == values["lrn_reset_at"]
     reads = [op.offset for op in since(backend, mark)]
     assert effects(since(backend, mark)) == []
     assert reads == [0xD00, 0xD04, 0xD08, 0xD0C, 0xD10, 0xD14, 0xD18, 0xD1C, 0xD20, 0xD24, 0xD28, 0xD2C, 0xD30, 0xD34,
-                     0xD38, 0xD3C, 0xD40, 0xD44, 0xD48, 0xD4C]
+                     0xD38, 0xD3C, 0xD40, 0xD44, 0xD48, 0xD4C, 0xD50, 0xD54]
 
 
 def test_lrn_c_lrn_registers_reads_a_counters_upper_word_as_the_lower_reads_hold_left_it():
