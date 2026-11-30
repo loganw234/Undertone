@@ -395,7 +395,10 @@ def test_lrn_c_lrn_registers_reads_every_learner_register_each_64_bit_counter_lo
     got = call(lib, backend, "lrn_registers")
     assert got["lrn_update_at"] == values["lrn_update_at"]
     assert got["lrn_status_word"] == 0b100101
-    assert got["lrn_status"] == {"named": 1, "running": 0, "made": 1, "unmade": 0, "refused": 0, "refused_again": 1}
+    # Round 7's definition adds the bit reset_named (6), read from the definition like the others; it is 0 in this
+    # word. The library does not yet read lrn_reset_at (0xD50): parcel E2C adds it, and this test with it.
+    assert got["lrn_status"] == {"named": 1, "running": 0, "made": 1, "unmade": 0, "refused": 0, "refused_again": 1,
+                                 "reset_named": 0}
     assert got["lrn_refusal"] == "QUANTISE_INPUT"
     assert got["counts"] == dict((n, values[n]) for n in L.LRN_COUNTS)
     assert got["caps"] == {"lrn_cap_count_bits": 32, "lrn_cap_update_frames": 256}

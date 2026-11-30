@@ -5,7 +5,7 @@ of verify/run.sh fails when this file and the definition disagree.
 """
 
 SPEC_VERSION = 1
-SPEC_SHA256 = "85e63d4def6d9b0bc697860b5a77ecf2bf6a52444a89d8a6edc6f0b0832de725"
+SPEC_SHA256 = "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba"
 
 PROFILES = {
     "s16x1": {"sample_bits": 16, "channels": 1, "sample_min": -32768, "sample_max": 32767},
@@ -122,6 +122,7 @@ REFUSALS = (
     "RECORD_SLOT",
     "UPDATE_UNFINISHED",
     "LEARN_BOUND",
+    "RESET_PENDING",
 )
 
 PULSES = {
@@ -209,6 +210,7 @@ REFUSAL_CODES = {
     "RECORD_SLOT": 53,
     "UPDATE_UNFINISHED": 54,
     "LEARN_BOUND": 55,
+    "RESET_PENDING": 56,
 }
 
 BUS = {"word_bits": 32, "address_bits": 12, "first_offset": 16, "magic": 0x554E4454}
@@ -272,6 +274,7 @@ REGISTERS = {
     "lrn_early": (0xD40, "ro", 2),
     "lrn_cap_count_bits": (0xD48, "ro", 1),
     "lrn_cap_update_frames": (0xD4C, "ro", 1),
+    "lrn_reset_at": (0xD50, "rw", 2),
     "krn_buffer": (0xE00, "rw", 2),
     "krn_size": (0xE08, "rw", 2),
     "krn_frames": (0xE10, "rw", 2),
@@ -301,7 +304,7 @@ REGISTERS = {
 
 REGISTER_BITS = {
     "status": {"running": 0, "loading": 1, "commit": 2, "settling": 3, "closed": 4, "partial": 5, "whole": 6, "overflow": 7, "refused": 8, "refused_again": 9},
-    "lrn_status": {"named": 0, "running": 1, "made": 2, "unmade": 3, "refused": 4, "refused_again": 5},
+    "lrn_status": {"named": 0, "running": 1, "made": 2, "unmade": 3, "refused": 4, "refused_again": 5, "reset_named": 6},
     "krn_status": {"running": 0, "done": 1, "refused": 2},
     "src_status": {"running": 0},
 }

@@ -173,6 +173,10 @@ names = [
     # set.
     "UPDATE_UNFINISHED",
     "LEARN_BOUND",
+    # The learner's reset (round 7, parcel LRN-D's design, ruled by the lead):
+    # a reset offered while another is named and not made. One reset at a time,
+    # as one commit at a time. A reset at an index already passed is SWAP_INDEX.
+    "RESET_PENDING",
 ]
 
 # Reference pulses, as integer data, by path under spec/.
@@ -248,6 +252,7 @@ NOISE_TABLE = 52
 RECORD_SLOT = 53
 UPDATE_UNFINISHED = 54
 LEARN_BOUND = 55
+RESET_PENDING = 56
 
 # Bounds the fabric has and the model does not: the model takes any noise
 # table its profile's samples can index, and a schedule of any length. Both are
@@ -386,6 +391,10 @@ inject = [0xF80, 0x1000]
 #                   [learn] bound. Not named cap_*: the host library reads every
 #                   cap_* register when it opens a device, and reads these from
 #                   the round that wires the learner into the kernel
+#   lrn_reset_at    the index of a reset of the learner's sums and counts; the
+#                   write of its upper word names it; it reads that index while
+#                   the reset is named and not made, else 0 (round 7, parcel
+#                   LRN-D's design, ruled by the lead: one register for the reset)
 [registers]
 id = [0x10, "ro", 1]
 spec_version = [0x14, "ro", 1]
@@ -437,6 +446,7 @@ lrn_unmade = [0xD38, "ro", 2]
 lrn_early = [0xD40, "ro", 2]
 lrn_cap_count_bits = [0xD48, "ro", 1]
 lrn_cap_update_frames = [0xD4C, "ro", 1]
+lrn_reset_at = [0xD50, "rw", 2]
 krn_buffer = [0xE00, "rw", 2]
 krn_size = [0xE08, "rw", 2]
 krn_frames = [0xE10, "rw", 2]
@@ -486,7 +496,8 @@ running = 0
 
 #   lrn_status: an update is named and the next index has not reached it; it
 #   is made and not finished; the last update to finish made a set; it made
-#   none; a refusal is latched; more than one since it was cleared.
+#   none; a refusal is latched; more than one since it was cleared; a reset of
+#   the sums is named and not made (round 7).
 [register_bits.lrn_status]
 named = 0
 running = 1
@@ -494,6 +505,7 @@ made = 2
 unmade = 3
 refused = 4
 refused_again = 5
+reset_named = 6
 
 #   krn_status: a run is going; the last run is done (it stays until the next
 #   start or krn_reset, and is not cleared by a read); a refusal is latched.
