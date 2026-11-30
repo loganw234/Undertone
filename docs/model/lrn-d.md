@@ -130,7 +130,7 @@ For RTL-E, the expected words are `model.run.learning`'s for the bench's own scr
 
 ## The tests, and the controls with what each printed
 
-Five files, 123 tests, under both profiles wherever a profile is named (M1).
+Five files, 125 tests, under both profiles wherever a profile is named (M1).
 
 | file | what it holds |
 |---|---|
@@ -165,17 +165,20 @@ Five files, 123 tests, under both profiles wherever a profile is named (M1).
 | RESET_PENDING removed alone | a second reset replaces the one named | the second taken and `reset_at` 12, where it is refused and `reset_at` stays 10 |
 | the order of the two refusals | SWAP_INDEX checked first | a pending reset and a past index: SWAP_INDEX, where the learner names RESET_PENDING |
 | the bit `reset_named` | never up; up again once a reset is made | up at no next index; up from 3 to the end, where the learner's is up from 3 to 12 |
+| the bit for a reset named at next index 0 | down while the next index is 0; down for a reset named at 0 | up at 1 to 5, and at none, where the learner's is up at 0 to 5 |
 
-**One-place faults beyond the controls** (M3). A script of the parcel's, `mutate.py`, which is in its scratch folder for the round and **not in the tree**, made each of 28 faults alone in a copy of the tree and ran these files against it. Every one fails at least one test:
+**One-place faults beyond the controls** (M3). A script of the parcel's, `mutate.py`, which is in its scratch folder for the round and **not in the tree**, made each of 30 faults alone in a copy of the tree and ran these files against it. Every one fails at least one test:
 - the moment moved either way, and the clear after the windows at r + 1;
 - what `resets` records: not recorded, `made` as r, the counts taken after the clear, `named` as r;
 - the reset kept after it is made, and each label's half of the clear;
 - each part and boundary of SWAP_INDEX, and `reset_at` off by one or 0;
 - the reset clearing a skip counter or the log, dropping an update, refused while an update is unfinished, or made at once;
 - `learning` without the operation or calling another;
-- RESET_PENDING unchecked and its order, and the bit never up or up after the reset is made.
+- RESET_PENDING unchecked and its order, and the bit never up, up after the reset is made, down while the next index is 0, or down for a reset named at 0.
 
-**The first pass left one fault caught only by a control's side effect:** a reset that also zeroes `lrn_skip_full`. The test that the reset touches nothing then held counters that were all 0 when it was made. That test now has a START, a BUSY, an unmade update and an early commit before the reset, and the FULL test a reset after two FULL windows. The fault now fails the FULL test directly. A fault of a shape not tried here is not shown to be seen.
+**The first pass left one fault caught only by a control's side effect:** a reset that also zeroes `lrn_skip_full`. The test that the reset touches nothing then held counters that were all 0 when it was made. That test now has a START, a BUSY, an unmade update and an early commit before the reset, and the FULL test a reset after two FULL windows. The fault now fails the FULL test directly.
+
+**Then the round's verifier, VLRND, found one shape that passed every test** of the first commit: the bit `reset_named` down while the next index is 0, for a reset named there. No test read the bit before the first frame. A test of its own now names a reset at next index 0 and reads the bit at once, and the fault, made again by the script, fails it. It is one of the thirty faults above; the other added with it, the bit down for any reset named at 0, already failed a test of the first commit. A fault of a shape not tried here is not shown to be seen.
 
 ## Limits
 
@@ -205,6 +208,6 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | S3 | A reset anywhere from the seam to the seam + 63 gives the same run; at the seam - 1 the update at the seam takes counts (0, 1), and at the seam + 64 the next update takes (127, 128) in the full layout | COMPUTED | the next window after a seam is judged at the seam + 64; held at both ends of the window, the seam and the seam + 63, named at the seam and 64 frames before it, on the cut layout of 16 trials a block, where the controls give (0, 1) and (15, 16) | `tests/test_lrn_d_resetting.py`, the short layout's tests |
 | S4 | The clear touches 12,288 bits of sums under s16x1 and 43,008 under s24x3 at 128 taps | READ | the plan, T1 and L10; `docs/rtl/learn.md`, the sums' widths | those files |
 | S5 | The vector's figures were worked by hand, and again by a script of the parcel's that imports nothing of the tree, `make_vector.py`, in its scratch folder for the round and **not in the tree**, which also gave the score records; the tree's own check is `test_lrn_d_support.py`, which works every figure a third way | READ | the round's ledger, LRN-D's entries of 09:42 (case 1) and 10:00 (case 2), not in the tree; `python -m pytest -q -p no:cacheprovider tests/test_lrn_d_support.py` for the third way | a figure of the vector that differs from what `test_lrn_d_support.py` works out |
-| M1 | The five files are 123 tests and all pass, in 75.80 s; E2's stream, run once a profile and shared by its tests, is 30.92 s of it, the four slowest calls: 12.86, 6.95, 6.88 and 4.23 s. Two minutes earlier the same files less one test, 122, took 45.93 s, the four calls 18.37 s | MEASURED | `python -m pytest -q -p no:cacheprovider -s --durations=6 tests/test_lrn_d_*.py`, 2026-11-30 10:36:36 to 10:37:54, and at 10:34 before the last test was added, each after `timesheet.py check desktop --short` said FREE, beside a notice of another project's work on the desktop: "123 passed in 75.80s (0:01:15)", "122 passed in 45.93s", and the durations each printed | a rerun; the times move with the desktop's load |
-| M2 | The controls' outputs in the table above, each as printed | MEASURED | the run of 10:36, the 67 lines that hold "CONTROL" | a rerun |
-| M3 | The 28 faults listed above, each made alone in a copy of the tree, each fail at least one of these tests; the one caught first only by a control's side effect fails the FULL test since it was strengthened | MEASURED | `mutate.py`, in the parcel's scratch folder for the round, **not in the tree**, run 2026-11-30 at 10:05, 10:06, 10:09 and 10:32; the first two with the four tests that need RESET_PENDING left out, before the definition's change was merged. Each fault is a one-place edit a reader can make by hand and run these files against | a fault of a shape not tried that passes: each limit above names one |
+| M1 | The five files are 125 tests and all pass, in 53.46 s; E2's stream, run once a profile and shared by its tests, is 20.69 s of it, the four slowest calls: 8.65, 4.74, 4.62 and 2.68 s. The first commit's 123 took 75.80 s at 10:36 and 122 of them 45.93 s at 10:34 | MEASURED | `python -m pytest -q -p no:cacheprovider -s --durations=4 tests/test_lrn_d_*.py`, 2026-11-30 11:06:36 to 11:07:31, and the same at 10:34 and 10:36 with `--durations=6`, each after `timesheet.py check desktop --short` said FREE, beside other work on the desktop: "125 passed in 53.46s", "123 passed in 75.80s (0:01:15)", "122 passed in 45.93s", and the durations each printed | a rerun; the times move with the desktop's load |
+| M2 | The controls' outputs in the table above, each as printed | MEASURED | the run of 11:06, the 71 lines that hold "CONTROL" | a rerun |
+| M3 | The 30 faults listed above, each made alone in a copy of the tree, each fail at least one of these tests; the one caught first only by a control's side effect fails the FULL test since it was strengthened; VLRND's, the bit down while the next index is 0, passed the first commit's 123 tests and fails the test added for it | MEASURED | `mutate.py`, in the parcel's scratch folder for the round, **not in the tree**, run 2026-11-30 at 10:05, 10:06, 10:09, 10:32 and 11:05; the first two with the four tests that need RESET_PENDING left out, before the definition's change was merged; at 11:05 the two faults of the bit at next index 0 against the first commit's tests ("SURVIVED ... 123 passed" for the first, the second caught) and against the new ("CAUGHT", both). Each fault is a one-place edit a reader can make by hand and run these files against | a fault of a shape not tried that passes: each limit above names one |

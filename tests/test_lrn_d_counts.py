@@ -467,3 +467,38 @@ def test_lrn_d_counts_reset_named_is_up_from_the_naming_to_the_step_that_makes_i
         broken = {n: b for n, b in [s for s in history(make) if type(s[0]) is int]}
         print("CONTROL %s: the bit is up at %s" % (make.__name__, [n for n, b in sorted(broken.items()) if b][:3]))
         assert [n for n, b in sorted(broken.items()) if b] == want
+
+
+class BitDownAtIndex0(Learner):
+    """The bit down while the next index is 0, as if nothing could be named before the first frame."""
+
+    def reset_status(self):
+        return {"reset_named": int(self._reset is not None and self.next_index > 0)}
+
+
+class BitDownWhenNamedAt0(Learner):
+    """The bit down for a reset named at next index 0, as if its naming index 0 meant none."""
+
+    def reset_status(self):
+        return {"reset_named": int(self._reset is not None and self._reset["named"] > 0)}
+
+
+@pytest.mark.parametrize("profile", B.PROFILES)
+def test_lrn_d_counts_reset_named_is_up_for_a_reset_named_at_next_index_0_from_that_moment(profile):
+    """A reset at 5 named when the learner is made, before any frame: the bit is up at next indexes 0 to 5, read
+    at once after the naming, and down from 6. Each fault below passes the test above, which names at 3."""
+    def bits(make):
+        learner = make(B.start_blob(profile, T), [B.rec(10)], 3)
+        learner.reset(5)
+        up = []
+        for f in varied(profile, 12):
+            if learner.reset_status()["reset_named"]:
+                up.append(learner.next_index)
+            learner.step(f)
+        return up, learner
+    up, learner = bits(Learner)
+    assert up == [0, 1, 2, 3, 4, 5] and [(r["named"], r["made"]) for r in learner.resets] == [(0, 6)]
+    for make, want in ((BitDownAtIndex0, [1, 2, 3, 4, 5]), (BitDownWhenNamedAt0, [])):
+        got, _l = bits(make)
+        print("CONTROL %s: the bit is up at %s" % (make.__name__, got))
+        assert got == want
