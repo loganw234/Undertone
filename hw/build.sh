@@ -12,12 +12,14 @@
 # PROVENANCE: the commit is the file BUILD_COMMIT the export wrote at the tree's root, and hw/manifest.py takes the
 # tree's own hash, a SHA-256 over every file of rtl/, hw/ and spec/. A tree with no BUILD_COMMIT is refused.
 #
-# THE OPTIONS, for -t hw only (parcel BLD, round 6; docs/rtl/build.md). WITH NONE GIVEN THE BUILD DOES WHAT IT DID
-# BEFORE THEM: the same package, v++ and emconfigutil command lines, the same hook, the same files;
+# THE OPTIONS, for -t hw only (parcel BLD, round 6; docs/rtl/build.md). WITH --floorplan learn ALONE THE BUILD DOES
+# WHAT IT DID BEFORE THEM: the same package, v++ and emconfigutil command lines, the same hook, the same files;
 # tests/test_bld_build.py holds that against the script as it stood at 2ea88d1 (vectors/bld/build-2ea88d1.sh).
-# Each is refused by name if malformed, and each is written into the manifest.
-#   --floorplan learn|split|none  the hook before placement: hw/floorplan_learn.tcl (the default), hw/floorplan_split.tcl,
-#                                 or none
+# Round 7 (the lead's, on the owner's word on its plan's question 5) made the split the default: with no option the
+# build differs from that only in its hook, hw/floorplan_split.tcl, and the manifest's floorplan. -t hw_emu takes no
+# option and does what it did. Each is refused by name if malformed, and each is written into the manifest.
+#   --floorplan learn|split|none  the hook before placement: hw/floorplan_learn.tcl, hw/floorplan_split.tcl (the
+#                                 default since round 7), or none
 #   --strategy NAME               one implementation strategy, passed as --vivado.impl.strategies NAME
 #   --reference DCP               a reference checkpoint for incremental implementation, passed as the run property
 #                                 run.impl_1.INCREMENTAL_CHECKPOINT (BELIEVED to pass until a trial shows it)
@@ -51,7 +53,7 @@ case "$F" in ''|*[!0-9]*) echo "REFUSED: '$F' is not a whole number of MHz" >&2;
 
 refuse() { echo "REFUSED: $1" >&2; exit 2; }
 whole() { case "$2" in ''|*[!0-9]*) refuse "OPTION-VALUE: $1 takes a whole number, not '$2'";; esac; }
-FLOORPLAN=learn; STRATEGY=; REFERENCE=; MODE=full; FROM_STEP=; WATCH=; FLOOR=; THRESHOLD=; END_AFTER=; PAST=
+FLOORPLAN=split; STRATEGY=; REFERENCE=; MODE=full; FROM_STEP=; WATCH=; FLOOR=; THRESHOLD=; END_AFTER=; PAST=
 SYNTH_JOBS=; GIVEN=
 while [ $# -gt 0 ]; do
   GIVEN="$GIVEN $1"
@@ -112,7 +114,8 @@ PART=xcu50-fsvh2104-2-e
 # THE LEARNER'S FLOORPLAN (the lead's, round 5, 2026-11-26; docs/rtl/krnl.md, section 7): for -t hw the learner
 # is placed in SLR1 by hw/floorplan_learn.tcl, which v++ sources before placement. An absolute path, so that
 # nothing rests on what v++ calls its build directory. hw_emu places nothing, and gets no hook. Round 6 (BLD):
-# --floorplan split hands over hw/floorplan_split.tcl in its place, and --floorplan none no hook.
+# --floorplan split hands over hw/floorplan_split.tcl in its place, and --floorplan none no hook. Round 7: the split
+# is the default, the round 6 image's floorplan (docs/rtl/krnl.md, K42); the learner's alone is --floorplan learn.
 HOOK=()
 if [ "$T" = hw ]; then
   case "$FLOORPLAN" in

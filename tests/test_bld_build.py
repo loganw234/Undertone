@@ -17,6 +17,10 @@ What it holds: with no option the script hands each tool exactly what the script
 (vectors/bld/build-2ea88d1.sh), and writes the same files; the manifest's call gains arguments at its end and
 nothing else (the lead's ruling, lead.md 12:05, question 2). Each option's effect on the tools' arguments; each
 option, removed alone from a copy of the script, fails its check (the controls); each refusal, by its name.
+Restated by the lead in round 7, when the split became the default floorplan (the owner's word on the plan's
+question 5): for -t hw it is `--floorplan learn` alone that hands each tool what 2ea88d1's script did, and with no
+option the build differs from that run only in the hook's file and the manifest's floorplan, which are the
+split's; -t hw_emu takes no option and is held with none, as before.
 What it cannot see: v++ itself, which takes the arguments on the box; the shell there, which is the box's.
 """
 import hashlib
@@ -36,7 +40,7 @@ import watch_link as wl  # noqa: E402  the watcher's exit codes, which hw/build.
 VEC = os.path.join(ROOT, "vectors", "bld")
 FROZEN = os.path.join(VEC, "build-2ea88d1.sh")
 HW_FILES = ("build.sh", "floorplan_learn.tcl", "floorplan_split.tcl", "package_kernel.tcl", "link.cfg")
-IMPL_DEFAULT = "clock=100 floorplan=learn strategy=default reference=none synth_jobs=default"
+IMPL_DEFAULT = "clock=100 floorplan=split strategy=default reference=none synth_jobs=default"   # round 7: the split
 
 # Each stub appends its name and its arguments, one a line, to one record: no program but the shell's own builtins,
 # since every process the shell starts costs this desktop a fork.
@@ -80,6 +84,8 @@ PLANTS = {
     "judge-only": ('  if [ "$MODE" = place-only ]; then WARGS+=(--judge-only); fi\n', ""),
     "watch": ('if [ -n "$WATCH" ]; then\n  WARGS=', 'if false; then\n  WARGS='),
     "manifest-order": ('--started "$STARTED" --platform', '--started "$STARTED" --mode x --platform'),
+    # Round 7: the default put back to the learner's alone, for the default's own check.
+    "default": ("FLOORPLAN=split; STRATEGY=", "FLOORPLAN=learn; STRATEGY="),
 }
 
 OPTION_SETS = {
@@ -136,6 +142,8 @@ def hw(*opts, target="hw"):
 SCENARIOS = {
     "frozen-hw": (hw(), "frozen", {}, None),
     "new-hw": (hw(), "new", {}, None),
+    "learn-hw": (hw("--floorplan", "learn"), "new", {}, None),     # round 7: what 2ea88d1's script did for -t hw
+    "plant-default": (hw(), "default", {}, None),
     "frozen-emu": (hw(target="hw_emu"), "frozen", {}, None),
     "new-emu": (hw(target="hw_emu"), "new", {}, None),
     "watch": (hw(*WATCH), "new", {}, None),
@@ -327,8 +335,11 @@ def test_bld_build_the_frozen_script_is_2ea88d1s():
 
 
 @pytest.mark.parametrize("target", ["hw", "emu"])
-def test_bld_build_with_no_option_hands_each_tool_what_2ea88d1_did_and_writes_the_same_files(ran, target):
-    old, new = result(ran, "frozen-" + target), result(ran, "new-" + target)
+def test_bld_build_with_floorplan_learn_for_hw_and_no_option_for_hw_emu_hands_each_tool_what_2ea88d1_did(ran, target):
+    """2ea88d1's script, given no option, against today's given `--floorplan learn` for -t hw (round 7: the split is
+    the default) and no option for -t hw_emu, which takes none. The same tools, arguments and files, but for the
+    manifest's arguments added at its end."""
+    old, new = result(ran, "frozen-" + target), result(ran, "learn-hw" if target == "hw" else "new-emu")
     assert old["code"] == new["code"] == 0, (old["out"], new["out"])
     assert new["files"] == old["files"]
     o, n = masked(old["calls"]), masked(new["calls"])
@@ -340,10 +351,49 @@ def test_bld_build_with_no_option_hands_each_tool_what_2ea88d1_did_and_writes_th
             assert added[:2] == ["--mode", "full"]
         else:
             assert a1 == a0, name
+    options = [line for line in new["out"].splitlines() if line.startswith("== options")]
     if target == "hw":
         vpp = tool(new["calls"], "v++")[0]
         assert vpp[vpp.index("--linkhook.do_first") + 1] == "vpl.impl.place_design,<tree>/hw/floorplan_learn.tcl"
-    assert "== options" not in new["out"]
+        assert options == ["== options: --floorplan; to v++: nothing more"], options
+    else:
+        assert options == [], options
+
+
+def as_learn(calls):
+    """A run's records, --started put aside, with the split's two names put back to the learner's: the hook's file and
+    the manifest's floorplan (its --floorplan and its impl-options)."""
+    out = []
+    for name, a in masked(calls):
+        a = [x.replace("/hw/floorplan_split.tcl", "/hw/floorplan_learn.tcl").replace("floorplan=split", "floorplan=learn")
+             for x in a]
+        if name == "python3" and a and a[0] == "hw/manifest.py" and "--floorplan" in a:
+            i = a.index("--floorplan") + 1
+            if a[i] == "split":
+                a[i] = "learn"
+        out.append((name, a))
+    return out
+
+
+def test_bld_build_with_no_option_the_floorplan_is_the_split_and_nothing_else_differs_from_floorplan_learn(ran):
+    """Round 7 (the lead's, the owner's word on the plan's question 5): the split is the default. With no option, -t hw
+    hands v++ the split's hook and the manifest the split's floorplan; every other argument of every tool, and every
+    file, is the `--floorplan learn` run's, which is 2ea88d1's (the test above). No options line is printed."""
+    new, learn = result(ran, "new-hw"), result(ran, "learn-hw")
+    assert new["code"] == learn["code"] == 0, (new["out"], learn["out"])
+    assert checked(ran, "new-hw", "split") is None
+    assert new["files"] == learn["files"]
+    assert masked(new["calls"]) != masked(learn["calls"])
+    assert as_learn(new["calls"]) == masked(learn["calls"])
+    assert not [line for line in new["out"].splitlines() if line.startswith("== options")]
+
+
+def test_bld_build_control__the_default_put_back_to_learn_fails_the_defaults_check(ran):
+    """The default's own control: a copy whose FLOORPLAN starts as learn. Its run with no option hands v++ the
+    learner's hook, so the check of the test above fails on it."""
+    assert "error" not in ran["plant-default"], ran["plant-default"]["error"]
+    assert checked(ran, "plant-default", "split") == "the hook is %r" % (
+        "vpl.impl.place_design,<tree>/hw/floorplan_learn.tcl")
 
 
 def test_bld_build_control__the_manifest_gaining_an_argument_before_its_end_is_caught(ran):
@@ -493,7 +543,7 @@ def test_bld_build_control__each_watch_option_taken_out_alone_fails_its_check(ra
 
 def test_bld_build_the_threshold_is_named_ruled_unless_given(ran):
     m, _a = manifest_call(result(ran, "new-hw")["calls"])
-    assert m["threshold"] == "ruled" and m["watch"] == "off" and m["floorplan"] == "learn"
+    assert m["threshold"] == "ruled" and m["watch"] == "off" and m["floorplan"] == "split"     # round 7's default
     assert m["strategy"] == "default" and m["reference"] == "none" and m["synth-jobs"] == "default"
     assert m["impl-options"] == IMPL_DEFAULT
 
