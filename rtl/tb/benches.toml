@@ -302,13 +302,15 @@ must_fail = ["stream_is_the_models"]
 kind = "WORD"
 
 # An injector that refuses nothing: every record offered is taken whatever it holds, a sum out of
-# range is offered as it wraps, no run ends, and no refusal is ever latched.
+# range is offered as it wraps, no run ends, and no refusal is ever latched. Its second edit was
+# re-expressed by parcel RTL-E in round 7, on the check that names e1 beside e0 (docs/rtl/rtle.md);
+# its tests and its kind are unchanged.
 [[bench.mutant]]
 name = "refuses-nothing"
 file = "rtl/inject/inject.sv"
 edits = [
     ["end else if ((t_pulse >> TRUTH_PULSE_ID_BITS) != WORD_ZERO || reg_wdata == WORD_ZERO) begin", "end else if (1'b0) begin"],
-    ["end else if (t_pulse != PULSE_E0_ID) begin", "end else if (1'b0) begin"],
+    ["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (1'b0) begin"],
     ["end else if ({1'b0, t_index} < free_from || t_index < n) begin", "end else if (1'b0) begin"],
     ["end else if (count == MAX_INJECT_PENDING) begin", "end else if (1'b0) begin"],
     ["if (wr_run_refused || range_refuse) dead <= 1'b1;", "if (1'b0) dead <= 1'b1;"],
@@ -2279,4 +2281,77 @@ name = "read-not-waited"
 file = "rtl/krnl/undertone_krnl.sv"
 edits = [["                    st <= S_RD_WAIT;", "                    st <= S_RD_TAKE;"]]
 must_fail = ["write_then_read_at_once"]
+kind = "WORD"
+
+# ---- Parcel RTL-E, round 7: the injector holding e1 beside e0 (docs/rtl/rtle.md) ----
+#
+# Two rows, one a profile, so the bench runs under both and each mutant under one. Each mutant's
+# evidence is read against the frame and the delta rtle.md's table predicts, not its verdict alone.
+# None adds a line to inject.sv above its listed line 279: each replaces text within one line.
+
+[[bench]]
+name = "rtle-inject-s16x1"
+toplevel = "inject"
+sources = ["spec/undertone_pkg.sv", "rtl/inject/inject.sv"]
+module = "bench_rtle_inject"
+profiles = ["s16x1"]
+identity = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+limit = 90
+
+# e0's table read for e1: today's injector with e1 let in. First seen at frame 6 of e1's first record alone.
+[[bench.mutant]]
+name = "e0-table-read-for-e1"
+file = "rtl/inject/inject.sv"
+edits = [["pulse_sample(head_e1, diff[7:0])", "pulse_sample(1'b0, diff[7:0])"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# The pending store's pulse dropped: the head takes the pulse of the record written last, so a pulse in
+# flight takes the next record's. First seen at frame 6 of the first alternating stream (e1 written last).
+[[bench.mutant]]
+name = "pulse-id-not-stored"
+file = "rtl/inject/inject.sv"
+edits = [["assign head_e1    = st_e1[rd_ptr[PTR_BITS-1:0]];", "assign head_e1    = (t_pulse == PULSE_E1_ID);"]]
+must_fail = ["e0_and_e1_interleaved", "the_change_at_a_record_boundary", "refusals_with_e1"]
+kind = "WORD"
+
+# One sample of e1 changed where it is not 0: sample 45, -657, made -656 (e0's is -565).
+[[bench.mutant]]
+name = "an-e1-sample-changed"
+file = "rtl/inject/inject.sv"
+edits = [["8'd45: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_45 : PULSE_E0_SAMPLE_45;", "8'd45: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_45 + 1 : PULSE_E0_SAMPLE_45;"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-inject-s24x3"
+toplevel = "inject"
+sources = ["spec/undertone_pkg.sv", "rtl/inject/inject.sv"]
+module = "bench_rtle_inject"
+profiles = ["s24x3"]
+identity = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+limit = 90
+
+# e1's table read for e0. First seen at frame 6 of the first alternating stream.
+[[bench.mutant]]
+name = "e1-table-read-for-e0"
+file = "rtl/inject/inject.sv"
+edits = [["pulse_sample(head_e1, diff[7:0])", "pulse_sample(1'b1, diff[7:0])"]]
+must_fail = ["e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# e1 refused PULSE_UNKNOWN, as before round 7: the run ends at the first e1 record's write.
+[[bench.mutant]]
+name = "e1-refused-unknown"
+file = "rtl/inject/inject.sv"
+edits = [["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (t_pulse != PULSE_E0_ID) begin"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# PULSE_UNKNOWN's check alone removed, every other refusal kept: an undeclared id is taken, as e0.
+[[bench.mutant]]
+name = "pulse-unknown-check-removed"
+file = "rtl/inject/inject.sv"
+edits = [["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (1'b0) begin"]]
+must_fail = ["refusals_with_e1"]
 kind = "WORD"

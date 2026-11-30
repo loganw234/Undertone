@@ -28,12 +28,12 @@
 // THE SCHEDULE. Truth records are written through four rows, one field a row
 // (inj_truth_index is two words); THE WRITE OF THE DENOMINATOR OFFERS THE
 // RECORD. They are written in stream order into a store of MAX_INJECT_PENDING,
-// and a record leaves the store when its last sample has been added. Each is
+// each with its pulse, and leaves the store when its last sample is added. Each is
 // checked as it is offered, by the model's rule in the model's order, and a
 // record that is refused ENDS THE RUN: no frame is offered from then on.
 //     the pulse_id word does not fit its field, or the
 //     denominator is 0                                     RECORD_FIELD
-//     the pulse_id names no pulse held here, e0 alone      PULSE_UNKNOWN
+//     the pulse_id names no pulse held here: e0 and e1     PULSE_UNKNOWN
 //     it starts before the end of the record before it,
 //     or before the frame the injector has reached         INJECT_OVERLAP
 //     the store is full                                    INJECT_PENDING
@@ -59,9 +59,9 @@
 // inj_refusal and inj_pending. The truth rows are write-only. out_frame is
 // CHANNELS * SAMPLE_BITS bits of samples and carries nothing else.
 //
-// WHAT IT DOES NOT DO, each a stated limit of docs/rtl/source.md: it does not
+// WHAT IT DOES NOT DO, each a stated limit of docs/rtl/source.md or rtle.md: it does not
 // know how long the stream is, so INJECT_PAST_END and the injector's
-// STREAM_LENGTH are the host library's; it knows one pulse, e0, by name; the
+// STREAM_LENGTH are the host library's; it holds two pulses, e0 and e1, by name; the
 // refusal register holds the FIRST refusal, so a run that ends after an
 // uncleared REGISTER_ACCESS ends with that number there; it has never been
 // synthesised.
@@ -128,77 +128,77 @@ module inject #(
         end
     end
 
-    // The pulse e0, sample j, from the generated package's sixty-four integers.
-    function automatic logic signed [PULSE_SAMPLE_BITS-1:0] e0_sample(input logic [7:0] j);
+    // The pulses this injector holds, e0 and e1: sample j of each, from the generated package's integers.
+    function automatic logic signed [PULSE_SAMPLE_BITS-1:0] pulse_sample(input logic is_e1, input logic [7:0] j);
         case (j)
-            8'd0:  e0_sample = PULSE_E0_SAMPLE_0;
-            8'd1:  e0_sample = PULSE_E0_SAMPLE_1;
-            8'd2:  e0_sample = PULSE_E0_SAMPLE_2;
-            8'd3:  e0_sample = PULSE_E0_SAMPLE_3;
-            8'd4:  e0_sample = PULSE_E0_SAMPLE_4;
-            8'd5:  e0_sample = PULSE_E0_SAMPLE_5;
-            8'd6:  e0_sample = PULSE_E0_SAMPLE_6;
-            8'd7:  e0_sample = PULSE_E0_SAMPLE_7;
-            8'd8:  e0_sample = PULSE_E0_SAMPLE_8;
-            8'd9:  e0_sample = PULSE_E0_SAMPLE_9;
-            8'd10: e0_sample = PULSE_E0_SAMPLE_10;
-            8'd11: e0_sample = PULSE_E0_SAMPLE_11;
-            8'd12: e0_sample = PULSE_E0_SAMPLE_12;
-            8'd13: e0_sample = PULSE_E0_SAMPLE_13;
-            8'd14: e0_sample = PULSE_E0_SAMPLE_14;
-            8'd15: e0_sample = PULSE_E0_SAMPLE_15;
-            8'd16: e0_sample = PULSE_E0_SAMPLE_16;
-            8'd17: e0_sample = PULSE_E0_SAMPLE_17;
-            8'd18: e0_sample = PULSE_E0_SAMPLE_18;
-            8'd19: e0_sample = PULSE_E0_SAMPLE_19;
-            8'd20: e0_sample = PULSE_E0_SAMPLE_20;
-            8'd21: e0_sample = PULSE_E0_SAMPLE_21;
-            8'd22: e0_sample = PULSE_E0_SAMPLE_22;
-            8'd23: e0_sample = PULSE_E0_SAMPLE_23;
-            8'd24: e0_sample = PULSE_E0_SAMPLE_24;
-            8'd25: e0_sample = PULSE_E0_SAMPLE_25;
-            8'd26: e0_sample = PULSE_E0_SAMPLE_26;
-            8'd27: e0_sample = PULSE_E0_SAMPLE_27;
-            8'd28: e0_sample = PULSE_E0_SAMPLE_28;
-            8'd29: e0_sample = PULSE_E0_SAMPLE_29;
-            8'd30: e0_sample = PULSE_E0_SAMPLE_30;
-            8'd31: e0_sample = PULSE_E0_SAMPLE_31;
-            8'd32: e0_sample = PULSE_E0_SAMPLE_32;
-            8'd33: e0_sample = PULSE_E0_SAMPLE_33;
-            8'd34: e0_sample = PULSE_E0_SAMPLE_34;
-            8'd35: e0_sample = PULSE_E0_SAMPLE_35;
-            8'd36: e0_sample = PULSE_E0_SAMPLE_36;
-            8'd37: e0_sample = PULSE_E0_SAMPLE_37;
-            8'd38: e0_sample = PULSE_E0_SAMPLE_38;
-            8'd39: e0_sample = PULSE_E0_SAMPLE_39;
-            8'd40: e0_sample = PULSE_E0_SAMPLE_40;
-            8'd41: e0_sample = PULSE_E0_SAMPLE_41;
-            8'd42: e0_sample = PULSE_E0_SAMPLE_42;
-            8'd43: e0_sample = PULSE_E0_SAMPLE_43;
-            8'd44: e0_sample = PULSE_E0_SAMPLE_44;
-            8'd45: e0_sample = PULSE_E0_SAMPLE_45;
-            8'd46: e0_sample = PULSE_E0_SAMPLE_46;
-            8'd47: e0_sample = PULSE_E0_SAMPLE_47;
-            8'd48: e0_sample = PULSE_E0_SAMPLE_48;
-            8'd49: e0_sample = PULSE_E0_SAMPLE_49;
-            8'd50: e0_sample = PULSE_E0_SAMPLE_50;
-            8'd51: e0_sample = PULSE_E0_SAMPLE_51;
-            8'd52: e0_sample = PULSE_E0_SAMPLE_52;
-            8'd53: e0_sample = PULSE_E0_SAMPLE_53;
-            8'd54: e0_sample = PULSE_E0_SAMPLE_54;
-            8'd55: e0_sample = PULSE_E0_SAMPLE_55;
-            8'd56: e0_sample = PULSE_E0_SAMPLE_56;
-            8'd57: e0_sample = PULSE_E0_SAMPLE_57;
-            8'd58: e0_sample = PULSE_E0_SAMPLE_58;
-            8'd59: e0_sample = PULSE_E0_SAMPLE_59;
-            8'd60: e0_sample = PULSE_E0_SAMPLE_60;
-            8'd61: e0_sample = PULSE_E0_SAMPLE_61;
-            8'd62: e0_sample = PULSE_E0_SAMPLE_62;
-            8'd63: e0_sample = PULSE_E0_SAMPLE_63;
-            default: e0_sample = '0;
+            8'd0:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_0  : PULSE_E0_SAMPLE_0;
+            8'd1:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_1  : PULSE_E0_SAMPLE_1;
+            8'd2:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_2  : PULSE_E0_SAMPLE_2;
+            8'd3:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_3  : PULSE_E0_SAMPLE_3;
+            8'd4:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_4  : PULSE_E0_SAMPLE_4;
+            8'd5:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_5  : PULSE_E0_SAMPLE_5;
+            8'd6:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_6  : PULSE_E0_SAMPLE_6;
+            8'd7:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_7  : PULSE_E0_SAMPLE_7;
+            8'd8:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_8  : PULSE_E0_SAMPLE_8;
+            8'd9:  pulse_sample = is_e1 ? PULSE_E1_SAMPLE_9  : PULSE_E0_SAMPLE_9;
+            8'd10: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_10 : PULSE_E0_SAMPLE_10;
+            8'd11: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_11 : PULSE_E0_SAMPLE_11;
+            8'd12: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_12 : PULSE_E0_SAMPLE_12;
+            8'd13: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_13 : PULSE_E0_SAMPLE_13;
+            8'd14: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_14 : PULSE_E0_SAMPLE_14;
+            8'd15: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_15 : PULSE_E0_SAMPLE_15;
+            8'd16: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_16 : PULSE_E0_SAMPLE_16;
+            8'd17: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_17 : PULSE_E0_SAMPLE_17;
+            8'd18: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_18 : PULSE_E0_SAMPLE_18;
+            8'd19: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_19 : PULSE_E0_SAMPLE_19;
+            8'd20: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_20 : PULSE_E0_SAMPLE_20;
+            8'd21: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_21 : PULSE_E0_SAMPLE_21;
+            8'd22: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_22 : PULSE_E0_SAMPLE_22;
+            8'd23: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_23 : PULSE_E0_SAMPLE_23;
+            8'd24: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_24 : PULSE_E0_SAMPLE_24;
+            8'd25: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_25 : PULSE_E0_SAMPLE_25;
+            8'd26: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_26 : PULSE_E0_SAMPLE_26;
+            8'd27: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_27 : PULSE_E0_SAMPLE_27;
+            8'd28: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_28 : PULSE_E0_SAMPLE_28;
+            8'd29: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_29 : PULSE_E0_SAMPLE_29;
+            8'd30: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_30 : PULSE_E0_SAMPLE_30;
+            8'd31: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_31 : PULSE_E0_SAMPLE_31;
+            8'd32: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_32 : PULSE_E0_SAMPLE_32;
+            8'd33: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_33 : PULSE_E0_SAMPLE_33;
+            8'd34: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_34 : PULSE_E0_SAMPLE_34;
+            8'd35: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_35 : PULSE_E0_SAMPLE_35;
+            8'd36: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_36 : PULSE_E0_SAMPLE_36;
+            8'd37: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_37 : PULSE_E0_SAMPLE_37;
+            8'd38: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_38 : PULSE_E0_SAMPLE_38;
+            8'd39: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_39 : PULSE_E0_SAMPLE_39;
+            8'd40: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_40 : PULSE_E0_SAMPLE_40;
+            8'd41: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_41 : PULSE_E0_SAMPLE_41;
+            8'd42: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_42 : PULSE_E0_SAMPLE_42;
+            8'd43: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_43 : PULSE_E0_SAMPLE_43;
+            8'd44: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_44 : PULSE_E0_SAMPLE_44;
+            8'd45: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_45 : PULSE_E0_SAMPLE_45;
+            8'd46: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_46 : PULSE_E0_SAMPLE_46;
+            8'd47: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_47 : PULSE_E0_SAMPLE_47;
+            8'd48: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_48 : PULSE_E0_SAMPLE_48;
+            8'd49: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_49 : PULSE_E0_SAMPLE_49;
+            8'd50: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_50 : PULSE_E0_SAMPLE_50;
+            8'd51: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_51 : PULSE_E0_SAMPLE_51;
+            8'd52: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_52 : PULSE_E0_SAMPLE_52;
+            8'd53: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_53 : PULSE_E0_SAMPLE_53;
+            8'd54: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_54 : PULSE_E0_SAMPLE_54;
+            8'd55: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_55 : PULSE_E0_SAMPLE_55;
+            8'd56: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_56 : PULSE_E0_SAMPLE_56;
+            8'd57: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_57 : PULSE_E0_SAMPLE_57;
+            8'd58: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_58 : PULSE_E0_SAMPLE_58;
+            8'd59: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_59 : PULSE_E0_SAMPLE_59;
+            8'd60: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_60 : PULSE_E0_SAMPLE_60;
+            8'd61: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_61 : PULSE_E0_SAMPLE_61;
+            8'd62: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_62 : PULSE_E0_SAMPLE_62;
+            8'd63: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_63 : PULSE_E0_SAMPLE_63;
+            default: pulse_sample = '0;
         endcase
     endfunction
-
+    function automatic int pulse_length(input logic is_e1); pulse_length = is_e1 ? PULSE_E1_LENGTH : PULSE_E0_LENGTH; endfunction
     // ---- the registers, and the store ----
     logic [INDEX_BITS-1:0]    n;        // the index the next frame taken will have
     logic [BUS_WORD_BITS-1:0] frame_low;
@@ -213,18 +213,18 @@ module inject #(
     logic [INDEX_BITS-1:0] st_index [0:MAX_INJECT_PENDING-1];
     logic [NUM_BITS-1:0] st_num   [0:MAX_INJECT_PENDING-1];
     logic [DEN_BITS-1:0] st_den   [0:MAX_INJECT_PENDING-1];
-
+    logic                st_e1    [0:MAX_INJECT_PENDING-1];    // each record's pulse: 1 for e1, 0 for e0
     logic                head_valid;
     logic [INDEX_BITS-1:0] head_index;
     logic [NUM_BITS-1:0] head_num;
     logic [DEN_BITS-1:0] head_den;
-
+    logic                head_e1;
     assign count      = wr_ptr - rd_ptr;
     assign head_valid = (wr_ptr != rd_ptr);
     assign head_index = st_index[rd_ptr[PTR_BITS-1:0]];
     assign head_num   = st_num[rd_ptr[PTR_BITS-1:0]];
     assign head_den   = st_den[rd_ptr[PTR_BITS-1:0]];
-
+    assign head_e1    = st_e1[rd_ptr[PTR_BITS-1:0]];
     // ---- the pipeline ----
     logic                                s1_valid, s2_valid, r_valid;
     logic [W-1:0]                        s1_frame, s2_frame, r_frame;
@@ -236,7 +236,7 @@ module inject #(
     logic [INDEX_BITS-1:0] diff;
     logic        active;
     assign diff   = s1_index - head_index;
-    assign active = s1_valid && head_valid && (s1_index >= head_index) && (diff < PULSE_E0_LENGTH);
+    assign active = s1_valid && head_valid && (s1_index >= head_index) && (diff < pulse_length(head_e1));
 
     logic signed [PROD_BITS-1:0] prod;
     logic        [PROD_BITS-1:0] prod_mag;
@@ -327,7 +327,7 @@ module inject #(
                     end else if ((t_pulse >> TRUTH_PULSE_ID_BITS) != WORD_ZERO || reg_wdata == WORD_ZERO) begin
                         wr_code        = CODE_RECORD_FIELD;
                         wr_run_refused = 1'b1;
-                    end else if (t_pulse != PULSE_E0_ID) begin
+                    end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin
                         wr_code        = CODE_PULSE_UNKNOWN;
                         wr_run_refused = 1'b1;
                     end else if ({1'b0, t_index} < free_from || t_index < n) begin
@@ -396,10 +396,10 @@ module inject #(
             // ---- the pulse's sample and the record's two numbers ----
             s2_valid <= s1_valid;
             s2_frame <= s1_frame;
-            s2_p     <= active ? e0_sample(diff[7:0]) : {PULSE_SAMPLE_BITS{1'b0}};
+            s2_p     <= active ? pulse_sample(head_e1, diff[7:0]) : {PULSE_SAMPLE_BITS{1'b0}};
             s2_num   <= active ? head_num : {NUM_BITS{1'b0}};
             s2_den <= active ? head_den : DEN_ONE;
-            if (active && diff == PULSE_E0_LENGTH - 1) rd_ptr <= rd_ptr + 1'b1;     // its last sample: the record leaves
+            if (active && diff == pulse_length(head_e1) - 1) rd_ptr <= rd_ptr + 1'b1;     // its last sample: the record leaves
 
             // ---- the product, as a sign and a magnitude ----
             dv_valid[0] <= s2_valid;
@@ -455,8 +455,9 @@ module inject #(
                 st_index[wr_ptr[PTR_BITS-1:0]] <= t_index;
                 st_num[wr_ptr[PTR_BITS-1:0]]   <= t_num;
                 st_den[wr_ptr[PTR_BITS-1:0]]   <= reg_wdata;
+                st_e1[wr_ptr[PTR_BITS-1:0]]    <= (t_pulse == PULSE_E1_ID);
                 wr_ptr    <= wr_ptr + 1'b1;
-                free_from <= {1'b0, t_index} + PULSE_E0_LENGTH;
+                free_from <= {1'b0, t_index} + pulse_length(t_pulse == PULSE_E1_ID);
             end
 
             // ---- reads ----
