@@ -2,8 +2,26 @@
 
 The lead's file. It holds Logan's decisions as he gave them, the plan of record, and how rounds are held. A parcel does not edit it.
 
-## Where the project stands (2026-11-27)
+## Where the project stands (2026-11-30)
 
+- **Round 6 (2026-11-27 to 30), routing, the build and the host, at 100 MHz, on the local branch `r6`. Closed on Logan's word of 2026-11-30, "Start the round close, nice work"; not pushed: the lead asks him first.** The record is in [VALIDATION.md](VALIDATION.md), round 6's entries, and the plan's close.
+  - **Three parcels on Opus, verified on Sonnet:**
+    - RTL-T, the registers that close 100 MHz ([rtl/rtlt.md](rtl/rtlt.md));
+    - BLD, a build that judges a placement and refuses a congested one, places alone, resumes from a placement and checks a new block first ([rtl/build.md](rtl/build.md));
+    - HOSTP, the host's work in each generation, with a C++ parse beside the shim ([host/hostp.md](host/hostp.md)).
+    BLD and HOSTP came back once each with what the box found in their code (BLD-2, HOSTP-2). The verifiers found 24 of 26 planted faults, the plan's passes among them. The two missed were an assertion taken out of a test (VBLD's first pass) and one plant of the plan's passes.
+  - **The learner's kernel closes at 100 MHz** ([rtl/krnl.md](rtl/krnl.md), K40 to K42).
+    - RTL-T's registers, and the split floorplan (the compute unit in SLR0, the learner in SLR1), chosen by placement-only trials.
+    - Routed twice: by `--from-step` from its placement, and by a full link, 2ceb1ff0, WNS +0.028 ns, the clock 100 asked and achieved.
+  - **On the card, both days in one morning, 2026-11-30: PASS** ([studies/CARD-r6.md](studies/CARD-r6.md)).
+    - E0's ten timed generations through the new host, both ways, on round 5's image and on the round's; LRN-C's four runs on the round's.
+    - Every record was the model's, and the from-step image ran too. It is bit identity, not a sensitivity result.
+  - **The host: 8,414 generations an hour with the device kept open,** on the round's image, against round 4's 1,273. The card's own run is now 60% of a generation. The Arc got no trial: the box's C++ parse took 27 ms, under the 50 ms bar.
+  - **The build:**
+    - a placement is judged about 2 h into a link, so a congested one need not run 7 to 9 h to fail;
+    - `--from-step` routes a passing placement without placing it again;
+    - an incremental link of a small change took 3 h 13 min against a full link's 4 h 00 min, all the saving in routing.
+  - **Not yet shown:** a link the judge refuses, live; the out-of-context check run on the box; an incremental link of a larger change; sensitivity from sets learned in the fabric; stage E2 on the card; s24x3.
 - **Round 5 (2026-11-25 to 27), learning in the fabric, in simulation and then on the card, on the local branch `r5`. Pushed on Logan's word of 2026-11-27, "Go ahead and close round 5 and then push": `main` is `r5`'s tip.** The record is in [VALIDATION.md](VALIDATION.md), round 5's entries.
   - **Eight parcels on Opus, verified on Sonnet:**
     - VIZ, the figures;
@@ -36,7 +54,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
   - **The card day:** every score word of ten runs on the U50 equals the reference model's, byte for byte, and a flipped-bit control was seen in both of its runs ([studies/CARD-first-light.md](studies/CARD-first-light.md)). Stage E1 in software was made again under round 3's definition, with the same result.
   - **Not yet shown:** sensitivity on the card, and learning in the fabric. The record is in [VALIDATION.md](VALIDATION.md), round 3's entries.
 - **Design:** [D0, the rough design](studies/D0-rough-design.md), approved by Logan on 2026-11-21 with all six of its questions answered as recommended.
-- **Plan of record:** **round 6's, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md), approved by Logan on 2026-11-27 with every recommendation:** routing that refuses a congested placement early and tries placements cheaply, the registers that close 100 MHz, and a faster host, on the local branch `r6`. *The one before it:* round 5's, [plans/R5-learning-in-fabric-and-real-noise.md](plans/R5-learning-in-fabric-and-real-noise.md), approved by Logan on 2026-11-25 with every recommendation: learning in the fabric, in simulation, and stage E3 in software on real noise, on the local branch `r5`. Its parcels start on 2026-11-26, by his word. *Restated by the lead at round 5's close, 2026-11-27:* by his later words the round began on the evening of 2026-11-25 and went past its plan, onto the card, as the plan's "Logan's word" section records. It closed on `r5` at `804c948` and was pushed on his word; no plan for round 6 is drafted. *Restated after the closing verifier:* `804c948` is the round's last work commit; the closing record and its answers follow it on `r5`. Before it: [round 3, first light on the card](plans/R3-first-light.md), approved by Logan on 2026-11-24 with every recommendation. It ran on the local branch `r3`, and `main` was moved to `r3`'s tip and pushed on Logan's word of 2026-11-25. **Round 4's plan, [plans/R4-card-e0-and-drift.md](plans/R4-card-e0-and-drift.md), was approved by Logan on 2026-11-25 with two changes** (his words below): stage E0 on the card and stage E2 in software, in parallel where they do not conflict, with verifiers on Sonnet and parcels on Opus. It runs on the local branch `r4`; nothing of it is pushed. *Restated by the lead at round 4's close, 2026-11-25:* its work is done on `r4`, both tracks, and waits on its closing verifier and Logan's word to push. *Restated after its narrow pass:* the closing verifier has reported and been answered; it waits on a second narrow pass and Logan's word. *Then:* pushed on his word of 2026-11-25, `main` being `r4`'s tip. Before it: [round 2, the fabric in simulation and the learner](plans/R2-fabric-in-simulation-and-the-learner.md), approved by Logan on 2026-11-23 with one change. Its work was done on the branch `r2`, each piece past verifiers but for what the round's row in the table below names, and `main` was moved to `r2`'s tip and pushed on Logan's word of 2026-11-23. Before it: [round 1, the reference model and the launch-data study](plans/R1-reference-model.md), approved by Logan on 2026-11-23. Its work was done and verified on the branch `r1`, and `main` was moved to `r1`'s tip and pushed on Logan's word of 2026-11-23.
+- **Plan of record:** **round 6's, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md), approved by Logan on 2026-11-27 with every recommendation:** routing that refuses a congested placement early and tries placements cheaply, the registers that close 100 MHz, and a faster host, on the local branch `r6`. *Restated by the lead at its close, 2026-11-30:* every track is done, as the plan's close records; not pushed. No plan for round 7 is drafted. *The one before it:* round 5's, [plans/R5-learning-in-fabric-and-real-noise.md](plans/R5-learning-in-fabric-and-real-noise.md), approved by Logan on 2026-11-25 with every recommendation: learning in the fabric, in simulation, and stage E3 in software on real noise, on the local branch `r5`. Its parcels start on 2026-11-26, by his word. *Restated by the lead at round 5's close, 2026-11-27:* by his later words the round began on the evening of 2026-11-25 and went past its plan, onto the card, as the plan's "Logan's word" section records. It closed on `r5` at `804c948` and was pushed on his word; no plan for round 6 is drafted. *Restated after the closing verifier:* `804c948` is the round's last work commit; the closing record and its answers follow it on `r5`. Before it: [round 3, first light on the card](plans/R3-first-light.md), approved by Logan on 2026-11-24 with every recommendation. It ran on the local branch `r3`, and `main` was moved to `r3`'s tip and pushed on Logan's word of 2026-11-25. **Round 4's plan, [plans/R4-card-e0-and-drift.md](plans/R4-card-e0-and-drift.md), was approved by Logan on 2026-11-25 with two changes** (his words below): stage E0 on the card and stage E2 in software, in parallel where they do not conflict, with verifiers on Sonnet and parcels on Opus. It runs on the local branch `r4`; nothing of it is pushed. *Restated by the lead at round 4's close, 2026-11-25:* its work is done on `r4`, both tracks, and waits on its closing verifier and Logan's word to push. *Restated after its narrow pass:* the closing verifier has reported and been answered; it waits on a second narrow pass and Logan's word. *Then:* pushed on his word of 2026-11-25, `main` being `r4`'s tip. Before it: [round 2, the fabric in simulation and the learner](plans/R2-fabric-in-simulation-and-the-learner.md), approved by Logan on 2026-11-23 with one change. Its work was done on the branch `r2`, each piece past verifiers but for what the round's row in the table below names, and `main` was moved to `r2`'s tip and pushed on Logan's word of 2026-11-23. Before it: [round 1, the reference model and the launch-data study](plans/R1-reference-model.md), approved by Logan on 2026-11-23. Its work was done and verified on the branch `r1`, and `main` was moved to `r1`'s tip and pushed on Logan's word of 2026-11-23.
 - **Licence:** MIT, by Logan's test of 2026-11-23: the easiest option for others to reuse the work.
 - **Built, in software only:** the reference model (`model/`), the statistics that judge sensitivity (`stats/`), and round 1's eleven gates of D0, none of which needs hardware. As a matched filter the model reproduces the textbook curve at five amplitudes. **Nothing of the system is built on a card**: there is RTL in simulation (below), no host library, and nothing placed, timed or on the card. Of D0's sixteen gates, thirteen have a row in the registry (`tests/gates.toml`): round 1's eleven; the comparison rules, held since round 2's learner on stage E1 in software; and bit identity, of whose three parts the first is held, RTL in simulation. Three have no row: capability bits and provenance, which are about a bitstream, and the learner, which is about weights updated in the fabric. *Restated by the lead after round 3's closing verifier:* the registry has 15 rows now, for 14 of D0's sixteen gates. Round 3 added two for capability bits, KRNL's `capability-bits` and HOST's `host-capabilities`. Provenance, which this round holds in the build's manifest and its check, and the learner have no row. *Restated by the lead on 2026-11-25, before round 3's close is written here:* round 3 built a kernel, a host library and a bitstream that closes at 100 MHz ([rtl/krnl.md](rtl/krnl.md), [host/host.md](host/host.md)). On the card day every score word of ten runs on the U50 equals the model's, and a flipped-bit control was seen in both of its runs ([studies/CARD-first-light.md](studies/CARD-first-light.md)). That is bit identity's third part, and nothing about sensitivity on the card.
 - **Round 2 (2026-11-23), pushed on Logan's word of that day:** the foundation for RTL. A simulation image of this project's own; a second size of the gate, `bash verify/run.sh --with rtl`; the definition generated as a SystemVerilog package and a C header beside the Python constants; a harness that holds RTL against the model on every score record; and a filter of one tap, written to prove that harness, which is not part of the detector. The register map is whole in the definition: three blocks, fifty-two registers, and three refusal names that are the fabric's alone. How it works is [rtl/README.md](rtl/README.md).
@@ -46,6 +64,28 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
 - **The launch experiment, [study D2](studies/D2-launch-experiment.md) (2026-11-23):** by a rule frozen before any scored record was opened, 23 Falcon 9 launches of 2024 were seen at the three nearest stations with full records in 66 of 69 launch windows, against none of 204 control windows; a fourth station has records for seven and hit at all seven. A verifier's own scorer agrees on every one of 548 windows. **Within 50 km the launch is loud, not faint**: this shows the source can label a loud event near the pad, and says nothing yet of a faint one farther out, which is what the project wants a label for.
 - **Looked at, once:** one rocket launch in public seismic records. By the rule fixed before the data was fetched it is seen at three stations, 16.5, 49.9 and 78.5 km from the pad, and not at 181 or 275 km. At a fourth, 32.6 km, the launch-day figure is as large as at the others, and the rule reads "cannot tell" because one control day has a ten-second stretch in the window. One launch and two control days; not a rate. [D1b](studies/D1b-first-look.md).
 - **Committed and pushed:** the setup, under Logan's word of 2026-11-21, up to `d13281f`; and round 1, under his word of 2026-11-23 at its close ("1. Push"). The remote is the public repository `loganw234/Undertone` on GitHub.
+
+### Open with Logan at round 6's close (2026-11-30)
+
+Round 6 ran on the branch `r6`. What the round leaves for him:
+
+1. **The push.** Nothing of round 6 is pushed. The lead asks before `main` moves to `r6`'s tip.
+2. **The lead's decisions in the round, each his to overturn.** The whole list is in VALIDATION.md under round 6's "The lead's calls". Among them:
+   - the split as the round's floorplan, where the pin tied it on the plan's rule;
+   - the tree's default floorplan left at `learn`;
+   - W6's change, committed on `lead/w6-incr` without the second size;
+   - F1 and F2 running the timed generations alone, not the whole of E0;
+   - the card day moved to the morning of 2026-11-30, at his request through cft-fp256's lead.
+3. **Branches left unmerged:** `lead/w6-incr` (`d41d15b`, W6's change, by design); and, from round 5, `lead/krnl-l-nohook` and `lead/krnl-l-split`. Track D tried the split's floorplan from `r6`'s own `hw/floorplan_split.tcl`, which BLD made from it.
+4. **What round 7 is.** Nothing is drafted. Among the routes the round leaves:
+   - the build's default floorplan made the split;
+   - the Fetch's 52 ms, now the largest host part after the start;
+   - stage E1 with its sets learned in the fabric, on the card;
+   - stage E2 on the card, which needs `e1` in the fabric;
+   - s24x3, the largest known next addition, for which BLD's placement-only mode was built;
+   - a clock above 100 MHz, which his word left out of this round;
+   - and "Routes for later".
+5. **Raspberry Shake's licence.** Held, by his word.
 
 ### Open with Logan at round 5's close (2026-11-27)
 
@@ -466,6 +506,34 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading:* round 6 runs as [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md) has it, each of its eight questions answered as recommended; the plan's last section lists them. Its branch `r6` is cut from `r6-plan`'s tip. It is not leave to push.
 
+**2026-11-30, about 06:22.**
+
+> Monday morning, what does the weekly plan look like for this week?
+
+*The lead's reading:* a question, answered: the card day that afternoon, then the round's close; the push his to give.
+
+**2026-11-30, about 06:26.** Asked "Start the card-day prep this morning?":
+
+> Yes, start prep
+
+*The lead's reading:* the morning's work before the card:
+- the gate's second size on `r6`;
+- E0's timed cases and the model's expectations made and hashed;
+- the host tree and the cases put on the box;
+- the day's scripts written.
+
+**2026-11-30, about 07:22.**
+
+> Roughly how long will the card runs need to permit more progress elsewhere?
+
+*The lead's reading:* a question, answered: about an hour of the window, the runs themselves minutes. At about 07:25 cft-fp256's lead wrote that "at Logan's request, the U50 is yours this morning right after our weekend run ends". The card day was moved to 07:50, under B0495 and B0496, and the afternoon's bookings were cancelled once it passed.
+
+**2026-11-30, about 07:59.** Asked "Start the round's close now?", after both card days passed:
+
+> Start the round close, nice work
+
+*The lead's reading:* the round's close is written (the card record, VALIDATION, the ROADMAP, the plan's close, CLAUDE.md) and goes past a closing verifier and its narrow passes. It is not leave to push: the lead asks before `main` moves.
+
 ## Standing rules
 
 **Carried over by Logan's word of 2026-11-21** (question 5 of D0). These are rules he set for cft-fp256, read that day from that project's lead notes, which are not in its repository.
@@ -496,7 +564,7 @@ It is not leave to push. Then, the same evening:
 
 | round | what | state |
 |---|---|---|
-| `2026-11-27-r6` | round 6: routing, the build, and the host, at 100 MHz | approved 2026-11-27 at about 11:36; its branch `r6`, cut from `r6-plan`'s tip |
+| `2026-11-27-r6` | round 6: routing, the build, and the host, at 100 MHz | approved 2026-11-27 at about 11:36; its branch `r6`, cut from `r6-plan`'s tip. *Restated by the lead at its close, 2026-11-30:* three parcels merged (RTL-T, BLD, HOSTP), each built on Opus and past verifiers on Sonnet, BLD and HOSTP each once more with what the box found (BLD-2, HOSTP-2); 24 of 26 planted faults found with the plan's passes. The learner's kernel closed at 100 MHz under the split floorplan. One card morning, F1 and F2, every record the model's; the host at 8,414 generations an hour kept open. W6's incremental link measured. Closed on Logan's word of 2026-11-30; not pushed. The record is in [VALIDATION.md](VALIDATION.md) |
 | `2026-11-27-r6-plan` | the draft plan for round 6, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build, and the host, at 100 MHz | drafted 2026-11-27 on the local branch `r6-plan`, cut from `main` at `264fa7a`; three drafts, past two verifier passes on Sonnet (VR6P, and the narrow VR6N), which found six of seven planted faults; put to Logan on 2026-11-27; a fourth draft on his word of about 10:20, past a narrow pass (VR6H), and a fifth answering it: eight of nine planted faults found over three passes; approved with every recommendation at about 11:36 |
 | `2026-11-25-r5` | round 5: learning in the fabric, in simulation, and stage E3 in software on real noise | approved 2026-11-25; its branch `r5`, cut from `r5-plan`'s tip, and its briefs made that evening; its parcels start on 2026-11-26; not pushed. *Restated by the lead at its close, 2026-11-27:* begun that evening on Logan's word, and taken onto the card by his later words. Eight parcels merged (VIZ, LRN-B, E3S, RTL-L, KRNL-L, LRN-C, E1C, POOLRAM), each built on Opus and past verifiers on Sonnet, with the lead's floorplan in POOLRAM's line, 40 of 45 planted faults found with the plan's passes (45 of 50 with the closing verifier and its narrow pass). Two card days: stage E1 on the card, and learning in the fabric on the card, each PASS. Four links. Pushed on Logan's word of 2026-11-27: `main` is `r5`'s tip. The record is in [VALIDATION.md](VALIDATION.md) |
 | `2026-11-25-r5-plan` | the draft plan for round 5, [plans/R5-learning-in-fabric-and-real-noise.md](plans/R5-learning-in-fabric-and-real-noise.md), and two verifier passes over its drafts | drafted 2026-11-25 on the local branch `r5-plan`, cut from `main` at round 4's push, on Logan's word "Begin drafting round 5's plan ..."; three drafts, two passes on Sonnet, 7 of 7 planted faults found; approved by Logan on 2026-11-25 with every recommendation |

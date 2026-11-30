@@ -2539,3 +2539,126 @@ The restatements above, in the ROADMAP, VALIDATION and the plan, and this entry,
 ### Changed after the last pass, and not seen by a verifier
 
 This entry and the ROADMAP's line on this pass, in the round's last commit, and the merge of `main` into `r5`, which changes no file of `r5`'s. Then `main` moves to `r5`'s tip and is pushed, as the entry above says.
+
+## 2026-11-30 - round 6: routing, the build and the host, at 100 MHz; the learner's kernel at 100 MHz on the card; the host at 8,400 generations an hour
+
+Round 6's plan, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md), was approved by Logan on 2026-11-27 at about 11:36 ("Approve as recommended"). It had five drafts, past three verifier passes. Its tracks:
+- A: measure the older links first;
+- B: a build that judges a placement and tries placements alone;
+- C: the registers that close 100 MHz;
+- D: the floorplan chosen by measurement, and the round's image;
+- E: a faster host, the Arc only if the CPU left it room;
+- F: two card days.
+
+His later words, each in the ROADMAP: the card-day prep on 2026-11-30 ("Yes, start prep"); the card moved to that morning, at his request through cft-fp256's lead; and the close ("Start the round close, nice work").
+
+The round ran on the local branch `r6`, cut from `r6-plan`'s tip (`feb87b6`) on 2026-11-27 at 11:38. Its last work commit is `e0177a9`, of 2026-11-28; this record and the card day's follow it. Its folder, `Data/runs/2026-11-27-r6/`, is not committed; its ledger, briefs, box scripts, reports and the card day's runs are there.
+
+### What ran: three parcels on Opus, verified on Sonnet
+
+Each parcel was designed first, ruled by the lead, built, then verified on a sealed clone with faults the lead planted. Merged into `r6` in this order:
+- **RTL-T**, the registers that close the learner's kernel at 100 MHz, off the score path, the latency eleven ([rtl/rtlt.md](rtl/rtlt.md); merged `e62da56`).
+- **BLD**, the build ([rtl/build.md](rtl/build.md); merged `587c42e`). It holds:
+  - a judge of the placer's estimate, refusing 64x64 or more, its threshold fitted on nine links;
+  - a watcher that stops a refused link by its own session, and a guard on the box's memory;
+  - `--place-only` and `--from-step`;
+  - floorplan, strategy, reference and job options;
+  - the manifest's new fields;
+  - an out-of-context check for a new block.
+- **HOSTP**, the host's work in each generation ([host/hostp.md](host/hostp.md); merged `f437835`). It holds:
+  - `packed`, with a C++ parse beside the shim;
+  - the device kept open and its buffer kept;
+  - the score from the packed fields;
+  - `hw/e0c/routes.py`, which times every route.
+- **The box found faults in BLD's and HOSTP's code** on its first live runs, and each came back once:
+  - **HOSTP-2,** `routes.py`'s cleanup (merged `e07dda0`);
+  - **BLD-2,** four faults: `from_step_replaced` read across two sessions, the blank System Clocks of a from-step image, Python's bytecode in the tree hash, and a strategy v++ refuses with a step (merged `43a4250`).
+  Each fix is held by a test that fails without it, and each went past its verifier's narrow pass.
+
+**The lead's own pieces:**
+- wave 0, round 5's last two links in krnl.md (`2ea88d1`);
+- track A's study, [studies/BUILD-r5-links.md](studies/BUILD-r5-links.md) (`c3218b5`);
+- the restatements made at each merge (`e70ae8d`, `19cb325`, `cbaee35`, `cb27304`);
+- the box's runs:
+  - track A's reads and its placement of 5db05d9;
+  - BLD's selftest and the judge on every log;
+  - `routes.py` twice (`cd5401e`);
+  - track D's three placement trials, the split's route and its full link;
+  - W6's incremental link (`e0177a9`; its change `d41d15b` on `lead/w6-incr`, unmerged);
+- the card day and its record (`docs/studies/CARD-r6.md`, `docs/studies/r6-card/`, `tests/test_r6_card_record.py`), with track D's rows K40 to K43 in krnl.md.
+
+### Measured: the verifiers
+
+| pass | found |
+|---|---|
+| the plan's three passes (VR6P, VR6N, VR6H) | 8 of 9 |
+| VRTLT, its narrow pass | 4 of 4, 1 of 1 |
+| VBLD, its narrow pass, its narrow pass on BLD-2 | 3 of 4, 1 of 1, 1 of 1 |
+| VHOSTP, its narrow pass, its narrow pass on HOSTP-2 | 4 of 4, 1 of 1, 1 of 1 |
+
+**Round 6: 24 of 26**, the plan's passes among them; 16 of 17 on the round's own work.
+
+**The one missed on the round's work was the kind rounds 4 and 5 missed:** an assertion taken out of a test. In VBLD's first pass, the assertion that the other user's process is still alive after the watcher's stop was dropped. VBLD read the signal paths in the code, but not that test's assertions against its docstring.
+
+**What the verifiers found that was the work's own,** each answered before its merge by a test, a fix or a stated limit (the ledger has each):
+- **VRTLT:** no bench held `pre`'s zeroing under reset. RTL-T added a one-clock reset and an immediate configure on `core_small`, with a mutant that fails it. It also found a comment and a row saying "reads two" for one, and the second size's time still an ESTIMATE.
+- **VBLD:** no test pinned the stop's default bound; the exit codes were tied only through the constants; a judge pattern no fixture held; `WRC -ge 128` untested at 127 to 129; then, after BLD-2, four readings of the mended manifest that no test holds (build.md, limit 14).
+- **VHOSTP:** the C++'s copy of a 2-byte field ran under no test (HOSTP added one of each width); then `flush=True` and the cleanup's print guard untested (hostp.md, limit 14); and "as fast" true of the best time only.
+- **The box,** which is no verifier, found the five faults that made BLD-2 and HOSTP-2.
+
+### Measured: the results
+
+- **Track A** ([studies/BUILD-r5-links.md](studies/BUILD-r5-links.md)): of nine links, every one that routed had at most 32x32 of global congestion, and each that failed had 64x64 in two directions or more. All of e67967d's 17,437 paths with under 0.5 ns of slack cross between the SLRs, and every one is the host's register-write decode.
+- **The learner's kernel at 100 MHz** ([rtl/krnl.md](rtl/krnl.md), K40 to K42). On RTL-T's netlist, track D's three placement-only trials: the split and the pin at 16x16 at most, the trial with no floorplan at 32x32 (against 64x64 for round 5's unpinned placement, which failed).
+  - The split, chosen, was routed by `--from-step`, which reused the placement: e9493a6c, WNS +0.015 ns.
+  - It was routed again by a full link: 2ceb1ff0, WNS +0.028 ns, DATA_CLK 100 asked and achieved, HBM 450.
+- **W6, an incremental link of a small change** ([rtl/build.md](rtl/build.md), B28): 3 h 13 min 28 s against the full link's 4 h 00 min 29 s. Vivado reused 99.92% of the cells, and the whole saving was in routing, 25 min 35 s against 1 h 18 min 31 s.
+- **The host's routes** ([host/hostp.md](host/hostp.md)): every route gives `parse_slot`'s records and its refusals at the same slots.
+  - On the box the C++ parse took 27.3 ms, then 27.4. That is under the 50 ms bar, so the Arc got no trial.
+  - The Fetch's Python copy was 63.7 ms on the loaded box.
+- **The card, 2026-11-30, 07:50:16 to 07:56:37: PASS** ([studies/CARD-r6.md](studies/CARD-r6.md)).
+  - **F1:** E0's ten timed generations through the new host, both ways, on e67967d's image: 10 of 10 IDENTICAL each way.
+  - **F2,** on the round's image: LRN-C's four runs (`== LRN-C CARD VERDICT: PASS`, every operation and 19 of 19 registers the model's) and the ten timed generations both ways, all IDENTICAL.
+  - **The from-step image:** the same, all IDENTICAL.
+  - **Kept open,** a generation took 454.6 ms on e67967d's image and 427.9 on the round's: 7,918 and 8,414 an hour, against round 4's 1,273. The card's own run is 60% of a generation.
+  - It is bit identity, on one card in s16x1, at each image's clock; not a sensitivity result.
+- **The gate:** both sizes pass at `e0177a9`, the second at 06:41 on 2026-11-30. Its three inner skips are the baseline's: E0C-CARD-STALE twice and E1C-CARD-STALE once. No definition change was made.
+
+### The lead's calls in the round, each a departure or a decision, for Logan
+
+- **The split as the round's floorplan.** The pin tied it on the plan's rule; the split pins both blocks (trap 23) and had been routed twice. The tree's default floorplan stays `learn`, so the round's image is built with `--floorplan split` (K42).
+- **The split routed by `--from-step` first, then a full link as the fallback,** when the from-step image's System Clocks came out blank. Both images ran on the card.
+- **The trial with no floorplan run with the default strategy,** after v++ refused the strategy the plan named.
+- **W6's small change, committed on `lead/w6-incr` without the gate's second size,** against CLAUDE.md's rule for `rtl/`, since nothing is claimed of its design. It is never merged, and its image was never loaded.
+- **F1 and F2 ran E0's timed part alone,** not the whole of `box_e0.sh`: the plan named the timed generations. The 20 pieces were round 4's, under round 3's definition.
+- **LRN-C's expectations reused from round 5,** since nothing they rest on changed (`git diff --stat 39c2061 e0177a9 -- model learn hw/lrnc spec` empty).
+- **The card day moved to the morning of 2026-11-30,** with the box held quiet only through the timed runs. The afternoon's bookings were cancelled once it passed.
+- **Each merge's overclaim restated by the lead** rather than sent back, by the standing rule: "as fast" (hostp.md), B27's exit code (build.md), and a docstring of BLD's tests.
+
+### The lead's slips
+
+- **Ledger headings typed ahead of `date`,** five times: 11:50 for 11:48:35, 11:59 for 11:57:51, 12:36 for 12:35:25, 00:06 for 00:05:10, and 06:48 for 06:46:56. Each was corrected in the next entry.
+- **A start on the box written as one `&&` list sent to the background,** twice (2026-11-27 11:53 and 2026-11-28 06:18). The subshell held the ssh, and the ssh was stopped by its task. The box's job ran on in its own session each time.
+- **Figures given before they were measured:**
+  - the ledger of 06:21 on 2026-11-28 said v++ exited 2, where no copied file shows v++'s code (VBLD's point);
+  - the booking B0488 said "under 1 GB", where the box's MemAvailable fell by up to 2,244 MB, anyone's;
+  - B0487, booked a minute earlier, said "a few threads" where the pools reach 16; it was cancelled before any run.
+- **The card day's scripts:**
+  - `start_f.sh` was first written with r6's full commit typed from memory, and wrong. It was read from git and corrected before any use.
+  - Its card check used `--short`, which names no exclusive booking, so its first start refused at 07:50:01. It was corrected and started at 07:50:15.
+  - One judge call named a folder `2025-...` for `2026-...` and judged nothing; it was run again on the right one.
+- **Smaller:**
+  - a monitor that re-sent stale lines;
+  - VHOSTP's brief first named the booking B0474 for B0476 (corrected before it was sent);
+  - RTL-T was told to start before its booking opened (corrected to 13:57; it started 13:57:13);
+  - a prediction of the lead's that VRTLT's `wb_v` plant was harmful, where it was harmless;
+  - "more than 20,000" paths, restated "at least 20,000" before the study's commit.
+
+### Changed after the last pass, and not seen by a verifier
+
+Every piece of round 6's work went past a verifier but:
+- the restatements at the merges (`cbaee35`, `cb27304`, `19cb325`, `e70ae8d`) and HP25 (`cd5401e`);
+- W6's record in build.md (`e0177a9`) and its change (`d41d15b`, unmerged);
+- track D's rows K40 to K43 and krnl.md's paragraph;
+- the card day's record and its test. The test was shown, before its commit, to fail on each of five faults the lead planted in what it reads: a judge output's line, a box sum, a kept buffer, a register line, and the card unhealthy.
+- this entry, the ROADMAP's, the plan's and CLAUDE.md's lines on the round's close, which the round's closing verifier reads next.

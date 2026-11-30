@@ -34,13 +34,17 @@ The reference model **is the authority** (README, and D0 section 2). Round 1 wro
 
 **That is bit identity on one card, at one clock and one sample format.** Nothing about sensitivity on the card, and nothing about learning in the fabric, is claimed.
 
-**Rounds 4 and 5 went further, each on the same authority:**
+**Rounds 4 to 6 went further, each on the same authority:**
 - **Round 4** ran stage E0 on the card, every record the model's and every count round 1's (`docs/studies/CARD-e0.md`), and stage E2 in software.
 - **Round 5** put the learner in the fabric:
   - in RTL beside the core (`rtl/learn/`, `docs/rtl/learn.md`), and wired into the kernel (`docs/rtl/krnl-learn.md`);
   - **on the card**, where four runs of LRN-C's cases were the model's word for word, every learner operation and register with them (`docs/studies/CARD-learn.md`).
 - Round 5 also ran stage E1 on the card (`docs/studies/CARD-e1.md`) and stage E3 in software on real noise (`docs/studies/E3-software.md`). It moved the core's pool from the LUTs to UltraRAM (`docs/rtl/poolram.md`).
-- **Each card result is bit identity on one card, in s16x1, at its image's own clock:** 100 MHz on rounds 3 and 4 and for E1's card day, 93.9 MHz for the learner's. Sensitivity on the card is an E-stage's software result read back from the card's records, and adds nothing to what software said.
+- **Round 6** closed the learner's kernel at 100 MHz, with registers off the score path (`docs/rtl/rtlt.md`) and the split floorplan (`docs/rtl/krnl.md`, K40 to K43). It also:
+  - made the build judge a placement before routing it, place alone, and resume from a placement (`docs/rtl/build.md`);
+  - gave the host a C++ parse beside the shim (`docs/host/hostp.md`).
+  On the card on 2026-11-30, the round's image and the new host were the model's word for word, and the host ran 8,414 generations an hour with the device kept open (`docs/studies/CARD-r6.md`). **The round's image is built with `hw/build.sh ... --floorplan split`;** the default is still `learn`.
+- **Each card result is bit identity on one card, in s16x1, at its image's own clock:** 100 MHz on rounds 3 and 4, for E1's card day and for round 6's image, 93.9 MHz for the learner's of round 5. Sensitivity on the card is an E-stage's software result read back from the card's records, and adds nothing to what software said.
 
 Round 2's learner in software (`learn/`, `docs/model/lrn-a.md`) reaches the matched filter's efficiency in stage E1's full run, which is a result about sensitivity in software and about nothing else (`docs/studies/E1-software.md`).
 
@@ -97,6 +101,15 @@ Read on 2026-11-21 from `<repos>/cft-fp256/CLAUDE.md`, which has the addresses. 
 23. **A floorplan pins what it names and nothing else, and outlives the congestion it was for** (2026-11-26). A hook that put the learner alone in SLR1 left the placer free with the rest of the compute unit, and it moved the whole kernel there (`docs/rtl/krnl.md` K35, on `lead/krnl-l-split`). After a child cell is given a pblock of its own, Vivado reports its parent in none, though the parent's other cells are placed in the parent's pblock (the lead's third trial, in `hw/floorplan_learn.tcl`'s header on that branch). Hold a floorplan by the primitives' pblocks, and try it on a small design of the same hierarchy before a link. Once the pool was in UltraRAM, the same hook is BELIEVED to have cost the clock: 93.9 MHz where the kernel was under half of each SLR (K37 on `lead/krnl-l-nohook`). And **v++ lowers the HBM clock as well as the kernel's**: 382 MHz for 450 in that image.
 24. **To stop a long run on the box, stop its own session, by its process ids, and check each** (2026-11-26 and 27). `pgrep -f '<script> <commit>'` also matches the ssh shell that started it, a different session. Find the script's own `setsid` session, list its processes with `ps -s <sid>`, check that each is ours, then `kill -TERM` (to end it) or `kill -STOP` (to pause it, so that it adds no load beside a card day). Check that each process is gone, or in state T. A stopped link keeps its memory.
 25. **The box's /data is tight, and another project's card driver stops under 5 GB free** (2026-11-26). Copy a run folder back, check it by SHA-256 on the desktop, then remove it from the box, all within the day. A link's build folder is 1.3 to 1.8 GB; a card day's records were 0.47 GB for the learner's and 6.76 GB for E1's.
+
+26. **A start on the box is one `nohup setsid bash <script> ... > <log> 2>&1 < /dev/null &` and nothing else in that ssh** (2026-11-27 and 28, twice). `cd ... && cp ... && nohup setsid ... &` sends the whole `&&` list to the background as a subshell. It holds the ssh's channel, and the desktop's ssh hangs. Do any `cd`, copy or check in an ssh of its own before it.
+27. **Three things about v++ 2022.2's steps** (2026-11-27 and 28; `docs/rtl/build.md`):
+    - It refuses `--vivado.impl.strategies` with `--to_step` or `--from_step` on a `vpl.impl.*` step (`[v++ 82-3861]`); `hw/build.sh` refuses the pair first, `STRATEGY-WITH-STEP`.
+    - An image made by `--from_step` has a blank "System Clocks" section, though its Scalable Clocks are right. One such image ran on the card at its DATA_CLK (2026-11-30). Read the clock from Scalable Clocks (trap 20).
+    - The implementation's `runme.log` keeps the placement-only session's text, so a resumed run's log holds two Vivado sessions: read the last.
+28. **Python writes bytecode into the tree it runs from, and a hash of the tree then moves** (2026-11-28). The watcher's import put `hw/__pycache__/` into the tree the manifest hashed. `hw/build.sh` and `hw/ooc.sh` now set `PYTHONDONTWRITEBYTECODE=1`, and `tree_hash` leaves `__pycache__` and `.pyc` out. Any new hash of a tree must do the same.
+29. **`timesheet.py check <resource> --short` names only sensitive windows** (2026-11-30). A script that checks for its own exclusive booking there finds none: the card day's first start refused at 07:50 for that. Check an exclusive booking with the full `check <resource>`.
+30. **An incremental link (`--reference`) saved only routing on a small change** (2026-11-28, W6; `docs/rtl/build.md`, B28). 3 h 13 min against a full link's 4 h 00 min: routing took 26 minutes against 79. Reading the reference took 28 minutes, as much as placement saved, and synthesis is paid whole.
 
 ## The discipline that matters most here
 

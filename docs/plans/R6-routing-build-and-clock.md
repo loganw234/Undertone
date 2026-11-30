@@ -318,3 +318,57 @@ The lead had put the eight questions to him, each with its recommendation, as on
 8. In wave 0, rows K35 to K38 come onto `r6` from the two lead branches, with a new row for 5db05d9's failure; the hook stays in `hw/build.sh` until D's choice; the branches' code is not merged.
 
 The waves run as written above. His word is not leave to push.
+
+## The round's close (2026-11-30), restated by the lead
+
+His later words in the round, each verbatim with the lead's reading, are in the ROADMAP's "Logan's words, as given". The round's record is VALIDATION.md's round 6 entry; its ledger is `Data/runs/2026-11-27-r6/ledger/lead.md`, not committed.
+
+- **Track A, measure first: done** (W9). [BUILD-r5-links.md](../studies/BUILD-r5-links.md) (`c3218b5`) holds nine links, e67967d's paths and 5db05d9 placed again:
+  - every link that routed had at most 32x32 of global congestion in every direction, and each that failed had 64x64 in two directions or more;
+  - all 17,437 of e67967d's paths with under 0.5 ns of slack cross between the SLRs, and every one is the host's register-write decode;
+  - 5db05d9 placed again exactly as before.
+- **Track B, the build: done** (BLD `587c42e`, BLD-2 `43a4250`; [build.md](../rtl/build.md)).
+  - **W1 holds in the gate's first size:** the judge refuses f9477c5's and 5db05d9's placements and passes every other.
+  - **On the box:** the watcher, the guard, the placement-only mode, `--from-step` and the manifest ran live on 2026-11-27 and 28. The selftest passed, and no guard line came in any run.
+  - The box found four faults in them, each mended with a test in BLD-2.
+  - **W2 is not shown live:** no link was refused this round. Each placement-only run ended 2 h 01 min to 2 h 06 min after its start. A refused link would stop about then: COMPUTED from those runs, BELIEVED for a refusal itself.
+  - **W7:** the out-of-context rule is written in [docs/rtl/README.md](../rtl/README.md), and `hw/ooc.sh` is built and held under a stub. Its first run on the box (build.md section 9, item 3) is not made.
+- **Track C, the RTL: done** (RTL-T `e62da56`; [rtlt.md](../rtl/rtlt.md)). The registers are off the score path, the latency is eleven, and everything is held word for word in both sizes.
+- **Track D, the floorplan and the image: done** ([krnl.md](../rtl/krnl.md), K40 to K42).
+  - **The trials:** the split and the pin tied at 16x16 at most, with a WNS estimate of +0.035. The trial with no floorplan gave 32x32. Asked with a congestion strategy, v++ refused it (82-3861), so it ran with the default strategy.
+  - **The split was chosen.** It closed at 100 MHz twice: by `--from-step` (+0.015 ns) and by a full link (2ceb1ff0, +0.028 ns, DATA_CLK 100 asked and achieved, HBM 450). **W3 holds.**
+  - **W6 is measured** (build.md, B28). An incremental link of a small change took 3 h 13 min 28 s, against the full link's 4 h 00 min 29 s. All of the saving was in routing: 25 min 35 s against 1 h 18 min 31 s. That it equals e67967d's 3 h 13 min is chance.
+- **Track E, the host: done** (HOSTP `f437835`, HOSTP-2 `e07dda0`; [hostp.md](../host/hostp.md)).
+  - **W4 holds:** each route gives `parse_slot`'s records and refusals, timed, with its commands.
+  - **The box's best route the library takes,** the C++ parse, took 27.3 ms and then 27.4. That is under the bar of 50, so **the Arc got no trial**, by question 4's rule.
+  - `routes.py`'s cleanup failed on the box once, was mended, and ended whole on its second run (HP25).
+- **Track F, the card: done, both days in one morning, 2026-11-30** ([CARD-r6.md](../studies/CARD-r6.md)).
+  - **F1 and F2 each PASS.** Every record of every run was the model's: E0's ten timed generations, both ways, on e67967d's image and on the round's; and LRN-C's four runs on the round's. **W5 holds.**
+  - **W10 is measured:** kept open, 7,918 generations an hour on e67967d's image and 8,414 on the round's, against round 4's 1,273.
+  - The from-step image ran too, every record the model's.
+- **W8 holds.**
+  - Both sizes of the gate pass at `e0177a9`, the second at 06:41 on 2026-11-30, with the baseline's three skips by name: E0C-CARD-STALE twice and E1C-CARD-STALE once.
+  - No definition change was made: `spec/` is as round 5 left it.
+  - The RTL and host changes are held word for word, and the benches and tests that changed were ruled in RTL-T's and HOSTP's designs.
+
+**The T rows against what was measured:**
+- **T1:** 0.649 ns had to come off e67967d's worst path. The split closed with +0.028 ns to spare.
+- **T2:** no link failed this round.
+- **T4 and T7:** the card's run of a generation was 256.0 ms at 100 MHz, as computed.
+- **T8 is put in doubt.** On e67967d's image, 93.9 MHz with HBM at 382, the run took 284.5 ms, where its kernel clock alone gives 272.6. The 12 ms is not explained (CARD-r6.md, limit 5).
+- **T9:** kept open, 427 to 455 ms a generation, at the top of its 370 to 440. The card's run is 60% of one on the round's image.
+- **T5:** D's and W6's runs on the box took 15 h 34 min:
+  - three placement trials, 6 h 09 min;
+  - the split's route, 2 h 12 min;
+  - the full link, 4 h 00 min;
+  - W6, 3 h 13 min.
+  Track A's runs, about 2 h, came before them.
+- **T6:** the round took four days by the clock, 2026-11-27 to 30.
+- **T10:** no Arc trial.
+
+**Left, for later rounds or his word:**
+- the tree's default floorplan is still `learn`, and the round's image needs `--floorplan split` (K42);
+- `hw/ooc.sh`'s first run on the box;
+- the Fetch's 52 ms, now the largest host part after the start;
+- what an incremental link saves on a larger change;
+- `lead/w6-incr`, W6's change, is left unmerged by design.
