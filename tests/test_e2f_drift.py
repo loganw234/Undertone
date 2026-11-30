@@ -278,25 +278,41 @@ def rank_and_solution(rows, scores, prime=PRIME):
     return k, [pivots[j][1] if pivots[j][1] <= prime // 2 else pivots[j][1] - prime for j in range(k)]
 
 
+def holds_in_integers(rows, coefficients, scores):
+    """Every row times the coefficients is its score, worked in Python's integers, which do not wrap."""
+    return all(sum(a * b for a, b in zip(row, coefficients)) == int(s) for row, s in zip(rows, scores))
+
+
 def probe(frames, score_records, taps, channels=1):
     """What a stretch of score records under one set says of that set, which cannot be read (the plan's L6, L18).
 
     Under the matched-filter configuration (one filter on every channel, the rectifier passing, a pool of 1, no shift,
     a head weight of 1) a score is exactly its window's row times the coefficients. So records whose windows have full
     rank, taps x channels, fix the set: two sets that give the same scores there are one set. This works the rank of
-    the records' windows, solves for the set from the scores, and checks the solution on every record in integers.
+    the records' windows, solves for the set from the scores, and checks the solution on every record.
+
+    THE CHECK (restated after the verifier VE2F, 2026-11-30). "exact" holds when both of these hold, the first checked
+    first:
+      - every coefficient is in the definition's range, COEFF_MIN .. COEFF_MAX: a set outside it is no set a blob can
+        carry, and so none the fabric can hold;
+      - every record's score is its row times the coefficients, worked in Python's integers (`holds_in_integers`).
+    The solve's symmetric residues reach about 2^60, and a row times them worked in int64, as this check first was, can
+    pass 2^63 and wrap: a solution far outside the range could then match garbled scores by wrapping alone. Inside the
+    range no product can wrap (64 taps of 2^15 times 2^17 is 2^38; 192 coefficients of 2^23 times 2^17 is under 2^48),
+    so while the range is checked first the integers' product is the plain statement of "exact", not a second guard:
+    `holds_in_integers` is held on its own by a test whose int64 product wraps.
 
     `frames`: an (N, channels) integer array of every frame from 0 to the last record's index; `score_records`: dicts
     with `index` and `score`, consecutive or not. Returns {"records", "rank", "coefficients" (one row a channel, or
-    None), "exact" (every record's score is its row times those coefficients, in integers)}. For parcel E2C's judge:
-    the model's frames and the card's own records."""
+    None), "exact"}. For parcel E2C's judge: the model's frames and the card's own records."""
     indexes = [r["index"] for r in score_records]
     scores = [int(r["score"]) for r in score_records]
     rows = window_rows(frames, indexes, taps)
     rank, solution = rank_and_solution(rows.tolist(), scores)
     if solution is None:
         return {"records": len(indexes), "rank": rank, "coefficients": None, "exact": False}
-    exact = bool(np.array_equal(rows @ np.array(solution, dtype=np.int64), np.array(scores, dtype=np.int64)))
+    in_range = all(C.COEFF_MIN <= v <= C.COEFF_MAX for v in solution)
+    exact = in_range and holds_in_integers(rows.tolist(), solution, scores)
     return {"records": len(indexes), "rank": rank, "coefficients": [solution[c * taps:(c + 1) * taps] for c in range(channels)],
             "exact": exact}
 

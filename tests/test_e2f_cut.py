@@ -268,3 +268,41 @@ def test_control_replay__e2f_the_probe_without_full_rank_solves_nothing_and_a_se
     assert found["coefficients"] == [named] and not found["exact"], "solved from the first 64; record 5,000 not a set's"
     print("CONTROL E2F the probe: 63 records, rank 63, nothing solved; 64 copies of one window, rank 1; the named set with "
           "tap 0, 31 or 63 moved by one, each returned as moved; one score of the 8,192 moved by one, not exact")
+
+
+def test_control_replay__e2f_the_probe_calls_no_set_outside_the_coefficient_range_exact_however_its_products_wrap():
+    """The verifier VE2F's finding, 2026-11-30: the probe's first check worked each row times the solution in int64,
+    and a solution's residues reach about 2^60. Here, on frames made for it (4 taps), a set with a coefficient of
+    2^50 + 3 solves exactly from four records, and a fifth record, whose window holds 16,384 at tap 0, has a product of
+    2^64 + 45,802: in int64 it wraps to 45,802, which is the fifth record's score. The int64 check called that exact.
+    The probe now does not, by the range (the same set with the four records alone is exact in integers and still not
+    exact) and by its integers (`holds_in_integers` on the five rows). The range's four edges are held too."""
+    taps = 4
+    values = [300, -500, 200, 700, -100, 400, -600] + [0] * 8 + [16384, 250, -350, 450]
+    frames = np.array([[v] for v in values], dtype=np.int64)
+    at = [3, 4, 5, 6, 18]
+    big = [(1 << 50) + 3, -7, 11, 5]
+    rows = T.window_rows(frames, at, taps).tolist()
+    exact = [sum(a * b for a, b in zip(row, big)) for row in rows]
+    wrapped = [(v + (1 << 63)) % (1 << 64) - (1 << 63) for v in exact]
+    assert exact[:4] == wrapped[:4] and exact[4] == (1 << 64) + 45802 and wrapped[4] == 45802
+    assert np.array_equal(np.array(rows, dtype=np.int64) @ np.array(big, dtype=np.int64), np.array(wrapped, dtype=np.int64)), \
+        "in int64 the set gives the wrapped scores: the old check's arithmetic"
+    assert not T.holds_in_integers(rows, big, wrapped) and T.holds_in_integers(rows, big, exact)
+    garbled = T.probe(frames, [{"index": n, "score": s} for n, s in zip(at, wrapped)], taps)
+    assert (garbled["rank"], garbled["coefficients"], garbled["exact"]) == (4, [big], False)
+    honest = T.probe(frames, [{"index": n, "score": s} for n, s in zip(at[:4], exact[:4])], taps)
+    assert (honest["coefficients"], honest["exact"]) == ([big], False), "exact in integers, and outside the range"
+    edges = {}
+    for first in (C.COEFF_MIN, C.COEFF_MAX, C.COEFF_MIN - 1, C.COEFF_MAX + 1):
+        c = [first, -7, 11, 5]
+        scores = [sum(a * b for a, b in zip(row, c)) for row in rows]
+        got = T.probe(frames, [{"index": n, "score": s} for n, s in zip(at, scores)], taps)
+        assert got["coefficients"] == [c], first
+        edges[first] = got["exact"]
+    assert edges == {C.COEFF_MIN: True, C.COEFF_MAX: True, C.COEFF_MIN - 1: False, C.COEFF_MAX + 1: False}
+    print("CONTROL E2F the probe's range: a set with a coefficient of 2^50 + 3 whose fifth product, 2^64 + 45802, wraps "
+          "in int64 to the fifth score, 45802: not exact; the same set from its four exact records alone: not exact; "
+          "a first coefficient of %d, %d, %d, %d: exact %s" % (C.COEFF_MIN, C.COEFF_MAX, C.COEFF_MIN - 1, C.COEFF_MAX + 1,
+                                                                [edges[k] for k in (C.COEFF_MIN, C.COEFF_MAX, C.COEFF_MIN - 1,
+                                                                                    C.COEFF_MAX + 1)]))
