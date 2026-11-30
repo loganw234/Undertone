@@ -27,6 +27,8 @@ A write the kernel itself refuses (its strobes not all four, and so on) never re
 | the card day's script for the box | `hw/lrnc/box_lrnc.sh` (box) |
 | the tests | `tests/test_lrn_c_library.py`, `test_lrn_c_run_case.py`, `test_lrn_c_windows.py`, `test_lrn_c_standin.py`, `test_lrn_c_judge.py`, `test_lrn_c_box.py` |
 
+*Since round 7 (parcel E2C):* `hw/lrnc/windows.py`'s `end_registers` reads `reset_named` from the model's learner, and its `run_script` makes a reset.
+
 No row is added to `tests/gates.toml` (the lead's ruling, question 3): these are plain `test_lrn_c_*` tests, as E1C's are, and D0's gate "learner" is held by the stage `rtl-benches`. Nothing under `rtl/`, `spec/`, `docker/`, `model/`, `learn/`, `stats/` or `hw/e0c/` changed, and of `host/` only the additions named here.
 
 ## 2. The host library learns the learner
@@ -40,7 +42,8 @@ The learner's calls are methods of `host.library.Library`, listed in `LEARNER_PR
 | `lrn_commit(at)` | `commit`'s SWAP_INDEX; a code latched in `lrn_refusal` or the core's `refusal` | `commit_at`'s two words, as `commit` | `lrn_refusal` and `refusal`, the learner's first |
 | `lrn_write_shadow(blob)` | `write_shadow`'s: the blob, the build, SWAP_SHAPE; latched as above | the shadow's words, as `write_shadow` | both, as above |
 | `lrn_clear()` | none | a write of 0 if a code is latched | returns `lrn_refusal`'s name or None; it does not raise |
-| `lrn_registers()` | none | nothing written | `lrn_update_at`, `lrn_status` (its word and six bits), `lrn_refusal`, the eight counts, the two caps |
+| `lrn_registers()` | none | nothing written | `lrn_update_at`, `lrn_status` (its word and six bits; seven since round 7's `reset_named`), `lrn_refusal`, the eight counts, the two caps; since round 7, `lrn_reset_at` last |
+| `lrn_reset(r)` (round 7, parcel E2C; [e2c.md](e2c.md)) | SWAP_INDEX: `r` not an int 0..2^64 - 1, a bool among them; a code latched in `lrn_refusal` | `lrn_reset_at`'s lower word, then its upper word, which names it | `lrn_refusal`: the fabric's CORE_STOPPED, RESET_PENDING, SWAP_INDEX |
 
 Every learner call runs `lrn_open` first if it has not run. Each 64-bit counter is read lower word then upper word, one after the other, so the upper word is the one the lower read held ([learn.md](../rtl/learn.md), section 3).
 
@@ -48,7 +51,7 @@ Every learner call runs `lrn_open` first if it has not run. Each 64-bit counter 
 
 ## 3. A learner's script, and the windows
 
-`python -m host.run_case ... --learn <script.json> [--count-bits n] [--update-frames n]`. The script is a JSON list, in order, of `{"op": "update" | "commit" | "write_shadow" | "clear", "after": n}`, with `"arg"` an int for update and commit, or `"blob"`, a file beside the script, for write_shadow. Its form is checked before the backend opens, and argparse refuses a malformed one (exit 2, "error:" on stderr), as it refuses any malformed argument; `--learn` with `--swap-blob` is refused the same way. Every other option and path of `run_case` is as it was.
+`python -m host.run_case ... --learn <script.json> [--count-bits n] [--update-frames n]`. The script is a JSON list, in order, of `{"op": "update" | "commit" | "write_shadow" | "clear", "after": n}`, with `"arg"` an int for update and commit, or `"blob"`, a file beside the script, for write_shadow. Its form is checked before the backend opens, and argparse refuses a malformed one (exit 2, "error:" on stderr), as it refuses any malformed argument; `--learn` with `--swap-blob` is refused the same way. Every other option and path of `run_case` is as it was. *Since round 7 (parcel E2C):* also `{"op": "reset", "arg": r, "after": n}`, with `"arg"` an int, a bool refused.
 
 The learner path: `open`; `lrn_open`, which refuses LEARN_BOUND before the reset; `reset`, `load` and `start`. Then each operation, in order:
 1. step the run, feeding truth as it goes, until a read of `next_index` is at least its "after";
@@ -76,6 +79,9 @@ The learner path: `open`; `lrn_open`, which refuses LEARN_BOUND before the reset
 | commit(at), taken | the last finish; the last commit's index + 1 | at |
 | write_shadow, taken | the last finish; the last commit's index + 1 | by order |
 | clear, reads QUANTISE_INPUT | the unmade update's finish | by order |
+| reset(r), taken (round 7, from E2F's rule) | the previous reset's r + 1, or 0 for the first | r |
+| reset, RESET_PENDING (round 7) | by order | the pending reset's r |
+| reset, SWAP_INDEX (round 7) | r + 1 | by order |
 
 And every operation but a clear lands before an unmade update's finish that no earlier clear has read: the fabric latches QUANTISE_INPUT there, and the library would raise it, "latched before this call".
 
@@ -182,7 +188,7 @@ A refusal is latched where learn.md section 3 latches it, and the reads answer a
 `python hw/lrnc/lrnc.py compare <cases> <runs>`, on the desktop, from each run's `records.bin`, `report.json` and log:
 1. **Bit identity, run by run:** `hw.e0c.pieces.compare_blocks` against the expectation's hashes, with the model's own records: `IDENTICAL`, or the first differing record with its field and both values.
 2. **Each operation:** its outcome against the model's, by name (for a clear, the name it read). It must also be the same kind, argument, blob and after, and its bracket must be inside its window. The margin it left is printed.
-3. **The registers at the end:** each of the eight counts; each of `lrn_status`'s six bits, with its word holding no undeclared bit and the same six bits; `lrn_update_at`; `lrn_refusal`; the two caps.
+3. **The registers at the end:** each of the eight counts; each of `lrn_status`'s six bits, with its word holding no undeclared bit and the same six bits; `lrn_update_at`; `lrn_refusal`; the two caps. *Since round 7:* seven bits, `reset_named` among them, which LRN-C's cases hold at 0; `lrn_reset_at` is read by E2C's judge, not this one.
 
 **A key the judge reads that is missing from `report.json` FAILs by its name**, and is never read as the model's value (`op_keys`, `END_KEYS`; *added after the verifier VLRNC, 2026-11-26*). Until then an operation without its `outcome`, or an end without `lrn_refusal`, read as None, which is the model's value there, and the day PASSed. `test_lrn_c_a_key_the_judge_reads_missing_...` and `test_lrn_c_a_register_missing_...` delete every such key alone.
 4. **The run's end:** every record written, and the PASS line in its log.

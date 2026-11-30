@@ -67,6 +67,8 @@ Parcel HOST, round 3, 2026-11-24. The library is `host/`. Its bench on the simul
 - `lrn_clear` reads and clears `lrn_refusal` without raising;
 - `lrn_registers` reads every learner register.
 
+*Restated by the lead in round 7, from parcel E2C ([e2c.md](e2c.md)):* **seven calls,** `lrn_reset(r)` the seventh. It refuses SWAP_INDEX before any write for an `r` that is not an int in 0..2^64 - 1, a bool among them, and raises a code already latched with nothing written. It writes `lrn_reset_at`'s lower word, then its upper word, which names the reset, and reads `lrn_refusal` back by name: the fabric's CORE_STOPPED, RESET_PENDING, SWAP_INDEX. `lrn_registers` reads `lrn_reset_at` last, and `lrn_status`'s seven bits. `PROCEDURES` is still the fourteen.
+
 **The calls above do not read `lrn_refusal`**, so on a learner kernel a `commit` the learner holds back returns as if taken: the learner's calls are what a caller of a learner kernel uses (lrn-c.md, limit 8).
 
 ## 4. Truth while the run goes
@@ -138,7 +140,7 @@ Its path goes to `host.backend_xrt.Backend(xclbin, shim_path=...)`, or into `UND
 
 `--swap-unbatched` writes the swap one `Write` a word, so the trace times each, and `report.json` records it as `swap_batched`. Its docstring has every option. `--polls` bounds the wait for done (10^7 rounds by default); under emulation, where one register read is far slower than on the card, the caller sets it to what the emulator can run.
 
-*Added by parcel LRN-C, 2026-11-26:* `--learn <script.json>`, with `--count-bits` and `--update-frames`, runs a learner's script while the run goes. It is a list of updates, commits, shadow writes and clears, each made once a read of `next_index` is at least its "after", through the learner's calls. Each call is bracketed by two reads of `next_index`, and a refusal is that operation's outcome, recorded by name while the run goes on. `report.json`'s `learner` holds every operation and the learner's registers at the end. Without `--learn` nothing of a run changes. The windows in which each operation gives the model's outcome are [lrn-c.md](lrn-c.md), section 3.
+*Added by parcel LRN-C, 2026-11-26:* `--learn <script.json>`, with `--count-bits` and `--update-frames`, runs a learner's script while the run goes. It is a list of updates, commits, shadow writes and clears, each made once a read of `next_index` is at least its "after", through the learner's calls. Each call is bracketed by two reads of `next_index`, and a refusal is that operation's outcome, recorded by name while the run goes on. `report.json`'s `learner` holds every operation and the learner's registers at the end. Without `--learn` nothing of a run changes. The windows in which each operation gives the model's outcome are [lrn-c.md](lrn-c.md), section 3. *Since round 7 (parcel E2C):* a script takes resets too, `{"op": "reset", "arg": r, "after": n}`, made through `lrn_reset`.
 
 Its inputs are made beside the model, and its records compared with the model's there, in a few lines (an example, not a file of the tree):
 
