@@ -267,7 +267,7 @@ The ninth was planted to show limit 4, and it passed `identity_small`, as that l
   - by `--from-step` from its placement, the image e9493a6c, WNS +0.015 ns;
   - by a full link, the image 2ceb1ff0, WNS +0.028 ns, with DATA_CLK 100 asked and achieved, and the HBM clock 450.
 - **On the card on 2026-11-30,** LRN-C's four runs and E0's ten timed generations were the model's word for word on each image ([CARD-r6](../studies/CARD-r6.md)).
-- **The tree's default floorplan is still `learn`,** BLD's default as before. The round's image is built with `--floorplan split`.
+- **The tree's default floorplan is still `learn`,** BLD's default as before. The round's image is built with `--floorplan split`. *Restated by the lead in round 7:* the split is the default since then, on the owner's word on that round's question 5 ([build.md](build.md), B29); `--floorplan learn` gives the learner's alone.
 
 **The first packaging failed** (K20). The lead ran `hw/package_kernel.tcl` with Vivado 2022.2 on commit 29c843b. Vivado's IP packager read every port width and parameter default written with the package's names (`undertone_pkg::BUS_ADDRESS_BITS`, `undertone_pkg::MAX_POOL`) as a parameter named `undertone_pkg`. `ipx::package_project` failed, with 16 errors on eight ports, the address block and three defaults, and no `.xo` was made.
 

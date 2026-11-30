@@ -43,7 +43,7 @@ The reference model **is the authority** (README, and D0 section 2). Round 1 wro
 - **Round 6** closed the learner's kernel at 100 MHz, with registers off the score path (`docs/rtl/rtlt.md`) and the split floorplan (`docs/rtl/krnl.md`, K40 to K43). It also:
   - made the build judge a placement before routing it, place alone, and resume from a placement (`docs/rtl/build.md`);
   - gave the host a C++ parse beside the shim (`docs/host/hostp.md`).
-  On the card on 2026-11-30, the round's image and the new host were the model's word for word, and the host ran 8,414 generations an hour with the device kept open (`docs/studies/CARD-r6.md`). **The round's image is built with `hw/build.sh ... --floorplan split`;** the default is still `learn`.
+  On the card on 2026-11-30, the round's image and the new host were the model's word for word, and the host ran 8,414 generations an hour with the device kept open (`docs/studies/CARD-r6.md`). **The round's image is built with `hw/build.sh ... --floorplan split`,** which round 7 made the default (`docs/rtl/build.md`, B29); `--floorplan learn` gives the learner's floorplan alone.
 - **Each card result is bit identity on one card, in s16x1, at its image's own clock:** 100 MHz on rounds 3 and 4, for E1's card day and for round 6's image, 93.9 MHz for the learner's of round 5. Sensitivity on the card is an E-stage's software result read back from the card's records, and adds nothing to what software said.
 
 Round 2's learner in software (`learn/`, `docs/model/lrn-a.md`) reaches the matched filter's efficiency in stage E1's full run, which is a result about sensitivity in software and about nothing else (`docs/studies/E1-software.md`).
