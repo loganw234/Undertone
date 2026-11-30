@@ -110,6 +110,8 @@ def expected_codes(op, name, words=0):
         return code(name), (1 + words if op == "write_shadow" else 1), 0
     if op == "update":
         return code(name), 1, 0
+    if op == "reset":                                   # round 7, RTL-E: a reset's names are the learner's, as an update's
+        return code(name), 1, 0
     return 0, 0, code(name)
 
 
@@ -122,6 +124,8 @@ def op_writes(op, argument):
     if op == "write_shadow":
         words = host.words_of(weights.unpack(argument))
         return [(offset("shadow_begin"), len(words))] + host.stream_pairs(words)
+    if op == "reset":                                   # round 7, RTL-E: lrn_reset_at, the lower word first
+        return [(offset("lrn_reset_at", 0), argument & WORD_MASK), (offset("lrn_reset_at", 1), argument >> WORD_BITS)]
     raise ValueError("no operation %r" % (op,))
 
 

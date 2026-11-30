@@ -16,7 +16,9 @@ WHAT EACH TEST HOLDS
                                 and beat, each operation's refusals, the eight counts and lrn_status the model's
   learner_rows_through_the_port the 64 words of the learner's block at reset; a refusal latched there and not
                                 in krn_refusal; a write the kernel refuses for itself not forwarded; krn_reset
-                                clearing the learner; an update with the core stopped
+                                clearing the learner; an update with the core stopped; and (round 7,
+                                RTL-E) lrn_reset_at's two words among the 64, and a reset with the core
+                                stopped, CORE_STOPPED
   refusals_through_the_views    an update under each one-field departure from the matched shape (SWAP_SHAPE),
                                 with a commit scheduled (SWAP_PENDING), with a stream begun (WEIGHT_COUNT), and
                                 under the matched shape alone (taken): each of the core's view ports that the
@@ -134,7 +136,8 @@ def reset_words(learner, first, end):
     """The words of [first, end) as the model's learner at next index 0 and the definition's build give them."""
     caps = {"lrn_cap_count_bits": C.LEARN_COUNT_BITS, "lrn_cap_update_frames": C.LEARN_UPDATE_FRAMES}
     counters = learner.counters()
-    status = learner.status()
+    status = dict(learner.status())
+    status.update(learner.reset_status())               # round 7, RTL-E: the reset's bit, reset_named
     words = {}
     for name, (at, _access, n) in C.REGISTERS.items():
         if not first <= at < end:
@@ -147,6 +150,8 @@ def reset_words(learner, first, end):
             value = caps[name]
         elif name in ("lrn_update_at", "lrn_refusal"):
             value = 0
+        elif name == "lrn_reset_at":                    # round 7, RTL-E: r while a reset is named and not made
+            value = 0 if learner.reset_at is None else learner.reset_at
         else:
             raise AssertionError("the learner's block has a row %s this bench does not know" % name)
         for w in range(n):
@@ -188,6 +193,14 @@ async def learner_rows_through_the_port(dut):
     await host.write_many(lh.op_writes("update", 5))
     await look("lrn_refusal", "lrn_update_at", "krn_refusal")
     expected += [stopped, 0, 0]
+    await host.write(kh.off("lrn_refusal"), 0)
+    await look("lrn_refusal", "lrn_status")
+    expected += [0, 0]
+    # round 7, RTL-E: a reset with the core stopped, through the kernel's port to lrn_reset_at: CORE_STOPPED, the
+    # fabric's own as for an update, latched in the learner and not the kernel, and nothing named (the row reads 0)
+    await host.write_many(lh.op_writes("reset", 5))
+    await look("lrn_refusal", "lrn_reset_at", "lrn_status", "krn_refusal")
+    expected += [stopped, 0, refused, 0]
     await host.write(kh.off("lrn_refusal"), 0)
     await look("lrn_refusal", "lrn_status")
     expected += [0, 0]

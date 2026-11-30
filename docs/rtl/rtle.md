@@ -1,8 +1,13 @@
 # The injector holding `e1`, and the learner's reset, in RTL
 
-Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, here, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, the learner's reset, is not built yet.** It waits for parcel LRN-D's reset in the model and for the definition's register, and this page will gain its sections then. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
+Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
 
-**What a pass here is evidence of:** that the injector's frames and refusals are the model's, word for word, on streams of `e0`, of `e1` and of both interleaved, under both profiles, in simulation. It is also evidence that every comparison of `e0`'s streams the injector's bench makes is what it was before the change. **It is not evidence about sensitivity, and nothing here is synthesised:** the cost of section 5 is BELIEVED until the lead's out-of-context run.
+**What a pass here is evidence of:**
+- that the injector's frames and refusals are the model's, word for word, on streams of `e0`, of `e1` and of both interleaved, under both profiles, in simulation;
+- that every comparison of `e0`'s streams the injector's bench makes is what it was before the change;
+- that the learner's records, refusals, counts and registers are the model's learner's with resets, word for word, under both profiles, in simulation, with every earlier learner record unchanged.
+
+**It is not evidence about sensitivity, and nothing here is synthesised:** the costs of sections 5 and 12 are BELIEVED until the lead's out-of-context runs.
 
 ## 1. The injector holding `e1`
 
@@ -32,8 +37,8 @@ Until round 7, `rtl/inject/inject.sv` held `e0` alone, as a table of 64 samples.
 | `e1_stream_is_the_models` | `e1`'s first record alone (index 5, 3/2, 100 frames); `bench_inject`'s six amplitudes (3/2, -7/4, 1/1, 5/3, -2/1, 33/10) at its six indexes, all `e1`, 800 frames, with gaps and a frame every clock; `e1` at 1/2 on a quiet stream | at every amplitude of magnitude 1 or more, every non-zero sample of `e1` gives a delta that differs from `e0`'s at that sample and moves when the sample moves by one (E2). The test asserts 55 frames changed a record, and the latency 52 and nothing else. At 1/2 fifteen of `e1`'s samples are ties whose floor is even (E4) |
 | `e0_and_e1_interleaved` | the six amplitudes with the pulses alternating, `e0` first and then `e1` first, written before the stream, six records held at once; four records that touch (`e0 e1 e0 e1` from index 10, a frame every clock), so the head's pulse changes between two consecutive frames; three records written while a stream runs, each of the other pulse from the one in flight | in each order the last record written is of the other pulse from the first, so a pulse that took another record's shows at the first sample where the two differ |
 | `the_change_at_a_record_boundary` | E2's layout, cut to twelve trials: a trial every 128 frames, its pulse at frame 64 of the 128, amplitude 1/1, `e0` for trials 0 to 5 and `e1` from 6. The last `e0` is at 704, the change at frame 768, the first `e1` at 832; a frame every clock and with gaps | twelve records pass through the store, so its slots 0 to 11 are read with both pulses |
-| `same_index_either_pulse` | one record at index 5, 7/3, as `e0` and again as `e1`, each the model's | the bench's own arithmetic (the pulses and its own rounding, not the model) says the two streams differ at exactly 55 frames, 6 to 67 less the nine where both pulses are 0; the two streams differ there and only there, and the two digests differ |
-| `refusals_with_e1` | INJECT_OVERLAP by `e1`'s own length: `e1` at 100 and `e0` at 163, `e0` and `e1` at one index, `e1` twice at one index; `e1` then `e0` and `e0` then `e1`, touching, taken. PULSE_UNKNOWN for an undeclared id after an `e1` record, and for the largest id. RECORD_FIELD for `e1` with a denominator of 0, and before PULSE_UNKNOWN for an undeclared id. INJECT_RANGE at `e1`'s largest sample (index 34) and its smallest (30): the widest whole amplitude that fits and one more, each sign, on a quiet stream and on noise; a sum equal to each end of the range, taken, and one past, refused at that sample's frame. INJECT_PENDING on a full store of alternating pulses. An `e1` record offered after the run has ended, REGISTER_ACCESS | each name at its write or its frame, as `bench_inject` holds `e0`'s |
+| `same_index_either_pulse` | one record at index 5, 7/3, as `e0` and again as `e1`, each the model's | the bench's own arithmetic (the pulses and its own rounding, not the model) says the two streams differ at exactly 55 frames, of the 62 from 6 to 67: the record's samples 1 to 62. The other 7 are where both pulses are 0 inside that span; of the nine shared zeros, samples 0 and 63 fall at frames 5 and 68, outside it. *Restated after the verifier VRTLE, which found "6 to 67 less the nine": 62 less 7 is the 55.* The two streams differ there and only there, and the two digests differ |
+| `refusals_with_e1` | INJECT_OVERLAP by `e1`'s own length: `e1` at 100 and `e0` at 163, `e0` and `e1` at one index, `e1` twice at one index; `e1` then `e0` and `e0` then `e1`, touching, taken. PULSE_UNKNOWN for an undeclared id after an `e1` record, and for the largest id. RECORD_FIELD for `e1` with a denominator of 0, and before PULSE_UNKNOWN for an undeclared id. INJECT_RANGE at `e1`'s largest sample (index 34) and its smallest (30): the widest whole amplitude that fits and one more, each sign, on a quiet stream and on noise; a sum equal to each end of the range, taken, and one past, refused at that sample's frame. INJECT_PENDING on a full store of alternating pulses, one more than it holds refused; and, *added after the verifier VRTLE, which found it designed and not built,* exactly as many as it holds taken, 200 frames held against the model with `e1` at 8 and `e0` at 100 added, and two records left the store. An `e1` record offered after the run has ended, REGISTER_ACCESS | each name at its write or its frame, as `bench_inject` holds `e0`'s |
 | `control_model_wrong_pulse` | the model side: the first alternating stream on the RTL, then the comparison handed three wrong models made by the bench's own arithmetic: every record as `e1`, every record as `e0`, `e1`'s sample 45 one more | each must be a WORD mismatch at the frame worked out in the test: 6, 101 and 145. The test first holds the bench's own arithmetic equal to the model's on that stream |
 
 **Every test stops by name, PULSES-NOT-E0-E1, before it drives anything,** if the definition declares other pulses than `e0` and `e1`.
@@ -71,6 +76,12 @@ Each runs under one profile, in the row that carries it. "Frame" is the word's p
 
 The evidence each comparison leaves names its test and label, its verdict, its count of words and the two digests. The injector's two rows were run on a copy of `18a7b13` before any change, and on a copy of this work. Every line of the two runs' evidence was compared, by (test, label). **Under each profile, 98 of the 99 lines are equal, digest for digest.** The one that differs is `refusal_pulse_unknown`'s `e1` case: "e1, declared and not held by the fabric", one word, before; "e1, declared and held", 101 words, now. The RECORD_FIELD case whose id changed has the same digest, since it is the same refusal at the same write (E6). Every other bench is held against the model, which did not change, and none offers `e1`.
 
+**And every bench, against round 6's second size** (E16). Part 1's own second size, run `20261130-100152-0746368`, was compared the same way, every run's evidence by (test, label, place), with round 6's run `20261130-062702-e0177a9`. That run's `rtl/`, `tools/`, `verify/`, `spec/` and `docker/` are those of `18a7b13`. 260 runs are in both. **2,588 evidence lines are equal and 10 differ, each one predicted:**
+- `refusal_pulse_unknown`'s `e1` case in both injector rows;
+- in the mutants `every-refusal-misnamed` and `refuses-nothing`, the first mismatch moved to the undeclared-id case, with the `e1` case IDENTICAL before it.
+
+Eight runs are new: this parcel's two rows and their six mutants. Every record of every other bench is round 6's, digest for digest: the seam's, the kernels', the learner's and the host's among them.
+
 ## 5. The cost
 
 No record in the tree measures the injector alone (READ: no utilisation row names it; one placement's congestion report gave it 10% of the cells in four regions, `docs/studies/BUILD-r5-links.md`, BL10). By arithmetic:
@@ -91,7 +102,7 @@ Each is stated by the behaviour it concedes.
 
 1. **The fault of [source.md](source.md)'s limit 7 stays unseen** (the plan, L19). `e0`'s last sample and `e1`'s are both 0, so a record that leaves the store one sample early adds the same samples with either pulse, and every bench passes it. It is not shown, and no pulse is added to the definition to show it.
 2. **Both pulses are 64 samples long,** so a length read from the other pulse, while a sample is active, when a record leaves, or at INJECT_OVERLAP's bound, cannot change any frame or refusal. No simulation holds the length by pulse. `tests/test_rtl_e_pulse_table.py` holds the text: every length is read through `pulse_length`, by the head's pulse or the offered record's.
-3. **Nine samples are 0 in both pulses** (j = 0, 8, 16, 24, 32, 40, 48, 56, 63). A fault of the table confined to them is unseen.
+3. **Nine samples are 0 in both pulses** (j = 0, 8, 16, 24, 32, 40, 48, 56, 63). There a fault that reads the other pulse's sample, or 0 in place of either, adds the same 0 and is unseen. *Restated after the verifier VRTLE:* this said "a fault of the table confined to them is unseen", which overstated it. A changed value at one of them is seen: VRTLE planted `e1`'s samples 8 and 63 each one more, and each failed the benches.
 4. **The store's pulse is read at slots 0 to 11 with both pulses** (the twelve records of `the_change_at_a_record_boundary`). A fault in its read at an address bit above the fourth is unseen by these benches. `refusals_with_e1` fills all 1,024 slots with alternating pulses but refuses the next record and reads none; `bench_inject`'s full store is all `e0`.
 5. **The pulse is one bit, for the two pulses the definition declares** (the lead's ruling, Q1). A third declared pulse would be refused PULSE_UNKNOWN by this build. But before that, every test of `bench_rtle_inject.py` stops by name, PULSES-NOT-E0-E1, `bench_inject.py`'s `refusal_pulse_unknown` fails its assertion, and the text test reports PULSES.
 6. **`e1` is held at the injector alone,** not through the seam, the kernel or the learner's tops: every bench of those runs `e0`. The pulse reaches nothing but the table, and the views carry the index alone. So the chain adds no path of its own for `e1` (BELIEVED, by reading `rtl/seam/seam.sv`, `rtl/krnl/undertone_krnl.sv` and `rtl/learn/learn_chain.sv`). A learner that read the pulse id is not seen ([learn.md](learn.md), limit 9).
@@ -100,7 +111,166 @@ Each is stated by the behaviour it concedes.
 9. **One simulator, Icarus Verilog, and nothing synthesised.** The cost of section 5 is BELIEVED until the lead's out-of-context run.
 10. **Nothing here is evidence about sensitivity.**
 
-## 8. Register
+# Part 2: the learner's reset
+
+## 8. The reset in the learner
+
+**What the model says** ([lrn-d.md](../model/lrn-d.md), LRN-D's design as the lead ruled it): `reset(r)`, a host operation, is made in the step that takes frame r. Every window judged at a next index of r or less is in the sums it clears; every window judged at r + 1 or later goes into the new sums and is judged FULL against the new counts. An update at r takes the sums first, whichever of the two was named first. It is refused RESET_PENDING while another is named and not made, then SWAP_INDEX for an index already passed. It is taken while an update is named or running, under any shape, and while a commit is scheduled.
+
+**Only `rtl/learn/learn.sv` changes.** The row `lrn_reset_at` is the learner's own, inside its block, so:
+- `learn_port.sv` never holds it back;
+- the kernel already routes every write inside 0xD00 to 0xDFF to the learner and ORs its word into the read path;
+- the two simulation tops pass the whole bus.
+
+No line of `undertone_krnl.sv`, `learn_port.sv`, `learn_small.sv` or `learn_chain.sv` changes (E25).
+
+**Named.** `lrn_reset_at`'s lower word is kept, as `lrn_update_at`'s is. The write of its upper word names `reset(r)`. Refused in this order, after REGISTER_ACCESS:
+1. **CORE_STOPPED**, the fabric's own, as an update's is (the lead's ruling);
+2. **RESET_PENDING**, judged as the frame at the write's edge leaves the next index, so a write at the very edge where the pending reset is made is taken;
+3. **SWAP_INDEX**, r below the next index as that frame leaves it.
+
+A reset is never held back or refused for an update, a shape or a commit.
+
+**Made at E_r, the edge that takes frame r.** `rs_eq` is a register that says the next index is r with a reset named. So E_r is `rs_eq` and a frame taken, and the 64-bit comparison is off the path that clears.
+
+**What is cleared, and when.** The sums are flip-flops, so a clear of any taps at one edge costs no clock.
+- **At E_r, at once:** both counts (the windows judged at E_r are judged against 0 and counted from 0, so FULL is lifted), and every tap of both sums that no copy will still read.
+- **If a copy of an update at u ≤ r is running or begins at E_r** (an update at r made a frame late), the taps it has still to read are cleared as it reads them: the copy reads a tap's value before the edge, and the clear writes 0 at that edge.
+- **A new window's add that meets that clear at one edge adds to 0.** This is the meeting LRN-D's section 7 names: the clear of a tap, the copy's read of it and a new window's add to it in one clock.
+- **The add in progress at E_r** is kept if its window is the update's (judged at u or before), since the copy trails it; any other is cancelled, and the clear at E_r covers the tap it was writing.
+- So the clear is complete at E_r, or by the copy's end, at most T + 1 clocks after E_r.
+- **Every tap is cleared, T and above too** (the lead's ruling, Q4).
+
+**Untouched:** the copy, the counts an update has taken, the engine and its passes, the truth store and its cursors, BUSY's memory of the record before, every counter, the delay buffer and the update's own registers.
+
+**Read:** `lrn_reset_at` reads r while a reset is named and not made, else 0; `lrn_status`'s bit `reset_named` says the same. A read sees the state before its edge, as every read of the learner's does.
+
+**Why each tap is right at every rate up to a frame a clock.** An add writes tap k at E + 1 + k for a window judged at E, and adds never overlap (learn.md, 2.3). The copy of an update at u reads tap k after the add of tap k of every window judged at u or before, and at or before that of every window judged after u.
+- **A window judged at r or before** writes each of its taps before that tap is cleared: either the clear at E_r supersedes its add, cancelled, or it is kept and cleared as the copy reads it.
+- **A window judged at r + 1 or after** is judged at E_r or later, so it writes tap k at E_r + 1 + k or later, at or after the tap's clear.
+- **The copy of an update at u ≤ r** reads each tap at or before its clear; that of an update at u > r begins after E_r.
+- **A second reset made while a copy runs** is the same rule again: there is one copy at a time, so one following clear serves any number of resets inside it.
+- **A record at r or below** cannot arrive after E_r, because the injector took frame r before the core did (learn.md, 2.5).
+
+## 9. The benches of part 2
+
+Three new modules, a row a profile each.
+
+**`rtl/tb/bench_rtle_learn.py` on `learn_small`** (6 taps, F 16, count_bits 3). Every run is held whole by `learn_host.small_case`, then `lrn_reset_at` and `reset_named` against the model's `reset_at` and `reset_status()`. **After each commit a probe puts each tap of each channel alone into a score**, as RTL-L's benches do.
+
+| test | what it holds |
+|---|---|
+| `the_moment_from_both_sides` | E2's layout at T = 3 (a trial every 2T frames, six a block); an update at the first seam with a reset at the seam, a frame before it and a frame after it; a second update shows the sums. The update counts are, in order, (6, 6) then (6, 6); (0, 1) then (6, 7); and (6, 6) then (6, 6) |
+| `a_frame_a_clock` | at a frame a clock, T = 6, three cases. (i) The update's last window still being added at E_r: kept. (ii) The update at r made a frame late, with a window judged at r + 1: the clear, the copy and the add meet at every tap. (iii) A window judged after u and at or before r, its add trailing the copy: cancelled. Each commit is 600 frames after its update, since at a frame a clock an update finishes in clocks, not in F frames (learn.md, limit 2); in the bench's first run, with commits 20 frames after their updates, the design made no swap at the commit where the model made one (WORD at the commit's record, epoch 0 for 1), which is that limit |
+| `no_update_beside_it` | at a frame a clock, a reset with no update running and an add in progress: cleared at once, the add cancelled |
+| `e2s_pattern_at_three_taps` | four updates at four seams, resets with the first and third, a commit and a probe after each. At count_bits 3 the third update's two blocks reach the most, so FULL is in it too |
+| `full_lifted` | both labels at their most and FULL; then a reset whose edge judges a label-0 window, taken |
+| `taken_while_running` | a reset named while an update runs, one while a commit is scheduled, and one under a shape that is not the matched filter: each taken |
+| `refusals_of_a_reset` | RESET_PENDING, and before SWAP_INDEX; none at the edge where the pending one is made ("with"); SWAP_INDEX below, exactly one below, and at the edge that takes frame r; a reset at the next index on its last clock, taken; this design's CORE_STOPPED, and before RESET_PENDING from a state written into the design alone; REGISTER_ACCESS for a byte offset inside the row |
+| `rows_of_a_reset` | `lrn_reset_at`'s two words for a reset at 2^32 + 5, and `reset_named`, while named and at the stream's end; one read at its index and after it is made; one named at the stream's length, never made |
+
+**`rtl/tb/bench_rtle_chain.py` on `learn_chain`** (128 taps, the injector's truth, the chain's rate), held by `learn_host.Chain.run` against `model.run.learning`:
+- **`reset_at_128_taps_both_sides`:** E2's layout at T = 128, the reset at the seam and a frame before it. At the chain's rate the copy is running at E_r, so the clear is part at once and part following.
+- **`two_resets_in_one_copy`:** resets at the seam and the seam plus one, both inside one copy. A window judged at the seam plus one goes into the first reset's new sums, and the second clears it.
+
+Each logs a line `LEARN-RESET` a reset: the edge it was made at and the edge its clear ended at, asserted at most T + 1 clocks apart.
+
+**`rtl/tb/bench_rtle_krnl.py` on `undertone_krnl`**, through its AXI4-Lite port alone (`reset_through_the_kernel`): an update and a reset at one index, each written inside a window of next indexes where the model's outcome is the same; two commits; held whole by `krnl_learn_host.learning_run`, then `lrn_reset_at` and `reset_named`.
+
+**Earlier benches taught the new row** (both given by the brief "where the design names them"):
+- `bench_krnl_learn.py`'s `learner_rows_through_the_port` reads the learner's 64 words and refused a row it did not know, which failed the definition's own second size (the lead's run `20261130-101715-18a7b13`). It now knows `lrn_reset_at` (the model's `reset_at`, or 0) and `reset_named`, and ends with a reset named with the core stopped: CORE_STOPPED, latched in the learner and not the kernel.
+- **An existing bench's input changed:** `bench_learn.py` wrote and read the learner's block at +0x50 as an offset with no row, which is now `lrn_reset_at`.
+  - The hole is now the word after the block's last row, worked from the definition (0xD58 today), never written as a number, so the next definition change moves it too. A line asserts that it is no row of the definition (the lead's ruling, 2026-11-30 after 10:55).
+  - The outcomes are unchanged: REGISTER_ACCESS for the write, 0 for the read. Those two cases are register checks inside `refuses_what_the_model_cannot` and `rows_read_back`, and both tests passed. The evidence of every earlier learner run is equal, line for line, to part 1's (E24).
+- `rtl/tb/learn_host.py` knows the operation "reset": its two writes, and its names latched in `lrn_refusal` as an update's are (the lead's ruling, Q1). No existing line of it changed.
+
+## 10. The mutants of part 2
+
+Each runs under one profile, in the row that carries it.
+
+**A WORD mutant was predicted before it ran, from the model:** a subclass of the model's learner, made wrong in the mutant's place, run on the bench's own streams (the bench's code for its frames, copied, with the model's own loop). The prediction gives the case, the first record that differs, and that record's score under the fault. **Every WORD mutant's evidence was that record and that score, in both runs that held it** (E21). A record's place is its index in its case's stream. A probe's records after a commit are each one coefficient, so a set that differs shows there.
+
+| mutant | row | what it plants | must fail | predicted and measured: the case, the first record, the score (the model's, the fault's) |
+|---|---|---|---|---|
+| `reset-a-frame-late` | `rtle-learn-s16x1` | made at the edge that takes frame r + 1 | `the_moment_from_both_sides`, `a_frame_a_clock` | "a frame before the seam", record 54: 0 and 5,820,489,778 (the seam's window counted in the first update, which is then made); "(ii)", record 1254: 2,138,110,197 and 0 (the window judged at r + 1 lost) |
+| `clears-before-the-copy` | `rtle-learn-s16x1` | cleared at once under a running copy | `a_frame_a_clock` | "(i)", record 624: -12,767,891,275 and 0 (the update at r reads zeros and makes no set) |
+| `kept-add-cancelled` | `rtle-learn-s16x1` | the update's own window, being added at E_r, cancelled | `a_frame_a_clock` | "(i)", record 624: -12,767,891,275 and -7,452,717,695 (taps 1 to 5 of that window missing from the update) |
+| `copied-taps-not-cleared` | `rtle-learn-s16x1` | the taps the copy has read left uncleared | `a_frame_a_clock` | "(iii)", record 1254: 953,014,510 and 3,533,155,151 |
+| `full-not-lifted` | `rtle-learn-s16x1` | FULL at E_r against the counts before the clear | `full_lifted` | record 78: -1,187,484,906 and 0 (label 0 of 51 FULL, so the update makes no set) |
+| `reset-leaves-a-count` | `rtle-learn-s24x3` | label 1's count not cleared | `the_moment_from_both_sides`, `e2s_pattern_at_three_taps` | "the reset at the seam", record 90: 266,051,478,694 and 1,616,715,284,448; E2's pattern, record 90: 317,062,760,088 and -49,315,042,267 |
+| `window-into-the-old-sums` | `rtle-learn-s24x3` | the merge's base not zeroed | `a_frame_a_clock` | "(ii)", record 1254: 859,962,032,330 and 921,094,391,684 |
+| `trailing-add-kept` | `rtle-learn-s24x3` | an add the reset clears never cancelled | `no_update_beside_it`, `a_frame_a_clock` | record 640: 1,591,875,306,247 and 1,628,387,413,581; "(iii)", record 1254: -345,708,229,667 and -460,892,231,065 |
+| `follow-misses-the-last-tap` | `rtle-learn-s24x3` | the following clear misses tap T - 1 | `a_frame_a_clock` | "(i)", record 1260, the probe's first impulse, which is tap 5 alone: -29,802 and 13,554 |
+| `follow-misses-the-last-tap` | `rtle-chain-s24x3` | the same at 128 taps | `reset_at_128_taps_both_sides` | "the reset at the seam", record 1284, the second commit's first: -1,676,921 and -1,767,740 |
+
+**Nine more name no kind: each fault shows in a register, held by an assertion** (E22). Each first word, predicted and measured:
+
+| mutant | row | what it plants | must fail | first register that differs (the design's, the model's) |
+|---|---|---|---|---|
+| `pending-at-the-making-edge` | `rtle-learn-s16x1` | RESET_PENDING judged without the frame at the edge | `refusals_of_a_reset` | `lrn_refusal` after reset(25) "with" at 21: 56 and 0 |
+| `index-removed` | `rtle-learn-s16x1` | SWAP_INDEX's condition removed | `refusals_of_a_reset` | after reset(10) at 27: 0 and 20 |
+| `refused-while-an-update-runs` | `rtle-learn-s16x1` | refused RESET_PENDING while an update runs | `taken_while_running` | after reset(25) at 22: 56 and 0 |
+| `stopped-after-pending` | `rtle-learn-s16x1` | the chain's two lines swapped | `refusals_of_a_reset` | stopped with a reset written as named: 56 and 41 |
+| `pending-removed` | `rtle-learn-s24x3` | RESET_PENDING's condition removed | `refusals_of_a_reset` | after reset(30) at 3: 0 and 56 |
+| `index-one-below-taken` | `rtle-learn-s24x3` | a reset exactly one below the next index taken | `refusals_of_a_reset` | after reset(27) at 28: 0 and 20 |
+| `stopped-removed` | `rtle-learn-s24x3` | CORE_STOPPED's condition removed | `refusals_of_a_reset` | stopped: 0 and 41 |
+| `index-after-pending` | `rtle-learn-s24x3` | the chain's two lines swapped | `refusals_of_a_reset` | after reset(1) at 5: 20 and 56 |
+| `named-bit-stuck` | `rtle-learn-s24x3` | `rs_named` never falls | `rows_of_a_reset` | at next index 21, after the reset at 20 is made: `lrn_reset_at` 20 and `reset_named` 1, where both are 0 |
+
+*Found and mended at the first run of the mutants:* `refusals_of_a_reset`'s case "below the next index" was reset(26) at 27, which is exactly one below, the same as the next case. `index-one-below-taken` then first showed there and not at its own case. It is now reset(10) at 27, and the mutant first shows at reset(27) at 28, as its row says (E22).
+
+**`bench_krnl_learn.py`'s three mutants that failed the definition's gate for the wrong reason** now fail for their own:
+- `learner-word-not-read`: WORD at word 18, `lrn_cap_count_bits`, 0 for 32;
+- `learner-refusal-in-krn-status`: WORD at word 68, `krn_status`, 4 for 0;
+- `learner-not-reset-by-krn-reset`: WORD at word 73, `lrn_refusal` after `krn_reset`, 42 for 0.
+
+Each is the same word and the same values as in part 1's second size (E23). The six words added to that test come after them, so no earlier word moved.
+
+## 11. Every earlier bench unchanged
+
+No earlier bench names a reset. So every earlier record, refusal and count is unchanged, unless the learner's ordinary path changed. That is held by the evidence: every earlier learner and kernel run's evidence against part 1's second size (E24). **Four earlier mutants edit lines this changes, and are re-expressed on the new lines with their tests and kinds unchanged:**
+- `full0-removed` and `full1-removed`, on the FULL lines, which now read the counts as the reset leaves them;
+- `channels-swapped`, on the add's two lines, which gained a zero base;
+- `access`, on `x_access`, which knows `lrn_reset_at`.
+
+Their evidence is equal, line for line, to part 1's (E24).
+
+## 12. The cost, and the reset's time
+
+**The cost, BELIEVED until the lead's out-of-context run** (`nice -n 19 bash hw/ooc.sh learn 100 <profile> <out> --file spec/undertone_pkg.sv --file rtl/learn/learn.sv`, against `docs/studies/SYN-learn.md`, SL1 and SL10):
+- **The clear's write enables:** a synchronous-reset net a tap a label on the sums' flip-flops, now driven by `rst` or that tap's clear, with the thermometer of the taps the copy has read. About 600 to 1,100 LUTs for 2 x 128 taps (E26).
+- **163 flip-flops** (COMPUTED, E27): `rs_lo` 32, `rs_r` 64, `acc_n` 64, and three bits (`rs_named`, `rs_eq`, `rs_follow`).
+- **About 60 LUTs** for two 64-bit comparisons, `rs_eq`'s and `acc_n`'s against u (E26).
+- **About 3 to 6% of the learner under `s16x1` (SL1's 19,070 LUTs), and 1 to 1.5% under `s24x3` (74,618)** (E26).
+- **No path is added in series:** `rs_now` is a register and the frame's take, and the clear's fanout has the shape `rst`'s already has. That it closes at 100 MHz is BELIEVED (E26).
+
+**The reset's time.**
+- **It adds no clock to an update:** the copy and its passes are unchanged, and `update_finishes_within_f` passes as before.
+- **Its clear takes no clock of its own:** it is at E_r, or at the copy's reads of each tap.
+- **On the chain at 128 taps and the chain's rate, the `LEARN-RESET` lines** (E20):
+  - **a reset at the update's own index** ended its clear 109 clocks after E_r under `s16x1` and 69 under `s24x3`. The copy reads its last tap 129 clocks after the update's make (its first two clocks after, then a tap a clock), and E_r is one frame, 20 or 60 clocks, after the make: 129 - 20 and 129 - 60 (COMPUTED from learn.md 2.3; measured as said);
+  - **with no copy running** (the reset a frame before the seam), 0 clocks;
+  - **a second reset inside the same copy** ended with it: 89 and 9 clocks after its own edge.
+- **Each is within T + 1 = 129, which the bench asserts.** Windows are judged meanwhile, and each adds into taps already cleared, or into one cleared at that very edge.
+
+**Run time** (E19). On a copy whose manifest held part 2's six rows alone, with their 19 mutants, the bench stage took 2 min 10 s of wall time. That is 25 runs, 348 s summed. The longest run, `rtle-chain-s24x3`, took 120 s, under the stage's longest, `learn-chain-s24x3`. In the gate's second size, six at a time, that is about 1 minute more (ESTIMATE, E19).
+
+## 13. Limits of part 2
+
+Each is stated by the behaviour it concedes.
+
+11. **Nothing is synthesised.** The cost (section 12) and whether the clear's per-tap resets close at 100 MHz are BELIEVED until the lead's out-of-context run.
+12. **The update made a frame late at the chain's rate** needs the truth at u not final, which the chain's injector makes rare (learn.md, limit 10). It is held on `learn_small` at every rate, and at a frame a clock.
+13. **Taps at or above T are cleared and never written while T is constant,** so a fault in their clear is unseen.
+14. **A reset at the index field's most** (frame 2^64 - 1) is reached by no bench.
+15. **Two resets inside one copy** are held on the chain at the chain's rate, under each profile, and nowhere at a frame a clock.
+16. **The kernel's bench holds one placement window an operation** (krnl-learn.md's limit): the clock a write lands at inside it is not chosen.
+17. **Every mutant runs under one profile,** in the row that carries it.
+18. **The equality is with the model's learner with resets.** That learner's own equality with E2's `Resetting` is LRN-D's to hold.
+19. **A reset made at the same edge as a new one is named** keeps the row named. The register watch of the chain bench would not log such a pair; no bench names one there.
+20. **Nothing here is evidence about sensitivity.**
+
+## 14. Register
 
 "The stage on a copy" is `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>`, run from this tree, on a copy of the tree's files whose `rtl/tb/benches.toml` keeps only the rows named. Each run was made on 2026-11-30 with the TimeSheet's answer FREE, on a desktop that also held cft-debris's notice B0511 (at most four processes, no timings), with the lead's own gate running in the lead's checkout at times.
 
@@ -121,3 +291,15 @@ Each is stated by the behaviour it concedes.
 | E13 | These rows add about 7 s to the second size's bench stage | ESTIMATE | E12's 42 s of runs over the stage's six at a time | the gate's stage time against round 6's |
 | E14 | About 40 LUTs for the table, the stored bit and the check, against a store of about 2,000 to 2,700 LUTs of distributed RAM; no path lengthened | BELIEVED | section 5's reading | the lead's out-of-context run |
 | E15 | Run alone under `pulse-id-not-stored`, the case of records written while a stream runs fails at frame 62, the RTL's sample 1,371 above the model's: `e0`'s sample 42 at 3/2, -795, read as `e1`'s, 576 | MEASURED | the stage on a copy whose manifest holds `rtle-inject-s16x1` with that mutant alone, and whose `e0_and_e1_interleaved` runs that case alone, 2026-11-30 10:00: "1 mutant run(s) each failed as named", and its evidence | a rerun |
+| E16 | Part 1's second size against round 6's: 260 runs in both, 2,588 evidence lines equal by (test, label, place) in verdict, kind, place, words and both digests, 10 different, each `refusal_pulse_unknown`'s `e1` case in the injector's two rows or that test's first mismatch in `every-refusal-misnamed` and `refuses-nothing`; 8 runs new | MEASURED | the `out/*.evidence.jsonl` of `verify/state/20261130-100152-0746368/rtl-benches` (this parcel's worktree) and of `verify/state/20261130-062702-e0177a9/rtl-benches` (the lead's checkout), compared line by line by a script of the parcel's own, 2026-11-30 10:17 | a rerun of either |
+| E17 | Part 2's benches pass under both profiles against the model with resets: `rtle-learn` 8 tests a profile, `rtle-chain` 2, `rtle-krnl` 1; with `krnl-learn`, 28 tests, 28,972 records identical, 31 mutant runs each failed as named | MEASURED | the stage on a copy holding `rtle-learn-*`, `rtle-chain-*`, `rtle-krnl-*` and `krnl-learn-*`, 2026-11-30 11:10:36 to 11:13:06: its OK line | the gate's second size |
+| E18 | Every bench of part 2 holds what its docstring's table says of the model: the update counts and the resets made that each test asserts of the model | MEASURED | the same runs: each test's assertions on the model's learner (`updates_counts`, `resets`), which passed | a rerun |
+| E19 | Part 2's six rows alone with their 19 mutants: 22 tests, 23,452 records, 2 min 10 s of wall time, 25 runs summed 348 s, the longest `rtle-chain-s24x3` at 120 s; in the second size about 1 minute more | MEASURED | the stage on a copy holding those six rows, 2026-11-30 11:14:29 to 11:16:40: its OK line, `time`, the runner's "ran" lines; the minute is an ESTIMATE, 348 s over six at a time | the gate's stage time |
+| E20 | The LEARN-RESET clocks at 128 taps: a reset at the update's index ended its clear 109 clocks after its edge under `s16x1` and 69 under `s24x3`; with no copy running, 0; a second reset in one copy, 89 and 9; each at most T + 1 = 129 | MEASURED | the run of E19: the lines `LEARN-RESET` in `out/rtle-chain-*.log`, the same in the run of E17 | a rerun |
+| E21 | Each part 2 WORD mutant failed each named test at the record, and with the score, a subclass of the model's learner made wrong in its place predicted | MEASURED | the model's predictions by a script of the parcel's own (the bench's streams copied, `model.run`'s loop, a subclass a fault), 2026-11-30 11:09 to 11:10; the evidence of the runs of E17 and of the stage on a copy holding `rtle-learn-*` alone (11:13:50 to 11:14:08), first MISMATCH a test | a rerun |
+| E22 | Each part 2 register mutant failed its test at the register and values section 10 names; `index-one-below-taken` showed first at reset(26) at 27, itself exactly one below, until that case was made reset(10), well below; then at reset(27) at 28 | MEASURED | the results files of the same runs, each test's failure message | a rerun |
+| E23 | `learner-word-not-read`, `learner-refusal-in-krn-status` and `learner-not-reset-by-krn-reset` fail at words 18, 68 and 73 with the values of part 1's second size | MEASURED | the run of E17 against `verify/state/20261130-100152-0746368`, each mutant's first MISMATCH | a rerun |
+| E24 | Every earlier bench that builds `learn.sv`, run before the gate on copies, against part 1's second size: 111 runs in both, 421 evidence lines equal, 2 different, each `learner_rows_through_the_port`'s line (81 words then, 87 now, its six added at the end) | MEASURED | the stage on copies, 2026-11-30: 10:43:36 (`learn-s16x1`, `learn-s24x3`, `learn-chain-s16x1`, `rtlt-krnl-s16x1`, 69 mutants: 72 runs in both, 270 equal), 11:10:36 (`krnl-learn-*`: 13, 33 equal, 2 different), 11:17:09 (`krnl-first`, `krnl-max`, `krnl-small-*`, `host-first`, `learn-chain-s24x3`, `rtlt-krnl-s24x3`, 27 mutants: 26, 118 equal); each compared line by line with `verify/state/20261130-100152-0746368` | the gate's second size, compared the same way |
+| E25 | No line of `rtl/krnl/undertone_krnl.sv`, `rtl/learn/learn_port.sv`, `rtl/learn/learn_small.sv` or `rtl/learn/learn_chain.sv` changed | MEASURED | `git diff --quiet 18a7b13 -- <the four>` at this commit | that command |
+| E26 | The reset adds about 600 to 1,100 LUTs for the clear's per-tap resets and the thermometer, about 60 for two 64-bit comparisons, 3 to 6% of the learner under `s16x1` and 1 to 1.5% under `s24x3`, and closes at 100 MHz | BELIEVED | section 12's reading: 2 to 4 LUTs a tap a label, 2 x 128 taps; SL1's totals in `docs/studies/SYN-learn.md` | the lead's out-of-context run of `learn` under each profile |
+| E27 | The reset's registers are 163 flip-flops | COMPUTED | 32 + 64 + 64 + 3, from `rtl/learn/learn.sv`'s declarations of `rs_lo`, `rs_r`, `acc_n`, `rs_named`, `rs_eq`, `rs_follow` | a recount |

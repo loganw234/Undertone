@@ -24,7 +24,8 @@ comparison of frames the evidence counts one word more than the frames compared.
   refusals_with_e1                  INJECT_OVERLAP by e1's length; e1 and e0 that touch; PULSE_UNKNOWN for an
                                     undeclared id after an e1 and for the largest id; RECORD_FIELD before the
                                     pulse; INJECT_RANGE at e1's largest and smallest samples, the range's ends
-                                    exactly; INJECT_PENDING on a store of alternating pulses; an e1 record
+                                    exactly; INJECT_PENDING on a store of alternating pulses, one more than
+                                    it holds refused and as many as it holds taken, 200 frames held; an e1 record
                                     offered after the run has ended, REGISTER_ACCESS
   control_model_wrong_pulse         the model side: the comparison is handed three wrong models, worked by this
                                     file's own arithmetic (every record as e1, every record as e0, e1's sample 45
@@ -36,7 +37,7 @@ expectation is this design's (INJECT_PENDING, REGISTER_ACCESS), as there.
 The definition must declare e0 and e1 and no other pulse: each test stops by name, PULSES-NOT-E0-E1, before it
 drives anything, if it does not (docs/rtl/rtle.md, limit 5).
 
-WHAT THIS BENCH DOES NOT SEE (docs/rtl/rtle.md, section 6): a record that leaves the store one sample early,
+WHAT THIS BENCH DOES NOT SEE (docs/rtl/rtle.md, section 7): a record that leaves the store one sample early,
 since both pulses end in 0; a length read from the other pulse, since both are 64; a table fault confined to the
 nine samples where both pulses are 0; the store's pulse read at a slot past the twelfth; e1 through the seam,
 the kernel or the learner's tops.
@@ -371,6 +372,13 @@ async def refusals_with_e1(dut):
     assert len(full) == PENDING
     await run_case(b, test, "one record more than the store holds", steady(40), full + [rec(far + L1 * PENDING, 1, 1, E1)],
                    expected=([], "INJECT_PENDING"))
+    # The other side, added after the verifier VRTLE (round 7): exactly as many as it holds, the pulses alternating,
+    # and 200 frames held against the model; e1 at 8 and e0 at 100 are added and leave the store.
+    frames = noise_frames(200, 46)
+    _rtl, _lat, name, out = await run_case(b, test, "as many as the store holds, the pulses alternating", frames, full,
+                                           declared=far + L1 * PENDING)
+    assert name is None and changed(frames, out) == nonzero(E0) + nonzero(E1), (name, changed(frames, out))
+    assert await b.read(bus.offset("inj_pending")) == PENDING - 2       # two have had their last sample added
     # An e1 record offered after the run has ended (the lead's ruling, as bench_inject's).
     await b.reset()
     await load(b, [rec(5, 1, 0, E1)])

@@ -1411,7 +1411,7 @@ kind = ""
 [[bench.mutant]]
 name = "full1-removed"
 file = "rtl/learn/learn.sv"
-edits = [["o1_full  = (cnt1 == COUNT_MAX);", "o1_full  = 1'b0;"]]
+edits = [["o1_full  = (cl1 == COUNT_MAX);", "o1_full  = 1'b0;"]]
 must_fail = ["skips_at_their_boundaries"]
 kind = "WORD"
 
@@ -1492,7 +1492,7 @@ kind = ""
 [[bench.mutant]]
 name = "access"
 file = "rtl/learn/learn.sv"
-edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rfs) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
+edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
 must_fail = ["refuses_what_the_model_cannot"]
 kind = ""
 
@@ -1750,11 +1750,13 @@ edits = [["logic [W_X-1:0]          xx, xs;", "logic [W_X-2:0]          xx; logi
 must_fail = ["extremes_by_real_windows"]
 kind = "WORD"
 
-# The add's channels the other way round.
+# The add's channels the other way round. (Re-expressed by RTL-E in round 7 on the add's line with its zero
+# base for the reset; its test and kind unchanged. So were full0-removed, full1-removed and access, on the
+# FULL lines that read the counts as the reset leaves them and on x_access, which knows lrn_reset_at.)
 [[bench.mutant]]
 name = "channels-swapped"
 file = "rtl/learn/learn.sv"
-edits = [["sum1[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);", "sum1[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"], ["sum0[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);", "sum0[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"]]
+edits = [["sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);", "sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"], ["sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);", "sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"]]
 must_fail = ["bit_identity_every_coefficient"]
 kind = "WORD"
 
@@ -1763,7 +1765,7 @@ kind = "WORD"
 [[bench.mutant]]
 name = "full0-removed"
 file = "rtl/learn/learn.sv"
-edits = [["o0_full  = (cnt0 == COUNT_MAX);", "o0_full  = 1'b0;"]]
+edits = [["o0_full  = (cl0 == COUNT_MAX);", "o0_full  = 1'b0;"]]
 must_fail = ["skips_at_their_boundaries"]
 kind = "WORD"
 
@@ -2355,3 +2357,217 @@ file = "rtl/inject/inject.sv"
 edits = [["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (1'b0) begin"]]
 must_fail = ["refusals_with_e1"]
 kind = "WORD"
+
+# ---- Parcel RTL-E, round 7, part 2: the learner's reset (docs/rtl/rtle.md, part 2) ----
+#
+# Three benches, each with a row a profile: on learn_small (each tap alone after each commit), on learn_chain
+# at 128 taps and the chain's rate, and on the kernel through its port. Each mutant's evidence is read against
+# the record and field rtle.md's table predicts, not its verdict alone. A mutant whose fault shows only in a
+# register names no kind: the register checks are assertions, not the harness's comparison.
+
+[[bench]]
+name = "rtle-learn-s16x1"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtle_learn"
+profiles = ["s16x1"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset"]
+limit = 150
+
+# Made a frame late: at the edge that takes frame r + 1.
+[[bench.mutant]]
+name = "reset-a-frame-late"
+file = "rtl/learn/learn.sv"
+edits = [["rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r));", "rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r) + 1);"]]
+must_fail = ["the_moment_from_both_sides", "a_frame_a_clock"]
+kind = "WORD"
+
+# The clear made at once though a copy of an update at u <= r is running or begins: the copy reads cleared sums.
+[[bench.mutant]]
+name = "clears-before-the-copy"
+file = "rtl/learn/learn.sv"
+edits = [["copy_old = (eng == E_COPY) || (make && (idx_n != (named ? u_new : upd_u)));", "copy_old = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# The update's own window, still being added at the reset's edge, cancelled.
+[[bench.mutant]]
+name = "kept-add-cancelled"
+file = "rtl/learn/learn.sv"
+edits = [["keep_add = copy_old && (acc_n <= upd_u);", "keep_add = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# The taps the copy has already read left uncleared at the reset's edge.
+[[bench.mutant]]
+name = "copied-taps-not-cleared"
+file = "rtl/learn/learn.sv"
+edits = [["if (!copy_old || (k < copy_next) || (k >= T)) begin", "if (!copy_old || (k >= T)) begin"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# FULL judged at the reset's edge against the counts before the clear.
+[[bench.mutant]]
+name = "full-not-lifted"
+file = "rtl/learn/learn.sv"
+edits = [["o0_full  = (cl0 == COUNT_MAX);", "o0_full  = (cnt0 == COUNT_MAX);"]]
+must_fail = ["full_lifted"]
+kind = "WORD"
+
+# RESET_PENDING judged without the frame at the write's edge: a reset named where the pending one is made, refused.
+[[bench.mutant]]
+name = "pending-at-the-making-edge"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && rs_named;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX's condition removed alone: a reset at a past index taken.
+[[bench.mutant]]
+name = "index-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rindex     = w_rhi && (r_new < idx_n);", "x_rindex     = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# A reset refused while an update runs (as RESET_PENDING), where the model takes it.
+[[bench.mutant]]
+name = "refused-while-an-update-runs"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && ((rs_named && !rs_now) || port_hold);"]]
+must_fail = ["taken_while_running"]
+kind = ""
+
+# CORE_STOPPED named after RESET_PENDING: the two lines of the chain the other way round.
+[[bench.mutant]]
+name = "stopped-after-pending"
+file = "rtl/learn/learn.sv"
+edits = [["            if (x_rpending)     wcode = C_RPENDING;\n            if (x_rstopped)     wcode = C_STOPPED;", "            if (x_rstopped)     wcode = C_STOPPED;\n            if (x_rpending)     wcode = C_RPENDING;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+[[bench]]
+name = "rtle-learn-s24x3"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtle_learn"
+profiles = ["s24x3"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset"]
+limit = 240
+
+# A reset that leaves label 1's count.
+[[bench.mutant]]
+name = "reset-leaves-a-count"
+file = "rtl/learn/learn.sv"
+edits = [["cl1 = rs_now ? '0 : cnt1;", "cl1 = cnt1;"]]
+must_fail = ["the_moment_from_both_sides", "e2s_pattern_at_three_taps"]
+kind = "WORD"
+
+# A new window's add meeting the following clear adds onto the old tap: a window judged across the reset into
+# the old sums.
+[[bench.mutant]]
+name = "window-into-the-old-sums"
+file = "rtl/learn/learn.sv"
+edits = [["zb = rs_follow && copying && (cp_k == acc_k);", "zb = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# An add of a window the reset clears, never cancelled: its later taps land in the new sums.
+[[bench.mutant]]
+name = "trailing-add-kept"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_now && acc_on && !keep_add && !(take0 || take1)) acc_on <= 1'b0;", "if (1'b0) acc_on <= 1'b0;"]]
+must_fail = ["no_update_beside_it", "a_frame_a_clock"]
+kind = "WORD"
+
+# The clear that follows the copy misses its last tap.
+[[bench.mutant]]
+name = "follow-misses-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_follow && copying) begin", "if (rs_follow && copying && (cp_k != T - 1)) begin"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# RESET_PENDING's condition removed alone: a second reset taken, moving the first.
+[[bench.mutant]]
+name = "pending-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX one off: a reset exactly one below the next index taken.
+[[bench.mutant]]
+name = "index-one-below-taken"
+file = "rtl/learn/learn.sv"
+edits = [["x_rindex     = w_rhi && (r_new < idx_n);", "x_rindex     = w_rhi && (r_new + 1 < idx_n);"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# CORE_STOPPED's condition removed alone: a reset named before the core runs taken.
+[[bench.mutant]]
+name = "stopped-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rstopped   = w_rhi && !core_running;", "x_rstopped   = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX named after RESET_PENDING: the two lines the other way round.
+[[bench.mutant]]
+name = "index-after-pending"
+file = "rtl/learn/learn.sv"
+edits = [["            if (x_rindex)       wcode = C_INDEX;                // a reset's faults, read upward likewise\n            if (x_rpending)     wcode = C_RPENDING;", "            if (x_rpending)     wcode = C_RPENDING;\n            if (x_rindex)       wcode = C_INDEX;                // a reset's faults, read upward likewise"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# The status bit and the row still up after the reset is made.
+[[bench.mutant]]
+name = "named-bit-stuck"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_now) rs_named <= 1'b0;", "if (1'b0) rs_named <= 1'b0;"]]
+must_fail = ["rows_of_a_reset"]
+kind = ""
+
+[[bench]]
+name = "rtle-chain-s16x1"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtle_chain"
+profiles = ["s16x1"]
+identity = ["reset_at_128_taps_both_sides", "two_resets_in_one_copy"]
+limit = 240
+
+[[bench]]
+name = "rtle-chain-s24x3"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtle_chain"
+profiles = ["s24x3"]
+identity = ["reset_at_128_taps_both_sides", "two_resets_in_one_copy"]
+limit = 400
+
+# The clear that follows the copy misses its last tap, at 128 taps.
+[[bench.mutant]]
+name = "follow-misses-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_follow && copying) begin", "if (rs_follow && copying && (cp_k != T - 1)) begin"]]
+must_fail = ["reset_at_128_taps_both_sides"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-krnl-s16x1"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtle_krnl"
+profiles = ["s16x1"]
+identity = ["reset_through_the_kernel"]
+limit = 300
+
+[[bench]]
+name = "rtle-krnl-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtle_krnl"
+profiles = ["s24x3"]
+identity = ["reset_through_the_kernel"]
+limit = 400

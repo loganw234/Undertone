@@ -67,6 +67,13 @@ TAPS = 6            # learn_small's most taps
 F = 16              # its update time
 NB = 3              # its count_bits
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+# An offset of the learner's block that holds no row: the word after its last row. Until round 7 it was typed as
+# the block's start + 0x50, which round 7's definition gave to lrn_reset_at (parcel RTL-E moved it here).
+HOLE = max(at + C.BUS["word_bits"] // 8 * n for at, _access, n in C.REGISTERS.values()
+           if C.BLOCKS["learner"][0] <= at < C.BLOCKS["learner"][1])
+assert HOLE < C.BLOCKS["learner"][1] and not any(
+    at <= HOLE < at + C.BUS["word_bits"] // 8 * n for at, _access, n in C.REGISTERS.values()), \
+    "the learner's block has no word after its last row, or 0x%X is a row of the definition" % HOLE
 
 
 def case_named(name):
@@ -378,7 +385,7 @@ async def refuses_what_the_model_cannot(dut):
     frames = noise(rng, 30)
     words = host.words_of(weights.unpack(blob_of(TAPS)))
     begun = [(lh.offset("shadow_begin"), len(words))] + host.stream_pairs(words[:3])
-    access = [[(lh.offset("lrn_status"), 1)], [(lh.offset("lrn_count0"), 1)], [(C.BLOCKS["learner"][0] + 0x50, 1)],
+    access = [[(lh.offset("lrn_status"), 1)], [(lh.offset("lrn_count0"), 1)], [(HOLE, 1)],
               [(lh.offset("lrn_update_at") + 1, 1)], [(lh.offset("lrn_refusal"), 5)],
               [(lh.offset("lrn_cap_update_frames"), 0)]]
     raws = {3: [(begun, None, 0, None)], 4: [(lh.op_writes("update", 20), "WEIGHT_COUNT", 1, None)],
@@ -476,7 +483,7 @@ async def rows_read_back(dut):
         assert st["named"] == 0 and st["running"] == 0 and st["made"] == 1 and lo == 0, (st, lo)
         caps = (await lh.read(d, "lrn_cap_count_bits"), await lh.read(d, "lrn_cap_update_frames"))
         assert caps == (NB, F), caps
-        hole = await host.read_at(d, C.BLOCKS["learner"][0] + 0x50)
+        hole = await host.read_at(d, HOLE)
         assert hole == 0, hole
 
     def written(learner):

@@ -80,6 +80,7 @@ The injector takes a record at j only while its own index is at most j, and hand
 | row | a write | a read |
 |---|---|---|
 | `lrn_update_at`, 2 words | the lower word kept; the upper word names `update(u)` | u while an update is unfinished, else 0 |
+| `lrn_reset_at`, 2 words (*added by parcel RTL-E, round 7*) | the lower word kept; the upper word names `reset(r)`, made at the edge that takes frame r ([rtle.md](rtle.md), section 8) | r while a reset is named and not made, else 0; `lrn_status`'s bit `reset_named` says the same |
 | `lrn_status` | REGISTER_ACCESS | named (taken, next index below u), running (taken, u or more, not finished), made, unmade (the last finished update's outcome), refused, refused_again |
 | `lrn_refusal` | 0 clears it; anything else REGISTER_ACCESS | the first refusal since it was cleared |
 | `lrn_count0`, `lrn_count1` | REGISTER_ACCESS | the counts |
