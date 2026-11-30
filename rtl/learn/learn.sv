@@ -34,13 +34,16 @@
 //   - Then pass A: D from the copy and its peak. Then shadow_begin, and pass B: D again, the division and
 //     the rounding, a coefficient written each time. Then the head weight.
 //
-// THE RESET (round 7, parcel RTL-E; docs/rtl/rtle.md, part 2). The host's write of lrn_reset_at's upper word
-// names reset(r). It is MADE at the edge that takes frame r, before the windows judged there: the counts are
-// cleared at that edge, and the sums too, at once, but for the taps a copy of an update at u <= r has still to
-// read, which are cleared as the copy reads them. A window that is the update's (judged at u or before) and
-// still being added at that edge is kept, for the copy; any other being added is cancelled. A new window's add
-// that meets the following clear at one edge adds to 0. Taken while an update runs, under any shape, and while
-// a commit is scheduled. Refused, after REGISTER_ACCESS: CORE_STOPPED, RESET_PENDING, SWAP_INDEX.
+// THE RESET (round 7, parcel RTL-E; docs/rtl/rtle.md, parts 2 and 5). The host's write of lrn_reset_at's upper
+// word names reset(r). It is MADE at the edge that takes frame r, E_r, before the windows judged there: the
+// counts are cleared at that edge. The sums are cleared at the edge after it, E_r + 1, from registers alone,
+// before anything reads them: every tap but those a copy of an update at u <= r had still to read at E_r, which
+// are cleared as the copy reads them. An add that writes a tap cleared at its edge adds to 0. A window that is
+// the update's (judged at u or before) and still being added at E_r is kept, for the copy; any other being added
+// is cancelled at E_r + 1, its write at E_r falling on a tap cleared there. Taken while an update runs, under any
+// shape, and while a commit is scheduled. Refused, after REGISTER_ACCESS: CORE_STOPPED, RESET_PENDING, SWAP_INDEX.
+// The clear a clock late is part 5's, for the clock (rtle.md, section 16): nothing reads the sums between E_r and
+// E_r + 1 but where it is shown to read the same values.
 //
 // THE PORT (rtl/learn/learn_port.sv): the learner's writes go to the core's port in a clock where no host
 // access is passed; while an update is unfinished the host's commit (commit_at's upper word), shadow_begin
@@ -57,6 +60,9 @@
 // meets B_UPDATE_FRAMES only at the chain's rate; nothing here has met a synthesis tool.
 `timescale 1ns / 1ps
 
+// keep_hierarchy (round 7, part 5): synthesis may not merge this module's logic with its neighbours', so no cell of
+// it is named under another block and placed by that block's pblock. It changes synthesis, not function.
+(* keep_hierarchy = "yes" *)
 module learn #(
     parameter int SAMPLE_BITS     = 16,
     parameter int CHANNELS        = 1,
@@ -187,6 +193,11 @@ module learn #(
     logic                    rs_named;             // a reset is named and not made
     logic                    rs_eq;                // a reset is named and the next index is its r: a frame taken makes it
     logic                    rs_follow;            // each tap the copy reads is cleared at that edge
+    // the reset's clear of the sums, made a clock after the reset from what these held at its edge (part 5)
+    logic                    rc_on;                // a reset was made at the last edge: its clear is at this one
+    logic                    rc_was;               // the engine was in its copy at the last edge
+    logic                    rc_keep;              // the window being added at the last edge was judged at upd_u or before
+    logic [TB-1:0]           rc_next, rc_t;        // the taps the copy had read after the last edge, and T there
     // the update
     logic [WORD-1:0]         upd_lo;               // lrn_update_at's lower word, as written
     logic [IDX-1:0]          upd_u, upd_uf;
@@ -225,7 +236,8 @@ module learn #(
         logic                    w_blk, w_ulo, w_uhi, w_rfs, w_commit_hi, pend_n, shape_ok;
         logic                    x_access, x_stopped, x_unfinished, x_shape, x_pending, x_index, x_count;
         logic                    taken_n, done_n;
-        logic                    w_rlo, w_rhi, x_rstopped, x_rpending, x_rindex, rnamed, rs_now, copying, copy_old, keep_add, zb;
+        logic                    w_rlo, w_rhi, x_rstopped, x_rpending, x_rindex, rnamed, rs_now, copying;
+        logic                    rc_old, fol_on, fol_at, rc_at, acc_cut, acc_go;
         logic [N-1:0]            cl0, cl1;
         logic [TB-1:0]           copy_next;
         logic [IDX-1:0]          r_new;
@@ -255,6 +267,7 @@ module learn #(
             last_idx <= '0; prev0 <= '0; prev1 <= '0; have_any <= 1'b0; prev0_ok <= 1'b0; prev1_ok <= 1'b0;
             acc_on <= 1'b0; acc_lab <= 1'b0; acc_k <= '0; acc_a <= '0; acc_n <= '0;
             rs_lo <= '0; rs_r <= '0; rs_named <= 1'b0; rs_eq <= 1'b0; rs_follow <= 1'b0;
+            rc_on <= 1'b0; rc_was <= 1'b0; rc_keep <= 1'b0; rc_next <= '0; rc_t <= '0;
             upd_lo <= '0; upd_u <= '0; upd_uf <= '0;
             upd_taken <= 1'b0; upd_made <= 1'b0; upd_done <= 1'b0; upd_set <= 1'b0;
             last_made <= 1'b0; last_unmade <= 1'b0; n0s <= '0; n1s <= '0;
@@ -281,6 +294,16 @@ module learn #(
             copy_next = copying ? cp_k + 1'b1 : '0;             // the taps the copy has read, after this edge
             cl0 = rs_now ? '0 : cnt0;                           // the counts this edge's windows are judged against
             cl1 = rs_now ? '0 : cnt1;
+
+            // ---- a reset made at the last edge, E_r, clears the sums at this one, from registers alone (part 5) ----
+            // A copy of an update at u <= r was running at E_r, or began there with no wait (an update at r made a
+            // frame late): the engine was in its copy, or is in it now with tap 0 next and no wait, which only a
+            // make at E_r with its next index past u leaves. That is copy_old as E_r had it.
+            rc_old  = rc_was || ((eng == E_COPY) && !cp_wait && (cp_k == '0));
+            fol_on  = rs_follow || (rc_on && rc_old);           // the clear that follows the copy, from E_r + 1
+            // the add in progress at E_r, if not the update's, is cancelled here: a continuing add is past tap 0
+            acc_cut = rc_on && acc_on && (acc_k != '0) && !(rc_old && rc_keep);
+            acc_go  = acc_on && !acc_cut;
 
             // ---- the frame into the delay buffer ----
             bw_n = bw;
@@ -337,27 +360,41 @@ module learn #(
             cnt0 <= cnt0_n;
             cnt1 <= cnt1_n;
 
-            // ---- the reset's clear that follows the copy: the tap the copy reads at this edge, before any add ----
-            if (rs_follow && copying) begin
+            // ---- the reset's clears, both from registers and before any add: the tap the copy reads at this edge,
+            // and the taps of the reset made at the last edge but those the copy had still to read there ----
+            if (fol_on && copying) begin
                 for (int c = 0; c < CHANNELS; c++) begin
                     sum0[cp_k*CHANNELS + c] <= '0;
                     sum1[cp_k*CHANNELS + c] <= '0;
                 end
             end
+            if (rc_on) begin
+                for (int k = 0; k < B_TAPS; k++) begin
+                    if (!rc_old || (k < rc_next) || (k >= rc_t)) begin
+                        for (int c = 0; c < CHANNELS; c++) begin
+                            sum0[k*CHANNELS + c] <= '0;
+                            sum1[k*CHANNELS + c] <= '0;
+                        end
+                    end
+                end
+            end
 
-            // ---- the add: a tap a clock, every channel at once, from the clock after the judgement ----
-            zb = rs_follow && copying && (cp_k == acc_k);       // the add meets the following clear: it adds to 0
-            if (acc_on) begin
+            // ---- the add: a tap a clock, every channel at once, from the clock after the judgement. Written after the
+            // clears, so at its own tap it wins over both; onto a tap either clear holds at this edge it adds to 0 ----
+            fol_at = fol_on && copying && (cp_k == acc_k);
+            rc_at  = rc_on && (!rc_old || (acc_k < rc_next) || (acc_k >= rc_t));
+            if (acc_go) begin
                 for (int c = 0; c < CHANNELS; c++) begin
                     if (acc_lab)
-                        sum1[acc_k*CHANNELS + c] <= (zb ? SUM_ZERO : sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
+                        sum1[acc_k*CHANNELS + c] <= ((fol_at || rc_at) ? SUM_ZERO : sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
                     else
-                        sum0[acc_k*CHANNELS + c] <= (zb ? SUM_ZERO : sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
+                        sum0[acc_k*CHANNELS + c] <= ((fol_at || rc_at) ? SUM_ZERO : sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
                 end
                 acc_a <= (acc_a == B_TAPS - 1) ? '0 : acc_a + 1'b1;
                 acc_k <= acc_k + 1'b1;
                 if (acc_k == T - 1) acc_on <= 1'b0;
             end
+            if (acc_cut) acc_on <= 1'b0;                        // a window begun at this edge still starts, below
             if (take0 || take1) begin
                 // tap 0 is the window's oldest frame: T frames before the slot the next frame goes to
                 base = (bw_n >= T) ? bw_n - T : bw_n + B_TAPS - T;
@@ -615,30 +652,22 @@ module learn #(
             refusal       <= ref_n;
             refused_again <= again_n;
 
-            // ---- the reset: named, made, and what it clears at once. Last, so that its clear rules ----
-            // A copy of an update at u <= r is running, or begins now (an update at r made a frame late); an
-            // update made now at its own index is of u = r + 1, and takes the cleared sums.
-            copy_old = (eng == E_COPY) || (make && (idx_n != (named ? u_new : upd_u)));
-            keep_add = copy_old && (acc_n <= upd_u);           // the window being added is that update's
+            // ---- the reset: named and made here; its clear of the sums is at the next edge (above) ----
+            // An update made now at its own index is of u = r + 1, and takes the cleared sums: its copy waits a clock.
             if (rs_now) rs_named <= 1'b0;
             if (rnamed) begin
                 rs_named <= 1'b1;
                 rs_r     <= r_new;
             end
-            rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r));
-            if (rs_now && copy_old) rs_follow <= 1'b1;
+            rs_eq <= rnamed ? (idx_n == r_new) : (rs_named && !rs_now && (idx_n == rs_r));
+            // the follow is set a clock after the reset, if the copy it follows still runs; the copy's last tap ends it
+            if (rc_on && rc_old && (eng == E_COPY)) rs_follow <= 1'b1;
             if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;  // the copy's last tap: nothing left to follow
-            if (rs_now && acc_on && !keep_add && !(take0 || take1)) acc_on <= 1'b0;
-            if (rs_now) begin
-                for (int k = 0; k < B_TAPS; k++) begin
-                    if (!copy_old || (k < copy_next) || (k >= T)) begin
-                        for (int c = 0; c < CHANNELS; c++) begin
-                            sum0[k*CHANNELS + c] <= '0;
-                            sum1[k*CHANNELS + c] <= '0;
-                        end
-                    end
-                end
-            end
+            rc_on   <= rs_now;
+            rc_was  <= (eng == E_COPY);
+            rc_keep <= (acc_n <= upd_u);
+            rc_next <= copy_next;
+            rc_t    <= T;
         end
     end
 
