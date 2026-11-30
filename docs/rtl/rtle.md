@@ -1,6 +1,6 @@
 # The injector holding `e1`, and the learner's reset, in RTL
 
-Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). **Part 3, section 14,** asked by the lead before the round's link, runs `e1` through the kernel's register path. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
+Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). **Part 3, section 14,** asked by the lead before the round's link, runs `e1` through the kernel's register path. **Part 4, section 15,** holds two cases of the reset that part 2's verifier, VRTLE2, found no bench tried, each with its fault as a mutant. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
 
 **What a pass here is evidence of:**
 - that the injector's frames and refusals are the model's, word for word, on streams of `e0`, of `e1` and of both interleaved, under both profiles, in simulation;
@@ -293,7 +293,91 @@ So the kernel passes the injector's whole range untouched, and no line of it tre
 - **Measured:** WORD at record 193, the design's score 8 where the model's is 14 (E29).
 - **Its row is `rtle-krnl-s16x1` alone,** as every mutant runs under one profile. Under `s24x3` the fault is held by the test's own run and by no mutant.
 
-## 15. Register
+## 15. Part 4: two cases of the reset no bench tried
+
+VRTLE2, verifying part 2 (`7a9b445`), found no wrong answer in it. It named two cases no bench tried, each with a fault that every bench of part 2 would pass. Each is now a test of `rtl/tb/bench_rtle_learn.py`, on `learn_small` under both profiles, held to the model as that bench's other tests are, with VRTLE2's fault as its mutant. No RTL changed. The lead ruled the design on 2026-11-30, after 12:01.
+
+**A WORD mutant was predicted before it ran, as in section 10:** a subclass of the model's learner, made wrong in the fault's place, run on the test's own streams (the bench's code for its frames, copied, with the model's own loop).
+
+### Case 1: `a_second_reset_at_the_pending_index`
+
+A reset at r is pending while the next index is r and frame r is not yet taken: the clocks where `rs_eq && !take`. A second reset named there is refused, RESET_PENDING. The design's condition is `x_rpending = w_rhi && rs_named && !rs_now`, with `rs_now = rs_eq && take`, which is 0 there.
+
+Part 2's benches named a second reset only where `rs_eq` is 0 (an index below r) or where `rs_now` is 1 (the edge that takes frame r). So a design that judged RESET_PENDING by `!rs_eq` in place of `!rs_now` passed them all.
+
+- **The case** (default spacing, T = 3):
+  - records 3 to 51, six frames apart;
+  - a reset at 30, named at 2;
+  - an update at 56, named at 3;
+  - a commit at 74, and a probe there.
+- **The second reset,** at 40, is named at next index 30, in two runs:
+  - early in that index's slot;
+  - at its last clock, the edge just before the one that takes frame 30 (the placement "last").
+- **The model** refuses it both times, RESET_PENDING. Its reset is made at 31, and the update's counts are (4, 4).
+- **The mutant `pending-judged-by-rs-eq`** (on `rtle-learn-s16x1`) is VRTLE2's fault as written: `x_rpending = w_rhi && rs_named && !rs_eq`. The second reset is taken, and it moves the first to 40.
+- **Predicted:** the learner subclass lets RESET_PENDING pass while the next index is the pending reset's r. Its counts are (2, 3) and its reset is made at 41. The first record that differs is 74, epoch 1:
+  - under `s16x1`, the fault's score 4081206641 where the model's is 3169797652;
+  - under `s24x3`, 62849627703 against 1010105020639.
+  - It is a WORD, because the bench holds the records before any refusal register (`learn_host`'s Checks). Both runs predict the same.
+- **Measured** (E32): WORD at record 74, the design's score 4081206641 where the model's is 3169797652.
+  - The mutant fails at the first run, so the gate sees the early placement alone.
+  - On a scratch copy whose test ran the last-clock run first, that run alone failed with the same record and the same scores.
+
+### Case 2: `reset_at_the_copys_last_tap`
+
+A reset made while an update's copy runs sets `rs_follow`, the clear that follows the copy, and the copy's last tap ends it. These are the two lines after `rs_eq`'s in `learn.sv`:
+
+    if (rs_now && copy_old) rs_follow <= 1'b1;
+    if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;  // the copy's last tap: nothing left to follow
+
+When the reset is made at the very edge where the copy reads its last tap, both lines act at that edge, and the end must win. At that edge `copy_next` is T, so the reset's immediate clear already takes every tap below T, and nothing is left to follow.
+
+**The alignment,** worked from learn.md section 2.3 and the RTL, at a frame a clock:
+- an update at 24, named before 24, is made at the edge after which the next index is 24;
+- `cp_wait` holds one clock;
+- the copy reads tap k at the edge that takes frame 25 + k;
+- so with T = 6 it reads its last tap, 5, at the edge that takes frame 30, which is where a reset at 30 is made.
+
+**The bench measures the alignment itself** (E34). A monitor samples `eng`, `cp_wait` and `cp_k` at every falling edge. After the records are held, the test asserts that at the falling edge before `rs_named` falls they were the copy's state, no wait, and T − 1, and it names what it saw if not. No add is running at that edge: the last window judged before it, label 1 of 18 at 24, writes its last tap at the edge that takes frame 29, and no record is at 30. That is worked from the clocks, not measured.
+
+**The case** (a frame a clock, T = 6):
+- records 6, 18, 42, 54, 666 and 678;
+- an update at 24 and a reset at 30;
+- updates at 654 and 1260;
+- commits at 624, 1254 and 1860, each 600 frames after its update, since at a frame a clock an update finishes in clocks (learn.md, limit 2);
+- after each commit a probe puts each tap of each channel alone into a score.
+
+The model's counts are (2, 2), (2, 2) and (4, 4), and its reset is made at 31.
+
+**Where the fault shows: the third update's set, not the second's.**
+- Left set, `rs_follow` does nothing while no copy runs. At the second update's copy, it clears each tap at the edge where the copy reads it.
+- The copy reads the value from before that edge. So **the second update's own set is whole.** What is lost is the live sums behind that copy: the windows 42 to 60, which the third update's set holds.
+- That is why the case has a third update, and why its set is the evidence (the lead's ruling, Q2, after 12:01).
+- No window is judged during the second update's copy, so the loss is every sum, with the counts kept.
+
+**The mutant `follow-left-set-at-the-last-tap`** (on `rtle-learn-s24x3`) is VRTLE2's fault, written in one line: `if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;` gains `&& !rs_now`.
+- **It is the same fault as reversing the two lines.** Reversed, the set is written last and wins wherever both lines act.
+- Both act only at an edge where a reset is made (`rs_now`) while the copy reads its last tap. `copy_old` holds whenever the engine is in its copy, so `rs_now && copying` implies the set's condition.
+- At that edge the one-line form skips the end, and the set stands, so it gives what the reversed lines give. At every other edge one line acts or neither does, and the design and both forms agree.
+- The one-line form was the lead's ruling (Q1, after 12:01).
+
+**Predicted:** the learner subclass clears every sum, keeping the counts, right after the second update is made. The counts are unchanged. The first record that differs is 1860, the third commit's, epoch 3:
+- under `s24x3`, the fault's score 1082714801970 where the model's is 1004175091782;
+- under `s16x1`, -4406234178 against -2457311192.
+
+**Measured** (E33): WORD at record 1860, the design's score 1082714801970 where the model's is 1004175091782.
+
+`a_frame_a_clock`'s third run, (iii), already meets case 2's alignment: its update is at 24 and its reset at 30. It has no update after the second, so this fault cannot show there.
+
+**Run time** (E36). The two `rtle-learn` rows, now ten tests each, took 10 s and 17 s on a copy holding them alone with their 20 mutants. The two new mutant runs took 2 s and 3 s.
+
+**Limits of part 4,** added to section 13's:
+
+21. **Case 1's mutant fails at its first run,** so the gate's evidence is the early placement's. The last clock's was measured once, on a scratch copy with the runs the other way round (E32).
+22. **Case 2's alignment is held on `learn_small` alone,** at T = 6 and a frame a clock. No bench meets it on the chain or the kernel.
+23. **That no add runs at case 2's reset edge is worked, not measured.** The monitor reads the copy's side only.
+
+## 16. Register
 
 "The stage on a copy" is `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>`, run from this tree, on a copy of the tree's files whose `rtl/tb/benches.toml` keeps only the rows named. Each run was made on 2026-11-30 with the TimeSheet's answer FREE, on a desktop that also held cft-debris's notice B0511 (at most four processes, no timings), with the lead's own gate running in the lead's checkout at times.
 
@@ -329,3 +413,9 @@ So the kernel passes the injector's whole range untouched, and no line of it tre
 | E28 | `e1_through_the_kernel` passes under both profiles, every record the model's; with `reset_through_the_kernel`, `rtle-krnl`'s two rows hold 4 tests and 7,680 records, in 25 s and 67 s | MEASURED | the stage on a copy holding `rtle-krnl-s16x1` and `rtle-krnl-s24x3` without mutants, 2026-11-30 11:48:15 to 11:49:23: its OK line and the runner's lines | the gate's second size |
 | E29 | `pulse-id-not-forwarded` failed `e1_through_the_kernel` with a WORD at record 193, the design's score 8 where the model's is 14, which the model's run with every `e1` as `e0` predicted (record 193, 8 against 14 under `s16x1`; 33 against 60 under `s24x3`) | MEASURED | the prediction, a script of the parcel's own that runs `model.run.learning` on the test's case twice, 2026-11-30 11:49; the stage on a copy holding both `rtle-krnl` rows with that mutant, 11:49:46 to 11:51:02: "1 mutant run(s) each failed as named", and its evidence | a rerun |
 | E30 | The kernel passes the injector's whole register range untouched: no line treats the pulse-id row apart | READ | `rtl/krnl/undertone_krnl.sv` lines 222, 228, 292 to 295 and 645 | that file |
+| E31 | `a_second_reset_at_the_pending_index` and `reset_at_the_copys_last_tap` pass under both profiles, every record the model's; the two `rtle-learn` rows hold 20 tests and 14,616 records | MEASURED | the stage on a copy holding `rtle-learn-s16x1` and `rtle-learn-s24x3` without mutants, 2026-11-30 12:11:03 to 12:11:20: its OK line and each run's evidence | the gate's second size |
+| E32 | `pending-judged-by-rs-eq` failed `a_second_reset_at_the_pending_index` with a WORD at record 74, the design's score 4081206641 where the model's is 3169797652, which the learner subclass predicted (record 74 under both profiles; 62849627703 against 1010105020639 under `s24x3`); with the last-clock run first, that run alone failed at the same record with the same scores | MEASURED | the prediction, a script of the parcel's own, 2026-11-30 12:01; the stage on a copy holding both `rtle-learn` rows with their mutants, 12:11:39 to 12:12:01; and on a scratch copy of `rtle-learn-s16x1` whose test's two runs were in the other order, 12:12:29 to 12:12:40 | a rerun |
+| E33 | `follow-left-set-at-the-last-tap` failed `reset_at_the_copys_last_tap` with a WORD at record 1860, the third commit's, the design's score 1082714801970 where the model's is 1004175091782, which the learner subclass predicted (record 1860 under both profiles; -4406234178 against -2457311192 under `s16x1`) | MEASURED | the prediction, 2026-11-30 12:01; the stage on a copy holding both `rtle-learn` rows with their mutants, 12:11:39 to 12:12:01 | a rerun |
+| E34 | In `reset_at_the_copys_last_tap`, at the edge where the reset at 30 is made, the design's copy reads its last tap: `eng` E_COPY, `cp_wait` 0, `cp_k` 5, under both profiles | MEASURED | the test's monitor and its assertion, which passed in E31's runs | a run in which the assertion fails |
+| E35 | `follow-left-set-at-the-last-tap` is the same fault as the two `rs_follow` lines in reverse order: the two differ from the design only at an edge with `rs_now`, `copying` and `cp_k == T - 1`, and there both leave `rs_follow` set | READ | `rtl/learn/learn.sv`, the two lines after `rs_eq`'s, and `copy_old`'s and `copying`'s definitions | a run of the reversed form that differs |
+| E36 | The two `rtle-learn` rows with their 20 mutants: 22 runs, 82 s summed, the rows 10 s and 17 s, the two new mutant runs 2 s and 3 s, 22 s of wall time | MEASURED | the stage on a copy, 12:11:39 to 12:12:01, and its runner's lines | the gate's second size |

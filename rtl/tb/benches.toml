@@ -2371,7 +2371,7 @@ toplevel = "learn_small"
 sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
 module = "bench_rtle_learn"
 profiles = ["s16x1"]
-identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap"]
 limit = 150
 
 # Made a frame late: at the edge that takes frame r + 1.
@@ -2446,13 +2446,22 @@ edits = [["            if (x_rpending)     wcode = C_RPENDING;\n            if (
 must_fail = ["refusals_of_a_reset"]
 kind = ""
 
+# Part 4, VRTLE2's fault as written: RESET_PENDING judged by rs_eq, so a second reset named while the next index
+# is the pending one's r, with no frame taken, is taken and moves the first.
+[[bench.mutant]]
+name = "pending-judged-by-rs-eq"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && rs_named && !rs_eq;"]]
+must_fail = ["a_second_reset_at_the_pending_index"]
+kind = "WORD"
+
 [[bench]]
 name = "rtle-learn-s24x3"
 toplevel = "learn_small"
 sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
 module = "bench_rtle_learn"
 profiles = ["s24x3"]
-identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap"]
 limit = 240
 
 # A reset that leaves label 1's count.
@@ -2527,6 +2536,16 @@ file = "rtl/learn/learn.sv"
 edits = [["if (rs_now) rs_named <= 1'b0;", "if (1'b0) rs_named <= 1'b0;"]]
 must_fail = ["rows_of_a_reset"]
 kind = ""
+
+# Part 4, VRTLE2's fault in one line: at a reset made on the copy's last tap the follow clear is not ended, so it
+# stays set past the copy's end and the next update's copy clears the sums behind it (the same fault as the two
+# lines the other way round: docs/rtl/rtle.md, section 15).
+[[bench.mutant]]
+name = "follow-left-set-at-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;", "if (copying && (cp_k == T - 1) && !rs_now) rs_follow <= 1'b0;"]]
+must_fail = ["reset_at_the_copys_last_tap"]
+kind = "WORD"
 
 [[bench]]
 name = "rtle-chain-s16x1"

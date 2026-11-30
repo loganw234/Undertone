@@ -1,5 +1,5 @@
 """The learner's reset beside a small core (rtl/learn/learn_small.sv), held to the model's learner with resets
-word for word (parcel RTL-E, round 7, part 2; docs/rtl/rtle.md).
+word for word (parcel RTL-E, round 7, parts 2 and 4; docs/rtl/rtle.md).
 
 Every test runs under both profiles, and each run is held whole through `learn_host.small_case`, as
 bench_learn.py's are: every score record against the model's (`harness.hold`), each host operation's two
@@ -37,6 +37,14 @@ build's bounds: 6 taps at most, count_bits 3, an update time of 16 frames.
                               byte offset inside the row
   rows_of_a_reset             lrn_reset_at's two words and reset_named while a reset at 2^32 + 5 is named, and
                               at the stream's end, never made; a reset read while named and after it is made
+  a_second_reset_at_the_pending_index
+                              (part 4, VRTLE2's case) a second reset named while the next index is the pending
+                              one's r and no frame is taken: RESET_PENDING, early in that index's slot and at its
+                              last clock
+  reset_at_the_copys_last_tap (part 4, VRTLE2's case) at a frame a clock, T = 6, a reset made at the edge where an
+                              update's copy reads its last tap, which a monitor asserts from the design: the clear
+                              that follows the copy ends there, and a third update's set shows the sums behind the
+                              second's copy whole
 
 WHOSE EXPECTATION. The model's, but CORE_STOPPED and REGISTER_ACCESS, which are this design's (the model has
 no stopped core and no bus), and the stopped-and-pending pair, held from a state written into the design alone.
@@ -48,6 +56,7 @@ import os
 import random
 
 import cocotb
+from cocotb.triggers import FallingEdge
 
 from spec import constants as C
 from model import weights
@@ -64,6 +73,7 @@ F = 16              # its update time
 NB = 3              # its count_bits
 LATE = 600          # frames from an update to its commit at a frame a clock, as frames_every_clock's
 SEED = 2026113020
+E_COPY = 1          # rtl/learn/learn.sv's engine state E_COPY (localparam, 3'd1), read by the copy's monitor
 
 
 def noise(rng, n):
@@ -343,3 +353,82 @@ async def rows_of_a_reset(dut):
     # reset named at the stream's length, after its last frame, never made
     await case(bench, test, "read while named, after made, and one named at the end", blob_of(3), [6, 18], frames,
                {2: [("reset", 20)], 30: [("reset", 30)]}, probes={20: named_20, 21: made})
+
+
+# ------------------------------------------------------------------ VRTLE2's two cases (part 4)
+
+@cocotb.test()
+async def a_second_reset_at_the_pending_index(dut):
+    test = "a_second_reset_at_the_pending_index"
+    bench = lh.Small(dut, PROFILE)
+    rng = random.Random(SEED + 80 + CH)
+    t = 3
+    records = [3 + 6 * i for i in range(9)]             # 3 .. 51
+    u, c = 56, 56 + F + 2
+    frames = with_probes(noise(rng, c), [c], t)
+    # the reset at 30 is pending while the next index is 30 and frame 30 is not yet taken (rs_eq && !take): a
+    # second reset named there is refused, RESET_PENDING, early in that index's slot and at its last clock
+    script = {2: [("reset", 30)], 3: [("update", u)], 30: [("reset", 40)], u + F: [("commit", c)]}
+    for label, placement in (("the second reset early at the pending index", None),
+                             ("the second reset at the pending index's last clock", {(30, 0): "last"})):
+        learner = await case(bench, test, label, blob_of(t), records, frames, script, placement=placement)
+        assert [(r["r"], r["made"]) for r in learner.resets] == [(30, 31)], learner.resets
+        assert updates_counts(learner) == [(4, 4)], updates_counts(learner)
+
+
+class LastTap:
+    """Watches the learner by name at each falling edge, and keeps, at the one before each edge where rs_named
+    falls (a reset made), what the copy was doing there: eng, cp_wait and cp_k."""
+
+    def __init__(self, dut):
+        self.dut, self.on, self.seen = dut, True, []
+        self.task = cocotb.start_soon(self._watch())
+
+    async def _watch(self):
+        lrn = self.dut.u_learn
+        before = None
+        while self.on:
+            await FallingEdge(self.dut.clk)
+            named = str(lrn.rs_named.value) == "1"
+            eng, k = lrn.eng.value, lrn.cp_k.value
+            now = (named, eng.to_unsigned() if eng.is_resolvable else str(eng), str(lrn.cp_wait.value) == "1",
+                   k.to_unsigned() if k.is_resolvable else str(k))
+            if before is not None and before[0] and not named:
+                self.seen.append(before[1:])
+            before = now
+
+    def stop(self):
+        self.on = False
+
+
+@cocotb.test()
+async def reset_at_the_copys_last_tap(dut):
+    test = "reset_at_the_copys_last_tap"
+    bench = lh.Small(dut, PROFILE)
+    rng = random.Random(SEED + 90 + CH)
+    t = TAPS
+    # At a frame a clock (docs/rtl/learn.md, section 2.3): the update at 24 is made at the edge after which the
+    # next index is 24, cp_wait holds one clock, and the copy reads tap k at the edge that takes frame 25 + k, so
+    # its last tap, T - 1, at the edge that takes frame 30, where the reset at 30 is made. The clear that follows
+    # the copy must end there. The second update's copy then reads the sums, and the third update's set shows
+    # whether that copy cleared the live sums behind it. Each commit LATE frames after its update.
+    c1 = 24 + LATE
+    u2 = c1 + 30
+    c2 = u2 + LATE
+    u3 = c2 + 6
+    c3 = u3 + LATE
+    frames = with_probes(noise(rng, c3), [c1, c2, c3], t)
+    script = {1: [("update", 24)], 2: [("reset", 30)], c1 - 2: [("commit", c1)], c1 + 1: [("update", u2)],
+              c2 - 2: [("commit", c2)], c2 + 1: [("update", u3)], c3 - 2: [("commit", c3)]}
+    watch = LastTap(dut)
+    learner = await case(bench, test, "the reset at the copy's last tap", blob_of(t), [6, 18, 42, 54, 666, 678],
+                         frames, script, spacing=1)
+    watch.stop()
+    # windows 42 to 60 are the second update's and, with no reset after the first, the third's
+    assert updates_counts(learner) == [(2, 2), (2, 2), (4, 4)], updates_counts(learner)
+    assert [(r["r"], r["made"]) for r in learner.resets] == [(30, 31)], learner.resets
+    # the alignment, read from the design, after the records are held: at the edge where the reset is made, the
+    # copy reads its last tap
+    want = [(E_COPY, False, t - 1)]
+    assert watch.seen == want, "at the edge where the reset is made, the design's (eng, cp_wait, cp_k) were %r, " \
+                               "not %r: the copy was not reading its last tap there" % (watch.seen, want)
