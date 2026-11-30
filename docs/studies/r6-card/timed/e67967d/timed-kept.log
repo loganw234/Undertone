@@ -1,0 +1,11 @@
+gen 0 gen0.blob: done, found 0, noise 104, sum 570.362 ms
+gen 1 gen1.blob: done, found 0, noise 98, sum 443.885 ms
+gen 2 gen2.blob: done, found 0, noise 94, sum 449.349 ms
+gen 3 gen3.blob: done, found 1, noise 97, sum 435.761 ms
+gen 4 gen4.blob: done, found 278, noise 81, sum 436.353 ms
+gen 5 gen5.blob: done, found 3529, noise 83, sum 436.786 ms
+gen 6 gen6.blob: done, found 4739, noise 83, sum 437.410 ms
+gen 7 gen7.blob: done, found 4954, noise 87, sum 440.151 ms
+gen 8 gen8.blob: done, found 5041, noise 88, sum 438.040 ms
+gen 9 gen9.blob: done, found 5061, noise 86, sum 458.358 ms
+PASS e0c.timed: 10 generations, 4.546 s summed, written to /data/undertone-r6/card/run-e67967d-075016/timed-kept

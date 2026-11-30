@@ -1,0 +1,55 @@
+== 07:50:16 E0's ten timed generations, both ways, at /data/undertone-r6/card/run-e67967d-075016; host tree /data/undertone-r6/host-e0177a9; image /data/undertone-r5/build-e67967d/out/undertone_hw.xclbin (/data/undertone-r5/build-e67967d/out/undertone_hw.xclbin); cases /data/undertone-r6/cases-e0t-e0177a9
+0af21036a760ba40e1c9f73135c8a6b6cd5e38f1f6c8a07b0f09f56826f5a31b  /data/undertone-r5/build-e67967d/out/undertone_hw.xclbin
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r6/host-e0177a9/libundertone_xrt.so
+7c6bfe541bd9a177ff226ad243be8bb07eced097554058e59bd2b81157a4d6df  /data/undertone-r6/host-e0177a9/hw/e0c/timed.py
+e568c7985884f837ddc001ca1a78c505053f958ff3462573dd685e942090966f  /data/undertone-r6/host-e0177a9/host/library.py
+c95855185855ef4aad8995d9b2e36cc2f8258a10e87031a072791b8f055a8a9f  /data/undertone-r6/host-e0177a9/host/backend_xrt.py
+1152506ae8b3993b2f468d15046d50458f3a3da7c5cf54eeff3809975cb82e52  /data/undertone-r6/host-e0177a9/host/slot_parse.cpp
+d7428ecfbb60638bc8e60b7904353c8d3ebf245248bdec1c8017cd069e48c4f7  /data/undertone-r6/cases-e0t-e0177a9/timed/timed.json
+== 07:50:16 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 16658FE4-F5E9-1E70-F20C-041145575AC8
+  Power                  : 22.077037 Watts
+  |FPGA           |33       |
+== 07:50:17 the ten timed runs, the device opened each generation
+timed exit 0
+gen 0 gen0.blob: done, found 0, noise 104, sum 3747.184 ms
+gen 1 gen1.blob: done, found 0, noise 98, sum 766.312 ms
+gen 2 gen2.blob: done, found 0, noise 94, sum 588.709 ms
+gen 3 gen3.blob: done, found 1, noise 97, sum 701.373 ms
+gen 4 gen4.blob: done, found 278, noise 81, sum 588.347 ms
+gen 5 gen5.blob: done, found 3529, noise 83, sum 718.157 ms
+gen 6 gen6.blob: done, found 4739, noise 83, sum 581.494 ms
+gen 7 gen7.blob: done, found 4954, noise 87, sum 724.076 ms
+gen 8 gen8.blob: done, found 5041, noise 88, sum 608.903 ms
+gen 9 gen9.blob: done, found 5061, noise 86, sum 662.838 ms
+PASS e0c.timed: 10 generations, 9.687 s summed, written to /data/undertone-r6/card/run-e67967d-075016/timed
+== 07:50:29 the ten timed runs again, the device kept open
+timed-kept exit 0
+gen 0 gen0.blob: done, found 0, noise 104, sum 570.362 ms
+gen 1 gen1.blob: done, found 0, noise 98, sum 443.885 ms
+gen 2 gen2.blob: done, found 0, noise 94, sum 449.349 ms
+gen 3 gen3.blob: done, found 1, noise 97, sum 435.761 ms
+gen 4 gen4.blob: done, found 278, noise 81, sum 436.353 ms
+gen 5 gen5.blob: done, found 3529, noise 83, sum 436.786 ms
+gen 6 gen6.blob: done, found 4739, noise 83, sum 437.410 ms
+gen 7 gen7.blob: done, found 4954, noise 87, sum 440.151 ms
+gen 8 gen8.blob: done, found 5041, noise 88, sum 438.040 ms
+gen 9 gen9.blob: done, found 5061, noise 86, sum 458.358 ms
+PASS e0c.timed: 10 generations, 4.546 s summed, written to /data/undertone-r6/card/run-e67967d-075016/timed-kept
+== 07:50:35 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 5048622F-FD2B-97BA-951C-04EE27801086
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.350013 Watts
+  |FPGA           |37       |
+  |FPGA HBM       |32       |
+processes holding the card's device files:
+SHA256SUMS: 30 files
+== 07:50:37 end

@@ -1,0 +1,265 @@
+{
+ "identity": {
+  "id": 1431192660,
+  "spec_version": 1,
+  "spec_hash": "85e63d4def6d9b0bc697860b5a77ecf2bf6a52444a89d8a6edc6f0b0832de725",
+  "caps": {
+   "cap_sample_bits": 16,
+   "cap_channels": 1,
+   "cap_coeff_bits": 18,
+   "cap_filters": 4,
+   "cap_taps": 128,
+   "cap_rows": 4,
+   "cap_pool": 65536,
+   "cap_score_shift": 31,
+   "cap_hidden": 12,
+   "cap_hidden_shift": 31,
+   "cap_rectifiers": 3,
+   "cap_blob_versions": 6,
+   "cap_record_queue": 512,
+   "cap_noise_table": 32767,
+   "cap_inject_pending": 1024
+  },
+  "profile": "s16x1"
+ },
+ "memory_group": 0,
+ "learner": {
+  "caps": {
+   "count_bits": 32,
+   "update_frames": 256
+  },
+  "ops": [
+   {
+    "k": 0,
+    "op": "update",
+    "after": 0,
+    "polls": 0,
+    "arg": 1048576,
+    "next_index_before": 373,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1641897312327964,
+     1641897312400720
+    ],
+    "next_index_after": 929
+   },
+   {
+    "k": 1,
+    "op": "clear",
+    "after": 1052928,
+    "polls": 6476,
+    "next_index_before": 1053105,
+    "outcome": null,
+    "detail": "",
+    "read": "QUANTISE_INPUT",
+    "ns": [
+     1641897522870198,
+     1641897522881718
+    ],
+    "next_index_after": 1053324
+   },
+   {
+    "k": 2,
+    "op": "update",
+    "after": 1052928,
+    "polls": 0,
+    "arg": 3145728,
+    "next_index_before": 1053460,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1641897522940717,
+     1641897522973219
+    ],
+    "next_index_after": 1053758
+   },
+   {
+    "k": 3,
+    "op": "commit",
+    "after": 1052928,
+    "polls": 0,
+    "arg": 4194304,
+    "next_index_before": 1053999,
+    "outcome": "UPDATE_UNFINISHED",
+    "detail": "the commit at 4194304 refused: the learner UPDATE_UNFINISHED",
+    "ns": [
+     1641897523049496,
+     1641897523089213
+    ],
+    "next_index_after": 1054478
+   },
+   {
+    "k": 4,
+    "op": "write_shadow",
+    "after": 1052928,
+    "polls": 0,
+    "blob": "blank.blob",
+    "next_index_before": 1054642,
+    "outcome": "UPDATE_UNFINISHED",
+    "detail": "the shadow's words refused: the learner UPDATE_UNFINISHED",
+    "ns": [
+     1641897523267925,
+     1641897523385766
+    ],
+    "next_index_after": 1055893
+   },
+   {
+    "k": 5,
+    "op": "update",
+    "after": 1052928,
+    "polls": 0,
+    "arg": 3146240,
+    "next_index_before": 1056065,
+    "outcome": "UPDATE_UNFINISHED",
+    "detail": "the update at 3146240 refused: the learner UPDATE_UNFINISHED",
+    "ns": [
+     1641897523459026,
+     1641897523491106
+    ],
+    "next_index_after": 1056387
+   },
+   {
+    "k": 6,
+    "op": "commit",
+    "after": 3150080,
+    "polls": 9806,
+    "arg": 4194304,
+    "next_index_before": 3150309,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1641897942321645,
+     1641897942373917
+    ],
+    "next_index_after": 3150745
+   },
+   {
+    "k": 7,
+    "op": "update",
+    "after": 3150080,
+    "polls": 0,
+    "arg": 6291456,
+    "next_index_before": 3150873,
+    "outcome": "SWAP_PENDING",
+    "detail": "the update at 6291456 refused: the learner SWAP_PENDING",
+    "ns": [
+     1641897942422894,
+     1641897942449616
+    ],
+    "next_index_after": 3151185
+   },
+   {
+    "k": 8,
+    "op": "write_shadow",
+    "after": 3150080,
+    "polls": 0,
+    "blob": "blank.blob",
+    "next_index_before": 3151320,
+    "outcome": "SWAP_PENDING",
+    "detail": "the shadow's words refused: the core SWAP_PENDING",
+    "ns": [
+     1641897942585433,
+     1641897942683795
+    ],
+    "next_index_after": 3152347
+   },
+   {
+    "k": 9,
+    "op": "commit",
+    "after": 4198401,
+    "polls": 3299,
+    "arg": 1,
+    "next_index_before": 4198760,
+    "outcome": "SWAP_INDEX",
+    "detail": "the commit at 1 refused: the core SWAP_INDEX",
+    "ns": [
+     1641898152028593,
+     1641898152068342
+    ],
+    "next_index_after": 4199284
+   },
+   {
+    "k": 10,
+    "op": "update",
+    "after": 4198401,
+    "polls": 0,
+    "arg": 1,
+    "next_index_before": 4199448,
+    "outcome": "SWAP_INDEX",
+    "detail": "the update at 1 refused: the learner SWAP_INDEX",
+    "ns": [
+     1641898152140623,
+     1641898152167952
+    ],
+    "next_index_after": 4199736
+   },
+   {
+    "k": 11,
+    "op": "update",
+    "after": 4198401,
+    "polls": 0,
+    "arg": 5242880,
+    "next_index_before": 4199891,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1641898152228169,
+     1641898152249205
+    ],
+    "next_index_after": 4200109
+   },
+   {
+    "k": 12,
+    "op": "commit",
+    "after": 5247232,
+    "polls": 3296,
+    "arg": 6291456,
+    "next_index_before": 5247354,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1641898361733321,
+     1641898361766074
+    ],
+    "next_index_after": 5247686
+   }
+  ],
+  "end": {
+   "lrn_update_at": 0,
+   "lrn_status_word": 4,
+   "lrn_status": {
+    "named": 0,
+    "running": 0,
+    "made": 1,
+    "unmade": 0,
+    "refused": 0,
+    "refused_again": 0
+   },
+   "lrn_refusal": null,
+   "counts": {
+    "lrn_count0": 40959,
+    "lrn_count1": 40962,
+    "lrn_skip_start": 1,
+    "lrn_skip_busy": 2,
+    "lrn_skip_full": 0,
+    "lrn_made": 2,
+    "lrn_unmade": 1,
+    "lrn_early": 1
+   },
+   "caps": {
+    "lrn_cap_count_bits": 32,
+    "lrn_cap_update_frames": 256
+   }
+  }
+ },
+ "run": {
+  "frames": 7340032,
+  "records": 7340032,
+  "queue_peak": 1,
+  "truth_before_start": 1024,
+  "truth_while_running": 39938,
+  "least_slack": 128510
+ },
+ "records": 7340032
+}

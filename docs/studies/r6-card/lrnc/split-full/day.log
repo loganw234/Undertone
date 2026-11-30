@@ -1,0 +1,46 @@
+== 07:51:27 learning in the fabric on the card at /data/undertone-r5/lrnc/run-075127; host tree /data/undertone-r6/host-e0177a9; image /data/undertone-r6/img-split-full/out/undertone_hw.xclbin; cases /data/undertone-r6/cases-17a0d93
+2ceb1ff0c4bd19942e49b9155489826c11f387e75920465a917df97d57df007b  /data/undertone-r6/img-split-full/out/undertone_hw.xclbin
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r6/host-e0177a9/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r6/host-e0177a9/hw/e0c/run_piece.py
+89abbdcb763df2979422d08244882248521e7fda4cd5a7b91ce843534d45e52d  /data/undertone-r6/host-e0177a9/host/run_case.py
+e568c7985884f837ddc001ca1a78c505053f958ff3462573dd685e942090966f  /data/undertone-r6/host-e0177a9/host/library.py
+286d78fa94731deb11588aa1e6d0af6317b0cad2156af62bbab3a5a896d7f302  /data/undertone-r6/host-e0177a9/hw/lrnc/box_lrnc.sh
+== 07:51:27 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 5048622F-FD2B-97BA-951C-04EE27801086
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.353873 Watts
+  |FPGA           |37       |
+  |FPGA HBM       |32       |
+== 07:51:28 flow: case flow, 4194304 frames, seed 2026112601, blob blank.blob
+flow run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r5/lrnc/run-075127/flow; 2 learner operation(s), 0 refused by name
+flow IDENTICAL by its SHA-256 2dda611ffe05c820a98f610cd584f879892cda84b047ad665b9bc732945ecf4d
+== 07:51:44 rich: case rich, 7340032 frames, seed 2026112602, blob matched.blob
+rich run_piece exit 0
+PASS host.run_case: 7340032 records of 7340032 frames written to /data/undertone-r5/lrnc/run-075127/rich; 13 learner operation(s), 7 refused by name
+rich IDENTICAL by its SHA-256 635fdd90f993c0b610ec9dd9169112fb16f5d761ab98ff9c03ac497064524104
+== 07:52:06 moved: case moved, 4194304 frames, seed 2026112601, blob blank.blob
+moved run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r5/lrnc/run-075127/moved; 2 learner operation(s), 0 refused by name
+moved IDENTICAL by its SHA-256 b0808f295181f45bf556c04d8f40faf88828a10dc4149f7df9f3be1bd6778f36
+== 07:52:19 flow-again: case flow, 4194304 frames, seed 2026112601, blob blank.blob
+flow-again run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r5/lrnc/run-075127/flow-again; 2 learner operation(s), 0 refused by name
+flow-again IDENTICAL by its SHA-256 2dda611ffe05c820a98f610cd584f879892cda84b047ad665b9bc732945ecf4d
+== 07:52:32 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 37F14C31-8B17-C64A-BF25-BAF844688AC0
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.416576 Watts
+  |FPGA           |37       |
+  |FPGA HBM       |32       |
+processes holding the card's device files:
+SHA256SUMS: 12 files
+== 07:52:34 end
