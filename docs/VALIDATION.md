@@ -2729,3 +2729,11 @@ The answers above, and this entry, which the narrow pass reads next.
 ### Changed after the last pass, and not seen by a verifier
 
 That answer, this entry and the ROADMAP's tally, in the round's last commit. The first size was not run after it: the commit changes documents only, and their stages pass.
+
+### The push
+
+On Logan's word of 2026-11-30, at about 08:38, "Go ahead and push":
+- `git fetch origin` showed `origin/main` at `264fa7a`, the same as local `main`, round 5's push. That is an ancestor of `r6`.
+- `git grep` of `r6`'s tree found no line with the box's address and none with his mail domain. The `paths` stage passes.
+- This section, and the ROADMAP's lines on the push, go into one more commit on `r6`: documents only, past their document stages and no verifier.
+- Then `main` moves to `r6`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches, `lead/w6-incr` and round 5's lead branches stay local. The round's ledger records the push as it happened.
