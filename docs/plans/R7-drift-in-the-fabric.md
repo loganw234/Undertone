@@ -1,6 +1,6 @@
 # Round 7: drift in the fabric, stage E2 on the card
 
-Drafted by the lead on 2026-11-30, after round 6's push, on Logan's word. Asked "Where do you think round 7 should push?", the lead recommended stage E2 on the card, with the learner adapting in the fabric while the pulse drifts, as the first real addition built through round 6's pipeline. His answer: "Sounds good, draft it for E2". **This is the second draft.** The first went past a verifier pass on Sonnet, VR7P; what it found and how each point is answered are near the end. The second goes to him with its questions after a narrow pass.
+Drafted by the lead on 2026-11-30, after round 6's push, on Logan's word. Asked "Where do you think round 7 should push?", the lead recommended stage E2 on the card, with the learner adapting in the fabric while the pulse drifts, as the first real addition built through round 6's pipeline. His answer: "Sounds good, draft it for E2". **This is the third draft.** The first went past a verifier pass on Sonnet, VR7P; the second, which answered it, past a narrow pass, VR7N. What each found and how each point is answered are near the end. This draft goes to him with its questions.
 
 ## What binds it
 
@@ -30,7 +30,7 @@ Drafted by the lead on 2026-11-30, after round 6's push, on Logan's word. Asked 
 | L9 | One run's records fit one segment of HBM up to about 8.4 million frames (8,388,484, COMPUTED in round 4's plan). The longest run so far is LRN-C's rich, 7,340,032 frames. E0's and E1's card days ran their streams in pieces of 6.4 million frames, each piece's seed and schedule moved to its first frame, records 0 to 61 of a piece differing from the unbroken stream's | READ | round 4's plan, L5 to L7; `docs/host/lrn-c.md`; `docs/host/e0c.md` | those files |
 | L10 | The learner's block is 0xD00 to 0xE00, 64 words. Its 13 registers take 0xD00 to 0xD4F; 0xD50 to 0xDFC, 44 words, are free, read 0, and a write there latches REGISTER_ACCESS. The sums and their copy are 12,288 bits each under s16x1 and 43,008 under s24x3 | READ | `spec/undertone.toml`; `docs/rtl/learn.md` | those files |
 | L11 | **A change to the definition makes records stale by name:** E1's full run (E1-RECORD-STALE), E2's (E2-RECORD-STALE), E3's (E3-RECORD-STALE), the premise (E0C-PREMISE-STALE), and the card records of LRN-C and of round 6 (LRN-C-CARD-STALE, R6-CARD-STALE). E0C's and E1C's card records are stale already. Each such skip is counted on the gate's verdict line | READ | the tests named, each a `*_STALE` name; `CLAUDE.md`, trap 18 | the gate |
-| L12 | Those software runs took: E1's six parts at once, 7 to 11 minutes a part; E2's full part 7 min 44 s, and 10 min 26 s when made again in round 5; the premise 7 to 8 minutes; E3's four stations 8 min 34 s to 8 min 42 s, from recordings that are not in the tree | READ | `docs/studies/E1-software.md`; `docs/studies/E2-software.md`, G10; `docs/VALIDATION.md`, round 4; `docs/studies/E3-software.md` | another run |
+| L12 | Those software runs took:<br>- **E1:** six parts at once, 10 min 39 s and then 8 min 59 s end to end, a part nine to eleven minutes of one core.<br>- **E2's full part:** 7 min 44 s, and 10 min 26 s when made again in round 5.<br>- **Round 4's runs under `e1`:** E1's six parts, E2's full part and the premise, 7 to 8 minutes each.<br>- **E3's four stations:** 8 min 34 s to 8 min 42 s, from recordings that are not in the tree | READ | `docs/studies/E1-software.md`, E7; `docs/studies/E2-software.md`, G10; `docs/VALIDATION.md`, round 4's three runs under `e1`; `docs/studies/E3-software.md` | another run |
 | L13 | The host refuses an image built under another definition (IMAGE_SPEC). So a change to the definition needs a new image before any card day | READ | round 4's plan; `docs/VALIDATION.md` | the library |
 | L14 | Round 6's build: a placement-only trial judged at about 2 h into a link; `--from-step` routes a passing placement without placing it again; an incremental link of a small change took 3 h 13 min 28 s against a full link's 4 h 00 min 29 s, all the saving in routing. The round's image is built with `--floorplan split`; the default is still `learn` | READ | `docs/rtl/build.md`, B24 to B28; `docs/rtl/krnl.md`, K40 to K42 | another link |
 | L15 | On the card, with the device kept open, a generation of 1,280,128 frames took 427.9 ms on the round 6 image: the card's run 256.0 ms, the start 81.6, the records 69.8 | READ | `docs/studies/CARD-r6.md`, CR7 and CR8 | another card day |
@@ -60,7 +60,7 @@ Drafted by the lead on 2026-11-30, after round 6's push, on Logan's word. Asked 
 - **A host operation that resets the learner's sums,** named at an index as `update` is. The plan's reading, for its design to make exact and the lead to rule:
   - at the moment the core's next index is that index and every window judged there has been judged, an update made there first takes the sums, and then the sums and counts are cleared;
   - a window judged at a later index goes into the new sums;
-  - the copy an update's pass reads is left alone, so a reset named while an update runs is taken;
+  - the copy an update's pass reads is left alone, so a reset named while an update runs is taken. In the fabric the copy pass reads the sums a tap a clock from 1 to 2 clocks after the update's edge, and the counts are taken at that edge (`docs/rtl/learn.md`, section 2.3), so the sums are cleared only after the copy pass has read them. RTL-E's design says how;
   - its refusals are the design's: an index already passed, a reset already named and not yet made.
 - **It is held to `learn.adaptive.Resetting`** word for word, as LRN-B's learner is held to the trainer, under both profiles. Two things are held:
   - given the same windows and the same resets, the learner's set at each update equals `Resetting`'s hand-over;
@@ -158,7 +158,7 @@ That is twelve jobs of 7 to 11 minutes (T5). The two card records go stale and a
 | T2 | A Window learner of 8 blocks in the fabric would hold 8 x 12,288 bits of block sums under s16x1, about 98 kbit, and 8 x 43,008 under s24x3, about 344 kbit: 7 x 12,288 = 86,016 and 7 x 43,008 = 301,056 more than today's one set of sums, with the counts | COMPUTED | L10 | LRN-D's design, if question 1 takes it |
 | T3 | E2's full run on the card is four pieces: 25,862,144 / 8,388,484 is about 3.08. Four pieces of about 6.47 million frames each sit below the longest run made, 7,340,032; at E0's and E1's 6.4 million a piece it would be five | COMPUTED | L3, L9 | E2F's design |
 | T4 | The card's time for E2 is seconds: 25,862,144 frames at about 200 ns a frame is about 5.2 s of card runs, the host's work a piece apart | COMPUTED | L3; L15's 256.0 ms for 1,280,128 frames | the card day |
-| T5 | The stale software records are twelve jobs of 7 to 11 minutes: E1's six parts, E2's full part, the premise and E3's four stations. One after another that is about 85 to 130 minutes. Side by side, as E1's six parts ran, it is the longest job's time and more, as the desktop's other work allows. Without E3's recordings, eight jobs. The card records take a card day | ESTIMATE | L12: 12 x 7 = 84, 12 x 11 = 132 | the runs |
+| T5 | The stale software records are twelve jobs of 7 to 11 minutes: E1's six parts, E2's full part, the premise and E3's four stations. One after another that is about 84 to 132 minutes. Side by side, as E1's six parts ran, it is the longest job's time and more, as the desktop's other work allows. Without E3's recordings, eight jobs. The card records take a card day | ESTIMATE | L12: 12 x 7 = 84, 12 x 11 = 132 | the runs |
 | T6 | The round's box time is a placement-only trial of about 2 h and a link of 3 to 4 h, one at a time at nice 19, beside an out-of-context check of about 11 minutes | ESTIMATE | L14; round 6's runs | the round |
 | T7 | The round takes four to six days by the clock, bounded by the definition's change and the box | ESTIMATE | round 6's four days; T5, T6 | the round |
 
@@ -188,7 +188,7 @@ As round 6, with what it taught:
 4. **E2 on the card.** *(Recommended)* The short form in one run and the full run in four pieces. The frozen and e1 filter models run on the card too, as host-loaded sets of the same pieces, so that E2's verdict on the card rests on card records alone, at a few seconds of card time a piece. Or the frozen and e1 filter models from the model's own run. Or the short form alone.
 5. **The build's default floorplan.** *(Recommended)* Made the split, the round 6 image's (K42), with BLD's tests restated. Or left at `learn`, with the round's image built by option as round 6's was.
 6. **Models.** *(Recommended)* Parcels on Opus and verifiers on Sonnet, named in every dispatch, as round 6. His word on models has been given round by round, so it is asked again.
-7. **Card and box time.** *(Recommended)* The card day in a weekday daytime window booked with cft-fp256's lead: outside their nightly card (S001, 18:00 to 07:45) and their preflight, as this morning's B0495 (07:50 to 09:30) was. Box links at nice 19, on our own shared bookings in their windows. Or weekend box work only on both leads' word, as round 6's was.
+7. **Card and box time.** *(Recommended)* The card day in a weekday daytime window booked with cft-fp256's lead: outside their nightly card (S001, 18:00 to 07:45) and their preflight, as this morning's B0495 (07:50 to 09:30) was (the TimeSheet, read 2026-11-30). Box links at nice 19, on our own shared bookings in their windows. Or weekend box work only on both leads' word, as round 6's was.
 
 ## The verifier's pass, answered
 
@@ -211,3 +211,14 @@ As round 6, with what it taught:
 | the learner's own windows at the block seams were not said to be tested | W1 and track A hold them |
 | the frozen and e1 filter models' source, and the named model, were decided in the draft | questions 1 and 4 |
 | the question on card and box time should name the holder and the window | named, question 7 |
+
+**VR7N, on Sonnet,** read the second draft's changes on a sealed clone with two faults the lead planted, and found both. Its other points, each answered in this draft:
+
+| its point | the answer |
+|---|---|
+| T5 gave 85 to 130 minutes where its basis computes 84 to 132 | 84 to 132 |
+| L12 joined two sources' figures for E1 and cited neither one's | each source's figure, with its row |
+| the reset's reading left the copy pass to RTL-E without saying the sums must outlast it | track A says so, from `docs/rtl/learn.md` section 2.3 |
+| question 7's booking names had no source in the tree | the TimeSheet, read that day |
+
+This third draft went past no verifier.
