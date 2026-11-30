@@ -1,0 +1,1266 @@
+{
+ "what": "LRN-D's hand-worked cases for the learner's reset (model/learner.py, docs/model/lrn-d.md). Each case is frames, truth indexes (records of amplitude 0, read for their index alone), a script of host operations by next index, and every figure the learner gives: its judgements, each update's counts, sums, D, peak and set, each reset made with what it cleared, the outcome of every operation, the counters, the status, the reset's state at the end, and every score record.",
+ "how_worked": "Worked by hand in LRN-D's ledger of 2026-11-30 (the design's section 2 for case 1; the build's entry for case 2), then worked a second time by a script of the parcel's that imports nothing of the tree (make_vector.py, in its scratch folder and not in the tree), which also gave the score records; the outcomes were typed from the hand working. The tree's own check is tests/test_lrn_d_support.py, which works every figure a third way from the frames, the indexes and the resets' indexes.",
+ "conventions": [
+  "sums are [label][tap][channel], tap 0 the window's oldest frame",
+  "D and a set's rows are channel by channel, tap 0 first",
+  "a reset at r is made in the step that takes frame r: made = r + 1, before the windows judged there",
+  "scores are [index, epoch, flags, score]; the start set is every coefficient 0, head weight 1"
+ ],
+ "cases": [
+  {
+   "name": "s16x1-the-seam",
+   "profile": "s16x1",
+   "taps": 2,
+   "update_frames": 3,
+   "count_bits": 32,
+   "frames": [
+    [
+     3
+    ],
+    [
+     -1
+    ],
+    [
+     7
+    ],
+    [
+     5
+    ],
+    [
+     2
+    ],
+    [
+     4
+    ],
+    [
+     9
+    ],
+    [
+     6
+    ],
+    [
+     -2
+    ],
+    [
+     1
+    ],
+    [
+     8
+    ],
+    [
+     3
+    ],
+    [
+     0
+    ],
+    [
+     -4
+    ],
+    [
+     5
+    ],
+    [
+     7
+    ],
+    [
+     1
+    ],
+    [
+     -3
+    ],
+    [
+     2
+    ],
+    [
+     0
+    ]
+   ],
+   "truth_indexes": [
+    2,
+    6,
+    10,
+    14
+   ],
+   "script": [
+    [
+     0,
+     "update",
+     8
+    ],
+    [
+     8,
+     "reset",
+     8
+    ],
+    [
+     8,
+     "reset",
+     12
+    ],
+    [
+     9,
+     "reset",
+     8
+    ],
+    [
+     11,
+     "commit",
+     11
+    ],
+    [
+     12,
+     "update",
+     16
+    ],
+    [
+     19,
+     "commit",
+     19
+    ],
+    [
+     20,
+     "reset",
+     20
+    ]
+   ],
+   "outcomes": [
+    [
+     0,
+     "update",
+     8,
+     null
+    ],
+    [
+     8,
+     "reset",
+     8,
+     null
+    ],
+    [
+     8,
+     "reset",
+     12,
+     "RESET_PENDING"
+    ],
+    [
+     9,
+     "reset",
+     8,
+     "SWAP_INDEX"
+    ],
+    [
+     11,
+     "commit",
+     11,
+     null
+    ],
+    [
+     12,
+     "update",
+     16,
+     null
+    ],
+    [
+     19,
+     "commit",
+     19,
+     null
+    ],
+    [
+     20,
+     "reset",
+     20,
+     null
+    ]
+   ],
+   "judged": [
+    [
+     2,
+     2,
+     0,
+     "taken"
+    ],
+    [
+     4,
+     2,
+     1,
+     "taken"
+    ],
+    [
+     6,
+     6,
+     0,
+     "taken"
+    ],
+    [
+     8,
+     6,
+     1,
+     "taken"
+    ],
+    [
+     10,
+     10,
+     0,
+     "taken"
+    ],
+    [
+     12,
+     10,
+     1,
+     "taken"
+    ],
+    [
+     14,
+     14,
+     0,
+     "taken"
+    ],
+    [
+     16,
+     14,
+     1,
+     "taken"
+    ]
+   ],
+   "updates": [
+    {
+     "u": 8,
+     "finish": 11,
+     "counts": [
+      2,
+      2
+     ],
+     "sum_label_0": [
+      [
+       5
+      ],
+      [
+       3
+      ]
+     ],
+     "sum_label_1": [
+      [
+       16
+      ],
+      [
+       11
+      ]
+     ],
+     "difference": [
+      22,
+      16
+     ],
+     "peak": 22,
+     "coefficients": [
+      [
+       131071,
+       95324
+      ]
+     ],
+     "outcome": "made"
+    },
+    {
+     "u": 16,
+     "finish": 19,
+     "counts": [
+      2,
+      2
+     ],
+     "sum_label_0": [
+      [
+       -2
+      ],
+      [
+       -3
+      ]
+     ],
+     "sum_label_1": [
+      [
+       13
+      ],
+      [
+       10
+      ]
+     ],
+     "difference": [
+      30,
+      26
+     ],
+     "peak": 30,
+     "coefficients": [
+      [
+       131071,
+       113595
+      ]
+     ],
+     "outcome": "made"
+    }
+   ],
+   "resets": [
+    {
+     "r": 8,
+     "named": 8,
+     "made": 9,
+     "counts": [
+      2,
+      2
+     ],
+     "sums": [
+      [
+       [
+        5
+       ],
+       [
+        3
+       ]
+      ],
+      [
+       [
+        16
+       ],
+       [
+        11
+       ]
+      ]
+     ]
+    }
+   ],
+   "counters": {
+    "lrn_count0": 2,
+    "lrn_count1": 2,
+    "lrn_skip_start": 0,
+    "lrn_skip_busy": 0,
+    "lrn_skip_full": 0,
+    "lrn_made": 2,
+    "lrn_unmade": 0,
+    "lrn_early": 0
+   },
+   "status": {
+    "named": 0,
+    "running": 0,
+    "made": 1,
+    "unmade": 0
+   },
+   "reset_at": 20,
+   "reset_status": {
+    "reset_named": 1
+   },
+   "scores": [
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     0,
+     0
+    ],
+    [
+     6,
+     0,
+     0,
+     0
+    ],
+    [
+     7,
+     0,
+     0,
+     0
+    ],
+    [
+     8,
+     0,
+     0,
+     0
+    ],
+    [
+     9,
+     0,
+     0,
+     0
+    ],
+    [
+     10,
+     0,
+     0,
+     0
+    ],
+    [
+     11,
+     1,
+     0,
+     1334540
+    ],
+    [
+     12,
+     1,
+     0,
+     393213
+    ],
+    [
+     13,
+     1,
+     0,
+     -381296
+    ],
+    [
+     14,
+     1,
+     0,
+     -47664
+    ],
+    [
+     15,
+     1,
+     0,
+     1322623
+    ],
+    [
+     16,
+     1,
+     0,
+     1012821
+    ],
+    [
+     17,
+     1,
+     0,
+     -154901
+    ],
+    [
+     18,
+     1,
+     0,
+     -202565
+    ],
+    [
+     19,
+     2,
+     0,
+     262142
+    ]
+   ],
+   "worked": [
+    "E2's seam scaled to T = 2: a trial every 4 frames, its pulse at frame 2 of the 4; blocks of 8 frames; records 2, 6, 10, 14.",
+    "Judged: label 0 of 2 at 2 (frames 0, 1 = 3, -1); label 1 of 2 at 4 (7, 5); label 0 of 6 at 6 (2, 4); label 1 of 6 at 8 (9, 6). 2 = T is not START; 6 - 2 = 4 = 2T is not BUSY. All taken.",
+    "update(8) named at 0, made at 8 after label 1 of 6: S0 = (5, 3), S1 = (16, 11), n = (2, 2). D = (16*2 - 5*2, 11*2 - 3*2) = (22, 16). Peak 22: 131071 and 16 * 131071 / 22 = 95324.36, nearest 95324. Finished at 8 + 3 = 11.",
+    "reset(8) named at 8, while the update at 8 runs (it finishes at 11): taken. reset(12) named at 8 after it: a reset is named and not made, RESET_PENDING.",
+    "The reset is made in the step that takes frame 8: next index 9, counts (2, 2) and S0 (5, 3), S1 (16, 11) cleared. reset(8) named at 9: 8 is below the next index, SWAP_INDEX (no reset is pending: it was made at 9).",
+    "Judged after it: label 0 of 10 at 10 (-2, 1); label 1 at 12 (8, 3); label 0 of 14 at 14 (0, -4); label 1 at 16 (5, 7).",
+    "commit(11) at 11: taken; the swap at 11, epoch 1. update(16) at 12: no commit pending (a pool of 1): taken, made at 16: S0 = (-2, -3), S1 = (13, 10), n = (2, 2), D = (26 + 4, 20 + 6) = (30, 26), peak 30: 26 * 131071 / 30 = 113594.87, nearest 113595. Finished at 19.",
+    "commit(19) at 19: taken; the swap at 19, epoch 2. reset(20) at 20, the stream's length, after the last frame: taken and never made, so reset_at is 20 and reset_named 1 at the end.",
+    "Resetting over block 0 alone gives 11/2 and 4, the same set (131071, 95324); over block 1 alone 15/2 and 13/2, (131071, 113595); over both, never reset, (131071, 105865).",
+    "Scores: 0 to index 10. From 11 the set (131071, 95324): score[11] = 131071 * 8 + 95324 * 3 = 1334540. From 19 the set (131071, 113595): score[19] = 131071 * 2 + 113595 * 0 = 262142."
+   ],
+   "controls": {
+    "a reset that leaves label 1's count": {
+     "update 16": {
+      "counts": [
+       2,
+       4
+      ],
+      "coefficients": [
+       [
+        131071,
+        123361
+       ]
+      ]
+     }
+    },
+    "made a frame early, the reset named at 0": {
+     "update 8": {
+      "counts": [
+       0,
+       1
+      ],
+      "coefficients": null
+     },
+     "update 16": {
+      "counts": [
+       2,
+       3
+      ],
+      "coefficients": [
+       [
+        131071,
+        107478
+       ]
+      ]
+     }
+    },
+    "cleared before the update at 8, the reset named at 0": {
+     "update 8": {
+      "counts": [
+       0,
+       0
+      ],
+      "coefficients": null
+     },
+     "update 16": {
+      "counts": [
+       2,
+       2
+      ],
+      "coefficients": [
+       [
+        131071,
+        113595
+       ]
+      ]
+     }
+    },
+    "the window judged at 8 into the new sums, the reset named at 0": {
+     "update 8": {
+      "counts": [
+       2,
+       1
+      ],
+      "coefficients": [
+       [
+        131071,
+        101944
+       ]
+      ]
+     },
+     "update 16": {
+      "counts": [
+       2,
+       3
+      ],
+      "coefficients": [
+       [
+        131071,
+        107478
+       ]
+      ]
+     }
+    },
+    "never reset": {
+     "update 16": {
+      "counts": [
+       4,
+       4
+      ],
+      "coefficients": [
+       [
+        131071,
+        105865
+       ]
+      ]
+     }
+    },
+    "refused while an update runs": {
+     "reset 8": "UPDATE_UNFINISHED",
+     "reset 12": "UPDATE_UNFINISHED",
+     "update 16": {
+      "counts": [
+       4,
+       4
+      ],
+      "coefficients": [
+       [
+        131071,
+        105865
+       ]
+      ]
+     }
+    }
+   }
+  },
+  {
+   "name": "s24x3-the-reset-at-the-edges",
+   "profile": "s24x3",
+   "taps": 2,
+   "update_frames": 2,
+   "count_bits": 1,
+   "frames": [
+    [
+     1,
+     0,
+     -2
+    ],
+    [
+     4,
+     -3,
+     5
+    ],
+    [
+     0,
+     2,
+     1
+    ],
+    [
+     -1,
+     6,
+     3
+    ],
+    [
+     2,
+     -2,
+     0
+    ],
+    [
+     3,
+     1,
+     -4
+    ],
+    [
+     -2,
+     5,
+     2
+    ],
+    [
+     6,
+     -1,
+     7
+    ],
+    [
+     5,
+     4,
+     -3
+    ],
+    [
+     0,
+     -6,
+     1
+    ],
+    [
+     2,
+     3,
+     3
+    ],
+    [
+     -4,
+     0,
+     6
+    ],
+    [
+     7,
+     2,
+     -1
+    ],
+    [
+     1,
+     -5,
+     4
+    ],
+    [
+     -3,
+     8,
+     0
+    ],
+    [
+     4,
+     1,
+     -6
+    ],
+    [
+     0,
+     -2,
+     5
+    ],
+    [
+     9,
+     3,
+     2
+    ],
+    [
+     -1,
+     7,
+     -3
+    ],
+    [
+     2,
+     0,
+     1
+    ]
+   ],
+   "truth_indexes": [
+    2,
+    7,
+    12,
+    17
+   ],
+   "script": [
+    [
+     5,
+     "reset",
+     6
+    ],
+    [
+     9,
+     "reset",
+     9
+    ],
+    [
+     9,
+     "update",
+     9
+    ],
+    [
+     11,
+     "commit",
+     11
+    ],
+    [
+     12,
+     "update",
+     16
+    ],
+    [
+     13,
+     "reset",
+     15
+    ],
+    [
+     18,
+     "commit",
+     18
+    ]
+   ],
+   "outcomes": [
+    [
+     5,
+     "reset",
+     6,
+     null
+    ],
+    [
+     9,
+     "reset",
+     9,
+     null
+    ],
+    [
+     9,
+     "update",
+     9,
+     null
+    ],
+    [
+     11,
+     "commit",
+     11,
+     null
+    ],
+    [
+     12,
+     "update",
+     16,
+     null
+    ],
+    [
+     13,
+     "reset",
+     15,
+     null
+    ],
+    [
+     18,
+     "commit",
+     18,
+     null
+    ]
+   ],
+   "judged": [
+    [
+     2,
+     2,
+     0,
+     "taken"
+    ],
+    [
+     4,
+     2,
+     1,
+     "taken"
+    ],
+    [
+     7,
+     7,
+     0,
+     "taken"
+    ],
+    [
+     9,
+     7,
+     1,
+     "taken"
+    ],
+    [
+     12,
+     12,
+     0,
+     "taken"
+    ],
+    [
+     14,
+     12,
+     1,
+     "taken"
+    ],
+    [
+     17,
+     17,
+     0,
+     "taken"
+    ],
+    [
+     19,
+     17,
+     1,
+     "taken"
+    ]
+   ],
+   "updates": [
+    {
+     "u": 9,
+     "finish": 11,
+     "counts": [
+      1,
+      1
+     ],
+     "sum_label_0": [
+      [
+       3,
+       1,
+       -4
+      ],
+      [
+       -2,
+       5,
+       2
+      ]
+     ],
+     "sum_label_1": [
+      [
+       6,
+       -1,
+       7
+      ],
+      [
+       5,
+       4,
+       -3
+      ]
+     ],
+     "difference": [
+      3,
+      7,
+      -2,
+      -1,
+      11,
+      -5
+     ],
+     "peak": 11,
+     "coefficients": [
+      [
+       35747,
+       83409
+      ],
+      [
+       -23831,
+       -11916
+      ],
+      [
+       131071,
+       -59578
+      ]
+     ],
+     "outcome": "made"
+    },
+    {
+     "u": 16,
+     "finish": 18,
+     "counts": [
+      0,
+      0
+     ],
+     "sum_label_0": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "sum_label_1": [
+      [
+       0,
+       0,
+       0
+      ],
+      [
+       0,
+       0,
+       0
+      ]
+     ],
+     "difference": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "peak": 0,
+     "coefficients": null,
+     "outcome": "unmade",
+     "name": "QUANTISE_INPUT"
+    }
+   ],
+   "resets": [
+    {
+     "r": 6,
+     "named": 5,
+     "made": 7,
+     "counts": [
+      1,
+      1
+     ],
+     "sums": [
+      [
+       [
+        1,
+        0,
+        -2
+       ],
+       [
+        4,
+        -3,
+        5
+       ]
+      ],
+      [
+       [
+        0,
+        2,
+        1
+       ],
+       [
+        -1,
+        6,
+        3
+       ]
+      ]
+     ]
+    },
+    {
+     "r": 9,
+     "named": 9,
+     "made": 10,
+     "counts": [
+      1,
+      1
+     ],
+     "sums": [
+      [
+       [
+        3,
+        1,
+        -4
+       ],
+       [
+        -2,
+        5,
+        2
+       ]
+      ],
+      [
+       [
+        6,
+        -1,
+        7
+       ],
+       [
+        5,
+        4,
+        -3
+       ]
+      ]
+     ]
+    },
+    {
+     "r": 15,
+     "named": 13,
+     "made": 16,
+     "counts": [
+      1,
+      1
+     ],
+     "sums": [
+      [
+       [
+        2,
+        3,
+        3
+       ],
+       [
+        -4,
+        0,
+        6
+       ]
+      ],
+      [
+       [
+        7,
+        2,
+        -1
+       ],
+       [
+        1,
+        -5,
+        4
+       ]
+      ]
+     ]
+    }
+   ],
+   "counters": {
+    "lrn_count0": 1,
+    "lrn_count1": 1,
+    "lrn_skip_start": 0,
+    "lrn_skip_busy": 0,
+    "lrn_skip_full": 0,
+    "lrn_made": 1,
+    "lrn_unmade": 1,
+    "lrn_early": 0
+   },
+   "status": {
+    "named": 0,
+    "running": 0,
+    "made": 0,
+    "unmade": 1
+   },
+   "reset_at": null,
+   "reset_status": {
+    "reset_named": 0
+   },
+   "scores": [
+    [
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     1,
+     0,
+     0,
+     0
+    ],
+    [
+     2,
+     0,
+     0,
+     0
+    ],
+    [
+     3,
+     0,
+     0,
+     0
+    ],
+    [
+     4,
+     0,
+     0,
+     0
+    ],
+    [
+     5,
+     0,
+     0,
+     0
+    ],
+    [
+     6,
+     0,
+     0,
+     0
+    ],
+    [
+     7,
+     0,
+     0,
+     0
+    ],
+    [
+     8,
+     0,
+     0,
+     0
+    ],
+    [
+     9,
+     0,
+     0,
+     0
+    ],
+    [
+     10,
+     0,
+     0,
+     0
+    ],
+    [
+     11,
+     1,
+     0,
+     -297890
+    ],
+    [
+     12,
+     1,
+     0,
+     1263047
+    ],
+    [
+     13,
+     1,
+     0,
+     -23827
+    ],
+    [
+     14,
+     1,
+     0,
+     333631
+    ],
+    [
+     15,
+     1,
+     0,
+     381299
+    ],
+    [
+     16,
+     1,
+     0,
+     -941327
+    ],
+    [
+     17,
+     1,
+     0,
+     1298794
+    ],
+    [
+     18,
+     2,
+     0,
+     0
+    ],
+    [
+     19,
+     2,
+     0,
+     0
+    ]
+   ],
+   "worked": [
+    "Three channels, T = 2, count_bits 1 (a label takes one window, then FULL), update time 2. Records 2, 7, 12, 17: 5 apart, so no BUSY.",
+    "Label 0 of 2 at 2 (frames 0, 1) and label 1 at 4 (frames 2, 3): taken, counts (1, 1).",
+    "reset(6) named at 5: 6 is the last index of its window (the next window is judged at 7). Made at 7, before label 0 of 7: counts (1, 1) cleared, S0 = frames 0, 1, S1 = frames 2, 3.",
+    "So label 0 of 7 at 7 (frames 5, 6) is taken where without the reset it would be FULL: the reset lifts FULL. Label 1 of 7 at 9 (frames 7, 8): taken, counts (1, 1).",
+    "At 9, with the next index 9: reset(9) named, then update(9) named: made at once, from the sums before the clear, whichever was named first. D = S1 - S0 (n0 = n1 = 1), channel by channel: c0 (6 - 3, 5 + 2) = (3, 7); c1 (-1 - 1, 4 - 5) = (-2, -1); c2 (7 + 4, -3 - 2) = (11, -5). Peak 11.",
+    "Rounded: 3 * 131071 / 11 = 35746.64 -> 35747; 7 * 131071 / 11 = 83408.82 -> 83409; 2 * 131071 / 11 = 23831.09 -> -23831; 131071 / 11 = 11915.55 -> -11916; 131071; 5 * 131071 / 11 = 59577.73 -> -59578.",
+    "reset(9) made at 10, clearing frames 5, 6 and 7, 8's windows. The update at 9 finishes at 11; commit(11) at 11 taken, the swap at 11.",
+    "Label 0 of 12 at 12 (frames 10, 11) taken. update(16) named at 12, taken. reset(15) named at 13, while that update is named and not made, below its u: taken. Label 1 of 12 at 14 (frames 12, 13) taken.",
+    "reset(15) made at 16, before the update at 16: no window is judged at 16, so the update takes counts (0, 0): every D 0, QUANTISE_INPUT, no set, the shadow left as it was. That shadow holds the start set, since the swap at 11 left the set active before it there.",
+    "Finished unmade at 18; commit(18) at 18 taken, and it swaps the start's zeros back in: every score from 18 is 0, epoch 2. That is the sharp edge of a reset before an update with no window between.",
+    "Label 0 of 17 at 17 (frames 15, 16) and label 1 at 19 (frames 17, 18): taken, counts (1, 1) at the end.",
+    "Scores from 11 to 17 under the set of update 9: score[11] = (35747 * 2 + 83409 * -4) + (-23831 * 3 + -11916 * 0) + (131071 * 3 + -59578 * 6) = -262142 - 71493 + 35745 = -297890."
+   ],
+   "controls": {
+    "made a frame late": {
+     "update 9": {
+      "counts": [
+       0,
+       1
+      ],
+      "coefficients": null
+     },
+     "lrn_skip_full": 1,
+     "update 16": {
+      "counts": [
+       1,
+       1
+      ],
+      "coefficients": [
+       [
+        131071,
+        131071
+       ],
+       [
+        -26214,
+        -131071
+       ],
+       [
+        -104857,
+        -52428
+       ]
+      ]
+     }
+    },
+    "never reset": {
+     "update 9": {
+      "counts": [
+       1,
+       1
+      ],
+      "coefficients": [
+       [
+        -14563,
+        -72817
+       ],
+       [
+        29127,
+        131071
+       ],
+       [
+        43690,
+        -29127
+       ]
+      ]
+     },
+     "lrn_skip_full": 6
+    }
+   }
+  }
+ ]
+}
