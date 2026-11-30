@@ -27,7 +27,9 @@ are the mutants in benches.toml.
 
 WHAT THIS BENCH DOES NOT SEE: a schedule, an amplitude or an index it does not
 run; a record that ends past the stream's end, which is the host library's to
-refuse (INJECT_PAST_END) and which this bench never writes; a second pulse.
+refuse (INJECT_PAST_END) and which this bench never writes; a second pulse
+but for one case of `e1` taken in refusal_pulse_unknown: `e1` is held by
+bench_rtle_inject.py (parcel RTL-E, round 7; docs/rtl/rtle.md).
 """
 import fractions
 import itertools
@@ -334,8 +336,10 @@ async def refusal_record_field(dut):
                                "RECORD_FIELD")
     await refused_at_the_write(b, test, "a pulse_id word of every bit set", [rec(5, 1, 1, pulse_id=bus.WORD_MASK)],
                                "RECORD_FIELD")
+    # Since round 7 (RTL-E) the injector holds e1, id 1, so the unknown pulse here is the first id no pulse is
+    # declared for: the case still shows the field judged before the pulse.
     await refused_at_the_write(b, test, "an unknown pulse and a denominator of 0: the field first",
-                               [rec(5, 1, 0, pulse_id=1)], "RECORD_FIELD")
+                               [rec(5, 1, 0, pulse_id=max(C.PULSE_IDS.values()) + 1)], "RECORD_FIELD")
     await refused_at_the_write(b, test, "a good record, then a denominator of 0", [rec(5, 3, 2), rec(200, 1, 0)],
                                "RECORD_FIELD", frames=steady(300))
     # The other side: the smallest and the largest denominator are taken, the largest under the largest numerator.
@@ -349,17 +353,13 @@ async def refusal_record_field(dut):
 async def refusal_pulse_unknown(dut):
     test = "refusal_pulse_unknown"
     b = await begin(dut)
-    # The fabric holds e0 alone. Since round 4 the definition also declares e1, for stage E2's drift in software:
-    # the model takes it, and this injector refuses it by name, as it refuses a pulse the definition does not
-    # declare. A stated limit of the injector (docs/rtl/source.md): the fabric's pulses are a subset of the
-    # definition's, as a build's maxima are of the definition's.
+    # Since round 4 the definition declares e1 beside e0, and since round 7 (parcel RTL-E, docs/rtl/rtle.md) the
+    # fabric holds both: PULSE_UNKNOWN is for a pulse the definition does not declare. Until round 7 this case was
+    # this design's own expectation, e1 refused at the write; it is now the model's, e1 taken.
     assert sorted(C.PULSE_IDS) == ["e0", "e1"], "this bench knows e0 and e1"
     e1, undeclared = C.PULSE_IDS["e1"], max(C.PULSE_IDS.values()) + 1
-    # The model takes e1, so the expectation here is this design's, not the model's, as the injector's other half
-    # in refusal_inject_overlap is: refused at the write, by name, and no frame out.
-    _rtl, _lat, name, out = await run_case(b, test, "e1, declared and not held by the fabric", steady(40),
-                                           [rec(5, 1, 1, pulse_id=e1)], expected=([], "PULSE_UNKNOWN"))
-    assert name == "PULSE_UNKNOWN" and out == [], (name, len(out))
+    _rtl, _lat, name, out = await run_case(b, test, "e1, declared and held", steady(100), [rec(5, 4, 1, pulse_id=e1)])
+    assert name is None and out != steady(100), (name, len(out))
     await refused_at_the_write(b, test, "a pulse_id no pulse is declared for", [rec(5, 1, 1, pulse_id=undeclared)],
                                "PULSE_UNKNOWN")
     await refused_at_the_write(b, test, "the largest pulse_id", [rec(5, 1, 1, pulse_id=(1 << TRUTH["pulse_id"]) - 1)],

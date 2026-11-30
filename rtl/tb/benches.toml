@@ -302,13 +302,15 @@ must_fail = ["stream_is_the_models"]
 kind = "WORD"
 
 # An injector that refuses nothing: every record offered is taken whatever it holds, a sum out of
-# range is offered as it wraps, no run ends, and no refusal is ever latched.
+# range is offered as it wraps, no run ends, and no refusal is ever latched. Its second edit was
+# re-expressed by parcel RTL-E in round 7, on the check that names e1 beside e0 (docs/rtl/rtle.md);
+# its tests and its kind are unchanged.
 [[bench.mutant]]
 name = "refuses-nothing"
 file = "rtl/inject/inject.sv"
 edits = [
     ["end else if ((t_pulse >> TRUTH_PULSE_ID_BITS) != WORD_ZERO || reg_wdata == WORD_ZERO) begin", "end else if (1'b0) begin"],
-    ["end else if (t_pulse != PULSE_E0_ID) begin", "end else if (1'b0) begin"],
+    ["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (1'b0) begin"],
     ["end else if ({1'b0, t_index} < free_from || t_index < n) begin", "end else if (1'b0) begin"],
     ["end else if (count == MAX_INJECT_PENDING) begin", "end else if (1'b0) begin"],
     ["if (wr_run_refused || range_refuse) dead <= 1'b1;", "if (1'b0) dead <= 1'b1;"],
@@ -1409,7 +1411,7 @@ kind = ""
 [[bench.mutant]]
 name = "full1-removed"
 file = "rtl/learn/learn.sv"
-edits = [["o1_full  = (cnt1 == COUNT_MAX);", "o1_full  = 1'b0;"]]
+edits = [["o1_full  = (cl1 == COUNT_MAX);", "o1_full  = 1'b0;"]]
 must_fail = ["skips_at_their_boundaries"]
 kind = "WORD"
 
@@ -1490,7 +1492,7 @@ kind = ""
 [[bench.mutant]]
 name = "access"
 file = "rtl/learn/learn.sv"
-edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rfs) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
+edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
 must_fail = ["refuses_what_the_model_cannot"]
 kind = ""
 
@@ -1748,11 +1750,13 @@ edits = [["logic [W_X-1:0]          xx, xs;", "logic [W_X-2:0]          xx; logi
 must_fail = ["extremes_by_real_windows"]
 kind = "WORD"
 
-# The add's channels the other way round.
+# The add's channels the other way round. (Re-expressed by RTL-E in round 7 on the add's line with its zero
+# base for the reset; its test and kind unchanged. So were full0-removed, full1-removed and access, on the
+# FULL lines that read the counts as the reset leaves them and on x_access, which knows lrn_reset_at.)
 [[bench.mutant]]
 name = "channels-swapped"
 file = "rtl/learn/learn.sv"
-edits = [["sum1[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);", "sum1[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"], ["sum0[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);", "sum0[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"]]
+edits = [["sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);", "sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"], ["sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);", "sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][(CHANNELS-1-c)*S +: S]);"]]
 must_fail = ["bit_identity_every_coefficient"]
 kind = "WORD"
 
@@ -1761,7 +1765,7 @@ kind = "WORD"
 [[bench.mutant]]
 name = "full0-removed"
 file = "rtl/learn/learn.sv"
-edits = [["o0_full  = (cnt0 == COUNT_MAX);", "o0_full  = 1'b0;"]]
+edits = [["o0_full  = (cl0 == COUNT_MAX);", "o0_full  = 1'b0;"]]
 must_fail = ["skips_at_their_boundaries"]
 kind = "WORD"
 
@@ -2280,3 +2284,320 @@ file = "rtl/krnl/undertone_krnl.sv"
 edits = [["                    st <= S_RD_WAIT;", "                    st <= S_RD_TAKE;"]]
 must_fail = ["write_then_read_at_once"]
 kind = "WORD"
+
+# ---- Parcel RTL-E, round 7: the injector holding e1 beside e0 (docs/rtl/rtle.md) ----
+#
+# Two rows, one a profile, so the bench runs under both and each mutant under one. Each mutant's
+# evidence is read against the frame and the delta rtle.md's table predicts, not its verdict alone.
+# None adds a line to inject.sv above its listed line 279: each replaces text within one line.
+
+[[bench]]
+name = "rtle-inject-s16x1"
+toplevel = "inject"
+sources = ["spec/undertone_pkg.sv", "rtl/inject/inject.sv"]
+module = "bench_rtle_inject"
+profiles = ["s16x1"]
+identity = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+limit = 90
+
+# e0's table read for e1: today's injector with e1 let in. First seen at frame 6 of e1's first record alone.
+[[bench.mutant]]
+name = "e0-table-read-for-e1"
+file = "rtl/inject/inject.sv"
+edits = [["pulse_sample(head_e1, diff[7:0])", "pulse_sample(1'b0, diff[7:0])"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# The pending store's pulse dropped: the head takes the pulse of the record written last, so a pulse in
+# flight takes the next record's. First seen at frame 6 of the first alternating stream (e1 written last).
+[[bench.mutant]]
+name = "pulse-id-not-stored"
+file = "rtl/inject/inject.sv"
+edits = [["assign head_e1    = st_e1[rd_ptr[PTR_BITS-1:0]];", "assign head_e1    = (t_pulse == PULSE_E1_ID);"]]
+must_fail = ["e0_and_e1_interleaved", "the_change_at_a_record_boundary", "refusals_with_e1"]
+kind = "WORD"
+
+# One sample of e1 changed where it is not 0: sample 45, -657, made -656 (e0's is -565).
+[[bench.mutant]]
+name = "an-e1-sample-changed"
+file = "rtl/inject/inject.sv"
+edits = [["8'd45: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_45 : PULSE_E0_SAMPLE_45;", "8'd45: pulse_sample = is_e1 ? PULSE_E1_SAMPLE_45 + 1 : PULSE_E0_SAMPLE_45;"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-inject-s24x3"
+toplevel = "inject"
+sources = ["spec/undertone_pkg.sv", "rtl/inject/inject.sv"]
+module = "bench_rtle_inject"
+profiles = ["s24x3"]
+identity = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+limit = 90
+
+# e1's table read for e0. First seen at frame 6 of the first alternating stream.
+[[bench.mutant]]
+name = "e1-table-read-for-e0"
+file = "rtl/inject/inject.sv"
+edits = [["pulse_sample(head_e1, diff[7:0])", "pulse_sample(1'b1, diff[7:0])"]]
+must_fail = ["e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# e1 refused PULSE_UNKNOWN, as before round 7: the run ends at the first e1 record's write.
+[[bench.mutant]]
+name = "e1-refused-unknown"
+file = "rtl/inject/inject.sv"
+edits = [["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (t_pulse != PULSE_E0_ID) begin"]]
+must_fail = ["e1_stream_is_the_models", "e0_and_e1_interleaved", "the_change_at_a_record_boundary", "same_index_either_pulse", "refusals_with_e1"]
+kind = "WORD"
+
+# PULSE_UNKNOWN's check alone removed, every other refusal kept: an undeclared id is taken, as e0.
+[[bench.mutant]]
+name = "pulse-unknown-check-removed"
+file = "rtl/inject/inject.sv"
+edits = [["end else if (t_pulse != PULSE_E0_ID && t_pulse != PULSE_E1_ID) begin", "end else if (1'b0) begin"]]
+must_fail = ["refusals_with_e1"]
+kind = "WORD"
+
+# ---- Parcel RTL-E, round 7, part 2: the learner's reset (docs/rtl/rtle.md, part 2) ----
+#
+# Three benches, each with a row a profile: on learn_small (each tap alone after each commit), on learn_chain
+# at 128 taps and the chain's rate, and on the kernel through its port. Each mutant's evidence is read against
+# the record and field rtle.md's table predicts, not its verdict alone. A mutant whose fault shows only in a
+# register names no kind: the register checks are assertions, not the harness's comparison.
+
+[[bench]]
+name = "rtle-learn-s16x1"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtle_learn"
+profiles = ["s16x1"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap"]
+limit = 150
+
+# Made a frame late: at the edge that takes frame r + 1.
+[[bench.mutant]]
+name = "reset-a-frame-late"
+file = "rtl/learn/learn.sv"
+edits = [["rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r));", "rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r) + 1);"]]
+must_fail = ["the_moment_from_both_sides", "a_frame_a_clock"]
+kind = "WORD"
+
+# The clear made at once though a copy of an update at u <= r is running or begins: the copy reads cleared sums.
+[[bench.mutant]]
+name = "clears-before-the-copy"
+file = "rtl/learn/learn.sv"
+edits = [["copy_old = (eng == E_COPY) || (make && (idx_n != (named ? u_new : upd_u)));", "copy_old = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# The update's own window, still being added at the reset's edge, cancelled.
+[[bench.mutant]]
+name = "kept-add-cancelled"
+file = "rtl/learn/learn.sv"
+edits = [["keep_add = copy_old && (acc_n <= upd_u);", "keep_add = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# The taps the copy has already read left uncleared at the reset's edge.
+[[bench.mutant]]
+name = "copied-taps-not-cleared"
+file = "rtl/learn/learn.sv"
+edits = [["if (!copy_old || (k < copy_next) || (k >= T)) begin", "if (!copy_old || (k >= T)) begin"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# FULL judged at the reset's edge against the counts before the clear.
+[[bench.mutant]]
+name = "full-not-lifted"
+file = "rtl/learn/learn.sv"
+edits = [["o0_full  = (cl0 == COUNT_MAX);", "o0_full  = (cnt0 == COUNT_MAX);"]]
+must_fail = ["full_lifted"]
+kind = "WORD"
+
+# RESET_PENDING judged without the frame at the write's edge: a reset named where the pending one is made, refused.
+[[bench.mutant]]
+name = "pending-at-the-making-edge"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && rs_named;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX's condition removed alone: a reset at a past index taken.
+[[bench.mutant]]
+name = "index-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rindex     = w_rhi && (r_new < idx_n);", "x_rindex     = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# A reset refused while an update runs (as RESET_PENDING), where the model takes it.
+[[bench.mutant]]
+name = "refused-while-an-update-runs"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && ((rs_named && !rs_now) || port_hold);"]]
+must_fail = ["taken_while_running"]
+kind = ""
+
+# CORE_STOPPED named after RESET_PENDING: the two lines of the chain the other way round.
+[[bench.mutant]]
+name = "stopped-after-pending"
+file = "rtl/learn/learn.sv"
+edits = [["            if (x_rpending)     wcode = C_RPENDING;\n            if (x_rstopped)     wcode = C_STOPPED;", "            if (x_rstopped)     wcode = C_STOPPED;\n            if (x_rpending)     wcode = C_RPENDING;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# Part 4, VRTLE2's fault as written: RESET_PENDING judged by rs_eq, so a second reset named while the next index
+# is the pending one's r, with no frame taken, is taken and moves the first.
+[[bench.mutant]]
+name = "pending-judged-by-rs-eq"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = w_rhi && rs_named && !rs_eq;"]]
+must_fail = ["a_second_reset_at_the_pending_index"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-learn-s24x3"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtle_learn"
+profiles = ["s24x3"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap"]
+limit = 240
+
+# A reset that leaves label 1's count.
+[[bench.mutant]]
+name = "reset-leaves-a-count"
+file = "rtl/learn/learn.sv"
+edits = [["cl1 = rs_now ? '0 : cnt1;", "cl1 = cnt1;"]]
+must_fail = ["the_moment_from_both_sides", "e2s_pattern_at_three_taps"]
+kind = "WORD"
+
+# A new window's add meeting the following clear adds onto the old tap: a window judged across the reset into
+# the old sums.
+[[bench.mutant]]
+name = "window-into-the-old-sums"
+file = "rtl/learn/learn.sv"
+edits = [["zb = rs_follow && copying && (cp_k == acc_k);", "zb = 1'b0;"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# An add of a window the reset clears, never cancelled: its later taps land in the new sums.
+[[bench.mutant]]
+name = "trailing-add-kept"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_now && acc_on && !keep_add && !(take0 || take1)) acc_on <= 1'b0;", "if (1'b0) acc_on <= 1'b0;"]]
+must_fail = ["no_update_beside_it", "a_frame_a_clock"]
+kind = "WORD"
+
+# The clear that follows the copy misses its last tap.
+[[bench.mutant]]
+name = "follow-misses-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_follow && copying) begin", "if (rs_follow && copying && (cp_k != T - 1)) begin"]]
+must_fail = ["a_frame_a_clock"]
+kind = "WORD"
+
+# RESET_PENDING's condition removed alone: a second reset taken, moving the first.
+[[bench.mutant]]
+name = "pending-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rpending   = w_rhi && rs_named && !rs_now;", "x_rpending   = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX one off: a reset exactly one below the next index taken.
+[[bench.mutant]]
+name = "index-one-below-taken"
+file = "rtl/learn/learn.sv"
+edits = [["x_rindex     = w_rhi && (r_new < idx_n);", "x_rindex     = w_rhi && (r_new + 1 < idx_n);"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# CORE_STOPPED's condition removed alone: a reset named before the core runs taken.
+[[bench.mutant]]
+name = "stopped-removed"
+file = "rtl/learn/learn.sv"
+edits = [["x_rstopped   = w_rhi && !core_running;", "x_rstopped   = 1'b0;"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# SWAP_INDEX named after RESET_PENDING: the two lines the other way round.
+[[bench.mutant]]
+name = "index-after-pending"
+file = "rtl/learn/learn.sv"
+edits = [["            if (x_rindex)       wcode = C_INDEX;                // a reset's faults, read upward likewise\n            if (x_rpending)     wcode = C_RPENDING;", "            if (x_rpending)     wcode = C_RPENDING;\n            if (x_rindex)       wcode = C_INDEX;                // a reset's faults, read upward likewise"]]
+must_fail = ["refusals_of_a_reset"]
+kind = ""
+
+# The status bit and the row still up after the reset is made.
+[[bench.mutant]]
+name = "named-bit-stuck"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_now) rs_named <= 1'b0;", "if (1'b0) rs_named <= 1'b0;"]]
+must_fail = ["rows_of_a_reset"]
+kind = ""
+
+# Part 4, VRTLE2's fault in one line: at a reset made on the copy's last tap the follow clear is not ended, so it
+# stays set past the copy's end and the next update's copy clears the sums behind it (the same fault as the two
+# lines the other way round: docs/rtl/rtle.md, section 15).
+[[bench.mutant]]
+name = "follow-left-set-at-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;", "if (copying && (cp_k == T - 1) && !rs_now) rs_follow <= 1'b0;"]]
+must_fail = ["reset_at_the_copys_last_tap"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-chain-s16x1"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtle_chain"
+profiles = ["s16x1"]
+identity = ["reset_at_128_taps_both_sides", "two_resets_in_one_copy"]
+limit = 240
+
+[[bench]]
+name = "rtle-chain-s24x3"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtle_chain"
+profiles = ["s24x3"]
+identity = ["reset_at_128_taps_both_sides", "two_resets_in_one_copy"]
+limit = 400
+
+# The clear that follows the copy misses its last tap, at 128 taps.
+[[bench.mutant]]
+name = "follow-misses-the-last-tap"
+file = "rtl/learn/learn.sv"
+edits = [["if (rs_follow && copying) begin", "if (rs_follow && copying && (cp_k != T - 1)) begin"]]
+must_fail = ["reset_at_128_taps_both_sides"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-krnl-s16x1"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtle_krnl"
+profiles = ["s16x1"]
+identity = ["reset_through_the_kernel", "e1_through_the_kernel"]
+limit = 300
+
+# Round 7, part 3: the kernel never forwards a write of the pulse-id row to the injector, which keeps its reset
+# value 0: every record is taken as e0. The kernel passes the injector's whole range untouched (its hit_inject,
+# inject_valid, u_inject's port and the forward), so this needs an address test the kernel does not have.
+# Predicted from the model: record 193, the first e1 record's sample 1, its score off by 6 under s16x1.
+[[bench.mutant]]
+name = "pulse-id-not-forwarded"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["wire               inject_valid = bus_valid && (!bus_we || hit_inject);", "wire               inject_valid = bus_valid && (!bus_we || (hit_inject && (bus_addr != REG_INJ_TRUTH_PULSE_ID_OFFSET)));"]]
+must_fail = ["e1_through_the_kernel"]
+kind = "WORD"
+
+[[bench]]
+name = "rtle-krnl-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtle_krnl"
+profiles = ["s24x3"]
+identity = ["reset_through_the_kernel", "e1_through_the_kernel"]
+limit = 400

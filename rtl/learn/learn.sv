@@ -34,6 +34,14 @@
 //   - Then pass A: D from the copy and its peak. Then shadow_begin, and pass B: D again, the division and
 //     the rounding, a coefficient written each time. Then the head weight.
 //
+// THE RESET (round 7, parcel RTL-E; docs/rtl/rtle.md, part 2). The host's write of lrn_reset_at's upper word
+// names reset(r). It is MADE at the edge that takes frame r, before the windows judged there: the counts are
+// cleared at that edge, and the sums too, at once, but for the taps a copy of an update at u <= r has still to
+// read, which are cleared as the copy reads them. A window that is the update's (judged at u or before) and
+// still being added at that edge is kept, for the copy; any other being added is cancelled. A new window's add
+// that meets the following clear at one edge adds to 0. Taken while an update runs, under any shape, and while
+// a commit is scheduled. Refused, after REGISTER_ACCESS: CORE_STOPPED, RESET_PENDING, SWAP_INDEX.
+//
 // THE PORT (rtl/learn/learn_port.sv): the learner's writes go to the core's port in a clock where no host
 // access is passed; while an update is unfinished the host's commit (commit_at's upper word), shadow_begin
 // and shadow_data are held back and refused here, UPDATE_UNFINISHED.
@@ -124,6 +132,7 @@ module learn #(
     localparam logic [N-1:0]     COUNT_MAX = '1;
     localparam logic [IDX:0]     INDEX_TOP = {1'b0, {IDX{1'b1}}};    // the index field's most
     localparam logic [W_X-1:0]   CMAX      = COEFF_MAX;
+    localparam logic signed [W_SUM-1:0] SUM_ZERO = '0;          // a signed 0, so an add onto it stays signed
     localparam logic [CODE_BITS-1:0] C_ACCESS     = REFUSAL_REGISTER_ACCESS;
     localparam logic [CODE_BITS-1:0] C_STOPPED    = REFUSAL_CORE_STOPPED;
     localparam logic [CODE_BITS-1:0] C_UNFINISHED = REFUSAL_UPDATE_UNFINISHED;
@@ -132,6 +141,7 @@ module learn #(
     localparam logic [CODE_BITS-1:0] C_INDEX      = REFUSAL_SWAP_INDEX;
     localparam logic [CODE_BITS-1:0] C_COUNT      = REFUSAL_WEIGHT_COUNT;
     localparam logic [CODE_BITS-1:0] C_QUANTISE   = REFUSAL_QUANTISE_INPUT;
+    localparam logic [CODE_BITS-1:0] C_RPENDING   = REFUSAL_RESET_PENDING;
 
     // the engine's states
     localparam logic [2:0] E_IDLE = 3'd0, E_COPY = 3'd1, E_PEAK = 3'd2, E_BEGIN = 3'd3, E_DIVIDE = 3'd4,
@@ -142,7 +152,7 @@ module learn #(
                 || B_UPDATE_FRAMES < 1 || B_UPDATE_FRAMES > LEARN_UPDATE_FRAMES) begin
             $fatal(1, "learn: a build bound is outside the definition's, or is a count of 1 bit or an update time of 0");
         end
-        if (REG_LRN_UPDATE_AT_WORDS != 2 || REG_LRN_COUNT0_WORDS != 1 || REG_LRN_COUNT1_WORDS != 1
+        if (REG_LRN_UPDATE_AT_WORDS != 2 || REG_LRN_RESET_AT_WORDS != 2 || REG_LRN_COUNT0_WORDS != 1 || REG_LRN_COUNT1_WORDS != 1
                 || REG_LRN_SKIP_START_WORDS != 2 || REG_LRN_SKIP_BUSY_WORDS != 2 || REG_LRN_SKIP_FULL_WORDS != 2
                 || REG_LRN_MADE_WORDS != 2 || REG_LRN_UNMADE_WORDS != 2 || REG_LRN_EARLY_WORDS != 2
                 || IDX != 2 * WORD || TRUTH_INDEX_BITS != IDX || N > WORD
@@ -170,6 +180,13 @@ module learn #(
     logic                    acc_on, acc_lab;
     logic [TB-1:0]           acc_k;
     logic [AB-1:0]           acc_a;
+    logic [IDX-1:0]          acc_n;                // the next index the window being added was judged at
+    // the reset
+    logic [WORD-1:0]         rs_lo;                // lrn_reset_at's lower word, as written
+    logic [IDX-1:0]          rs_r;                 // the index of the reset named and not made
+    logic                    rs_named;             // a reset is named and not made
+    logic                    rs_eq;                // a reset is named and the next index is its r: a frame taken makes it
+    logic                    rs_follow;            // each tap the copy reads is cleared at that edge
     // the update
     logic [WORD-1:0]         upd_lo;               // lrn_update_at's lower word, as written
     logic [IDX-1:0]          upd_u, upd_uf;
@@ -208,6 +225,10 @@ module learn #(
         logic                    w_blk, w_ulo, w_uhi, w_rfs, w_commit_hi, pend_n, shape_ok;
         logic                    x_access, x_stopped, x_unfinished, x_shape, x_pending, x_index, x_count;
         logic                    taken_n, done_n;
+        logic                    w_rlo, w_rhi, x_rstopped, x_rpending, x_rindex, rnamed, rs_now, copying, copy_old, keep_add, zb;
+        logic [N-1:0]            cl0, cl1;
+        logic [TB-1:0]           copy_next;
+        logic [IDX-1:0]          r_new;
         logic [IDX-1:0]          idx_n, j0, j1, jq, u_new, uf_n;
         logic [IDX:0]            wide;
         logic [TQB-1:0]          tw1, t11, d0, dw;
@@ -232,7 +253,8 @@ module learn #(
             cnt0 <= '0; cnt1 <= '0;
             tw <= '0; t0 <= '0; t1 <= '0;
             last_idx <= '0; prev0 <= '0; prev1 <= '0; have_any <= 1'b0; prev0_ok <= 1'b0; prev1_ok <= 1'b0;
-            acc_on <= 1'b0; acc_lab <= 1'b0; acc_k <= '0; acc_a <= '0;
+            acc_on <= 1'b0; acc_lab <= 1'b0; acc_k <= '0; acc_a <= '0; acc_n <= '0;
+            rs_lo <= '0; rs_r <= '0; rs_named <= 1'b0; rs_eq <= 1'b0; rs_follow <= 1'b0;
             upd_lo <= '0; upd_u <= '0; upd_uf <= '0;
             upd_taken <= 1'b0; upd_made <= 1'b0; upd_done <= 1'b0; upd_set <= 1'b0;
             last_made <= 1'b0; last_unmade <= 1'b0; n0s <= '0; n1s <= '0;
@@ -252,6 +274,13 @@ module learn #(
             NV    = T * CHANNELS;
             take  = in_valid && core_running;
             idx_n = core_next_index + (take ? 1 : 0);
+
+            // ---- the reset: made at the edge that takes frame r; rs_eq says the next index is r ----
+            rs_now    = rs_eq && take;
+            copying   = (eng == E_COPY) && !cp_wait;            // the copy reads tap cp_k at this edge
+            copy_next = copying ? cp_k + 1'b1 : '0;             // the taps the copy has read, after this edge
+            cl0 = rs_now ? '0 : cnt0;                           // the counts this edge's windows are judged against
+            cl1 = rs_now ? '0 : cnt1;
 
             // ---- the frame into the delay buffer ----
             bw_n = bw;
@@ -285,9 +314,9 @@ module learn #(
             fire1 = core_running && k1 && (wide == {1'b0, idx_n});
             o0_start = (j0 < T);
             o0_busy  = prev0_ok && ((j0 - prev0) < 2 * T);
-            o0_full  = (cnt0 == COUNT_MAX);
+            o0_full  = (cl0 == COUNT_MAX);
             o1_busy  = (prev1_ok && ((j1 - prev1) < T)) || (kq && ((jq - j1) < T));
-            o1_full  = (cnt1 == COUNT_MAX);
+            o1_full  = (cl1 == COUNT_MAX);
             take0 = fire0 && !o0_start && !o0_busy && !o0_full;
             take1 = fire1 && !o1_busy && !o1_full;
             add_busy = (fire0 && !o0_start && o0_busy) + (fire1 && o1_busy);
@@ -303,18 +332,27 @@ module learn #(
                 t1 <= t11;
                 prev1 <= j1; prev1_ok <= 1'b1;
             end
-            cnt0_n = cnt0 + (take0 ? 1 : 0);
-            cnt1_n = cnt1 + (take1 ? 1 : 0);
+            cnt0_n = cl0 + (take0 ? 1 : 0);
+            cnt1_n = cl1 + (take1 ? 1 : 0);
             cnt0 <= cnt0_n;
             cnt1 <= cnt1_n;
 
+            // ---- the reset's clear that follows the copy: the tap the copy reads at this edge, before any add ----
+            if (rs_follow && copying) begin
+                for (int c = 0; c < CHANNELS; c++) begin
+                    sum0[cp_k*CHANNELS + c] <= '0;
+                    sum1[cp_k*CHANNELS + c] <= '0;
+                end
+            end
+
             // ---- the add: a tap a clock, every channel at once, from the clock after the judgement ----
+            zb = rs_follow && copying && (cp_k == acc_k);       // the add meets the following clear: it adds to 0
             if (acc_on) begin
                 for (int c = 0; c < CHANNELS; c++) begin
                     if (acc_lab)
-                        sum1[acc_k*CHANNELS + c] <= sum1[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);
+                        sum1[acc_k*CHANNELS + c] <= (zb ? SUM_ZERO : sum1[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
                     else
-                        sum0[acc_k*CHANNELS + c] <= sum0[acc_k*CHANNELS + c] + $signed(dbuf[acc_a][c*S +: S]);
+                        sum0[acc_k*CHANNELS + c] <= (zb ? SUM_ZERO : sum0[acc_k*CHANNELS + c]) + $signed(dbuf[acc_a][c*S +: S]);
                 end
                 acc_a <= (acc_a == B_TAPS - 1) ? '0 : acc_a + 1'b1;
                 acc_k <= acc_k + 1'b1;
@@ -327,6 +365,7 @@ module learn #(
                 acc_lab <= take1;
                 acc_k   <= '0;
                 acc_a   <= base;
+                acc_n   <= idx_n;
             end
 
             // ---- the write register: taken at an edge where no host access has the port ----
@@ -353,18 +392,24 @@ module learn #(
             w_uhi = w_blk && (reg_addr == REG_LRN_UPDATE_AT_OFFSET + WBYTES);
             w_rfs = w_blk && (reg_addr == REG_LRN_REFUSAL_OFFSET);
             w_commit_hi = reg_valid && reg_we && (reg_addr == REG_COMMIT_AT_OFFSET + WBYTES);
+            w_rlo = w_blk && (reg_addr == REG_LRN_RESET_AT_OFFSET);
+            w_rhi = w_blk && (reg_addr == REG_LRN_RESET_AT_OFFSET + WBYTES);
             u_new = {reg_wdata, upd_lo};
+            r_new = {reg_wdata, rs_lo};
             shape_ok = (core_filters == 1) && (core_rows == CHANNELS) && !core_rect_abs && (core_pool == 1)
                        && (core_score_shift == 0) && core_no_hidden;
             pend_n   = core_commit && !(take && (core_next_index == core_commit_at));     // as the frame at this edge leaves it
 
-            x_access     = w_blk && (!(w_ulo || w_uhi || w_rfs) || (w_rfs && (reg_wdata != 0)));
+            x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs) || (w_rfs && (reg_wdata != 0)));
             x_stopped    = w_uhi && !core_running;
             x_unfinished = w_uhi && port_hold;
             x_shape      = w_uhi && !shape_ok;
             x_pending    = w_uhi && pend_n;
             x_index      = w_uhi && ((u_new < idx_n) || ({1'b0, u_new} + B_UPDATE_FRAMES > INDEX_TOP));
             x_count      = w_uhi && core_partial;
+            x_rstopped   = w_rhi && !core_running;
+            x_rpending   = w_rhi && rs_named && !rs_now;          // as the frame at this edge leaves it
+            x_rindex     = w_rhi && (r_new < idx_n);
 
             // THE ORDER in which an update's faults are named: read this chain upward. The last line that
             // fires wins, so REGISTER_ACCESS is named before everything and WEIGHT_COUNT after everything.
@@ -375,11 +420,16 @@ module learn #(
             if (x_shape)        wcode = C_SHAPE;
             if (x_unfinished)   wcode = C_UNFINISHED;
             if (x_stopped)      wcode = C_STOPPED;
+            if (x_rindex)       wcode = C_INDEX;                // a reset's faults, read upward likewise
+            if (x_rpending)     wcode = C_RPENDING;
+            if (x_rstopped)     wcode = C_STOPPED;
             if (x_access)       wcode = C_ACCESS;
             if (port_intercept) wcode = C_UNFINISHED;           // a write to the core's rows, held back
             if (port_intercept && w_commit_hi) c_early <= c_early + 1;
 
             if (w_ulo && wcode == '0) upd_lo <= reg_wdata;
+            if (w_rlo && wcode == '0) rs_lo <= reg_wdata;
+            rnamed = w_rhi && (wcode == '0);
             named = w_uhi && (wcode == '0);
             uf_n  = upd_uf;
             if (named) begin
@@ -564,6 +614,31 @@ module learn #(
             end
             refusal       <= ref_n;
             refused_again <= again_n;
+
+            // ---- the reset: named, made, and what it clears at once. Last, so that its clear rules ----
+            // A copy of an update at u <= r is running, or begins now (an update at r made a frame late); an
+            // update made now at its own index is of u = r + 1, and takes the cleared sums.
+            copy_old = (eng == E_COPY) || (make && (idx_n != (named ? u_new : upd_u)));
+            keep_add = copy_old && (acc_n <= upd_u);           // the window being added is that update's
+            if (rs_now) rs_named <= 1'b0;
+            if (rnamed) begin
+                rs_named <= 1'b1;
+                rs_r     <= r_new;
+            end
+            rs_eq <= (rnamed || (rs_named && !rs_now)) && (idx_n == (rnamed ? r_new : rs_r));
+            if (rs_now && copy_old) rs_follow <= 1'b1;
+            if (copying && (cp_k == T - 1)) rs_follow <= 1'b0;  // the copy's last tap: nothing left to follow
+            if (rs_now && acc_on && !keep_add && !(take0 || take1)) acc_on <= 1'b0;
+            if (rs_now) begin
+                for (int k = 0; k < B_TAPS; k++) begin
+                    if (!copy_old || (k < copy_next) || (k >= T)) begin
+                        for (int c = 0; c < CHANNELS; c++) begin
+                            sum0[k*CHANNELS + c] <= '0;
+                            sum1[k*CHANNELS + c] <= '0;
+                        end
+                    end
+                end
+            end
         end
     end
 
@@ -584,10 +659,13 @@ module learn #(
             st[REG_LRN_STATUS_UNMADE_BIT]        = last_unmade;
             st[REG_LRN_STATUS_REFUSED_BIT]       = (refusal != '0);
             st[REG_LRN_STATUS_REFUSED_AGAIN_BIT] = refused_again;
+            st[REG_LRN_STATUS_RESET_NAMED_BIT]   = rs_named;
             reg_rdata <= '0;
             if (in_blk) begin
                 if      (reg_addr == REG_LRN_UPDATE_AT_OFFSET)          reg_rdata <= upd_taken ? upd_u[WORD-1:0] : '0;
                 else if (reg_addr == REG_LRN_UPDATE_AT_OFFSET + WBYTES) reg_rdata <= upd_taken ? upd_u[2*WORD-1:WORD] : '0;
+                else if (reg_addr == REG_LRN_RESET_AT_OFFSET)           reg_rdata <= rs_named ? rs_r[WORD-1:0] : '0;
+                else if (reg_addr == REG_LRN_RESET_AT_OFFSET + WBYTES)  reg_rdata <= rs_named ? rs_r[2*WORD-1:WORD] : '0;
                 else if (reg_addr == REG_LRN_STATUS_OFFSET)             reg_rdata <= st;
                 else if (reg_addr == REG_LRN_REFUSAL_OFFSET)            reg_rdata <= refusal;
                 else if (reg_addr == REG_LRN_COUNT0_OFFSET)             reg_rdata <= cnt0;
