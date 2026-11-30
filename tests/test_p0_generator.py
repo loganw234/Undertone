@@ -169,7 +169,8 @@ BAD = [
      [("[register_bits.status]\nrunning = 0\nloading = 1\ncommit = 2\nsettling = 3\nclosed = 4\npartial = 5\nwhole = 6\n"
        "overflow = 7\nrefused = 8\nrefused_again = 9\n\n[register_bits.src_status]\nrunning = 0\n", ""),
       ("[register_bits.krn_status]\nrunning = 0\ndone = 1\nrefused = 2\n", ""),
-      ("[register_bits.lrn_status]\nnamed = 0\nrunning = 1\nmade = 2\nunmade = 3\nrefused = 4\nrefused_again = 5\n", ""),
+      ("[register_bits.lrn_status]\nnamed = 0\nrunning = 1\nmade = 2\nunmade = 3\nrefused = 4\nrefused_again = 5\n"
+       "reset_named = 6\n", ""),
       ("[meta]", "register_bits = 3\n\n[meta]")], "REGISTER_BITS"),
     ("blocks that are not a table",
      [("[blocks]\ncore = [0x010, 0xD00]\nlearner = [0xD00, 0xE00]\nkernel = [0xE00, 0xF00]\nsource = [0xF00, 0xF80]\ninject = [0xF80, 0x1000]\n", ""),
