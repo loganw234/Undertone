@@ -2560,8 +2560,19 @@ toplevel = "undertone_krnl"
 sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
 module = "bench_rtle_krnl"
 profiles = ["s16x1"]
-identity = ["reset_through_the_kernel"]
+identity = ["reset_through_the_kernel", "e1_through_the_kernel"]
 limit = 300
+
+# Round 7, part 3: the kernel never forwards a write of the pulse-id row to the injector, which keeps its reset
+# value 0: every record is taken as e0. The kernel passes the injector's whole range untouched (its hit_inject,
+# inject_valid, u_inject's port and the forward), so this needs an address test the kernel does not have.
+# Predicted from the model: record 193, the first e1 record's sample 1, its score off by 6 under s16x1.
+[[bench.mutant]]
+name = "pulse-id-not-forwarded"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["wire               inject_valid = bus_valid && (!bus_we || hit_inject);", "wire               inject_valid = bus_valid && (!bus_we || (hit_inject && (bus_addr != REG_INJ_TRUTH_PULSE_ID_OFFSET)));"]]
+must_fail = ["e1_through_the_kernel"]
+kind = "WORD"
 
 [[bench]]
 name = "rtle-krnl-s24x3"
@@ -2569,5 +2580,5 @@ toplevel = "undertone_krnl"
 sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
 module = "bench_rtle_krnl"
 profiles = ["s24x3"]
-identity = ["reset_through_the_kernel"]
+identity = ["reset_through_the_kernel", "e1_through_the_kernel"]
 limit = 400

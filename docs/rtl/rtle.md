@@ -1,6 +1,6 @@
 # The injector holding `e1`, and the learner's reset, in RTL
 
-Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
+Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). **Part 3, section 14,** asked by the lead before the round's link, runs `e1` through the kernel's register path. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
 
 **What a pass here is evidence of:**
 - that the injector's frames and refusals are the model's, word for word, on streams of `e0`, of `e1` and of both interleaved, under both profiles, in simulation;
@@ -105,7 +105,7 @@ Each is stated by the behaviour it concedes.
 3. **Nine samples are 0 in both pulses** (j = 0, 8, 16, 24, 32, 40, 48, 56, 63). There a fault that reads the other pulse's sample, or 0 in place of either, adds the same 0 and is unseen. *Restated after the verifier VRTLE:* this said "a fault of the table confined to them is unseen", which overstated it. A changed value at one of them is seen: VRTLE planted `e1`'s samples 8 and 63 each one more, and each failed the benches.
 4. **The store's pulse is read at slots 0 to 11 with both pulses** (the twelve records of `the_change_at_a_record_boundary`). A fault in its read at an address bit above the fourth is unseen by these benches. `refusals_with_e1` fills all 1,024 slots with alternating pulses but refuses the next record and reads none; `bench_inject`'s full store is all `e0`.
 5. **The pulse is one bit, for the two pulses the definition declares** (the lead's ruling, Q1). A third declared pulse would be refused PULSE_UNKNOWN by this build. But before that, every test of `bench_rtle_inject.py` stops by name, PULSES-NOT-E0-E1, `bench_inject.py`'s `refusal_pulse_unknown` fails its assertion, and the text test reports PULSES.
-6. **`e1` is held at the injector alone,** not through the seam, the kernel or the learner's tops: every bench of those runs `e0`. The pulse reaches nothing but the table, and the views carry the index alone. So the chain adds no path of its own for `e1` (BELIEVED, by reading `rtl/seam/seam.sv`, `rtl/krnl/undertone_krnl.sv` and `rtl/learn/learn_chain.sv`). A learner that read the pulse id is not seen ([learn.md](learn.md), limit 9).
+6. **`e1` is held at the injector alone,** not through the seam, the kernel or the learner's tops: every bench of those runs `e0`. The pulse reaches nothing but the table, and the views carry the index alone. So the chain adds no path of its own for `e1` (BELIEVED, by reading `rtl/seam/seam.sv`, `rtl/krnl/undertone_krnl.sv` and `rtl/learn/learn_chain.sv`). A learner that read the pulse id is not seen ([learn.md](learn.md), limit 9). *Restated in round 7's part 3 (section 14):* **the kernel's register path is now held with `e1`.** `bench_rtle_krnl.py`'s `e1_through_the_kernel` writes `e0` and `e1` records, interleaved, through the kernel's AXI4-Lite port, and every record is the model's. A kernel that did not forward the pulse-id row fails it at the first `e1` record's first sample where the pulses differ (the mutant `pulse-id-not-forwarded`). What stays unseen is the seam's top and the learner's simulation tops with `e1`: they run `e0` alone, and the kernel is the top the card runs.
 7. **Every mutant runs under one profile,** in the row that carries it. A fault that showed under the other profile only is held by the bench's own tests under both and by no mutant.
 8. **The text test reads lines as written.** A sample, a length or an id reached in a form its patterns do not name, outside the lines it reads, is not seen by it.
 9. **One simulator, Icarus Verilog, and nothing synthesised.** The cost of section 5 is BELIEVED until the lead's out-of-context run.
@@ -270,7 +270,30 @@ Each is stated by the behaviour it concedes.
 19. **A reset made at the same edge as a new one is named** keeps the row named. The register watch of the chain bench would not log such a pair; no bench names one there.
 20. **Nothing here is evidence about sensitivity.**
 
-## 14. Register
+## 14. Part 3: `e1` through the kernel's register path
+
+Asked by the lead before the round's link: every kernel bench and every card day so far ran `e0`, whose id, 0, is also the pulse-id row's reset value. So a kernel that never routed that row to the injector would have passed them all, and E2's card day sends id 1 through the kernel for the first time.
+
+**What the kernel does with the injector's rows** (READ, `rtl/krnl/undertone_krnl.sv`):
+- `hit_inject` is the injector's whole block (line 222);
+- `inject_valid = bus_valid && (!bus_we || hit_inject)` (line 228);
+- the injector takes `bus_we`, `bus_addr` and `bus_wdata` as they are (lines 292 to 295);
+- a host write outside the kernel's own block is forwarded with its address and word as written (line 645).
+
+So the kernel passes the injector's whole range untouched, and no line of it treats the pulse-id row (0xF90) apart from the others. A fault that drops that row alone needs an address test the kernel does not have.
+
+**The test, `e1_through_the_kernel`** (`rtl/tb/bench_rtle_krnl.py`, both profiles, through the AXI4-Lite port and the memory alone, every wait bounded in clocks):
+- **Truth:** `e0` at 64 (3/1), `e1` at 192 (3/1), `e0` at 320 (-5/2), `e1` at 448 (7/3); 560 frames.
+- **Held:** whole, by `krnl_learn_host.learning_run` with no learner operation, against `model.run.learning`: every slot of memory and every beat as written, the kernel quiet, the learner's counts at the end.
+- **The start blob puts a coefficient on each channel's newest tap alone** (c + 2 for channel c), with one filter, a head weight of 1, no rectification, a pool of 1 and no shift. So each score record is its own frame's weighted sum, Σ (c + 2) x_c, and a sample added otherwise shows at that frame's own record.
+- **The test asserts, of the model,** that the same truth with every `e1` record taken as `e0` first differs at record 193, the first `e1` record's sample 1. There `e0`'s 1 and `e1`'s 2, at 3/1, add 3 and 6, so the scores differ by 3 x Σ (c + 2).
+
+**The mutant, `pulse-id-not-forwarded`** (the lead's ruling: the kernel's line 228). `inject_valid` gains `&& (bus_addr != REG_INJ_TRUTH_PULSE_ID_OFFSET)` for a write, so the row's word reaches no block. The injector keeps `t_pulse` at its reset value 0, and every record is taken as `e0`.
+- **Predicted from the model** (the model's run against its run with every `e1` as `e0`): record 193, the model's score 14 and the fault's 8 under `s16x1`; 60 and 33 under `s24x3`.
+- **Measured:** WORD at record 193, the design's score 8 where the model's is 14 (E29).
+- **Its row is `rtle-krnl-s16x1` alone,** as every mutant runs under one profile. Under `s24x3` the fault is held by the test's own run and by no mutant.
+
+## 15. Register
 
 "The stage on a copy" is `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>`, run from this tree, on a copy of the tree's files whose `rtl/tb/benches.toml` keeps only the rows named. Each run was made on 2026-11-30 with the TimeSheet's answer FREE, on a desktop that also held cft-debris's notice B0511 (at most four processes, no timings), with the lead's own gate running in the lead's checkout at times.
 
@@ -303,3 +326,6 @@ Each is stated by the behaviour it concedes.
 | E25 | No line of `rtl/krnl/undertone_krnl.sv`, `rtl/learn/learn_port.sv`, `rtl/learn/learn_small.sv` or `rtl/learn/learn_chain.sv` changed | MEASURED | `git diff --quiet 18a7b13 -- <the four>` at this commit | that command |
 | E26 | The reset adds about 600 to 1,100 LUTs for the clear's per-tap resets and the thermometer, about 60 for two 64-bit comparisons, 3 to 6% of the learner under `s16x1` and 1 to 1.5% under `s24x3`, and closes at 100 MHz | BELIEVED | section 12's reading: 2 to 4 LUTs a tap a label, 2 x 128 taps; SL1's totals in `docs/studies/SYN-learn.md` | the lead's out-of-context run of `learn` under each profile |
 | E27 | The reset's registers are 163 flip-flops | COMPUTED | 32 + 64 + 64 + 3, from `rtl/learn/learn.sv`'s declarations of `rs_lo`, `rs_r`, `acc_n`, `rs_named`, `rs_eq`, `rs_follow` | a recount |
+| E28 | `e1_through_the_kernel` passes under both profiles, every record the model's; with `reset_through_the_kernel`, `rtle-krnl`'s two rows hold 4 tests and 7,680 records, in 25 s and 67 s | MEASURED | the stage on a copy holding `rtle-krnl-s16x1` and `rtle-krnl-s24x3` without mutants, 2026-11-30 11:48:15 to 11:49:23: its OK line and the runner's lines | the gate's second size |
+| E29 | `pulse-id-not-forwarded` failed `e1_through_the_kernel` with a WORD at record 193, the design's score 8 where the model's is 14, which the model's run with every `e1` as `e0` predicted (record 193, 8 against 14 under `s16x1`; 33 against 60 under `s24x3`) | MEASURED | the prediction, a script of the parcel's own that runs `model.run.learning` on the test's case twice, 2026-11-30 11:49; the stage on a copy holding both `rtle-krnl` rows with that mutant, 11:49:46 to 11:51:02: "1 mutant run(s) each failed as named", and its evidence | a rerun |
+| E30 | The kernel passes the injector's whole register range untouched: no line treats the pulse-id row apart | READ | `rtl/krnl/undertone_krnl.sv` lines 222, 228, 292 to 295 and 645 | that file |
