@@ -6,8 +6,10 @@ the experiment was written (docs/studies/E1-software.md). The gate cannot make i
 on 2026-11-25: the committed parts are now a third run's, made on round 3's branch under the definition of
 the kernel's block, the same as the second run's in every field but that definition's hash. Restated by the lead
 again on 2026-11-25, in round 4: the committed parts are now a FOURTH run's, made on an export of 804c49c under the
-definition with the pulse e1, the same as the third run's in every field but that definition's hash. What a reader has
-is seven committed files under docs/studies/e1/: the six parts the run wrote, and what the judge printed
+definition with the pulse e1, the same as the third run's in every field but that definition's hash. Restated twice
+more, in round 5 (2026-11-25) and round 7 (2026-11-30): the committed parts are now the SIXTH run's, made under
+round 7's definition, each the same as the fifth's and the fourth's but for that hash (the comment above SHA256).
+What a reader has is seven committed files under docs/studies/e1/: the six parts the run wrote, and what the judge printed
 for them. If a part is changed afterwards, or the judge is, the page's figures no longer follow from the
 tree, and nothing would notice.
 
@@ -58,13 +60,18 @@ OUTPUT = "judge-output.txt"
 # differ from the fourth run's in one field of each part, the definition's hash, and in nothing else; the judge's
 # output is unchanged. The fourth run's hashes were 25b71f3b..., 1161c388..., 8042d527..., 99cd8b20..., 3ea394c8...
 # and e0b89858....
+# Restated by the lead again on 2026-11-30, in round 7: the six parts are now the SIXTH run's, made on a git archive
+# export of 8491d38 from 10:36:05 that day, under round 7's definition with the learner's reset (486f2101...). They
+# differ from the fifth run's in one field of each part, the definition's hash, and in nothing else; the judge's
+# output is unchanged. The fifth run's hashes were d1e0618c..., f9301233..., 874b949e..., 32f92c06..., b1a17fd9...
+# and 93b115af....
 SHA256 = {
-    "c0.json": "d1e0618c5afbeaf9d4ea7b53d3bfd383de2394228fcfd169a1a9154eca37b6c4",
-    "c1.json": "f93012331d0c6c04379e5d187d6477ffce300642241e8f42a954b2bbd0dcfe96",
-    "c2.json": "874b949ed82f9dd4f3c523ac76113a790688df23b7663a098106e6ba177369a6",
-    "c3.json": "32f92c063f5992713e6428e45e7e66f4a45519ca52a295493cb8823882ac3b10",
-    "c4.json": "b1a17fd9557659d5964569abef23ed83e81eec89587918dcb71f659b1ce8801c",
-    "c5.json": "93b115af7cc6d187de95949e6b24ff7f5ef20b4e05e034a27a4d7a8f676a4e3e",
+    "c0.json": "01cfde0dea0462dbc72d3e6081fb5375c4b5723069da57c96f277449ea04d40e",
+    "c1.json": "7dd0ba40af065ebfa55eaacd92db7dc2f19b8b208d6bdabd948dd633b23610db",
+    "c2.json": "3a7c37faf2bb26505808bf84e70f950169157e3308e8d4afbb5d98e7c30e3064",
+    "c3.json": "80395868949ac1ccd56543348ef0a2539249231421c0d2893dea3dc8db841dd8",
+    "c4.json": "aa7e554a1fe7bc387c2b3b0d713e2c9988af3de1188bc743b3d7708dd4f4ac93",
+    "c5.json": "2a9501d6b345942d759a58741313fc40b38b10d6105d8e6edfbb81db580d518a",
     "judge-output.txt": "6691abfacb69aee9c02abfc2f4a705e0157b024e3acafacf23d58edaf6f80f0e",
 }
 VERDICT = "== E1 SOFTWARE VERDICT: PASS, the reported model is inside the tolerance of E0's efficiency"
