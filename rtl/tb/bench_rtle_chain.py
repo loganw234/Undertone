@@ -48,7 +48,9 @@ def case(schedule, frames, seed=SEED):
 
 class ResetClock:
     """Watches the learner's reset registers by name: the bus edge after which a named reset is made (rs_named
-    falls) and the edge after which its clear has ended (rs_follow falls, or never rose)."""
+    falls) and the edge after which its clear has ended. Since part 5 the sums are cleared at the edge after the
+    reset's, and the follow, if any, is set there: so a clock after the reset is made, rs_follow up means the clear
+    ends when it falls, and down means it ended at that edge."""
 
     def __init__(self, dut, chain):
         self.dut, self.chain, self.made, self.ended, self.on = dut, chain, [], {}, True
@@ -58,16 +60,20 @@ class ResetClock:
         lrn = self.dut.u_learn
         named = follow = False
         waiting = []                                    # resets made whose clear follows a copy still running
+        check = None                                    # a reset made a clock ago, its follow read now
         while self.on:
             await FallingEdge(self.dut.clk)
             n, f = str(lrn.rs_named.value) == "1", str(lrn.rs_follow.value) == "1"
             edge = self.chain.bus.edges
+            if check is not None:
+                if f:
+                    waiting.append(check)
+                else:
+                    self.ended[check] = edge
+                check = None
             if named and not n:
                 self.made.append((edge, self.chain.index()))
-                if f:
-                    waiting.append(len(self.made) - 1)
-                else:
-                    self.ended[len(self.made) - 1] = edge
+                check = len(self.made) - 1
             if follow and not f:
                 for k in waiting:
                     self.ended[k] = edge

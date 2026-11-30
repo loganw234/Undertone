@@ -1,5 +1,5 @@
 """The learner's reset beside a small core (rtl/learn/learn_small.sv), held to the model's learner with resets
-word for word (parcel RTL-E, round 7, parts 2 and 4; docs/rtl/rtle.md).
+word for word (parcel RTL-E, round 7, parts 2, 4 and 5; docs/rtl/rtle.md).
 
 Every test runs under both profiles, and each run is held whole through `learn_host.small_case`, as
 bench_learn.py's are: every score record against the model's (`harness.hold`), each host operation's two
@@ -45,6 +45,12 @@ build's bounds: 6 taps at most, count_bits 3, an update time of 16 frames.
                               update's copy reads its last tap, which a monitor asserts from the design: the clear
                               that follows the copy ends there, and a third update's set shows the sums behind the
                               second's copy whole
+  a_window_at_the_resets_edge (part 5) at a frame a clock, T = 6, no update running: an add writing its last tap at
+                              the reset's edge, and a window judged there whose tap 0 is added at the next edge,
+                              where the sums are cleared (rtle.md, section 16)
+  two_resets_back_to_back     (part 5) at a frame a clock, T = 6: resets at r and r + 1, the second named at the
+                              edge that makes the first, both inside one copy: two late clears on consecutive
+                              edges, each with its own mask
 
 WHOSE EXPECTATION. The model's, but CORE_STOPPED and REGISTER_ACCESS, which are this design's (the model has
 no stopped core and no bus), and the stopped-and-pending pair, held from a state written into the design alone.
@@ -432,3 +438,47 @@ async def reset_at_the_copys_last_tap(dut):
     want = [(E_COPY, False, t - 1)]
     assert watch.seen == want, "at the edge where the reset is made, the design's (eng, cp_wait, cp_k) were %r, " \
                                "not %r: the copy was not reading its last tap there" % (watch.seen, want)
+
+
+# ------------------------------------------------------------------ the clear a clock late (part 5)
+
+@cocotb.test()
+async def a_window_at_the_resets_edge(dut):
+    test = "a_window_at_the_resets_edge"
+    bench = lh.Small(dut, PROFILE)
+    rng = random.Random(SEED + 100 + CH)
+    t = TAPS
+    u = 60
+    c = u + LATE
+    frames = with_probes(noise(rng, c), [c], t)
+    # At a frame a clock and with no update running, the reset at 29 is made at the edge that takes frame 29, E_r.
+    # Label 1 of 18, judged at 24, writes its last tap at E_r; label 0 of 30 is judged at E_r, and its tap 0 is
+    # added at E_r + 1, the edge the sums are cleared at, onto 0. The commit LATE frames after the update.
+    script = {2: [("reset", 29)], 3: [("update", u)], c - 2: [("commit", c)]}
+    learner = await case(bench, test, "a window judged at the reset's edge", blob_of(t), [6, 18, 30, 42], frames,
+                         script, spacing=1)
+    assert updates_counts(learner) == [(2, 2)], updates_counts(learner)
+    assert [(r["r"], r["made"]) for r in learner.resets] == [(29, 30)], learner.resets
+    assert (30, 30, 0, "taken") in learner.log, "label 0 of 30 is not judged taken at the reset's step"
+
+
+@cocotb.test()
+async def two_resets_back_to_back(dut):
+    test = "two_resets_back_to_back"
+    bench = lh.Small(dut, PROFILE)
+    rng = random.Random(SEED + 110 + CH)
+    t = TAPS
+    c1 = 26 + LATE
+    u2 = c1 + 30
+    c2 = u2 + LATE
+    frames = with_probes(noise(rng, c2), [c1, c2], t)
+    # The update at 26 is made at the edge after which the next index is 26, and its copy reads tap k at the edge
+    # that takes frame 27 + k. The reset at 30 is made at the edge that takes frame 30, where the copy reads tap 3;
+    # the reset at 31, named at that very edge ("with"), is made at the next, where it reads tap 4. Their clears
+    # are at the two edges after, each with its own mask, and the follow clears taps 5 and on.
+    script = {1: [("update", 26)], 2: [("reset", 30)], 31: [("reset", 31)], c1 - 2: [("commit", c1)],
+              c1 + 1: [("update", u2)], c2 - 2: [("commit", c2)]}
+    learner = await case(bench, test, "resets at r and r + 1 inside one copy", blob_of(t), [6, 18, 30, 42, 54],
+                         frames, script, spacing=1, placement={(31, 0): "with"})
+    assert updates_counts(learner) == [(2, 2), (2, 3)], updates_counts(learner)
+    assert [(r["r"], r["made"]) for r in learner.resets] == [(30, 31), (31, 32)], learner.resets
