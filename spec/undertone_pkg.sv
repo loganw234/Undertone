@@ -6,7 +6,7 @@
 package undertone_pkg;
 
   // the SHA-256 of the definition this package was generated from
-  localparam logic [255:0] SPEC_SHA256 = 256'h85e63d4def6d9b0bc697860b5a77ecf2bf6a52444a89d8a6edc6f0b0832de725;
+  localparam logic [255:0] SPEC_SHA256 = 256'h486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba;
 
   // the definition
   localparam int SPEC_VERSION = 1;
@@ -291,6 +291,7 @@ package undertone_pkg;
   localparam int REFUSAL_RECORD_SLOT = 53;
   localparam int REFUSAL_UPDATE_UNFINISHED = 54;
   localparam int REFUSAL_LEARN_BOUND = 55;
+  localparam int REFUSAL_RESET_PENDING = 56;
 
   // the register map's frame: one register is one word at a byte offset
   localparam int BUS_WORD_BITS = 32;
@@ -511,6 +512,10 @@ package undertone_pkg;
   localparam int REG_LRN_CAP_UPDATE_FRAMES_WORDS = 1;
   localparam int REG_LRN_CAP_UPDATE_FRAMES_READABLE = 1;
   localparam int REG_LRN_CAP_UPDATE_FRAMES_WRITABLE = 0;
+  localparam int REG_LRN_RESET_AT_OFFSET = 3408;
+  localparam int REG_LRN_RESET_AT_WORDS = 2;
+  localparam int REG_LRN_RESET_AT_READABLE = 1;
+  localparam int REG_LRN_RESET_AT_WRITABLE = 1;
   localparam int REG_KRN_BUFFER_OFFSET = 3584;
   localparam int REG_KRN_BUFFER_WORDS = 2;
   localparam int REG_KRN_BUFFER_READABLE = 1;
@@ -629,6 +634,7 @@ package undertone_pkg;
   localparam int REG_LRN_STATUS_UNMADE_BIT = 3;
   localparam int REG_LRN_STATUS_REFUSED_BIT = 4;
   localparam int REG_LRN_STATUS_REFUSED_AGAIN_BIT = 5;
+  localparam int REG_LRN_STATUS_RESET_NAMED_BIT = 6;
   localparam int REG_KRN_STATUS_RUNNING_BIT = 0;
   localparam int REG_KRN_STATUS_DONE_BIT = 1;
   localparam int REG_KRN_STATUS_REFUSED_BIT = 2;
