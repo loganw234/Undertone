@@ -19,6 +19,7 @@ THE CONTROLS, each alone on a copy of the day, each with what it predicts:
   - E2F's verdict on the card's reads differing from the software's: named;
 and each condition of the verdict broken alone, each FAIL by its own line.
 """
+import copy as copy_module
 import json
 import os
 import shutil
@@ -254,24 +255,79 @@ def test_e2c_control_e2fs_verdict_on_the_cards_reads_differing_from_the_software
     assert verdict(lines) == "== E2C CARD VERDICT short: FAIL: " + line and len(calls) == 2
 
 
-@pytest.mark.parametrize("model, field", [("e1", "above"), ("frozen", "found"), ("reset", "threshold")])
-def test_e2c_control_an_entrys_count_on_the_card_differing_from_the_softwares_is_named(copy, model, field):
+_CARD_PART = {}
+
+
+def card_part_of(day):
+    """The card's part E2F's judge makes of the small day's short form, made once by the judge itself (its own
+    `card_part`, recorded as compare calls it) and handed back as a copy."""
+    if "short" not in _CARD_PART:
+        real = e2c.card_part
+
+        def keep(lay, card):
+            _CARD_PART["short"] = real(lay, card)
+            return _CARD_PART["short"]
+        e2c.card_part = keep
+        try:
+            code, _lines = judged(day, "short", e2f=True)
+        finally:
+            e2c.card_part = real
+        assert code == 0 and "short" in _CARD_PART
+    return copy_module.deepcopy(_CARD_PART["short"])
+
+
+def changed(v):
+    """A value of a part's field made other, keeping its kind where it has one."""
+    if isinstance(v, bool):
+        return not v
+    if isinstance(v, (int, float)):
+        return v + 1
+    if isinstance(v, str):
+        return v + "0"
+    if isinstance(v, list):
+        return [changed(v[0])] + v[1:] if v else [0]
+    if isinstance(v, dict):
+        return dict(v, changed=1)
+    return "changed"
+
+
+# Written out here, not read from e2c's tuples: a field dropped from the judge's tuple leaves its case here failing.
+ENTRY_FIELDS = ("epoch", "found", "threshold", "k", "above", "m", "threshold_epoch", "blob_sha256", "coefficients",
+                "scores_identical_to_stats", "core_agrees", "pairs")
+PART_FIELDS = ("flags", "training_replay_differ", "probe", "epoch_ranks", "drift", "stream_sha256", "injection_sha256",
+               "outcomes", "updates", "resets_made", "epoch_starts", "last_window_judged_at", "held_out_epochs")
+
+
+@pytest.mark.parametrize("field", ENTRY_FIELDS)
+def test_e2c_control_an_entrys_field_on_the_card_differing_from_the_softwares_is_named(day, copy, monkeypatch, field):
+    """Every field the judge holds an entry to, changed alone in the software part's named entry (reset g=8): named.
+    The card's part is the judge's own of the day, made once (`card_part_of`), so that each case costs a comparison."""
+    part = card_part_of(day)
+    monkeypatch.setattr(e2c, "card_part", lambda lay, card: copy_module.deepcopy(part))
+
     def change(s):
-        e = [x for x in s["entries"] if x["model"] == model][-1]
-        e[field] = e[field] + 1
+        e = [x for x in s["entries"] if (x["model"], x["g"]) == ("reset", 8)][0]
+        e[field] = changed(e[field])
     edit_json(os.path.join(copy, "software-short.json"), change)
     code, lines = judged(copy, "short", e2f=True)
     line = [x for x in lines if x.startswith("== E2C E2F JUDGE")][0]
-    assert code == 1 and "NOT the software's" in line and ("%s g=" % model) in line and (" %s " % field) in line, line
+    assert code == 1 and line.startswith("== E2C E2F JUDGE: NOT the software's: reset g=8 %s " % field), line
 
 
-@pytest.mark.parametrize("field, change", [("training_replay_differ", lambda v: v + 1), ("epoch_starts", lambda v: v[:-1]),
-                                           ("flags", lambda v: v | 1)])
-def test_e2c_control_a_part_check_of_the_softwares_differing_is_named(copy, field, change):
-    edit_json(os.path.join(copy, "software-short.json"), lambda s: s.update({field: change(s[field])}))
+@pytest.mark.parametrize("field", PART_FIELDS)
+def test_e2c_control_a_part_check_of_the_softwares_differing_is_named(day, copy, monkeypatch, field):
+    """Every part check the judge holds, changed alone in the software part: named."""
+    part = card_part_of(day)
+    monkeypatch.setattr(e2c, "card_part", lambda lay, card: copy_module.deepcopy(part))
+    edit_json(os.path.join(copy, "software-short.json"), lambda s: s.update({field: changed(s[field])}))
     code, lines = judged(copy, "short", e2f=True)
     line = [x for x in lines if x.startswith("== E2C E2F JUDGE")][0]
-    assert code == 1 and "NOT the software's: %s " % field in line, line
+    assert code == 1 and line.startswith("== E2C E2F JUDGE: NOT the software's: %s " % field), line
+
+
+def test_e2c_the_judges_tuples_are_the_fields_the_controls_change():
+    """A field added to the judge's tuples without a control here is seen: the tuples are the controls' fields."""
+    assert e2c.ENTRY_KEYS == ENTRY_FIELDS and e2c.PART_KEYS == PART_FIELDS
 
 
 def test_e2c_e2fs_evaluation_refusing_the_cards_reads_fails_by_its_name(copy):
