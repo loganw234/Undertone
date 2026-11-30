@@ -51,7 +51,22 @@ and the finish goes into the sums for the next update: the update at u is of the
 
 UNTIL AN UPDATE IS FINISHED, from its naming, these are refused UPDATE_UNFINISHED: a commit (counted,
 `lrn_early`), a shadow write, another update. After it the shadow holds the last set written, by the
-learner or the host, and a commit takes what it holds. Each host operation is refused in this order:
+learner or the host, and a commit takes what it holds.
+
+THE RESET (round 7, parcel LRN-D; docs/model/lrn-d.md). `reset(r)` names one. It is MADE in the step
+that takes frame r: when the core's next index becomes r + 1, before any window judged there. Then both
+sums, every tap and channel, and both counts are zero, and nothing else changes: not the core, not an
+update's set or its snapshot of the sums, not the log or the counters. So every window judged at a next
+index of r or less is in the sums it clears, and every window judged at r + 1 or later goes into the new
+sums and is judged FULL against the new counts. An update at r is made when the next index is r, so it
+takes the sums before the clear, whichever of the two was named first. A reset is taken while an update
+is named or running, under any shape, and while a commit is scheduled. A reset named at the stream's
+length, after its last frame, is never made: there is no frame r.
+
+At one next index n, in this order: a reset at the index n - 1 is made; the windows judged at n; an update
+at n is made; an update finishing at n is finished.
+
+Each host operation is refused in this order:
 
     update(u)          UPDATE_UNFINISHED, SWAP_SHAPE (the running shape is not the matched-filter
                        configuration of its profile and taps), SWAP_PENDING (a commit is scheduled),
@@ -59,13 +74,18 @@ learner or the host, and a commit takes what it holds. Each host operation is re
                        index field's most)
     commit(at)         UPDATE_UNFINISHED, then the core's own: SWAP_PENDING, SWAP_INDEX, SWAP_EPOCH
     write_shadow(blob) UPDATE_UNFINISHED, then the core's own
+    reset(r)           RESET_PENDING (a reset is named and not made), SWAP_INDEX (r not an int, below the
+                       next index, or past the index field's most)
 
 Made: LEARN_BOUND (count_bits outside 1..LEARN_COUNT_BITS, update_frames outside
 0..LEARN_UPDATE_FRAMES: smaller values are a small build's), after the core's own refusals of the blob;
 then RECORD_FIELD and RECORD_ORDER for the truth's indexes.
 
 What is counted, under the definition's register names: `lrn_count0`, `lrn_count1` (windows taken),
-`lrn_skip_start`, `lrn_skip_busy`, `lrn_skip_full`, `lrn_made`, `lrn_unmade`, `lrn_early`.
+`lrn_skip_start`, `lrn_skip_busy`, `lrn_skip_full`, `lrn_made`, `lrn_unmade`, `lrn_early`. A reset
+changes only the first two of these. What it is is read from `reset_at` (r while a reset is named and
+not made, else None: what `lrn_reset_at` reads, as r or 0), `reset_status()` (the bit `reset_named` of
+`lrn_status`) and `resets` (every reset made); no counter counts resets.
 
 This file imports the standard library, the definition's generated constants and the model's own
 modules, and nothing of `learn/`, `stats/` or numpy.
@@ -77,7 +97,8 @@ Limits, each by what it concedes (docs/model/lrn-b.md has them all):
     something this file can say.
   - Isolation by what is passed: this reads `index` alone, and a learner written to read more would
     be caught only by its output.
-  - No forgetting: the sums hold every window taken since the learner was made.
+  - Forgetting by a reset alone: the sums hold every window taken since the learner was made or the
+    last reset was made. Nothing forgets by itself, and a window of the last N blocks has no form here.
   - A caller that calls the core's own `commit` or `write_shadow`, not this file's, is not held to
     UPDATE_UNFINISHED.
 """
@@ -99,9 +120,13 @@ STATUS_BITS = ("named", "running", "made", "unmade")       # the state bits of l
 for _name in COUNTS + COUNTERS:
     if _name not in C.REGISTERS:
         raise ImportError("model/learner.py counts under the register %s, which the definition does not declare" % _name)
-for _name in STATUS_BITS:
+RESET_BITS = ("reset_named",)                              # the reset's bit of lrn_status (round 7, LRN-D)
+for _name in STATUS_BITS + RESET_BITS:
     if _name not in C.REGISTER_BITS.get("lrn_status", {}):
         raise ImportError("model/learner.py reports the bit %s of lrn_status, which the definition does not declare" % _name)
+for _name in ("lrn_reset_at",):
+    if _name not in C.REGISTERS:
+        raise ImportError("model/learner.py names the register %s, which the definition does not declare" % _name)
 
 
 def _bound(value, lo, hi, what):
@@ -159,6 +184,8 @@ class Learner:
         self.updates = []           # every update made: a dict, see _make
         self._update = None         # the update named and not finished
         self._last = None           # "made" or "unmade": the outcome of the last update finished
+        self.resets = []            # every reset made: a dict, see _clear
+        self._reset = None          # the reset named and not made
         self._due = {}              # next index -> [(record index, the one before, the one after, label)]
         for n, j in enumerate(self.indexes):
             p = self.indexes[n - 1] if n else None
@@ -205,7 +232,10 @@ class Learner:
         return record
 
     def _at(self, n):
-        """Everything due when the core's next index is n: the windows judged, then an update made, then finished."""
+        """Everything due when the core's next index is n: a reset made, the windows judged, then an update
+        made, then finished."""
+        if self._reset is not None and self._reset_due(n):
+            self._clear()
         for j, p, q, label in self._due.pop(n, ()):
             self._judge(n, j, p, q, label)
         if self._update is not None and not self._update["made"] and self._update["u"] == n:
@@ -289,6 +319,29 @@ class Learner:
         self._last = u["outcome"]
         self._update = None
 
+    # The reset's moment, and each half of what it clears, are methods of their own for the same reason.
+
+    def _reset_due(self, n):
+        """A reset at r is made when the next index becomes r + 1: in the step that takes frame r."""
+        return n == self._reset["r"] + 1
+
+    def _clear(self):
+        """The reset made: both sums and both counts to zero, and nothing else. What it cleared is kept."""
+        r = self._reset
+        r["made"] = self.next_index
+        r["counts"] = tuple(self.counts)
+        r["sums"] = tuple(tuple(tuple(row) for row in s) for s in self.sums)     # [label][tap][channel]
+        self._clear_sums()
+        self._clear_counts()
+        self.resets.append(r)
+        self._reset = None
+
+    def _clear_sums(self):
+        self.sums = [[[0] * self.channels for _ in range(self.taps)] for _ in (0, 1)]
+
+    def _clear_counts(self):
+        self.counts = [0, 0]
+
     # ------------------------------------------------------------ the host's operations
 
     def _unfinished(self, what):
@@ -346,6 +399,28 @@ class Learner:
         self._unfinished("a shadow write")
         self.core.write_shadow(blob)
 
+    def reset(self, at):
+        """Name a reset at index `at`: made in the step that takes frame `at`. See the top of this file.
+        Not refused while an update is named or running."""
+        self._reset_pending()
+        self._reset_index(at)
+        self._reset = {"r": at, "named": self.next_index, "made": None, "counts": None, "sums": None}
+
+    def _reset_pending(self):
+        if self._reset is not None:
+            raise Refusal("RESET_PENDING", "a reset at %d is named and not made: it is made when frame %d is taken, "
+                          "and the next index is %d" % (self._reset["r"], self._reset["r"], self.next_index))
+
+    def _reset_index(self, at):
+        if type(at) is not int or not self.next_index <= at <= INDEX_MAX:
+            raise Refusal("SWAP_INDEX", "a reset at %r; the next index is %d, and a reset is made when frame %r is "
+                          "taken, inside 0..%d" % (at, self.next_index, at, INDEX_MAX))
+
+    @property
+    def reset_at(self):
+        """r while a reset is named and not made, else None: what `lrn_reset_at` reads, as r or 0."""
+        return None if self._reset is None else self._reset["r"]
+
     # ------------------------------------------------------------ what can be read
 
     def counters(self):
@@ -360,3 +435,8 @@ class Learner:
         u = self._update
         return {"named": int(u is not None and not u["made"]), "running": int(u is not None and u["made"]),
                 "made": int(self._last == "made"), "unmade": int(self._last == "unmade")}
+
+    def reset_status(self):
+        """The reset's bit of lrn_status: a reset is named and not made. Not in `status()`, whose four bits
+        every earlier test and bench holds as they were."""
+        return {"reset_named": int(self._reset is not None)}
