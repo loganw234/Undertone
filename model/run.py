@@ -42,7 +42,11 @@ restated property: the same samples under different truth records give the
 same score records up to the first named commit, and after it the records of
 a run with no learner and the learner's set committed at the same indexes.
 `tests/test_lrn_b_isolation.py` holds it. The learner's own counters do
-depend on truth; they are not output records.
+depend on truth; they are not output records. A reset the host names
+(round 7, parcel LRN-D; docs/model/lrn-d.md) clears the learner's sums and
+touches nothing of the core, so it reaches an output record only through
+the sets the learner makes after it; `tests/test_lrn_d_isolation.py`
+holds the same property with resets in the script.
 """
 from spec import constants as C
 from model import inject as _inject
@@ -85,7 +89,7 @@ def detect(frames, schedule_records, length, blob, epoch=0):
     return tuple(record for _frame, record in pairs), truth
 
 
-OPERATIONS = ("update", "commit", "write_shadow")
+OPERATIONS = ("update", "commit", "write_shadow", "reset")
 
 
 def learning(frames, schedule_records, length, blob, script, update_frames=C.LEARN_UPDATE_FRAMES,
@@ -93,8 +97,9 @@ def learning(frames, schedule_records, length, blob, script, update_frames=C.LEA
     """Returns (records, truth, outcomes, learner): the injector feeding a core with the learner beside it.
 
     `script` maps a next index, 0 to `length`, to a list of host operations, each ("update", u),
-    ("commit", at) or ("write_shadow", blob), made in order when the core's next output is that index,
-    before its frame is drawn; at `length` they are made after the last frame. Each is taken or refused
+    ("commit", at), ("write_shadow", blob) or ("reset", r), made in order when the core's next output is
+    that index, before its frame is drawn; at `length` they are made after the last frame, so a reset
+    named there is never made (docs/model/lrn-d.md). Each is taken or refused
     by name, and recorded in `outcomes` as (index, operation, argument, the refusal's name or None): a
     refused operation leaves the run going, as a refused register write leaves the fabric running.
 
@@ -126,7 +131,8 @@ def _check_script(script, length):
 
 def _learning_run(learner, injected, script):
     # The core's whole view of the world is `injected`, through the learner's `step`. Truth is the learner's.
-    do = {"update": learner.update, "commit": learner.commit, "write_shadow": learner.write_shadow}
+    do = {"update": learner.update, "commit": learner.commit, "write_shadow": learner.write_shadow,
+          "reset": learner.reset}
     records, outcomes, frames = [], [], iter(injected)
     while True:
         index = learner.next_index
