@@ -1,0 +1,18 @@
+E2F in software, the fabric's reset learner: profile s16x1, sigma 1477/1, Pfa 0.01, amplitude 1/1; the frozen filter's d is 1.1633 on e1; the e1 filter's 2.3268
+  part full, seed 2026113000: 100000 held-out injections of e1 from 278528, 300000 signal-free reads, k 3000
+  the frozen model found 12338 of 100000 (0.12338); against its own D8 0.1224 +0.55 se INSIDE; against the e1 filter's 0.5002 -119.82 se OUTSIDE
+  the e1 filter    found 49797 of 100000 (0.49797); against its own D8 0.5002 -0.72 se INSIDE; against the e1 filter's 0.5002 -0.72 se INSIDE
+  the reset learner's sets, g = labelled windows after the change / 256:
+    g 0 (   0 windows) blocks 4-7, made at 131072: found 10745 (0.10745), own 0.1079 -0.26 se INSIDE; best 0.5002 -124.88 se OUTSIDE; gain over frozen -0.01593 se 0.00113 (z -14.1); predicted -0.01456 (-1.22 se)
+    g 1 ( 256 windows) blocks 4-8, made at 147456: found 19494 (0.19494), own 0.1973 -1.02 se INSIDE; best 0.5002 -97.06 se OUTSIDE; gain over frozen +0.07156 se 0.00167 (z +43.0); predicted +0.07484 (-1.97 se)
+    g 2 ( 512 windows) blocks 4-9, made at 163840: found 26171 (0.26171), own 0.2660 -1.64 se INSIDE; best 0.5002 -75.83 se OUTSIDE; gain over frozen +0.13833 se 0.00215 (z +64.4); predicted +0.14362 (-2.46 se)
+    g 3 ( 768 windows) blocks 4-10, made at 180224: found 32039 (0.32039), own 0.3220 -0.56 se INSIDE; best 0.5002 -57.18 se OUTSIDE; gain over frozen +0.19701 se 0.00249 (z +79.2); predicted +0.19957 (-1.03 se)
+    g 4 (1024 windows) blocks 4-11, made at 196608: found 36433 (0.36433), own 0.3654 -0.36 se INSIDE; best 0.5002 -43.21 se OUTSIDE; gain over frozen +0.24095 se 0.00271 (z +89.1); predicted +0.24299 (-0.75 se)
+    g 5 (1280 windows) blocks 12-12, made at 212992: found 43258 (0.43258), own 0.4325 +0.03 se INSIDE; best 0.5002 -21.51 se OUTSIDE; gain over frozen +0.30920 se 0.00333 (z +92.8); predicted +0.31005 (-0.26 se)
+    g 6 (1536 windows) blocks 12-13, made at 229376: found 46175 (0.46175), own 0.4646 -0.92 se INSIDE; best 0.5002 -12.23 se OUTSIDE; gain over frozen +0.33837 se 0.00333 (z +101.5); predicted +0.34221 (-1.15 se)
+    g 7 (1792 windows) blocks 12-14, made at 245760: found 46919 (0.46919), own 0.4698 -0.20 se INSIDE; best 0.5002 -9.87 se OUTSIDE; gain over frozen +0.34581 se 0.00337 (z +102.7); predicted +0.34738 (-0.47 se)
+    g 8 (2048 windows) blocks 12-15, made at 262144: found 47465 (0.47465), own 0.4771 -0.76 se INSIDE; best 0.5002 -8.13 se OUTSIDE; gain over frozen +0.35127 se 0.00337 (z +104.3); predicted +0.35463 (-1.00 se)
+  the instrument: flags 0; the training stretch's records not the statistics' filter of its frames: 0; the probe {'records': 8192, 'rank': 64, 'exact': True, 'equals_named': True}; the named model's reads identical to the statistics': [True]; the core equal to each replay on the first 256 trials: yes; the drift as the frozen model sees it: 1024 e0 trials to index 131008, 101024 e1 from 131136; peaks {'frozen on e1': 63, 'e1 filter on e1': 63}; a rate of 0.01 in 300000 reads is COUNTED
+  THE REPORTED MODEL, named before the run: the reset learner's set at g = 8, made at 262144 and committed at 270336: found 47465 of 100000, 0.47465; against the e1 filter's figure 0.5002 -8.13 se OUTSIDE; gain over the frozen model +0.35127 se 0.00337 (z +104.3); predicted +0.35463 (-1.00 se)
+  the parts against the experiment as this file states it: as stated
+== E2F SOFTWARE VERDICT: PASS, the named model recovers events the frozen model misses
