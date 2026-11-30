@@ -77,7 +77,7 @@ Round 6 ran on the branch `r6`. What the round leaves for him:
    - F1 and F2 running the timed generations alone, not the whole of E0;
    - the card day moved to the morning of 2026-11-30, at his request through cft-fp256's lead.
 3. **Branches left unmerged:** `lead/w6-incr` (`d41d15b`, W6's change, by design); and, from round 5, `lead/krnl-l-nohook` and `lead/krnl-l-split`. Track D tried the split's floorplan from `r6`'s own `hw/floorplan_split.tcl`, which BLD made from it.
-4. **What round 7 is.** Nothing is drafted. Among the routes the round leaves:
+4. **What round 7 is.** Nothing is drafted. *Restated on 2026-11-30:* on his word of about 08:58, a draft is on `r7-plan`, [plans/R7-drift-in-the-fabric.md](plans/R7-drift-in-the-fabric.md): stage E2 on the card, with a learner that forgets. Among the routes the round leaves:
    - the build's default floorplan made the split;
    - the Fetch's 52 ms, now the largest host part after the start;
    - stage E1 with its sets learned in the fabric, on the card;
@@ -540,6 +540,18 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading:* `main` moves to `r6`'s tip by a fast-forward, with this record of his word in the commit pushed, and only `main` is pushed. The parcels' branches, `lead/w6-incr` and round 5's lead branches stay local. It is his word for round 6's push, not a standing word for later ones.
 
+**2026-11-30, about 08:55,** after round 6's push:
+
+> Where do you think round 7 should push?
+
+*The lead's reading:* a question, answered with a recommendation: stage E2 on the card, the learner adapting in the fabric while the pulse drifts, as the first real addition through round 6's build. Behind it, the clock toward his 200 MHz goal, then s24x3.
+
+**2026-11-30, about 08:58.** Asked "Draft round 7's plan around stage E2 on the card?":
+
+> Sounds good, draft it for E2
+
+*The lead's reading:* a draft plan on the local branch `r7-plan`, cut from `main` at round 6's push, [plans/R7-drift-in-the-fabric.md](plans/R7-drift-in-the-fabric.md). It goes past a verifier on Sonnet before it goes to him with its questions. It is not an approval of the round.
+
 ## Standing rules
 
 **Carried over by Logan's word of 2026-11-21** (question 5 of D0). These are rules he set for cft-fp256, read that day from that project's lead notes, which are not in its repository.
@@ -570,6 +582,7 @@ It is not leave to push. Then, the same evening:
 
 | round | what | state |
 |---|---|---|
+| `2026-11-30-r7-plan` | the draft plan for round 7, [plans/R7-drift-in-the-fabric.md](plans/R7-drift-in-the-fabric.md): stage E2 on the card, with a learner that forgets | drafted 2026-11-30 on the local branch `r7-plan`, cut from `main` at `7d50e41`, on Logan's word "Sounds good, draft it for E2"; the first draft goes past a verifier on Sonnet before it goes to him |
 | `2026-11-27-r6` | round 6: routing, the build, and the host, at 100 MHz | approved 2026-11-27 at about 11:36; its branch `r6`, cut from `r6-plan`'s tip. *Restated by the lead at its close, 2026-11-30:* three parcels merged (RTL-T, BLD, HOSTP), each built on Opus and past verifiers on Sonnet, BLD and HOSTP each once more with what the box found (BLD-2, HOSTP-2); 24 of 26 planted faults found with the plan's passes (30 of 32 with the closing verifier and its narrow pass). The learner's kernel closed at 100 MHz under the split floorplan. One card morning, F1 and F2, every record the model's; the host at 8,414 generations an hour kept open. W6's incremental link measured. Closed and pushed on Logan's words of 2026-11-30: `main` is `r6`'s tip. The record is in [VALIDATION.md](VALIDATION.md) |
 | `2026-11-27-r6-plan` | the draft plan for round 6, [plans/R6-routing-build-and-clock.md](plans/R6-routing-build-and-clock.md): routing, the build, and the host, at 100 MHz | drafted 2026-11-27 on the local branch `r6-plan`, cut from `main` at `264fa7a`; three drafts, past two verifier passes on Sonnet (VR6P, and the narrow VR6N), which found six of seven planted faults; put to Logan on 2026-11-27; a fourth draft on his word of about 10:20, past a narrow pass (VR6H), and a fifth answering it: eight of nine planted faults found over three passes; approved with every recommendation at about 11:36 |
 | `2026-11-25-r5` | round 5: learning in the fabric, in simulation, and stage E3 in software on real noise | approved 2026-11-25; its branch `r5`, cut from `r5-plan`'s tip, and its briefs made that evening; its parcels start on 2026-11-26; not pushed. *Restated by the lead at its close, 2026-11-27:* begun that evening on Logan's word, and taken onto the card by his later words. Eight parcels merged (VIZ, LRN-B, E3S, RTL-L, KRNL-L, LRN-C, E1C, POOLRAM), each built on Opus and past verifiers on Sonnet, with the lead's floorplan in POOLRAM's line, 40 of 45 planted faults found with the plan's passes (45 of 50 with the closing verifier and its narrow pass). Two card days: stage E1 on the card, and learning in the fabric on the card, each PASS. Four links. Pushed on Logan's word of 2026-11-27: `main` is `r5`'s tip. The record is in [VALIDATION.md](VALIDATION.md) |
