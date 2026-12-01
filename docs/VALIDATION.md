@@ -2972,7 +2972,7 @@ Every piece of round 7's work went past a verifier but:
 | The ROADMAP's sentence on the verifiers ran into the next bullet, a line end lost | Mended, with the closing verifier's count after it |
 | The ROADMAP gave his v1.0 word "about 15:14"; the ledger has no minute, only the entry's heading, 15:15 | Restated twice as "before 15:15", the ledger's entry recording it |
 | The README's "made its last set from the new pulse's windows alone" says of the fabric what the card shows only by bit identity | Restated: the last set, worked out from the card's own score words, was the model's, which the model makes from the new pulse's windows alone |
-| The README's seven minutes for the first size is the low end of 2026-11-30's 7 to 12; CLAUDE.md's "three and a half" and its second size of 4 min 51 s are older | The README says 7 to 12 minutes (2026-11-30) and 17 to 23 for the second (2026-12-01). CLAUDE.md says 7 to 12, and adds the close's second size, 22 min 30 s, with its run id |
+| The README's seven minutes for the first size is the low end of 2026-11-30's runs, which it read as 7:10 to 11:47; CLAUDE.md's "three and a half" and its second size of 4 min 51 s are older | The README says 17 to 23 minutes for the second size (2026-12-01), and CLAUDE.md adds the close's second size, 22 min 30 s, with its run id. For the first size both said 7 to 12 minutes; *restated after the narrow pass,* which read that day's first-size runs in the ledger as 6:36 to 13:37: 7 to 14 |
 | Three run folders' bytes differ from CARD-r7's by 786, 2,085 and 943 | Each is exactly its judge's JSON, written into the desktop's copy after the copy back: `card-e2c-short.json` 786, `card-e2c-full.json` 2,085, `card-lrnc.json` 943. The timed folder, which no judge writes into, is equal. CARD-r7 now says the sizes are the box's |
 
 **Its overclaims: none of the kind CLAUDE.md warns about.** Every file says bit identity on one card, in s16x1, at the image's clock, with +0.35127 as E2F's software result. The 100 MHz on the card is BELIEVED, and the six skips are named.
@@ -2986,3 +2986,31 @@ Every piece of round 7's work went past a verifier but:
 ### Changed after the pass, and not seen by a verifier
 
 The answers above, in CARD-r7.md, the ROADMAP, the README, CLAUDE.md and this entry. A narrow pass reads them next.
+
+## 2026-12-01 - round 7: a narrow pass on the answers: its planted faults found, one range widened
+
+### What ran
+
+- **VNARROW7, on Sonnet,** on a sealed clone of `r7`, 16:19:47 to about 16:22 by its own clock. The answers' commit, `00067fe`, was there with two faults the lead planted, folded in by `--amend`.
+- **What it checked:** about 52 figures, times and counts in the commit's diff, each against the ledger, the close's gate output and the copied-back folders by `stat` and `du -sb`.
+- **Its document stages,** run `20261201-161954-80717f2`: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`.
+
+### Measured
+
+**Planted: 2 of 2.**
+- A byte count in this entry's answers table: `card-e2c-short.json` made 768, against 786 by `stat`.
+- A figure in CLAUDE.md's prose: the close's second size made 23 min 30 s, against 22 min 30 s from 15:47:05 to 16:09:35.
+
+**Round 7 with its closing passes: 34 of 36.**
+
+### What it found of the answers' own, and the answers
+
+| its point | the answer |
+|---|---|
+| "7 to 12 minutes" for the first size on 2026-11-30: the ledger's first-size runs that day ran 6:36 to 13:37 | README.md and CLAUDE.md say 7 to 14 minutes, and the row above is restated |
+| This entry's "the test caught every one but those its docstring says it cannot see", from VCLOSE7's ten faults, is not in the ledger | VCLOSE7's report holds its ten faults and the three it missed. The ledger's entry of 16:22 records them |
+| The ledger's 15:36 entry lists his v1.0 word at "15:14", where the ROADMAP now says "before 15:15" | The ledger's entry of 16:22 corrects it |
+
+### Not seen by a verifier
+
+These last restatements, in README.md, CLAUDE.md and this entry: documents only, past the four document stages.

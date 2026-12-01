@@ -10,7 +10,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
     - E2F, stage E2 cast for that learner, in software ([model/e2f.md](model/e2f.md));
     - RTL-E, the injector holding `e1` and the learner's reset, in RTL, in six parts ([rtl/rtle.md](rtl/rtle.md));
     - E2C, the host's reset and E2's cases, expectations and judge for the card ([host/e2c.md](host/e2c.md)).
-    The verifiers found 28 of 30 planted faults, the plan's passes among them. The two missed were an assertion taken out of a test (VE2F) and a figure in prose beside a row the verifier checked (VRTLE4). *Then* the closing verifier, VCLOSE7, found its 4 of 4: 32 of 34.
+    The verifiers found 28 of 30 planted faults, the plan's passes among them. The two missed were an assertion taken out of a test (VE2F) and a figure in prose beside a row the verifier checked (VRTLE4). *Then* the closing verifier, VCLOSE7, found its 4 of 4: 32 of 34. *Then* a narrow pass on the answers found its 2 of 2: 34 of 36.
   - **One change to the definition,** the lead's: `lrn_reset_at` at 0xD50, the refusal RESET_PENDING, and the bit `reset_named`. The software records it made stale (E1, E2, E3 and the premise) were made again under it, each the same but for the definition's hash.
   - **Stage E2 for the fabric's learner, in software: PASS** ([studies/E2F-software.md](studies/E2F-software.md)). The reset learner's set, named before the run, finds 0.47465 of 100,000 held-out injections of `e1`: a gain of +0.35127 over the frozen model. It falls short of the e1 filter's figure, as E2F predicted before the run and as round 4's reset model did.
   - **The learner's kernel at 100 MHz, at the second link** ([rtl/rtle.md](rtl/rtle.md), sections 16 and 18).

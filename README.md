@@ -33,7 +33,7 @@ Every card result is bit identity with the model, on one card, at its image's cl
 
 ## Does it still hold?
 
-    bash verify/run.sh             # the first size: needs Python and git; 7 to 12 minutes (2026-11-30)
+    bash verify/run.sh             # the first size: needs Python and git; 7 to 14 minutes (2026-11-30)
     bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; 17 to 23 minutes (2026-12-01)
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line

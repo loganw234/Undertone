@@ -6,7 +6,7 @@ The project's first name was AOTPU. The folder on the lead's desktop and the rou
 
 ## Start here: one command answers "does it still hold?"
 
-    bash verify/run.sh             # the first size: every stage that needs no Docker; 7 to 12 minutes on 2026-11-30
+    bash verify/run.sh             # the first size: every stage that needs no Docker; 7 to 14 minutes on 2026-11-30
     bash verify/run.sh --with rtl  # every stage: the first size, and the six that run in the simulation image
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line
