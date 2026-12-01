@@ -2371,7 +2371,7 @@ toplevel = "learn_small"
 sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
 module = "bench_rtle_learn"
 profiles = ["s16x1"]
-identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back", "an_add_judged_after_the_make"]
 limit = 150
 
 # Made a frame late: at the edge that takes frame r + 1.
@@ -2388,7 +2388,16 @@ kind = "WORD"
 name = "clears-before-the-copy"
 file = "rtl/learn/learn.sv"
 edits = [["rc_old  = rc_was || ((eng == E_COPY) && !cp_wait && (cp_k == '0));", "rc_old  = 1'b0;"]]
-must_fail = ["a_frame_a_clock"]
+must_fail = ["a_frame_a_clock", "two_resets_back_to_back"]
+kind = "WORD"
+
+# Part 6 (VRTLE4): the update's window kept one index past its own: a window judged at upd_u + 1 and still being
+# added at the reset's edge goes on into the new sums.
+[[bench.mutant]]
+name = "keep-one-past-the-update"
+file = "rtl/learn/learn.sv"
+edits = [["rc_keep <= (acc_n <= upd_u);", "rc_keep <= (acc_n <= upd_u + 1);"]]
+must_fail = ["an_add_judged_after_the_make"]
 kind = "WORD"
 
 # Part 5: the late clear's zero base dropped: a window judged at the reset's edge adds its tap 0 onto the old sum.
@@ -2480,7 +2489,7 @@ toplevel = "learn_small"
 sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
 module = "bench_rtle_learn"
 profiles = ["s24x3"]
-identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back"]
+identity = ["the_moment_from_both_sides", "a_frame_a_clock", "no_update_beside_it", "e2s_pattern_at_three_taps", "full_lifted", "taken_while_running", "refusals_of_a_reset", "rows_of_a_reset", "a_second_reset_at_the_pending_index", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back", "an_add_judged_after_the_make"]
 limit = 240
 
 # A reset that leaves label 1's count.
@@ -2574,6 +2583,15 @@ name = "mask-from-the-copy-now"
 file = "rtl/learn/learn.sv"
 edits = [["if (!rc_old || (k < rc_next) || (k >= rc_t)) begin", "if (!rc_old || (k < copy_next) || (k >= rc_t)) begin"], ["rc_at  = rc_on && (!rc_old || (acc_k < rc_next) || (acc_k >= rc_t));", "rc_at  = rc_on && (!rc_old || (acc_k < copy_next) || (acc_k >= rc_t));"]]
 must_fail = ["reset_at_the_copys_last_tap"]
+kind = "WORD"
+
+# Part 6 (VRTLE4): copy_old as the reset's edge had it, without rc_was: a reset made while the copy runs is taken for
+# one with no copy, and the late clear takes the taps the copy has still to read.
+[[bench.mutant]]
+name = "rc-was-dropped"
+file = "rtl/learn/learn.sv"
+edits = [["rc_old  = rc_was || ((eng == E_COPY) && !cp_wait && (cp_k == '0));", "rc_old  = ((eng == E_COPY) && !cp_wait && (cp_k == '0));"]]
+must_fail = ["two_resets_back_to_back"]
 kind = "WORD"
 
 [[bench]]
