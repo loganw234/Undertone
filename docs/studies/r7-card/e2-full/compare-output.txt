@@ -1,0 +1,117 @@
+== E2C RUN f-learner-p0: IDENTICAL, 6678528 records
+   f-learner-p0 op 0 update(16384): taken, the model's taken; bracket [368, 824] inside [0, 16384]; margin left 15560
+   f-learner-p0 op 1 commit(24576): taken, the model's taken; bracket [17964, 18251] inside [16640, 24576]; margin left 6325
+   f-learner-p0 op 2 update(32768): taken, the model's taken; bracket [25835, 26047] inside [24577, 32768]; margin left 6721
+   f-learner-p0 op 3 commit(40960): taken, the model's taken; bracket [34347, 34614] inside [33024, 40960]; margin left 6346
+   f-learner-p0 op 4 update(49152): taken, the model's taken; bracket [42351, 42571] inside [40961, 49152]; margin left 6581
+   f-learner-p0 op 5 commit(57344): taken, the model's taken; bracket [50504, 50794] inside [49408, 57344]; margin left 6550
+   f-learner-p0 op 6 update(65536): taken, the model's taken; bracket [58606, 58816] inside [57345, 65536]; margin left 6720
+   f-learner-p0 op 7 reset(65536): taken, the model's taken; bracket [58934, 59136] inside [0, 65536]; margin left 6400
+   f-learner-p0 op 8 commit(73728): taken, the model's taken; bracket [67113, 67439] inside [65792, 73728]; margin left 6289
+   f-learner-p0 op 9 update(81920): taken, the model's taken; bracket [74966, 75178] inside [73729, 81920]; margin left 6742
+   f-learner-p0 op 10 commit(90112): taken, the model's taken; bracket [83387, 83651] inside [82176, 90112]; margin left 6461
+   f-learner-p0 op 11 update(98304): taken, the model's taken; bracket [91434, 91628] inside [90113, 98304]; margin left 6676
+   f-learner-p0 op 12 commit(106496): taken, the model's taken; bracket [99750, 100005] inside [98560, 106496]; margin left 6491
+   f-learner-p0 op 13 update(114688): taken, the model's taken; bracket [107753, 107969] inside [106497, 114688]; margin left 6719
+   f-learner-p0 op 14 commit(122880): taken, the model's taken; bracket [116252, 116523] inside [114944, 122880]; margin left 6357
+   f-learner-p0 op 15 update(131072): taken, the model's taken; bracket [123979, 124170] inside [122881, 131072]; margin left 6902
+   f-learner-p0 op 16 commit(139264): taken, the model's taken; bracket [132492, 132734] inside [131328, 139264]; margin left 6530
+   f-learner-p0 op 17 update(147456): taken, the model's taken; bracket [140434, 140730] inside [139265, 147456]; margin left 6726
+   f-learner-p0 op 18 commit(155648): taken, the model's taken; bracket [148877, 149115] inside [147712, 155648]; margin left 6533
+   f-learner-p0 op 19 update(163840): taken, the model's taken; bracket [156812, 157015] inside [155649, 163840]; margin left 6825
+   f-learner-p0 op 20 commit(172032): taken, the model's taken; bracket [165218, 165493] inside [164096, 172032]; margin left 6539
+   f-learner-p0 op 21 update(180224): taken, the model's taken; bracket [173129, 173324] inside [172033, 180224]; margin left 6900
+   f-learner-p0 op 22 commit(188416): taken, the model's taken; bracket [181597, 181861] inside [180480, 188416]; margin left 6555
+   f-learner-p0 op 23 update(196608): taken, the model's taken; bracket [189578, 189792] inside [188417, 196608]; margin left 6816
+   f-learner-p0 op 24 reset(196608): taken, the model's taken; bracket [189909, 190103] inside [65537, 196608]; margin left 6505
+   f-learner-p0 op 25 commit(204800): taken, the model's taken; bracket [198008, 198250] inside [196864, 204800]; margin left 6550
+   f-learner-p0 op 26 update(212992): taken, the model's taken; bracket [205928, 206127] inside [204801, 212992]; margin left 6865
+   f-learner-p0 op 27 commit(221184): taken, the model's taken; bracket [214361, 214598] inside [213248, 221184]; margin left 6586
+   f-learner-p0 op 28 update(229376): taken, the model's taken; bracket [222383, 222574] inside [221185, 229376]; margin left 6802
+   f-learner-p0 op 29 commit(237568): taken, the model's taken; bracket [230790, 231046] inside [229632, 237568]; margin left 6522
+   f-learner-p0 op 30 update(245760): taken, the model's taken; bracket [238724, 238915] inside [237569, 245760]; margin left 6845
+   f-learner-p0 op 31 commit(253952): taken, the model's taken; bracket [247162, 247401] inside [246016, 253952]; margin left 6551
+   f-learner-p0 op 32 update(262144): taken, the model's taken; bracket [255197, 255396] inside [253953, 262144]; margin left 6748
+   f-learner-p0 op 33 commit(270336): taken, the model's taken; bracket [263538, 263781] inside [262400, 270336]; margin left 6555
+   f-learner-p0 registers at the end: 20 of 20 the model's
+== E2C RUN f-learner-p1: IDENTICAL, 6400000 records
+== E2C RUN f-learner-p2: IDENTICAL, 6400000 records
+== E2C RUN f-learner-p3: IDENTICAL, 6400000 records
+== E2C RUN f-frozen-p0: IDENTICAL, 6400000 records
+== E2C RUN f-frozen-p1: IDENTICAL, 6400000 records
+== E2C RUN f-frozen-p2: IDENTICAL, 6400000 records
+== E2C RUN f-frozen-p3: IDENTICAL, 6400000 records
+== E2C RUN f-e1-p0: IDENTICAL, 6400000 records
+== E2C RUN f-e1-p1: IDENTICAL, 6400000 records
+== E2C RUN f-e1-p2: IDENTICAL, 6400000 records
+== E2C RUN f-e1-p3: IDENTICAL, 6400000 records
+== E2C PROBE f-learner-p0: records 270336 to 278527: the windows rank 64; the set solved from the card's own score words is the model's named set at all 64 taps; it gives the card's score at all 8192 records
+   tap  0: card 3053, model 3053
+   tap  1: card -6733, model -6733
+   tap  2: card -5588, model -5588
+   tap  3: card -780, model -780
+   tap  4: card 5174, model 5174
+   tap  5: card -573, model -573
+   tap  6: card -18923, model -18923
+   tap  7: card 6235, model 6235
+   tap  8: card -10141, model -10141
+   tap  9: card -6314, model -6314
+   tap 10: card 12087, model 12087
+   tap 11: card -4877, model -4877
+   tap 12: card -28962, model -28962
+   tap 13: card -56598, model -56598
+   tap 14: card -57176, model -57176
+   tap 15: card -49327, model -49327
+   tap 16: card -15172, model -15172
+   tap 17: card 43710, model 43710
+   tap 18: card 85337, model 85337
+   tap 19: card 65283, model 65283
+   tap 20: card 32699, model 32699
+   tap 21: card -2445, model -2445
+   tap 22: card -45493, model -45493
+   tap 23: card -46634, model -46634
+   tap 24: card 2251, model 2251
+   tap 25: card 35792, model 35792
+   tap 26: card 46023, model 46023
+   tap 27: card 13794, model 13794
+   tap 28: card -57101, model -57101
+   tap 29: card -79172, model -79172
+   tap 30: card -126253, model -126253
+   tap 31: card -98271, model -98271
+   tap 32: card 12311, model 12311
+   tap 33: card 86079, model 86079
+   tap 34: card 131071, model 131071
+   tap 35: card 98905, model 98905
+   tap 36: card 31579, model 31579
+   tap 37: card -24114, model -24114
+   tap 38: card -52097, model -52097
+   tap 39: card -49706, model -49706
+   tap 40: card -13124, model -13124
+   tap 41: card 18244, model 18244
+   tap 42: card 36909, model 36909
+   tap 43: card 13403, model 13403
+   tap 44: card -29661, model -29661
+   tap 45: card -64680, model -64680
+   tap 46: card -69638, model -69638
+   tap 47: card -63729, model -63729
+   tap 48: card 12201, model 12201
+   tap 49: card 37016, model 37016
+   tap 50: card 45753, model 45753
+   tap 51: card 35826, model 35826
+   tap 52: card -464, model -464
+   tap 53: card -13609, model -13609
+   tap 54: card -13797, model -13797
+   tap 55: card -16657, model -16657
+   tap 56: card -2648, model -2648
+   tap 57: card -9285, model -9285
+   tap 58: card 8127, model 8127
+   tap 59: card 167, model 167
+   tap 60: card 19498, model 19498
+   tap 61: card -12277, model -12277
+   tap 62: card -8431, model -8431
+   tap 63: card -10105, model -10105
+== E2C READS named: 400000 reads, each the continuous stream's, epoch 16, flags 0
+== E2C READS frozen: 400000 reads, each the continuous stream's, epoch 0, flags 0
+== E2C READS e1: 400000 reads, each the continuous stream's, epoch 0, flags 0
+== E2C E2F JUDGE: every entry's counts and the part's checks the software part's; E2F's verdict PASS, the software's
+== E2C CARD VERDICT full: PASS

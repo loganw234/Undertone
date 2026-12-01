@@ -111,6 +111,13 @@ Each run is booked, at nice 19, one job at a time, from an export of BLD's merge
 
 **What the lead ran, 2026-11-27 and 28** (lead.md 19:08 to 08:22): item 1, `SELFTEST-PASS`; item 2, every log's verdict as its fixture; then track D's three placement-only trials of the merged tree (split, pin, none). Under the split the trial passed, its `--from-step vpl.impl.route_design` closed at 100 MHz, and a full link of the same tree closed at 100 MHz too. No guard line came in any run. A fourth trial, no floorplan with `--strategy`, was refused by v++ at its start (B27). Item 3 is not yet run.
 
+*Restated by the lead at round 7's close (2026-12-01):* **item 3 ran on the box on 2026-11-30, 11:56:06 to 12:20:56,** `hw/ooc.sh`'s first run there (the round's ledger, `Data/runs/2026-11-30-r7/ledger/lead.md`, entries 11:56 and 12:25). It ran on RTL-E's part 2 (`7a9b445`), by the lead's script `box_ooc7.sh` at nice 19, each with `--file spec/undertone_pkg.sv` and its module's own file, each exit 0:
+- `learn` under s16x1 at 100 MHz, 343 s, against SL10;
+- `learn` under s24x3, 1,025 s, against SL1;
+- `inject` under s16x1, 122 s.
+
+Its figures are [rtle.md](rtle.md)'s rows E43 and E44: the learner with its reset +9,722 LUTs under s16x1 and +37,953 under s24x3, each with over 5 ns of slack. **What it could not see is section 8's limit, inputs unconstrained** (limit 10). In the kernel, the learner's reset fed from SLR0 failed at -8.833 ns, and that link gave no image ([krnl.md](krnl.md), K44). Items 4 and 5 were not run in round 7: its first link was incremental with the judge live, and its second a full link ([krnl.md](krnl.md), K44 and K45).
+
 **Item 6, W6, the lead's, 2026-11-28 09:10:14 to 12:23:42** (lead.md 09:11, 11:22 and 12:30; B28). It was a full link of a small change with `--reference` the routed checkpoint of the split's full link, and the rest of its options as that link's.
 - **The change:** `lead/w6-incr` at `d41d15b`, never merged, never loaded on the card. A free-running count of clocks is read at the kernel block's unmapped addresses, where r6 reads zero.
 - **The reference reached Vivado** (limit 6). v++ was handed `run.impl_1.INCREMENTAL_CHECKPOINT=<dcp>`, and the implementation ran `read_checkpoint -incremental` on it, at reuse mode High. 99.92% of the cells and 99.76% of the nets were reused, and the manifest counted 34 lines that name incremental implementation, where the full link had 0.

@@ -1,0 +1,35 @@
+{
+ "identity": {
+  "id": 1431192660,
+  "spec_version": 1,
+  "spec_hash": "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba",
+  "caps": {
+   "cap_sample_bits": 16,
+   "cap_channels": 1,
+   "cap_coeff_bits": 18,
+   "cap_filters": 4,
+   "cap_taps": 128,
+   "cap_rows": 4,
+   "cap_pool": 65536,
+   "cap_score_shift": 31,
+   "cap_hidden": 12,
+   "cap_hidden_shift": 31,
+   "cap_rectifiers": 3,
+   "cap_blob_versions": 6,
+   "cap_record_queue": 512,
+   "cap_noise_table": 32767,
+   "cap_inject_pending": 1024
+  },
+  "profile": "s16x1"
+ },
+ "memory_group": 0,
+ "run": {
+  "frames": 6400000,
+  "records": 6400000,
+  "queue_peak": 1,
+  "truth_before_start": 1024,
+  "truth_while_running": 48976,
+  "least_slack": 129877
+ },
+ "records": 6400000
+}

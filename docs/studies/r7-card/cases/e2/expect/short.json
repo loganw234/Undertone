@@ -1,0 +1,10 @@
+{
+ "form": "short",
+ "premise": "EQUAL",
+ "reads": {
+  "named": 16000,
+  "frozen": 16000,
+  "e1": 16000
+ },
+ "spec_sha256": "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba"
+}

@@ -19,6 +19,8 @@ Three things are here.
 
 **Only the short form has been run.** The full run is the lead's. Every figure here about the full run is COMPUTED or an ESTIMATE, and says so.
 
+*Restated by the lead at round 7's close (2026-12-01):* **the full run was made, and it passed:** on an export of `5183ee0`, 2026-11-30 12:21:13 to 12:30:10. Its record is [E2F-software.md](../studies/E2F-software.md), where its figures are; the figures here stand as what was worked before it. **And the card ran this experiment on 2026-12-01,** both forms, on the image of `9bd2915` at 100 MHz: every record of its sixteen runs the model's, the probe's set solved from the card's score words the named set, and this page's judge on the card's reads PASS, the software's (the round's ledger, 14:56 and 15:05; [CARD-r7.md](../studies/CARD-r7.md)). That is bit identity, and it adds nothing about sensitivity to this run.
+
 ## Where it sits
 
 | file | what | imports |
@@ -260,14 +262,14 @@ Besides the rules' controls above:
     python tests/test_e2f_drift.py --full --out e2f-part.json
     python tests/test_e2f_drift.py --judge e2f-part.json
 
-One part, 25,878,528 frames, seed 2026113000. An ESTIMATE of 8 to 13 minutes of one core. It keeps the stream's noise, 2 bytes a frame, the held-out samples and the records before H. Its record is committed by the lead with the test that holds its hash, as E2's is.
+One part, 25,878,528 frames, seed 2026113000. An ESTIMATE of 8 to 13 minutes of one core. It keeps the stream's noise, 2 bytes a frame, the held-out samples and the records before H. Its record is committed by the lead with the test that holds its hash, as E2's is. *Restated by the lead at round 7's close (2026-12-01):* the record's run took 8 minutes 57 seconds for the part, inside that ESTIMATE, and its verdict was PASS. Its record is [E2F-software.md](../studies/E2F-software.md), with `docs/studies/e2f/` and `tests/test_e2f_full_run.py`.
 
 ## Limits
 
 Each is stated by the behaviour it concedes. A fault inside one of these passes the gate.
 
 1. **Frames and no clocks.** Whether the fabric makes an update within F at 64 taps, and the reset at the update's own index as the model does, is RTL-E's benches' and the card's.
-2. **The windows are the model's.** A host whose landing passes a margin of 6,912 frames is not described by them. The landings READ from earlier card days were within about 4,400 frames of their placement; that E2C's host lands so is not known until its card day.
+2. **The windows are the model's.** A host whose landing passes a margin of 6,912 frames is not described by them. The landings READ from earlier card days were within about 4,400 frames of their placement; that E2C's host lands so is not known until its card day. *Restated by the lead at round 7's close (2026-12-01):* on that card day, 2026-12-01, the learner's 34 operations in each form were none refused, and E2C's judge, which requires every operation's bracket inside its window ([e2c.md](../host/e2c.md), section 6), gave PASS for both forms (the round's ledger, 14:56 and 15:05). The landings' own margins are not restated here; the card day's record is [CARD-r7.md](../studies/CARD-r7.md).
 3. **Sensitivity is software's.** The card adds bit identity only.
 4. **One draw a form.** The curve's points share H's noise and injections, and a difference between two of them is not two independent figures (e2l.md, limit 3).
 5. **The split run is held equal to one `learning` call on the small plan only,** not at the short form's or the full run's size. The argument is that the injector is pointwise, no pulse crosses H, and the core is the same object.

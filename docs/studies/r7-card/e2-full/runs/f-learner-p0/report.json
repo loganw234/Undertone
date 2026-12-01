@@ -1,0 +1,582 @@
+{
+ "identity": {
+  "id": 1431192660,
+  "spec_version": 1,
+  "spec_hash": "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba",
+  "caps": {
+   "cap_sample_bits": 16,
+   "cap_channels": 1,
+   "cap_coeff_bits": 18,
+   "cap_filters": 4,
+   "cap_taps": 128,
+   "cap_rows": 4,
+   "cap_pool": 65536,
+   "cap_score_shift": 31,
+   "cap_hidden": 12,
+   "cap_hidden_shift": 31,
+   "cap_rectifiers": 3,
+   "cap_blob_versions": 6,
+   "cap_record_queue": 512,
+   "cap_noise_table": 32767,
+   "cap_inject_pending": 1024
+  },
+  "profile": "s16x1"
+ },
+ "memory_group": 0,
+ "learner": {
+  "caps": {
+   "count_bits": 32,
+   "update_frames": 256
+  },
+  "ops": [
+   {
+    "k": 0,
+    "op": "update",
+    "after": 0,
+    "polls": 0,
+    "arg": 16384,
+    "next_index_before": 368,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533509978048,
+     1753533510032881
+    ],
+    "next_index_after": 824
+   },
+   {
+    "k": 1,
+    "op": "commit",
+    "after": 17664,
+    "polls": 53,
+    "arg": 24576,
+    "next_index_before": 17964,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533513492651,
+     1753533513522145
+    ],
+    "next_index_after": 18251
+   },
+   {
+    "k": 2,
+    "op": "update",
+    "after": 25601,
+    "polls": 26,
+    "arg": 32768,
+    "next_index_before": 25835,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533515062591,
+     1753533515082527
+    ],
+    "next_index_after": 26047
+   },
+   {
+    "k": 3,
+    "op": "commit",
+    "after": 34048,
+    "polls": 29,
+    "arg": 40960,
+    "next_index_before": 34347,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533516765627,
+     1753533516795854
+    ],
+    "next_index_after": 34614
+   },
+   {
+    "k": 4,
+    "op": "update",
+    "after": 41985,
+    "polls": 24,
+    "arg": 49152,
+    "next_index_before": 42351,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533518364739,
+     1753533518387064
+    ],
+    "next_index_after": 42571
+   },
+   {
+    "k": 5,
+    "op": "commit",
+    "after": 50432,
+    "polls": 26,
+    "arg": 57344,
+    "next_index_before": 50504,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533519996510,
+     1753533520031375
+    ],
+    "next_index_after": 50794
+   },
+   {
+    "k": 6,
+    "op": "update",
+    "after": 58369,
+    "polls": 26,
+    "arg": 65536,
+    "next_index_before": 58606,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533521615259,
+     1753533521636665
+    ],
+    "next_index_after": 58816
+   },
+   {
+    "k": 7,
+    "op": "reset",
+    "after": 58369,
+    "polls": 0,
+    "arg": 65536,
+    "next_index_before": 58934,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533521681701,
+     1753533521701176
+    ],
+    "next_index_after": 59136
+   },
+   {
+    "k": 8,
+    "op": "commit",
+    "after": 66816,
+    "polls": 26,
+    "arg": 73728,
+    "next_index_before": 67113,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533523319025,
+     1753533523360869
+    ],
+    "next_index_after": 67439
+   },
+   {
+    "k": 9,
+    "op": "update",
+    "after": 74753,
+    "polls": 26,
+    "arg": 81920,
+    "next_index_before": 74966,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533524887508,
+     1753533524906355
+    ],
+    "next_index_after": 75178
+   },
+   {
+    "k": 10,
+    "op": "commit",
+    "after": 83200,
+    "polls": 27,
+    "arg": 90112,
+    "next_index_before": 83387,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533526573385,
+     1753533526600337
+    ],
+    "next_index_after": 83651
+   },
+   {
+    "k": 11,
+    "op": "update",
+    "after": 91137,
+    "polls": 27,
+    "arg": 98304,
+    "next_index_before": 91434,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533528180713,
+     1753533528199062
+    ],
+    "next_index_after": 91628
+   },
+   {
+    "k": 12,
+    "op": "commit",
+    "after": 99584,
+    "polls": 27,
+    "arg": 106496,
+    "next_index_before": 99750,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533529845243,
+     1753533529874698
+    ],
+    "next_index_after": 100005
+   },
+   {
+    "k": 13,
+    "op": "update",
+    "after": 107521,
+    "polls": 27,
+    "arg": 114688,
+    "next_index_before": 107753,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533531444342,
+     1753533531467741
+    ],
+    "next_index_after": 107969
+   },
+   {
+    "k": 14,
+    "op": "commit",
+    "after": 115968,
+    "polls": 29,
+    "arg": 122880,
+    "next_index_before": 116252,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533533150268,
+     1753533533178226
+    ],
+    "next_index_after": 116523
+   },
+   {
+    "k": 15,
+    "op": "update",
+    "after": 123905,
+    "polls": 25,
+    "arg": 131072,
+    "next_index_before": 123979,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533534689674,
+     1753533534708061
+    ],
+    "next_index_after": 124170
+   },
+   {
+    "k": 16,
+    "op": "commit",
+    "after": 132352,
+    "polls": 38,
+    "arg": 139264,
+    "next_index_before": 132492,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533536393882,
+     1753533536420877
+    ],
+    "next_index_after": 132734
+   },
+   {
+    "k": 17,
+    "op": "update",
+    "after": 140289,
+    "polls": 84,
+    "arg": 147456,
+    "next_index_before": 140434,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533537980794,
+     1753533538004296
+    ],
+    "next_index_after": 140730
+   },
+   {
+    "k": 18,
+    "op": "commit",
+    "after": 148736,
+    "polls": 91,
+    "arg": 155648,
+    "next_index_before": 148877,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533539670754,
+     1753533539697471
+    ],
+    "next_index_after": 149115
+   },
+   {
+    "k": 19,
+    "op": "update",
+    "after": 156673,
+    "polls": 85,
+    "arg": 163840,
+    "next_index_before": 156812,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533541256729,
+     1753533541277075
+    ],
+    "next_index_after": 157015
+   },
+   {
+    "k": 20,
+    "op": "commit",
+    "after": 165120,
+    "polls": 89,
+    "arg": 172032,
+    "next_index_before": 165218,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533542939532,
+     1753533542969907
+    ],
+    "next_index_after": 165493
+   },
+   {
+    "k": 21,
+    "op": "update",
+    "after": 173057,
+    "polls": 86,
+    "arg": 180224,
+    "next_index_before": 173129,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533544519316,
+     1753533544539115
+    ],
+    "next_index_after": 173324
+   },
+   {
+    "k": 22,
+    "op": "commit",
+    "after": 181504,
+    "polls": 90,
+    "arg": 188416,
+    "next_index_before": 181597,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533546215479,
+     1753533546243191
+    ],
+    "next_index_after": 181861
+   },
+   {
+    "k": 23,
+    "op": "update",
+    "after": 189441,
+    "polls": 85,
+    "arg": 196608,
+    "next_index_before": 189578,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533547809685,
+     1753533547832390
+    ],
+    "next_index_after": 189792
+   },
+   {
+    "k": 24,
+    "op": "reset",
+    "after": 189441,
+    "polls": 0,
+    "arg": 196608,
+    "next_index_before": 189909,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533547876024,
+     1753533547894953
+    ],
+    "next_index_after": 190103
+   },
+   {
+    "k": 25,
+    "op": "commit",
+    "after": 197888,
+    "polls": 87,
+    "arg": 204800,
+    "next_index_before": 198008,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533549497204,
+     1753533549524161
+    ],
+    "next_index_after": 198250
+   },
+   {
+    "k": 26,
+    "op": "update",
+    "after": 205825,
+    "polls": 84,
+    "arg": 212992,
+    "next_index_before": 205928,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533551079764,
+     1753533551099228
+    ],
+    "next_index_after": 206127
+   },
+   {
+    "k": 27,
+    "op": "commit",
+    "after": 214272,
+    "polls": 92,
+    "arg": 221184,
+    "next_index_before": 214361,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533552767305,
+     1753533552794211
+    ],
+    "next_index_after": 214598
+   },
+   {
+    "k": 28,
+    "op": "update",
+    "after": 222209,
+    "polls": 82,
+    "arg": 229376,
+    "next_index_before": 222383,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533554370297,
+     1753533554389436
+    ],
+    "next_index_after": 222574
+   },
+   {
+    "k": 29,
+    "op": "commit",
+    "after": 230656,
+    "polls": 92,
+    "arg": 237568,
+    "next_index_before": 230790,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533556053807,
+     1753533556083312
+    ],
+    "next_index_after": 231046
+   },
+   {
+    "k": 30,
+    "op": "update",
+    "after": 238593,
+    "polls": 84,
+    "arg": 245760,
+    "next_index_before": 238724,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533557638357,
+     1753533557657579
+    ],
+    "next_index_after": 238915
+   },
+   {
+    "k": 31,
+    "op": "commit",
+    "after": 247040,
+    "polls": 91,
+    "arg": 253952,
+    "next_index_before": 247162,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533559327620,
+     1753533559354564
+    ],
+    "next_index_after": 247401
+   },
+   {
+    "k": 32,
+    "op": "update",
+    "after": 254977,
+    "polls": 83,
+    "arg": 262144,
+    "next_index_before": 255197,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533560933441,
+     1753533560953427
+    ],
+    "next_index_after": 255396
+   },
+   {
+    "k": 33,
+    "op": "commit",
+    "after": 263424,
+    "polls": 81,
+    "arg": 270336,
+    "next_index_before": 263538,
+    "outcome": null,
+    "detail": "",
+    "ns": [
+     1753533562603398,
+     1753533562630671
+    ],
+    "next_index_after": 263781
+   }
+  ],
+  "end": {
+   "lrn_update_at": 0,
+   "lrn_status_word": 4,
+   "lrn_status": {
+    "named": 0,
+    "running": 0,
+    "made": 1,
+    "unmade": 0,
+    "refused": 0,
+    "refused_again": 0,
+    "reset_named": 0
+   },
+   "lrn_refusal": null,
+   "counts": {
+    "lrn_count0": 512,
+    "lrn_count1": 512,
+    "lrn_skip_start": 0,
+    "lrn_skip_busy": 0,
+    "lrn_skip_full": 0,
+    "lrn_made": 16,
+    "lrn_unmade": 0,
+    "lrn_early": 0
+   },
+   "caps": {
+    "lrn_cap_count_bits": 32,
+    "lrn_cap_update_frames": 256
+   },
+   "lrn_reset_at": 0
+  }
+ },
+ "run": {
+  "frames": 6678528,
+  "records": 6678528,
+  "queue_peak": 1,
+  "truth_before_start": 1024,
+  "truth_while_running": 1024,
+  "least_slack": 130047
+ },
+ "records": 6678528
+}

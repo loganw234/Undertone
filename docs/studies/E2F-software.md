@@ -69,7 +69,7 @@ The statistics package: D8, and the tolerance for a count out of 100,000 at a th
 
 ## Limits
 
-1. **Software only.** The fabric holds this learner in RTL, held to the model in simulation ([rtle.md](../rtl/rtle.md)); the card's run of E2 is a later card day.
+1. **Software only.** The fabric holds this learner in RTL, held to the model in simulation ([rtle.md](../rtl/rtle.md)); the card's run of E2 is a later card day. *Restated by the lead at round 7's close (2026-12-01):* the card's run was made on 2026-12-01, on the image of `9bd2915` at 100 MHz ([rtl/krnl.md](../rtl/krnl.md), K45), with this run's committed part as the full form's software part. Both forms PASS: the short form's four runs and the full form's twelve were each the model's record for record; in the learner's first piece the probe's set, solved from the card's own score words, was the named set at all 64 taps; and E2F's judge on the card's reads gave E2F's verdict PASS, the software's (the round's ledger, 14:56 and 15:05; [CARD-r7.md](CARD-r7.md)). That is bit identity. This page stays software only: the card's run adds nothing to its sensitivity.
 2. **One part, one seed.** The verdict rests on one draw of the named model. Its figures and E2's reset model's (0.48054, +0.35715) are two draws under two seeds, not a paired comparison: the gap between them is not a measured effect of the commits' delay, which changes no set.
 3. **The named gain's error is uncalibrated here,** as in E2 (e2l.md, limit 6): at z above 100 it cannot move the verdict.
 4. **The named model outside the e1 filter's figure is not a failure.** The verdict asks whether the model recovers what the frozen model misses.

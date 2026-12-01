@@ -240,3 +240,76 @@ The lead had put the seven questions to him, each with its recommendation, as on
 7. **The card day** is in a weekday daytime window booked with cft-fp256's lead. Box links run at nice 19 on our own shared bookings in their windows.
 
 The waves run as written above. His word is not leave to push.
+
+## The round's close (2026-12-01), restated by the lead
+
+His later words in the round, each verbatim with the lead's reading, are in the ROADMAP's "Logan's words, as given". The round's record is VALIDATION.md's round 7 entry; its ledger is `Data/runs/2026-11-30-r7/ledger/lead.md`, not committed.
+
+- **Wave 0: done.** E3's recordings were on disk, in round 5's session scratch: 2,176 files, 282 MB. They were copied into the round's folder, each file's SHA-256 its source's, and E3 was made again from there (the plan's open point). The box had 13G free on /data, and round 6's routed checkpoint was present.
+- **Track A, the reset in the model: done** (LRN-D, `8450c99` and `d0cca1a`; [lrn-d.md](../model/lrn-d.md)).
+  - **The moment, the plan's reading made exact:** the reset at r is made in the step that takes frame r, before the windows judged at r + 1. An update at r takes the sums first, whichever was named first. The plan's literal moment, a reset named at the next index made at once, fails one case: an update named at r after the reset would take cleared sums.
+  - **Its refusals:** RESET_PENDING, a new name, then SWAP_INDEX. A reset named while an update runs is taken.
+  - **W1 holds:** at every update the learner's counts, sums and set equal `Resetting`'s, and in E2's stream its own windows are `Resetting`'s block by block, under both profiles, in the gate's first size.
+  - The adaptive model, `Window`, was not built (question 1).
+- **Track B, the definition: done** (`8491d38`, on `lead/r7-spec`). One register, `lrn_reset_at` at 0xD50, 2 words; RESET_PENDING, code 56; the bit `reset_named`, 6, of `lrn_status`. No capability (question 3).
+  - **Its second size failed by design** until RTL-E's part 2 built the register. So the change went onto a lead branch and reached `r7` through the parcels, not alone.
+  - **The stale software records were made again** (`c30cbe6`): E1's six parts, E2's full part, the premise and E3's four stations. Each part equals the committed one in every key but the definition's hash, and each judge's output is the committed one byte for byte. Their five skips stopped.
+  - L11 named six records. The skips were eight: E1C's judge test holds E1's record too, and two of the round 6 card record's tests skip.
+- **Track C, E2 for the fabric, in software: done** (E2F, `c069741` and `5183ee0`; [e2f.md](../model/e2f.md), [E2F-software.md](../studies/E2F-software.md)).
+  - **W2 holds:** the run, its five rules held, its named model judged, its result committed with its commands.
+  - **W3 is MEASURED** by E2F's full run: the named set finds 0.47465, **a gain of +0.35127** over the frozen model, se 0.00337, against W3's "about 0.36". It is OUTSIDE the e1 filter's figure at -8.13 se, as E2F predicted before the run.
+  - **L18's mechanism is restated.** L18 named a stretch that puts each tap of each channel alone into a score, as RTL-L's benches did: impulses. The card has no path for frames from the host, so such a stretch cannot be made there. E2F's probe is a stretch of noise under the final set, 8,192 records from 270,336. Its first 64 windows have rank 64, and the set is solved from their score words exactly and checked on all 8,192 (e2f.md, "The probe"). On the card, the set so solved was the model's named set at all 64 taps.
+  - **"What the evidence says" was wrong** that "the first piece's records after the last commit agree with many sets". For noise, records of 64 linearly independent windows fix the set. E2F found it, and the lead took it at 10:59.
+  - **The frozen model's and the e1 filter's card pieces start at H,** 278,528, as E1C's stated cut does (E2F's ask 2, ruled). Question 4's reading said "host-loaded sets of the same pieces"; this departs from it for the first piece only.
+  - **E2F's other rulings:** 64 taps, as E2's; commits at u_t + 8,192; the reset's argument u_t; the held-out stretch from H; the curve, g = 0 to 7, in software only; new seeds, 2026113000 and 2026113001.
+- **Track D, the RTL: done, in six parts** (RTL-E; [rtle.md](../rtl/rtle.md)).
+  - **W4 holds:** the gate's second size at `7e14a59`, 376 tests in 46 runs of 42 benches, 168,099 records identical to the model's, and every mutant run failing as named.
+  - The plan's mutants are there: a pulse's id not stored (`pulse-id-not-stored`), a reset a frame late, a reset that leaves a count, and a window judged across a reset into the old sums.
+  - **Beyond the plan:** part 3, `e1` through the kernel's register path, since no bench and no card day had put a nonzero pulse id through it; part 4, two cases part 2's verifier found no bench tried; part 5, R1, after the first link missed the clock; part 6, part 5's verifier's points.
+  - L19's fault stays unseen with `e1`, as the plan said, and rtle.md states it (limit 1).
+- **Track E, the host and the card's cases: done** (E2C, `92ad4f2` and `bf2ef46`; [e2c.md](../host/e2c.md)). The library's seventh learner call, `lrn_reset`; the reset as a script operation; E2's cases in both forms; the model's expectations; the judge; a stand-in; the box's script.
+- **Track F, the build and the card: done, the build not as planned.**
+  - **The out-of-context check, its first run on the box** (`7a9b445`): `learn` +9,722 LUTs under s16x1 and +37,953 under s24x3, against round 5's runs, each with over 5 ns of slack; `inject` 5,469 LUTs, its first figure (rtle.md E43, E44). The injector's runs on `18a7b13` and under s24x3, which this track and rtle.md section 5 named, were not made.
+  - **As run: one incremental link with the judge live,** not "a placement-only trial with the judge live, then a link" (the lead's DECISION, the ledger 12:12). The judge stops a refused link at the same point as a placement-only run, and one placement was saved.
+    - It was of `176018a`, incremental from round 6's routed checkpoint. **v++ took a reference whose definition differs** (the plan's open point): 91.64% of the cells and 90.34% of the nets reused, under the directive RuntimeOptimized.
+    - The placement passed the judge on congestion, with an estimated WNS of -8.979 ns. Routed, WNS was -8.833 ns, on the reset's clear from the core's next index; v++ scaled the clock to 53.0 MHz, and Vivado then crashed in `write_bitstream`. No image.
+  - **R1, then a full link of `9bd2915`,** on his word "Go with R1 and move the card day". It closed: the kernel clock's slack +0.169 ns (the design's +0.055, on a platform transceiver clock; [krnl.md](../rtl/krnl.md), K45), DATA_CLK 100 asked and achieved, HBM 450, in 2 h 02 min 05 s. **W5 holds at the second link, after an RTL change.**
+  - **W9 is not measured.** The incremental link failed in `write_bitstream`, under RuntimeOptimized with 91.64% reuse, so its time is not comparable with round 6's full link. Its tasks before the crash: linking 35 min 09 s, placement 1 h 03 min 57 s, routing 53 min 21 s.
+  - **The split is the default** (question 5; [build.md](../rtl/build.md), B29), with BLD's tests restated. The second link ran with no `--floorplan` and took the split's hook.
+  - **The card day: done on 2026-12-01, a day early, on his word, every step PASS** ([CARD-r7.md](../studies/CARD-r7.md)).
+    - **W6 holds:** E2's short form in one run, and the full run's pieces, the first with the learner making its sets: every record IDENTICAL; the learner's 34 operations, none refused; the probe's set the model's named set.
+    - **W7 holds in its facts:** on the new image, LRN-C's four runs, 20 of 20 registers each, and E0's ten timed generations, both ways, every record the model's. The two old card records were not made again in place (below).
+  - No from-step image was made this round, so its question stays as round 6 left it.
+- **W8 holds, with six skips by name.** The second size passes at `7e14a59`, 2026-12-01 06:16:27 to about 06:33, with six inner checks skipped by name.
+  - **E0C-CARD-STALE twice and E1C-CARD-STALE** stay stale, as question 2 has it.
+  - **LRN-C-CARD-STALE and R6-CARD-STALE twice also still skip.** Question 2's reading said those records are made again on the card day. Their facts were made again, under round 7's definition, and today's record holds them: CARD-r7 and `tests/test_r7_card_record.py`. The old records and their tests are unchanged and skip by name. **So the plan's "made again" is met by a new record, not by the old ones.**
+  - The software records of L11 were made again, and their skips stopped.
+
+**The T rows against what was measured:**
+- **T1:** the clear is of 12,288 bits of sums under s16x1 and 43,008 under s24x3, as computed. Its clocks at 128 taps, with part 5 (rtle.md E39): 109, 1, 109 and 89 under s16x1; 69, 1, 69 and 9 under s24x3; each within T + 1 = 129. Windows are judged meanwhile.
+- **T2:** no Window learner was built (question 1).
+- **T3:** four pieces, as computed, but not equal: the learner's first piece is 6,678,528 frames, the training, the wait, the probe and the first calibration reads; the other three are 6,400,000. The frozen model's and the e1 filter's four start at H. Twelve card runs in all.
+- **T4:** E2F's layout is 25,878,528 frames a model, and the card ran three models' pieces: 77,078,528 frames, about 15.4 s at 200 ns a frame (COMPUTED, the ledger 10:59). The full form's twelve runs, with the host's work between them, took 14:56:18 to 15:00:22. Nothing committed times the card's own part of those runs: the reports and logs carry no run time, and the held runs' traces were removed on the box (CARD-r7.md).
+- **T5:** the twelve jobs ran side by side, 10:36:04 to 10:54:46: about 19 minutes (COMPUTED from the ledger's times), against 84 to 132 one after another. E3's four ran after the other eight.
+- **T6:** no placement-only trial. The out-of-context check took 24 min 50 s for its three runs (343, 1,025 and 122 s); the incremental link 2 h 39 min 06 s to its failure; the failing endpoints' grouping 9 minutes; the full link 2 h 02 min 05 s.
+- **T7:** two days by the clock: approved 2026-11-30 09:26, the card day done 2026-12-01 15:09, the close begun at 15:21. Against four to six.
+
+**Left, for later rounds or his word:**
+- E3 on the card, which needs a replay source in the fabric; s24x3 on the card; noise-colour drift. By his word of 2026-12-01 on v1.0, each waits to be tried before a v1.0.
+- E1 by the fabric's own learner on the card.
+- A clock above 100 MHz, his goal; outside v1.0 by the lead's reading.
+- W9: an incremental link's time on a larger change.
+- A link the judge refuses, live. The first link passed the judge on congestion and failed on timing; the judge reads congestion alone.
+- The out-of-context check times register to register only. The block's input paths, here from another SLR, are not timed there, and that limit cost a link. It needs an input delay standing for its source's place, or each of its uses must say so.
+- The injector's out-of-context runs on `18a7b13` and under s24x3.
+- E2's adaptive model, `Window`, in the fabric.
+- The six card skips, made again last, under the final definition.
+
+**Owed by the lead at the close.** The first two are the lead's own list; the rest were found while this close was drafted (2026-12-01, by reading the tree at `7e14a59`). Each is not yet in the tree at this draft. *Done at the close, 2026-12-01:* each was restated in its file, beside its earlier sentence, under "*Restated by the lead at round 7's close (2026-12-01)*"; E44's runs stay not made. One more was found then: the link's "routed WNS +0.055 ns" is the design's, on a platform transceiver clock, and the kernel clock's own is +0.169 ns (krnl.md, K45).
+- **rtle.md, beside limit 21: VRTLE3's point.** Nothing in case 1 asserts that the second reset is refused at a clock with `rs_eq && !take`; it follows from the script and the model. The mutant `pending-judged-by-rs-eq` differs from the design only at such a clock, and it fails, so the case reaches that condition. *Read at this draft: rtle.md does not say it.* Section 15 names those clocks, and limit 21 the placements' order, but no line says that the condition is reached only through the script and the model, or that the mutant's failure is what shows it is reached.
+- **rtle.md section 5 and E44:** the injector's out-of-context runs on `18a7b13` and under s24x3 were not made. Left stated, as section 5 already says. (The lead's list calls this row E38. It was renumbered E44 at `9bd2915`'s merge; E38 is now part 5's bench row.)
+- **rtle.md E42 and limit 24** stay BELIEVED, "until the lead's next link". The link of `9bd2915` closed: the kernel clock's slack +0.169 ns, DATA_CLK 100. rtle.md's header (line 10) and limits 9 and 11 still say nothing is synthesised.
+- **krnl.md has no row for either of round 7's links.** Its rows end at K43.
+- **build.md section 9** says item 3, the out-of-context check on the box, "is not yet run". It ran on 2026-11-30.
+- **host.md limit 20** says no image holding `e1` has run on the card yet. One did, on 2026-12-01.
+- **E2F-software.md limit 1** says the card's run of E2 is a later card day; **e2f.md** says only the short form has been run; **e2c.md** says nothing of E2C has run on the box or on the card. Each is past now.
