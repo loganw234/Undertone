@@ -3014,3 +3014,12 @@ The answers above, in CARD-r7.md, the ROADMAP, the README, CLAUDE.md and this en
 ### Not seen by a verifier
 
 These last restatements, in README.md, CLAUDE.md and this entry: documents only, past the four document stages.
+
+### The push, on Logan's word
+
+Asked "Push round 7 to main?", he answered "Push it" (2026-12-01). Before the push:
+- `git fetch` showed `origin/main` at `7d50e41`, the same as local `main`, round 6's push. That is an ancestor of `r7`.
+- `git grep` of `r7`'s tree found no line with the box's address and none with his mail domain.
+- This section and the ROADMAP's lines on the push go into one more commit on `r7`: documents only, past the four document stages and no verifier.
+
+Then `main` moves to `r7`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened.
