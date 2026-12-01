@@ -2939,3 +2939,50 @@ Every piece of round 7's work went past a verifier but:
 - the card day's record and its test, made by an agent of the lead's and read by the lead. Before its commit the test was shown to fail on each of nine faults planted one at a time in a copy of the record, with its hash list changed in step: a margin, a tap and a register line in the judges' outputs, a report's register, a box's sum, a committed expectation, a day log's health, and a timed.json count. The record's judge outputs are the judges' second run on the same folders, the day's not having been kept (CARD-r7.md, limit 3);
 - the restatements made at the close, by the same agent with the Edit tool, each kept beside its earlier sentence: rtle.md (its header, limits 9, 11, 21 and 24, E42, E44, and a new row E50), build.md section 9, krnl.md (section 7's paragraph, K44 and K45), host.md limit 20, E2F-software.md limit 1, e2f.md and e2c.md;
 - this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifier reads next.
+
+## 2026-12-01 - round 7: the closing verifier on the record: its planted faults found, six points of the close's own, and the answers
+
+### What ran
+
+- **VCLOSE7, on Sonnet,** on a sealed clone of `r7`, 16:10:23 to about 16:17 by its own clock. The close's commit, `0549d01`, was there with four faults the lead planted, folded in by `--amend`.
+- **Its brief** put the card record test's assertions first, test by test, and named a figure in prose as a fault.
+- **What it did:**
+  - checked about 190 figures, names, times and commits against the round's ledger, the copied-back runs, the box's copied-back link and the tree;
+  - ran the record's test, `9 passed`;
+  - planted ten faults of its own in a copy of the record, one at a time, with the hash list changed in step;
+  - ran the four document stages: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`, run `20261201-161056-5ac428d`.
+
+### Measured
+
+**Planted: 4 of 4.** Each was found as itself:
+- a figure in a table: CARD-r7's kept-open mean, made 424.2 ms, against 422.215 in the judge's output, the parts table and CR8. The verifier saw that the row's 8,526 an hour fits 422.2 and not 424.2;
+- a row against its total and its source: VALIDATION's VRTLE2, made 2 of 3, against the ledger's 3 of 3 and the table's total;
+- a figure in prose: trap 31's +5.417 ns, made +5.471, against rtle.md's E43 and the ledger;
+- an assertion taken out of a test: that every probe tap's card coefficient is the model's. **It was found by listing the assertions against the docstring,** and shown by a tap line of its own whose two figures differ, which passed.
+
+**Round 7 with its closing verifier: 32 of 34.**
+
+**Of its own ten faults the test caught every one but those its docstring says it cannot see:** the control's score values, a day log's end time and its power. It also noted one thing asserted only through the judge's printed line: each timed generation's 1,280,128 frames.
+
+### What it found of the close's own, and the answers
+
+| its point | the answer |
+|---|---|
+| CARD-r7 said the image was built "with `--floorplan split`"; K45, VALIDATION, the plan and the ledger say no `--floorplan` was given, the split being the default | Restated in CARD-r7, its opening, its image table and CR10: the split by default, no `--floorplan` given |
+| The ROADMAP's sentence on the verifiers ran into the next bullet, a line end lost | Mended, with the closing verifier's count after it |
+| The ROADMAP gave his v1.0 word "about 15:14"; the ledger has no minute, only the entry's heading, 15:15 | Restated twice as "before 15:15", the ledger's entry recording it |
+| The README's "made its last set from the new pulse's windows alone" says of the fabric what the card shows only by bit identity | Restated: the last set, worked out from the card's own score words, was the model's, which the model makes from the new pulse's windows alone |
+| The README's seven minutes for the first size is the low end of 2026-11-30's 7 to 12; CLAUDE.md's "three and a half" and its second size of 4 min 51 s are older | The README says 7 to 12 minutes (2026-11-30) and 17 to 23 for the second (2026-12-01). CLAUDE.md says 7 to 12, and adds the close's second size, 22 min 30 s, with its run id |
+| Three run folders' bytes differ from CARD-r7's by 786, 2,085 and 943 | Each is exactly its judge's JSON, written into the desktop's copy after the copy back: `card-e2c-short.json` 786, `card-e2c-full.json` 2,085, `card-lrnc.json` 943. The timed folder, which no judge writes into, is equal. CARD-r7 now says the sizes are the box's |
+
+**Its overclaims: none of the kind CLAUDE.md warns about.** Every file says bit identity on one card, in s16x1, at the image's clock, with +0.35127 as E2F's software result. The 100 MHz on the card is BELIEVED, and the six skips are named.
+
+### Not done, by its report
+
+- the plan's T rows' bases;
+- E2F-software's figures beyond those the ledger holds;
+- the prose of e2f.md and lrn-d.md outside the diff.
+
+### Changed after the pass, and not seen by a verifier
+
+The answers above, in CARD-r7.md, the ROADMAP, the README, CLAUDE.md and this entry. A narrow pass reads them next.

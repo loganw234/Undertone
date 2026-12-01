@@ -10,7 +10,8 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
     - E2F, stage E2 cast for that learner, in software ([model/e2f.md](model/e2f.md));
     - RTL-E, the injector holding `e1` and the learner's reset, in RTL, in six parts ([rtl/rtle.md](rtl/rtle.md));
     - E2C, the host's reset and E2's cases, expectations and judge for the card ([host/e2c.md](host/e2c.md)).
-    The verifiers found 28 of 30 planted faults, the plan's passes among them. The two missed were an assertion taken out of a test (VE2F) and a figure in prose beside a row the verifier checked (VRTLE4).  - **One change to the definition,** the lead's: `lrn_reset_at` at 0xD50, the refusal RESET_PENDING, and the bit `reset_named`. The software records it made stale (E1, E2, E3 and the premise) were made again under it, each the same but for the definition's hash.
+    The verifiers found 28 of 30 planted faults, the plan's passes among them. The two missed were an assertion taken out of a test (VE2F) and a figure in prose beside a row the verifier checked (VRTLE4). *Then* the closing verifier, VCLOSE7, found its 4 of 4: 32 of 34.
+  - **One change to the definition,** the lead's: `lrn_reset_at` at 0xD50, the refusal RESET_PENDING, and the bit `reset_named`. The software records it made stale (E1, E2, E3 and the premise) were made again under it, each the same but for the definition's hash.
   - **Stage E2 for the fabric's learner, in software: PASS** ([studies/E2F-software.md](studies/E2F-software.md)). The reset learner's set, named before the run, finds 0.47465 of 100,000 held-out injections of `e1`: a gain of +0.35127 over the frozen model. It falls short of the e1 filter's figure, as E2F predicted before the run and as round 4's reset model did.
   - **The learner's kernel at 100 MHz, at the second link** ([rtl/rtle.md](rtl/rtle.md), sections 16 and 18).
     - An incremental link of the reset's first RTL reached 53.0 MHz and then crashed, with no image. The worst path ran from the core's next index to every sum bit's clear, across the SLR boundary 11 times.
@@ -102,7 +103,7 @@ Round 7 ran on the branch `r7`. What the round leaves for him:
    - R1 with R1b and `keep_hierarchy`, and not the floorplan's fallback, R0;
    - the card day on the afternoon of 2026-12-01, all four of its steps, read from "some of the quick trials";
    - the six card skips at the close: LRN-C's and round 6's old record tests still skip by name, though CARD-r7 holds their facts under round 7's definition.
-3. **v1.0.** *Asked on 2026-12-01 what work remains before a v1.0 release with the project's claim satisfied, his word, about 15:14:* "Wait for E3, as well as trying the 24-bit three-channel format and drift". The lead's reading, his to correct (the round's ledger, 15:15):
+3. **v1.0.** *Asked on 2026-12-01 what work remains before a v1.0 release with the project's claim satisfied, his word, before 15:15 (the ledger's entry of 15:15 records it; its minute is not there):* "Wait for E3, as well as trying the 24-bit three-channel format and drift". The lead's reading, his to correct (the round's ledger, 15:15):
    - v1.0 waits for E3 on the card, recorded noise replayed in the fabric;
    - it also waits for a try on the card of s24x3, and of the drift D0's stage E2 names beside the pulse's shape, the noise colour;
    - "trying" is a run made and recorded whatever it finds, not a pass required;
@@ -635,7 +636,7 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading:* the card, the box and the desktop were each free that afternoon, so the card day runs then, a day early. "Some of the quick trials" is read as the run sheet's four steps, C1 to C4: E2 short, E2 full, LRN-C's four, and E0's ten timed. Together they were about 12 minutes of card time. Booked 14:55 to 16:45: B0567 (u50, exclusive), B0568 (box, sensitive), B0569 (desktop, shared). cft-fp256's lead had no objection. One run at a time, each copied back and judged before the next; the first DIFFERENT, FAIL or unhealthy card stops the day. Wednesday's window stays booked until he says what it is for.
 
-**2026-12-01, about 15:14,** asked what work remains before a v1.0 release with the project's claim satisfied. The lead answered from D0 with seven items, and recommended v1.0 as the first six; his question's own words are not in the ledger.
+**2026-12-01, before 15:15** (the ledger's entry of 15:15 records it; its minute is not there), asked what work remains before a v1.0 release with the project's claim satisfied. The lead answered from D0 with seven items, and recommended v1.0 as the first six; his question's own words are not in the ledger.
 
 > Wait for E3, as well as trying the 24-bit three-channel format and drift
 

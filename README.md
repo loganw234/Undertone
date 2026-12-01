@@ -6,7 +6,7 @@ The name is the thing it listens for: a faint signal under the noise. The projec
 
 ## Where it stands (2026-12-01)
 
-**Round 7 is done: stage E2, induced drift, on the card.** While the test pulse changed shape, the learner in the fabric made its own sets, forgot at the two resets the host named, and made its last set from the new pulse's windows alone. Every record the card put out was the reference model's. The work is done in rounds, each with a plan the owner approves:
+**Round 7 is done: stage E2, induced drift, on the card.** While the test pulse changed shape, the learner in the fabric made its sets and forgot at the two resets the host named. Every record the card put out was the reference model's, and the last set, worked out from the card's own score words, was the model's, which the model makes from the new pulse's windows alone. The work is done in rounds, each with a plan the owner approves:
 
 - **Round 1 (2026-11-23): the reference model and the statistics, in software.** A plain integer Python model of the noise source, the injector, the detector core, the weight store and the scorer (`model/`), and a second, independent authority for sensitivity (`stats/`). As a matched filter the model reproduces the textbook curve at five amplitudes.
 - **Round 2 (2026-11-23): the fabric in simulation, and a learner in software.** SystemVerilog for the noise source, the injector and the detector core, each held against the model word for word in a simulation image of the project's own, and the three wired together ([docs/rtl/README.md](docs/rtl/README.md)). A learner that starts blank reaches the matched filter's efficiency at stage E1 in software ([E1-software.md](docs/studies/E1-software.md)).
@@ -33,8 +33,8 @@ Every card result is bit identity with the model, on one card, at its image's cl
 
 ## Does it still hold?
 
-    bash verify/run.sh             # the first size: needs Python and git; about seven minutes (2026-11-30)
-    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; about 17 minutes (2026-12-01)
+    bash verify/run.sh             # the first size: needs Python and git; 7 to 12 minutes (2026-11-30)
+    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; 17 to 23 minutes (2026-12-01)
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line
 
