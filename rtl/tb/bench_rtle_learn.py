@@ -1,5 +1,5 @@
 """The learner's reset beside a small core (rtl/learn/learn_small.sv), held to the model's learner with resets
-word for word (parcel RTL-E, round 7, parts 2, 4 and 5; docs/rtl/rtle.md).
+word for word (parcel RTL-E, round 7, parts 2, 4, 5 and 6; docs/rtl/rtle.md).
 
 Every test runs under both profiles, and each run is held whole through `learn_host.small_case`, as
 bench_learn.py's are: every score record against the model's (`harness.hold`), each host operation's two
@@ -47,10 +47,16 @@ build's bounds: 6 taps at most, count_bits 3, an update time of 16 frames.
                               second's copy whole
   a_window_at_the_resets_edge (part 5) at a frame a clock, T = 6, no update running: an add writing its last tap at
                               the reset's edge, and a window judged there whose tap 0 is added at the next edge,
-                              where the sums are cleared (rtle.md, section 16)
-  two_resets_back_to_back     (part 5) at a frame a clock, T = 6: resets at r and r + 1, the second named at the
-                              edge that makes the first, both inside one copy: two late clears on consecutive
-                              edges, each with its own mask
+                              where the sums are cleared (rtle.md, section 16); the judgement at that edge asserted
+                              from the design (part 6)
+  two_resets_back_to_back     (part 5, re-timed in part 6) at a frame a clock, T = 6: resets at r and r + 1, the
+                              second named at the edge that makes the first. The first is mid-copy, at tap 3; the
+                              second comes after the copy has ended (E_PEAK, cp_k 6), the host's check of the
+                              "with" write costing clocks with no frame. Both asserted from the design's registers;
+                              two resets inside one copy are the chain bench's
+  an_add_judged_after_the_make
+                              (part 6) at a frame a clock, T = 6: a reset mid-copy while the add of a window judged
+                              at upd_u + 1 is in progress, asserted from the design: that add cancelled
 
 WHOSE EXPECTATION. The model's, but CORE_STOPPED and REGISTER_ACCESS, which are this design's (the model has
 no stopped core and no bus), and the stopped-and-pending pair, held from a state written into the design alone.
@@ -80,6 +86,7 @@ NB = 3              # its count_bits
 LATE = 600          # frames from an update to its commit at a frame a clock, as frames_every_clock's
 SEED = 2026113020
 E_COPY = 1          # rtl/learn/learn.sv's engine state E_COPY (localparam, 3'd1), read by the copy's monitor
+E_PEAK = 2          # and E_PEAK (3'd2), the state after the copy's last tap
 
 
 def noise(rng, n):
@@ -407,6 +414,46 @@ class LastTap:
         self.on = False
 
 
+class ResetEdges:
+    """Watches the learner by name at each falling edge (part 6). For each reset made, it keeps two samples of the
+    copy's and the add's registers: the one before the reset's edge E_r, which is what E_r read, and the one after.
+    A reset is seen by rc_on, up the clock after its edge, so resets made back to back are seen each, where rs_named
+    stays up between them. `clocks` holds, for each, the count of falling edges at its after-sample, so the clocks
+    between two resets' edges are a difference of two of them."""
+
+    FIELDS = ("eng", "cp_wait", "cp_k", "acc_on", "acc_k", "acc_n")
+
+    def __init__(self, dut):
+        self.dut, self.on, self.seen, self.clocks, self.count = dut, True, [], [], 0
+        self.task = cocotb.start_soon(self._watch())
+
+    def _sample(self):
+        lrn, out = self.dut.u_learn, {}
+        for name in self.FIELDS:
+            s = str(getattr(lrn, name).value)
+            out[name] = int(s, 2) if set(s) <= {"0", "1"} else s
+        return out
+
+    async def _watch(self):
+        before = None
+        while self.on:
+            await FallingEdge(self.dut.clk)
+            self.count += 1
+            now = self._sample()
+            if str(self.dut.u_learn.rc_on.value) == "1" and before is not None:
+                self.seen.append((before, now))
+                self.clocks.append(self.count)
+            before = now
+
+    def stop(self):
+        self.on = False
+
+    def at(self, which, *names):
+        """The named fields of each reset's sample before ("before") or after ("after") its edge, as tuples."""
+        k = 0 if which == "before" else 1
+        return [tuple(pair[k][n] for n in names) for pair in self.seen]
+
+
 @cocotb.test()
 async def reset_at_the_copys_last_tap(dut):
     test = "reset_at_the_copys_last_tap"
@@ -455,11 +502,18 @@ async def a_window_at_the_resets_edge(dut):
     # Label 1 of 18, judged at 24, writes its last tap at E_r; label 0 of 30 is judged at E_r, and its tap 0 is
     # added at E_r + 1, the edge the sums are cleared at, onto 0. The commit LATE frames after the update.
     script = {2: [("reset", 29)], 3: [("update", u)], c - 2: [("commit", c)]}
+    edges = ResetEdges(dut)
     learner = await case(bench, test, "a window judged at the reset's edge", blob_of(t), [6, 18, 30, 42], frames,
                          script, spacing=1)
+    edges.stop()
     assert updates_counts(learner) == [(2, 2)], updates_counts(learner)
     assert [(r["r"], r["made"]) for r in learner.resets] == [(29, 30)], learner.resets
     assert (30, 30, 0, "taken") in learner.log, "label 0 of 30 is not judged taken at the reset's step"
+    # and in the design (part 6): just after E_r an add has begun, at tap 0, of a window judged at next index 30
+    want = [(1, 0, 30)]
+    have = edges.at("after", "acc_on", "acc_k", "acc_n")
+    assert have == want, "just after the reset's edge the design's (acc_on, acc_k, acc_n) were %r, not %r: no " \
+                         "window judged at that edge" % (have, want)
 
 
 @cocotb.test()
@@ -468,17 +522,59 @@ async def two_resets_back_to_back(dut):
     bench = lh.Small(dut, PROFILE)
     rng = random.Random(SEED + 110 + CH)
     t = TAPS
-    c1 = 26 + LATE
+    c1 = 28 + LATE
     u2 = c1 + 30
     c2 = u2 + LATE
     frames = with_probes(noise(rng, c2), [c1, c2], t)
-    # The update at 26 is made at the edge after which the next index is 26, and its copy reads tap k at the edge
-    # that takes frame 27 + k. The reset at 30 is made at the edge that takes frame 30, where the copy reads tap 3;
-    # the reset at 31, named at that very edge ("with"), is made at the next, where it reads tap 4. Their clears
-    # are at the two edges after, each with its own mask, and the follow clears taps 5 and on.
-    script = {1: [("update", 26)], 2: [("reset", 30)], 31: [("reset", 31)], c1 - 2: [("commit", c1)],
+    # Re-timed in part 6 (VRTLE4), and as the design runs it (the lead's ruling, 2026-11-30 after 16:33). The update at
+    # 28 is made at the edge after which the next index is 28, and its copy reads a tap a clock from two clocks after.
+    # At a frame a clock the "with" reset's lower word is written in index 30's slot, clocks with no frame, and the
+    # copy reads on through them: so at the edge that takes frame 30, where the reset at 30 is made, it reads tap 3,
+    # mid-copy. The "with" write lands at that edge, and the host's check of its refusals follows it, more clocks with
+    # no frame, in which the copy reads its last taps and ends: so the reset at 31 is made after the copy, the engine
+    # in E_PEAK. learn_small's copy of 6 taps cannot hold a "with" reset mid-copy right after another (rtle.md,
+    # section 17); two resets inside one copy are held on the chain (bench_rtle_chain.py, two_resets_in_one_copy).
+    # No window is judged between 24 and 54. The clocks between the two resets' edges are logged, RESET-GAP.
+    script = {1: [("update", 28)], 2: [("reset", 30)], 31: [("reset", 31)], c1 - 2: [("commit", c1)],
               c1 + 1: [("update", u2)], c2 - 2: [("commit", c2)]}
-    learner = await case(bench, test, "resets at r and r + 1 inside one copy", blob_of(t), [6, 18, 30, 42, 54],
-                         frames, script, spacing=1, placement={(31, 0): "with"})
-    assert updates_counts(learner) == [(2, 2), (2, 3)], updates_counts(learner)
+    edges = ResetEdges(dut)
+    learner = await case(bench, test, "resets at r and r + 1, the first mid-copy, the second after it", blob_of(t),
+                         [6, 18, 54, 66], frames, script, spacing=1, placement={(31, 0): "with"})
+    edges.stop()
+    assert updates_counts(learner) == [(2, 2), (2, 2)], updates_counts(learner)
     assert [(r["r"], r["made"]) for r in learner.resets] == [(30, 31), (31, 32)], learner.resets
+    want = [(E_COPY, 0, 3), (E_PEAK, 0, 6)]
+    have = edges.at("before", "eng", "cp_wait", "cp_k")
+    assert have == want, "at the two resets' edges the design's (eng, cp_wait, cp_k) were %r, not %r: the first not " \
+                         "mid-copy at tap 3, or the second not after the copy" % (have, want)
+    assert len(edges.clocks) == 2, edges.clocks
+    cocotb.log.info("RESET-GAP %s: %d clocks from the edge that takes frame 30 to the edge that takes frame 31" % (
+        PROFILE, edges.clocks[1] - edges.clocks[0]))
+
+
+@cocotb.test()
+async def an_add_judged_after_the_make(dut):
+    test = "an_add_judged_after_the_make"
+    bench = lh.Small(dut, PROFILE)
+    rng = random.Random(SEED + 120 + CH)
+    t = TAPS
+    c1 = 24 + LATE
+    u2 = c1 + 30
+    c2 = u2 + LATE
+    frames = with_probes(noise(rng, c2), [c1, c2], t)
+    # Part 6 (VRTLE4). The update at 24 is made at its own index, and its copy reads tap k at the edge that takes
+    # frame 25 + k. Label 0 of 25 is judged at next index 25, which is upd_u + 1: not the update's. Its add writes
+    # tap k at the edge that takes frame 25 + k, the edge the copy reads that tap. The reset at 27 is made where
+    # both are at tap 2, the add in progress: it is cancelled, and none of its taps reaches the new sums.
+    script = {1: [("update", 24)], 2: [("reset", 27)], c1 - 2: [("commit", c1)], c1 + 1: [("update", u2)],
+              c2 - 2: [("commit", c2)]}
+    edges = ResetEdges(dut)
+    learner = await case(bench, test, "an add of a window judged at u + 1, at the reset", blob_of(t),
+                         [6, 25, 54, 66], frames, script, spacing=1)
+    edges.stop()
+    assert updates_counts(learner) == [(1, 1), (2, 3)], updates_counts(learner)
+    assert [(r["r"], r["made"]) for r in learner.resets] == [(27, 28)], learner.resets
+    want = [(E_COPY, 0, 2, 1, 2, 25)]
+    have = edges.at("before", "eng", "cp_wait", "cp_k", "acc_on", "acc_k", "acc_n")
+    assert have == want, "at the reset's edge the design's (eng, cp_wait, cp_k, acc_on, acc_k, acc_n) were %r, " \
+                         "not %r" % (have, want)

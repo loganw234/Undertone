@@ -1,6 +1,6 @@
 # The injector holding `e1`, and the learner's reset, in RTL
 
-Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). **Part 3, section 14,** asked by the lead before the round's link, runs `e1` through the kernel's register path. **Part 4, section 15,** holds two cases of the reset that part 2's verifier, VRTLE2, found no bench tried, each with its fault as a mutant. **Part 5, section 16,** moves the reset's clear of the sums a clock later, from registers, for the clock: the link of part 2's RTL missed 100 MHz on that path. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
+Written by parcel RTL-E in round 7, 2026-11-30, on the round's plan ([R7-drift-in-the-fabric.md](../plans/R7-drift-in-the-fabric.md), track D), which Logan approved that day with every recommendation ("Approved"). The work has two parts. **Part 1, sections 1 to 7, is the injector holding `e1`.** It was designed first and ruled by the lead on 2026-11-30 (the round's ledger, `lead.md`, the entry headed 09:48 and written at 09:46). **Part 2, sections 8 to 13, is the learner's reset.** It was built on the definition's register (`lrn_reset_at` at 0xD50, RESET_PENDING 56, `lrn_status`'s bit `reset_named`) and on parcel LRN-D's reset in the model ([lrn-d.md](../model/lrn-d.md)). Its design was ruled by the lead on 2026-11-30 (`lead.md`, the entry of 10:35). **Part 3, section 14,** asked by the lead before the round's link, runs `e1` through the kernel's register path. **Part 4, section 15,** holds two cases of the reset that part 2's verifier, VRTLE2, found no bench tried, each with its fault as a mutant. **Part 5, section 16,** moves the reset's clear of the sums a clock later, from registers, for the clock: the link of part 2's RTL missed 100 MHz on that path. **Part 6, section 17,** answers part 5's verifier, VRTLE4, in benches and words, with no line of `learn.sv`. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end.
 
 **What a pass here is evidence of:**
 - that the injector's frames and refusals are the model's, word for word, on streams of `e0`, of `e1` and of both interleaved, under both profiles, in simulation;
@@ -240,7 +240,7 @@ Their evidence is equal, line for line, to part 1's (E24).
 
 **The cost, BELIEVED until the lead's out-of-context run** (`nice -n 19 bash hw/ooc.sh learn 100 <profile> <out> --file spec/undertone_pkg.sv --file rtl/learn/learn.sv`, against `docs/studies/SYN-learn.md`, SL1 and SL10):
 - **The clear's write enables:** a synchronous-reset net a tap a label on the sums' flip-flops, now driven by `rst` or that tap's clear, with the thermometer of the taps the copy has read. About 600 to 1,100 LUTs for 2 x 128 taps (E26).
-- **163 flip-flops** (COMPUTED, E27): `rs_lo` 32, `rs_r` 64, `acc_n` 64, and three bits (`rs_named`, `rs_eq`, `rs_follow`).
+- **163 flip-flops** (COMPUTED, E27): `rs_lo` 32, `rs_r` 64, `acc_n` 64, and three bits (`rs_named`, `rs_eq`, `rs_follow`). *Restated in part 6 (VRTLE4):* **182** with part 5's: `rc_on`, `rc_was` and `rc_keep` (3), and `rc_next` and `rc_t` at TB = `$clog2(B_TAPS + 1)` = 8 bits each at 128 taps (E27).
 - **About 60 LUTs** for two 64-bit comparisons, `rs_eq`'s and `acc_n`'s against u (E26).
 - **About 3 to 6% of the learner under `s16x1` (SL1's 19,070 LUTs), and 1 to 1.5% under `s24x3` (74,618)** (E26).
 - **No path is added in series:** `rs_now` is a register and the frame's take, and the clear's fanout has the shape `rst`'s already has. That it closes at 100 MHz is BELIEVED (E26).
@@ -448,7 +448,7 @@ The sums are read in two places only, the add's base and the copy (`learn.sv`'s 
 
 **Two new tests in `bench_rtle_learn.py`,** at a frame a clock under both profiles:
 - **`a_window_at_the_resets_edge`:** no update running. An add writes its last tap at E_r, and a window judged at E_r has its tap 0 added at E_r + 1, onto the late clear.
-- **`two_resets_back_to_back`:** resets at 30 and 31 inside one copy, the second named at the edge that makes the first. Two late clears land on consecutive edges, each with its own mask.
+- **`two_resets_back_to_back`:** resets at 30 and 31, the second named at the edge that makes the first. *Restated in part 6 (VRTLE4):* this said both were inside one copy, and neither was. As re-timed (section 17), the first is mid-copy at tap 3 and the second comes after the copy has ended. Two resets inside one copy are held on the chain alone.
 
 The third case the analysis named, a late make beside a reset under `s24x3`, is `a_frame_a_clock`'s (ii), which runs under both profiles.
 
@@ -470,11 +470,13 @@ Every follow ends where it did. The reset with no copy running ends a clock afte
 | `reset-a-frame-late` | `rs_eq`'s new line, each equality against `r + 1` |
 | `clears-before-the-copy` | `rc_old = 1'b0` |
 | `kept-add-cancelled` | `acc_cut` without `!(rc_old && rc_keep)` |
-| `copied-taps-not-cleared` | the mask and `rc_at` without `< rc_next` |
+| `copied-taps-not-cleared` | the mask and `rc_at` without `< rc_next`: two edits, where part 2's was one (below) |
 | `window-into-the-old-sums` | `fol_at = 1'b0` |
 | `trailing-add-kept` | `acc_cut = 1'b0` |
 | `follow-misses-the-last-tap` (both rows) | `fol_on` in place of `rs_follow` |
 | `follow-left-set-at-the-last-tap` (part 4) | R1b's set without `eng == E_COPY` |
+
+**`copied-taps-not-cleared` is the one whose edits grew** (VRTLE4's point, part 6). Part 5 reads the clear's mask in two places: the late clear, and the add's zero base (`rc_at`), at the tap an add writes at E_r + 1. Part 2's fault left the copied taps uncleared at E_r, so an add at E_r + 1 onto one of them added onto the old value. In part 5's lines that is both terms without `< rc_next`: the clear's mask, and `rc_at`. Editing the clear alone would leave `rc_at` zeroing that tap, half the fault. So it is the same fault as part 2's, in two edits, and its evidence is equal to part 2's (E38).
 
 **Three new mutants,** each predicted from a learner subclass before it ran (a script of the parcel's own, `predict6.py`):
 
@@ -492,7 +494,62 @@ Every follow ends where it did. The reset with no copy running ends a clock afte
 25. **`keep_hierarchy` also stops synthesis sharing `take` with the kernel's `l_take`, and `l_next`'s add with idx_n's.** Two adds now run in a row where one merged add stood. That this costs less than the crossings it removes is BELIEVED.
 26. **Make's naming path is round 5's, unchanged.** If the next link fails there with every cell in SLR1, that path is the next remedy's, not part 2's.
 
-## 17. Register
+## 17. Part 6: VRTLE4's points on part 5
+
+VRTLE4 verified part 5 (37c6054). It read the six cases of section 16 against `learn.sv` and held all six, and found the RTL right. Its points on the benches and the words, each answered here. **No line of `learn.sv` changed.** The lead ruled the design on 2026-11-30 after 16:30, and the timing of point 1 after 16:33.
+
+**A monitor of the design's own registers, `ResetEdges`** (`bench_rtle_learn.py`, beside `LastTap`):
+- At every falling edge where `rc_on` is up, a clock after a reset's edge E_r, it keeps two samples of `eng`, `cp_wait`, `cp_k`, `acc_on`, `acc_k` and `acc_n`: the one before E_r, which is what E_r read, and the one after.
+- Resets made back to back are each seen, though `rs_named` stays up between them.
+- It counts falling edges, so the clocks between two resets' edges are measured.
+
+**1. `two_resets_back_to_back` did not do what its words said** (VRTLE4's monitor). Neither reset was inside the copy: the first was made on the copy's last tap, and the second with no copy.
+- **The cause** was clocks with no frame, which the copy reads through and my timing did not count. At a frame a clock, the "with" reset's lower word is written in index 30's slot. The host's check of its refusals (`learn_host.check_op`: two reads and a clear) follows the frame that carries its upper word.
+- **Re-timed, and stated as the design runs it** (the lead's DECISION):
+  - the update at 28, made at its own index;
+  - records 6, 18, 54 and 66, so no window is judged between 24 and 54;
+  - the resets at 30 and 31, the second "with".
+- **The design's samples, asserted** (E45):
+  - at the first reset's edge, `(E_COPY, no wait, cp_k 3)`: mid-copy;
+  - at the second's, `(E_PEAK, no wait, cp_k 6)`: the copy has ended.
+- **The clocks with no frame:**
+  - from the edge that takes frame 30 to the one that takes frame 31, **8 clocks under both profiles** (`RESET-GAP`, MEASURED, E46): the check's 7 clocks with no frame, and the frame;
+  - before frame 30, the lower word's write costs 2 clocks. That is COMPUTED from tap 3 at frame 30 and the copy's start two clocks after the make (learn.md 2.3), not counted by the monitor.
+- **The limit: learn_small, with its copy of 6 taps, cannot hold a "with" reset mid-copy right after another.** The host's check between their frames is longer than what is left of the copy. **Two resets inside one copy are held on the chain alone,** by `bench_rtle_chain.py`'s `two_resets_in_one_copy` at 128 taps (section 9; LEARN-RESET 109 and 89 under `s16x1`).
+- **The faults it now catches,** each predicted before it ran (the parcel's ledger, 2026-11-30 16:35, against learn.sv) and measured (E47):
+  - `clears-before-the-copy` (`rc_old = 1'b0`, now also `must_fail` this test);
+  - the new `rc-was-dropped` (`rc_old` without `rc_was`, `s24x3`). At the first reset's next edge the copy is at tap 4 with no wait, so that term is 0 and `rc_old` is 0, as under the first.
+  - Under either, that edge clears every tap, and the copy reads tap 5 as 0 a clock later. **WORD at record 634,** the first impulse after the commit at 628: the RTL 0 where the model has 59246 (`s16x1`), and 0 where it has -62846 (`s24x3`).
+
+**2. An add of a window judged at `upd_u + 1`, in progress at a reset mid-copy:** the new `an_add_judged_after_the_make`.
+- **The setup:** the update at 24 is made at its own index, and label 0 of 25 is judged at next index 25. Its add writes tap k at the edge where the copy reads tap k. The reset at 27 meets both at tap 2.
+- **The design's sample at that edge, asserted** (E45): `(E_COPY, no wait, cp_k 2, acc_on 1, acc_k 2, acc_n 25)`.
+- **The model:** counts (1, 1) then (2, 3). The window is in the sums the reset clears, so the add is cancelled.
+- **The new mutant `keep-one-past-the-update`** (`rc_keep <= (acc_n <= upd_u + 1)`, `s16x1`) keeps the add. Its taps 3 to 5 meet the follow, add onto 0, and land in the new sums.
+- **Predicted and measured: WORD at record 1254,** the second commit's first probe record: the RTL 926732883 where the model has 937885194 (E47).
+
+**3. learn_small now resets mid-copy:** `two_resets_back_to_back`'s first reset, at tap 3, and `an_add_judged_after_the_make`'s reset at 27, at tap 2, each asserted from the design. Before part 6 only the chain bench did, and `rc-was-dropped` is caught on learn_small now (E47).
+
+**4. `a_window_at_the_resets_edge`** now asserts from the design that just after the reset's edge an add has begun, at tap 0, of a window judged at next index 30: `(acc_on 1, acc_k 0, acc_n 30)` (E45). That is beside the model's log entry, which said the same of the model.
+
+**5. Words:**
+- E27 is restated to 182 flip-flops (section 12);
+- section 16 says why `copied-taps-not-cleared` edits `rc_at` as well;
+- E38 gives the arithmetic of its 137 runs.
+
+**Every earlier bench unchanged** (E48). On a copy holding the two `rtle-learn` rows with their 25 mutants, against 37c6054's gate (`20261130-155242-4e3b5bb`): 23 runs are in both, and 69 evidence lines are equal. 7 differ, each named:
+- `an_add_judged_after_the_make` under each profile: new;
+- `two_resets_back_to_back` under each profile, its case re-timed and relabelled: the old label's line is gone, and the new one is IDENTICAL, 1,271 and 1,285 records;
+- `clears-before-the-copy`'s line for its new `must_fail`: WORD at 634, as predicted. Its `a_frame_a_clock` line is equal to the gate's.
+
+The 2 new runs are the new mutants.
+
+### Limits of part 6
+
+27. **A "with" reset mid-copy right after another is not reachable on learn_small** (point 1). It is held on the chain at 128 taps, at the chain's rate, and at no frame a clock.
+28. **The clocks with no frame are the bench's host, not the design's.** A host that wrote faster would put the second reset inside the copy, and no bench does.
+
+## 18. Register
 
 "The stage on a copy" is `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>`, run from this tree, on a copy of the tree's files whose `rtl/tb/benches.toml` keeps only the rows named. Each run was made on 2026-11-30 with the TimeSheet's answer FREE, on a desktop that also held cft-debris's notice B0511 (at most four processes, no timings), with the lead's own gate running in the lead's checkout at times.
 
@@ -524,7 +581,7 @@ Every follow ends where it did. The reset with no copy running ends a clock afte
 | E24 | Every earlier bench that builds `learn.sv`, run before the gate on copies, against part 1's second size: 111 runs in both, 421 evidence lines equal, 2 different, each `learner_rows_through_the_port`'s line (81 words then, 87 now, its six added at the end) | MEASURED | the stage on copies, 2026-11-30: 10:43:36 (`learn-s16x1`, `learn-s24x3`, `learn-chain-s16x1`, `rtlt-krnl-s16x1`, 69 mutants: 72 runs in both, 270 equal), 11:10:36 (`krnl-learn-*`: 13, 33 equal, 2 different), 11:17:09 (`krnl-first`, `krnl-max`, `krnl-small-*`, `host-first`, `learn-chain-s24x3`, `rtlt-krnl-s24x3`, 27 mutants: 26, 118 equal); each compared line by line with `verify/state/20261130-100152-0746368` | the gate's second size, compared the same way |
 | E25 | No line of `rtl/krnl/undertone_krnl.sv`, `rtl/learn/learn_port.sv`, `rtl/learn/learn_small.sv` or `rtl/learn/learn_chain.sv` changed | MEASURED | `git diff --quiet 18a7b13 -- <the four>` at this commit | that command |
 | E26 | The reset adds about 600 to 1,100 LUTs for the clear's per-tap resets and the thermometer, about 60 for two 64-bit comparisons, 3 to 6% of the learner under `s16x1` and 1 to 1.5% under `s24x3`, and closes at 100 MHz | BELIEVED | section 12's reading: 2 to 4 LUTs a tap a label, 2 x 128 taps; SL1's totals in `docs/studies/SYN-learn.md` | the lead's out-of-context run of `learn` under each profile |
-| E27 | The reset's registers are 163 flip-flops | COMPUTED | 32 + 64 + 64 + 3, from `rtl/learn/learn.sv`'s declarations of `rs_lo`, `rs_r`, `acc_n`, `rs_named`, `rs_eq`, `rs_follow` | a recount |
+| E27 | The reset's registers are 163 flip-flops in part 2, and 182 with part 5's (restated in part 6) | COMPUTED | 32 + 64 + 64 + 3, from `rtl/learn/learn.sv`'s declarations of `rs_lo`, `rs_r`, `acc_n`, `rs_named`, `rs_eq`, `rs_follow`; part 5 adds `rc_on`, `rc_was`, `rc_keep` (3) and `rc_next`, `rc_t` (2 x 8, TB = `$clog2(129)` at 128 taps): 163 + 19 = 182 | a recount |
 | E28 | `e1_through_the_kernel` passes under both profiles, every record the model's; with `reset_through_the_kernel`, `rtle-krnl`'s two rows hold 4 tests and 7,680 records, in 25 s and 67 s | MEASURED | the stage on a copy holding `rtle-krnl-s16x1` and `rtle-krnl-s24x3` without mutants, 2026-11-30 11:48:15 to 11:49:23: its OK line and the runner's lines | the gate's second size |
 | E29 | `pulse-id-not-forwarded` failed `e1_through_the_kernel` with a WORD at record 193, the design's score 8 where the model's is 14, which the model's run with every `e1` as `e0` predicted (record 193, 8 against 14 under `s16x1`; 33 against 60 under `s24x3`) | MEASURED | the prediction, a script of the parcel's own that runs `model.run.learning` on the test's case twice, 2026-11-30 11:49; the stage on a copy holding both `rtle-krnl` rows with that mutant, 11:49:46 to 11:51:02: "1 mutant run(s) each failed as named", and its evidence | a rerun |
 | E30 | The kernel passes the injector's whole register range untouched: no line treats the pulse-id row apart | READ | `rtl/krnl/undertone_krnl.sv` lines 222, 228, 292 to 295 and 645 | that file |
@@ -535,8 +592,13 @@ Every follow ends where it did. The reset with no copy running ends a clock afte
 | E35 | `follow-left-set-at-the-last-tap` is the same fault as the two `rs_follow` lines in reverse order: the two differ from the design only at an edge with `rs_now`, `copying` and `cp_k == T - 1`, and there both leave `rs_follow` set | READ | `rtl/learn/learn.sv`, the two lines after `rs_eq`'s, and `copy_old`'s and `copying`'s definitions | a run of the reversed form that differs |
 | E36 | The two `rtle-learn` rows with their 20 mutants: 22 runs, 82 s summed, the rows 10 s and 17 s, the two new mutant runs 2 s and 3 s, 22 s of wall time | MEASURED | the stage on a copy, 12:11:39 to 12:12:01, and its runner's lines | the gate's second size |
 | E37 | The incremental link of 176018a routed at WNS -8.833 ns with 18,014 failing endpoints. Its worst path runs from `lv_next_reg[1]` to `u_learn/sum0_reg[11][29]/R`, 24 levels and 11 SLR crossings, through learner cells named under `u_inject` and `u_core`. Every sum's reset pin fails, and 3,386 sum data pins fail from `acc_k` | READ | the lead's `box/l-incr-timing-routed.rpt` (its kernel clock's paths from line 2300), `failing_ends.txt`, `failing_starts.txt` and `failing_ends.tcl`, in the round's folder | the routed checkpoint |
-| E38 | With part 5, every row that builds `learn.sv` passes: 148 tests, 62,466 records identical, 133 mutant runs each failed as named. Every evidence line shared with 4e3b5bb's gate (`20261130-121444-176018a`) is equal, 501 in 137 runs; the 4 that differ are the two new tests', new | MEASURED | the stage on a copy holding those 19 rows, 2026-11-30 15:45:46 to 15:50:29; the parcel's evidence diff | the gate's second size |
+| E38 | With part 5, every row that builds `learn.sv` passes: 148 tests, 62,466 records identical, 133 mutant runs each failed as named. Every evidence line shared with 4e3b5bb's gate (`20261130-121444-176018a`) is equal, 501 in 137 runs; the 4 that differ are the two new tests', new. *The arithmetic (part 6):* the copy made 155 runs, 22 of rows and 133 of mutants. 15 mutant runs fail before any record is held and write no evidence file, so 140 runs have one. 3 of those are the new mutants, which leaves 137 in both | MEASURED | the stage on a copy holding those 19 rows, 2026-11-30 15:45:46 to 15:50:29; the parcel's evidence diff; the arithmetic from that copy's runner log (155 runs) and out folder (140 evidence files) | the gate's second size |
 | E39 | LEARN-RESET under part 5: 109, 1, 109 and 89 clocks (`s16x1`); 69, 1, 69 and 9 (`s24x3`); the second, with no copy running, was 0 before | MEASURED | the `rtle-chain` rows' logs in E38's run | the gate's second size |
 | E40 | `late-clear-adds-onto-the-old-sum`, `late-make-not-followed` and `mask-from-the-copy-now` each failed at the record and with the scores section 16's table predicts from the model | MEASURED | the prediction, `predict6.py` (the parcel's), 2026-11-30 15:43 to 15:44; E38's run | a rerun |
 | E41 | The 19 rows that build `learn.sv`, with 133 mutants: 4 min 43 s of wall time, 155 runs, 1,405 s summed | MEASURED | E38's run and its runner's lines | the gate's second size |
 | E42 | `keep_hierarchy`, R1 and R1b answer the groups of E37 as section 16's table says, and the next link closes nearer round 6's margins | BELIEVED | E37's reading; rtlt.md section 5 | the lead's next link |
+| E45 | The design's samples at the resets' edges are as section 17 states: `two_resets_back_to_back` `(1, 0, 3)` then `(2, 0, 6)`; `an_add_judged_after_the_make` `(1, 0, 2, 1, 2, 25)`; `a_window_at_the_resets_edge` after its edge `(1, 0, 30)`; under both profiles | MEASURED | `ResetEdges` and the tests' assertions, which passed on a copy of the two `rtle-learn` rows, 2026-11-30 16:36:02 to 16:36:26; the first sample pair also seen as the failing message of 16:32:57 to 16:33:14 | the gate's second size |
+| E46 | From the edge that takes frame 30 to the one that takes frame 31 in `two_resets_back_to_back`: 8 clocks, under both profiles | MEASURED | the `RESET-GAP` lines of E45's run | a rerun |
+| E47 | `clears-before-the-copy` and `rc-was-dropped` failed `two_resets_back_to_back` with a WORD at 634, the RTL 0 where the model has 59246 (`s16x1`) and -62846 (`s24x3`); `keep-one-past-the-update` failed `an_add_judged_after_the_make` with a WORD at 1254, 926732883 against 937885194; each as predicted before it ran | MEASURED | the predictions, `predict7.py` and the ledger's entry of 2026-11-30 16:35; E45's run | a rerun |
+| E48 | Part 6 leaves every other evidence line of the two `rtle-learn` rows equal to 37c6054's gate: 69 lines in 23 runs; the 7 that differ are named in section 17 | MEASURED | E45's run; the parcel's evidence diff against `20261130-155242-4e3b5bb` | the gate's second size |
+| E49 | The two `rtle-learn` rows with their 25 mutants: 27 runs, 94 s summed, the rows 12 s and 17 s, 24 s of wall time | MEASURED | E45's run and its runner's lines | the gate's second size |
