@@ -73,11 +73,21 @@
 // short, and a block's own refusal register says why. The learner's refusals are its own register's,
 // lrn_refusal: none sets krn_status's refused bit, latches in krn_refusal or ends a run.
 //
-// WHAT IT DOES NOT DO, each a stated limit of docs/rtl/krnl.md: it reads no memory, so truth records
-// come from the host through the injector's rows; it holds no run past a refusal of its own; it does
-// not stop the source. Round 3's version, without the learner, was packaged, linked and run on the
-// card (docs/rtl/krnl.md, section 7); this version, with the learner, has been read by Icarus Verilog
-// alone.
+// THE REPLAY (round 8, parcel RTL-R, docs/rtl/rtlr.md): krnl_replay, the second module of this file, reads a
+// recording's payload through the master's read channels and offers its frames where the source's go. The rows
+// rpl_mode, rpl_buffer, rpl_size, rpl_first and rpl_late are this kernel's, in its block. rpl_mode 0, its value
+// from ap_rst_n and from krn_reset, is today's run of noise. With rpl_mode 1, krn_start's checks 1 to 7 are
+// today's; then krnl_replay's own (REPLAY_ALIGN, REPLAY_SIZE, REPLAY_OVERLAP), and the run goes with the source
+// never started. The run's source is latched at its start (run_rp): the injector is handed that source's frames,
+// and the replay's stop and fault are read only in a replay run. A read answered wrongly is MEMORY_READ; the
+// run's frames before it are run and their records written, and no RUN_LENGTH is added. krn_reset clears every
+// replay row (rtlr.md, the lead's ruling A8), where it keeps krn_buffer, krn_size and krn_frames.
+//
+// WHAT IT DOES NOT DO, each a stated limit of docs/rtl/krnl.md: it reads no memory but the replay's payload,
+// so truth records come from the host through the injector's rows; it holds no run past a refusal of its own;
+// it does not stop the source. Round 3's version, without the learner, was packaged, linked and run on the
+// card (docs/rtl/krnl.md, section 7); this version, with the learner and the replay, has been read by Icarus
+// Verilog alone.
 `timescale 1ns / 1ps
 
 // THE PORT LIST AND THE PARAMETERS' DEFAULTS ARE PLAIN NUMBERS, never the package's names. Vivado's
@@ -97,7 +107,9 @@ module undertone_krnl #(
     parameter int B_HIDDEN       = 12,
     parameter int B_HIDDEN_SHIFT = 31,        // the definition's max_hidden_shift
     // the queue between the core and memory, in records: a power of two
-    parameter int RECORD_QUEUE   = 512
+    parameter int RECORD_QUEUE   = 512,
+    // the replay's queue between memory and its frames, in beats: a power of two (round 8, RTL-R)
+    parameter int REPLAY_QUEUE   = 64
 ) (
     input  logic                                        ap_clk,
     input  logic                                        ap_rst_n,     // active low, synchronous
@@ -119,7 +131,8 @@ module undertone_krnl #(
     output logic [1:0]                                  s_axi_control_rresp,
     output logic                                        s_axi_control_rvalid,
     input  logic                                        s_axi_control_rready,
-    // the AXI4 master: writes only; its read channels are tied off. Data: [memory] slot_bytes 32, a slot a beat
+    // the AXI4 master: the records written; since round 8 the replay's payload read (krnl_replay, below).
+    // Data: [memory] slot_bytes 32, a slot a beat
     output logic [0:0]                                  m_axi_gmem_awid,
     output logic [63:0]                                 m_axi_gmem_awaddr,
     output logic [7:0]                                  m_axi_gmem_awlen,
@@ -186,12 +199,19 @@ module undertone_krnl #(
     localparam logic [CODE-1:0] C_QUEUE  = REFUSAL_RECORD_QUEUE;
     localparam logic [CODE-1:0] C_MEMORY = REFUSAL_MEMORY_WRITE;
     localparam logic [CODE-1:0] C_RUN    = REFUSAL_RUN_LENGTH;
+    localparam logic [CODE-1:0] C_READ   = REFUSAL_MEMORY_READ;          // the replay's read answered wrongly
 
     initial begin
         if (RECORD_QUEUE < 2 || (1 << QB) != RECORD_QUEUE || DATA < REC || (1 << SLOT_SHIFT) != MEMORY_SLOT_BYTES
                 || REG_KRN_BUFFER_WORDS != 2 || REG_KRN_SIZE_WORDS != 2 || REG_KRN_FRAMES_WORDS != 2
                 || REG_KRN_RECORDS_WORDS != 2 || REG_SRC_FRAMES_WORDS != 2 || WORD != 32) begin
             $fatal(1, "undertone_krnl: the queue is not a power of two, or the definition no longer fits this kernel");
+        end
+        // The replay's rows (round 8, RTL-R): one word of mode, then two-word rows, the lower word first.
+        if (REPLAY_QUEUE < 2 || (1 << $clog2(REPLAY_QUEUE)) != REPLAY_QUEUE || REG_RPL_MODE_WORDS != 1
+                || REG_RPL_BUFFER_WORDS != 2 || REG_RPL_SIZE_WORDS != 2 || REG_RPL_FIRST_WORDS != 2
+                || REG_RPL_LATE_WORDS != 2) begin
+            $fatal(1, "undertone_krnl: the replay's queue is not a power of two, or its rows no longer fit this kernel");
         end
         // The port list's numbers against the package's (see the note above the module).
         if ($bits(s_axi_control_awaddr) != BUS_ADDRESS_BITS || $bits(s_axi_control_araddr) != BUS_ADDRESS_BITS
@@ -263,6 +283,17 @@ module undertone_krnl #(
     logic [SCORE_INDEX_BITS-1:0] v_next, v_commit_at;
     logic [WORD-1:0]             v_taps, v_filters, v_rows, v_pool, v_shift;
     logic [10:1]                 v_vld, v_tag_sel;            // every stage of the core's pipeline, 1 to 10
+    // the replay (round 8, RTL-R; krnl_replay below): its start and answer, its frames, and its state. run_rp is the
+    // run's source, latched at its start: 1 for a replay run, 0 for a noise run, from ap_rst_n and from krn_reset.
+    logic                        run_rp, rp_start, rp_answer, rp_valid, rp_busy, rp_stopped, rp_fault;
+    logic [7:0]                  rp_code;
+    logic [W-1:0]                rp_frame;
+    logic [63:0]                 rp_late;
+    // the frames the injector takes: the source's in a noise run, the replay's in a replay run
+    wire                         f_valid = run_rp ? rp_valid : src_valid;
+    wire  [W-1:0]                f_frame = run_rp ? rp_frame : src_frame;
+    // the replay's stop, read only in a replay run, so that a replay that stopped cannot end a later run of noise
+    wire                         rp_stop = run_rp && rp_stopped;
 
     assign core_frame = inj_frame;          // the core is handed the injector's frame, and nothing else
 
@@ -294,8 +325,8 @@ module undertone_krnl #(
         .reg_addr(bus_addr),
         .reg_wdata(bus_wdata),
         .reg_rdata(inj_rdata),
-        .in_valid(src_valid),
-        .in_frame(src_frame),
+        .in_valid(f_valid),
+        .in_frame(f_frame),
         .out_valid(inj_valid),
         .out_frame(inj_frame),
         .view_push(t_push),
@@ -456,10 +487,16 @@ module undertone_krnl #(
     logic [2:0]      rst_left;
     localparam logic [3:0] S_IDLE = 4'd0, S_WR = 4'd1, S_RD = 4'd2, S_RD_TAKE = 4'd3, S_B = 4'd4, S_R = 4'd5,
                            S_LO = 4'd6, S_HI = 4'd7, S_ST = 4'd8, S_ST_CHK = 4'd9, S_RST = 4'd10,
-                           S_RD_WAIT = 4'd11;                    // RTL-T: the core takes the read a clock later
+                           S_RD_WAIT = 4'd11,                    // RTL-T: the core takes the read a clock later
+                           S_RP_WAIT = 4'd12;                    // RTL-R: krnl_replay decides a replay's start
 
     // the arguments, the run, the refusal
     logic [63:0]     k_buffer, k_size, k_frames;
+    // the replay's rows (round 8, RTL-R): rpl_mode, rpl_buffer, rpl_size, rpl_first; rpl_late's upper word, held by a
+    // read of its lower; and a replay run's read fault, which keeps RUN_LENGTH off that run as `halted` does
+    logic            r_mode, rd_err;
+    logic [63:0]     r_buffer, r_size, r_first;
+    logic [WORD-1:0] late_hold;
     logic            running, done, halted, mem_err;
     logic [CODE-1:0] refusal;
     logic [63:0]     src_count, rec_in, answered, issued;
@@ -502,17 +539,50 @@ module undertone_krnl #(
     assign m_axi_gmem_wdata   = {{(DATA-REC){1'b0}}, q_mem[rp[QB-1:0]]};
     assign m_axi_gmem_wlast   = (beats_left == 5'd1);
     assign m_axi_gmem_bready  = 1'b1;
-    assign m_axi_gmem_arid    = 1'b0;
-    assign m_axi_gmem_araddr  = 64'd0;
-    assign m_axi_gmem_arlen   = 8'd0;
-    assign m_axi_gmem_arsize  = SLOT_SHIFT;
-    assign m_axi_gmem_arburst = 2'b01;
-    assign m_axi_gmem_arlock  = 1'b0;
-    assign m_axi_gmem_arcache = 4'b0011;
-    assign m_axi_gmem_arprot  = 3'b000;
-    assign m_axi_gmem_arqos   = 4'b0000;
-    assign m_axi_gmem_arvalid = 1'b0;
-    assign m_axi_gmem_rready  = 1'b1;
+
+    // THE REPLAY (round 8, RTL-R): the master's read channels are krnl_replay's. It is handed the replay's rows and
+    // the run's frame count, and the records buffer's extent for its overlap check; the kernel holds all of them
+    // while it decides (S_RP_WAIT), since no row is written while the slave is in a state other than S_IDLE.
+    krnl_replay #(
+        .SAMPLE_BITS(SAMPLE_BITS),
+        .CHANNELS(CHANNELS),
+        .QUEUE_BEATS(REPLAY_QUEUE)
+    ) u_replay (
+        .clk(ap_clk),
+        .rst(chain_rst),
+        .start(rp_start),
+        .base(r_buffer),
+        .size(r_size),
+        .first(r_first),
+        .frames(k_frames),
+        .rec_base(k_buffer),
+        .rec_size(k_size),
+        .answer(rp_answer),
+        .code(rp_code),
+        .out_valid(rp_valid),
+        .out_frame(rp_frame),
+        .busy(rp_busy),
+        .stopped(rp_stopped),
+        .fault(rp_fault),
+        .late(rp_late),
+        .m_axi_gmem_arid(m_axi_gmem_arid),
+        .m_axi_gmem_araddr(m_axi_gmem_araddr),
+        .m_axi_gmem_arlen(m_axi_gmem_arlen),
+        .m_axi_gmem_arsize(m_axi_gmem_arsize),
+        .m_axi_gmem_arburst(m_axi_gmem_arburst),
+        .m_axi_gmem_arlock(m_axi_gmem_arlock),
+        .m_axi_gmem_arcache(m_axi_gmem_arcache),
+        .m_axi_gmem_arprot(m_axi_gmem_arprot),
+        .m_axi_gmem_arqos(m_axi_gmem_arqos),
+        .m_axi_gmem_arvalid(m_axi_gmem_arvalid),
+        .m_axi_gmem_arready(m_axi_gmem_arready),
+        .m_axi_gmem_rid(m_axi_gmem_rid),
+        .m_axi_gmem_rdata(m_axi_gmem_rdata),
+        .m_axi_gmem_rresp(m_axi_gmem_rresp),
+        .m_axi_gmem_rlast(m_axi_gmem_rlast),
+        .m_axi_gmem_rvalid(m_axi_gmem_rvalid),
+        .m_axi_gmem_rready(m_axi_gmem_rready)
+    );
 
     assign s_axi_control_awready = !have_aw;
     assign s_axi_control_wready  = !have_w;
@@ -540,6 +610,15 @@ module undertone_krnl #(
             REG_KRN_RECORDS_OFFSET + WBYTES:  own_word = rec_hold;
             REG_KRN_QUEUE_PEAK_OFFSET:        own_word = {{(WORD-QB-1){1'b0}}, peak};
             REG_CAP_RECORD_QUEUE_OFFSET:      own_word = RECORD_QUEUE;
+            REG_RPL_MODE_OFFSET:              own_word = {{(WORD-1){1'b0}}, r_mode};
+            REG_RPL_BUFFER_OFFSET:            own_word = r_buffer[31:0];
+            REG_RPL_BUFFER_OFFSET + WBYTES:   own_word = r_buffer[63:32];
+            REG_RPL_SIZE_OFFSET:              own_word = r_size[31:0];
+            REG_RPL_SIZE_OFFSET + WBYTES:     own_word = r_size[63:32];
+            REG_RPL_FIRST_OFFSET:             own_word = r_first[31:0];
+            REG_RPL_FIRST_OFFSET + WBYTES:    own_word = r_first[63:32];
+            REG_RPL_LATE_OFFSET:              own_word = rp_late[31:0];
+            REG_RPL_LATE_OFFSET + WBYTES:     own_word = late_hold;
             default:                          own_word = '0;
         endcase
     endfunction
@@ -547,7 +626,7 @@ module undertone_krnl #(
     // ------------------------------------------------------------------ one process: the slave, the run, the writer
     always @(posedge ap_clk) begin : krn
         logic [A:0]       a;
-        logic [CODE-1:0]  f_code, r_code, b_code, e_code, ref_n;
+        logic [CODE-1:0]  f_code, r_code, b_code, x_code, e_code, ref_n;
         logic             clear, go_start, go_reset, forward, push, pop, issue, aw_fin, w_fin;
         logic [69:0]      need, ends;
         logic [7:0]       len, page_left;
@@ -567,9 +646,12 @@ module undertone_krnl #(
             wp <= '0; rp <= '0; ip <= '0;
             wr <= WR_IDLE; beats_left <= '0; ow <= '0; orr <= '0; aw_done <= 1'b0; w_on <= 1'b0;
             m_axi_gmem_awvalid <= 1'b0; m_axi_gmem_awaddr <= '0; m_axi_gmem_awlen <= '0;
+            r_buffer <= '0; r_size <= '0; r_first <= '0; r_mode <= 1'b0;
+            run_rp <= 1'b0; rp_start <= 1'b0; rd_err <= 1'b0; late_hold <= '0;
         end else begin
-            f_code = '0; r_code = '0; b_code = '0; e_code = '0;
+            f_code = '0; r_code = '0; b_code = '0; x_code = '0; e_code = '0;
             clear = 1'b0; go_start = 1'b0; go_reset = 1'b0; forward = 1'b0;
+            rp_start <= 1'b0;                           // a pulse: set below for one clock, when a replay's start is checked
 
             // ---- the slave's three channels in ----
             if (s_axi_control_awvalid && !have_aw) begin have_aw <= 1'b1; aw_q <= s_axi_control_awaddr; end
@@ -625,17 +707,33 @@ module undertone_krnl #(
                                 REG_KRN_REFUSAL_OFFSET: begin
                                     if (w_q == '0) clear = 1'b1; else f_code = C_ACCESS;
                                 end
+                                // the replay's rows (round 8, RTL-R): arguments, KERNEL_BUSY while a run goes
+                                REG_RPL_MODE_OFFSET: begin
+                                    if (w_q > 32'd1)  f_code = C_ACCESS;     // 0 noise, 1 replay, nothing else
+                                    else if (running) f_code = C_BUSY;
+                                    else              r_mode <= w_q[0];
+                                end
+                                REG_RPL_BUFFER_OFFSET:          if (running) f_code = C_BUSY; else r_buffer[31:0]  <= w_q;
+                                REG_RPL_BUFFER_OFFSET + WBYTES: if (running) f_code = C_BUSY; else r_buffer[63:32] <= w_q;
+                                REG_RPL_SIZE_OFFSET:            if (running) f_code = C_BUSY; else r_size[31:0]    <= w_q;
+                                REG_RPL_SIZE_OFFSET + WBYTES:   if (running) f_code = C_BUSY; else r_size[63:32]   <= w_q;
+                                REG_RPL_FIRST_OFFSET:           if (running) f_code = C_BUSY; else r_first[31:0]   <= w_q;
+                                REG_RPL_FIRST_OFFSET + WBYTES:  if (running) f_code = C_BUSY; else r_first[63:32]  <= w_q;
                                 default: f_code = C_ACCESS;     // read-only, no row, or not a word's offset
                             endcase
                         end else begin
                             forward = 1'b1;
                         end
 
-                        if (go_start) begin                     // src_frames, its lower word first
+                        if (go_start && r_mode) begin           // a replay: krnl_replay's checks, then the run (RTL-R)
+                            rp_start <= 1'b1;
+                            st <= S_RP_WAIT;
+                        end else if (go_start) begin            // src_frames, its lower word first
                             bus_valid <= 1'b1; bus_we <= 1'b1;
                             bus_addr  <= REG_SRC_FRAMES_OFFSET;
                             bus_wdata <= k_frames[31:0];
                             lb_valid  <= 1'b1; lb_we  <= 1'b1; lb_addr <= REG_SRC_FRAMES_OFFSET; lb_wdata <= k_frames[31:0];
+                            run_rp    <= 1'b0;                   // a run of noise: the injector takes the source's frames
                             st <= S_LO;
                         end else if (go_reset) begin
                             chain_rst_req <= 1'b1;
@@ -658,6 +756,7 @@ module undertone_krnl #(
                         end else if (a >= BLOCK_KERNEL_FIRST && a < BLOCK_KERNEL_END) begin
                             s_axi_control_rdata <= own_word(a);
                             if (a == REG_KRN_RECORDS_OFFSET) rec_hold <= answered[63:32];
+                            if (a == REG_RPL_LATE_OFFSET) late_hold <= rp_late[63:32];
                             s_axi_control_rvalid <= 1'b1;
                             st <= S_R;
                         end else begin
@@ -722,7 +821,7 @@ module undertone_krnl #(
                 S_ST_CHK: begin
                     if (src_rdata[REG_SRC_STATUS_RUNNING_BIT]) begin
                         running <= 1'b1;
-                        halted <= 1'b0; mem_err <= 1'b0;
+                        halted <= 1'b0; mem_err <= 1'b0; rd_err <= 1'b0;
                         src_count <= '0; rec_in <= '0; answered <= '0; issued <= '0; peak <= '0;
                         drain_left <= DRAIN;
                         wp <= '0; rp <= '0; ip <= '0; ow <= '0; orr <= '0;
@@ -732,9 +831,26 @@ module undertone_krnl #(
                     s_axi_control_bvalid <= 1'b1;
                     st <= S_B;
                 end
+                S_RP_WAIT: begin                                // krnl_replay's answer to a replay's start (RTL-R)
+                    if (rp_answer) begin
+                        if (rp_code != '0) begin
+                            f_code = rp_code;                   // REPLAY_ALIGN, REPLAY_SIZE or REPLAY_OVERLAP
+                        end else begin                          // the replay began an edge ago; the run begins at this one
+                            running <= 1'b1; run_rp <= 1'b1;
+                            halted <= 1'b0; mem_err <= 1'b0; rd_err <= 1'b0;
+                            src_count <= '0; rec_in <= '0; answered <= '0; issued <= '0; peak <= '0;
+                            drain_left <= DRAIN;
+                            wp <= '0; rp <= '0; ip <= '0; ow <= '0; orr <= '0;
+                        end
+                        s_axi_control_bvalid <= 1'b1;
+                        st <= S_B;
+                    end
+                end
                 S_RST: begin
                     if (rst_left == '0) begin
                         chain_rst_req <= 1'b0;
+                        r_mode <= 1'b0; r_buffer <= '0; r_size <= '0; r_first <= '0;  // krn_reset clears the replay's rows
+                        run_rp <= 1'b0; rd_err <= 1'b0;
                         done <= 1'b0; halted <= 1'b0; mem_err <= 1'b0;
                         src_count <= '0; rec_in <= '0; answered <= '0; issued <= '0; peak <= '0; drain_left <= '0;
                         wp <= '0; rp <= '0; ip <= '0; ow <= '0; orr <= '0;
@@ -750,9 +866,17 @@ module undertone_krnl #(
                 default: st <= S_IDLE;
             endcase
 
-            // ---- the run: the source's frames, counted, and the drain after its last ----
-            if (running && src_valid) src_count <= src_count + 1'b1;
-            if (running && src_count == k_frames && drain_left != '0) drain_left <= drain_left - 1'b1;
+            // ---- the run: the source's frames (or the replay's), counted, and the drain after its last ----
+            // A replay that stopped short (rp_stop: after MEMORY_READ) ends its run as a last frame would.
+            if (running && f_valid) src_count <= src_count + 1'b1;
+            if (running && (src_count == k_frames || rp_stop) && drain_left != '0) drain_left <= drain_left - 1'b1;
+
+            // ---- the replay's read answered wrongly: MEMORY_READ, and no RUN_LENGTH for this run (RTL-R) ----
+            // The replay raises a fault only while its own run goes, which is only inside a replay run.
+            if (rp_fault) begin
+                x_code = C_READ;
+                rd_err <= 1'b1;
+            end
 
             // ---- a record from the core ----
             push = 1'b0;
@@ -837,12 +961,12 @@ module undertone_krnl #(
             q_now = q_count;
             if (running && q_now > peak) peak <= q_now;
 
-            // ---- the end: only with the chain idle ----
-            if (running && src_count == k_frames && drain_left == '0 && wr == WR_IDLE && outs == '0
-                    && !m_axi_gmem_bvalid && (unissued == '0 || mem_err)) begin
+            // ---- the end: only with the chain idle, and every read of the replay's answered ----
+            if (running && (src_count == k_frames || rp_stop) && drain_left == '0 && wr == WR_IDLE && outs == '0
+                    && !m_axi_gmem_bvalid && (unissued == '0 || mem_err) && !rp_busy) begin
                 running <= 1'b0;
                 done <= 1'b1;
-                if (!halted && answered != k_frames) e_code = C_RUN;
+                if (!halted && !rd_err && answered != k_frames) e_code = C_RUN;
             end
 
             // ---- the latch: the first refusal since it was cleared ----
@@ -852,9 +976,328 @@ module undertone_krnl #(
                 if (f_code != '0)      ref_n = f_code;
                 else if (r_code != '0) ref_n = r_code;
                 else if (b_code != '0) ref_n = b_code;
+                else if (x_code != '0) ref_n = x_code;
                 else if (e_code != '0) ref_n = e_code;
             end
             refusal <= ref_n;
+        end
+    end
+endmodule
+
+
+// =====================================================================================================================
+// THE REPLAY: krnl_replay. Round 8, parcel RTL-R; docs/rtl/rtlr.md is the account. A recording's payload read from
+// memory through the master's read channels, and offered as frames where the source's noise frames go, at the source's
+// rate or slower. The kernel above decodes its rows, starts it, takes its frames in a replay run, and latches its
+// refusals in krn_refusal.
+//
+// THE MODEL IS THE AUTHORITY. Frame i of a replayed run is frame first + i of the payload in the buffer, as
+// model.source.parse_recording reads it (which Replay is): frame by frame, channel by channel, each sample two's
+// complement, little-endian, in its sample's whole bytes. Both profiles' samples are whole bytes (16 and 24 bits), so a
+// frame's bytes in order, the first lowest, ARE the frame word, channel c at [c*SAMPLE_BITS +: SAMPLE_BITS]: there is
+// no sign to extend and no range to check, since every byte pattern is a sample in the profile's range. A profile
+// whose samples are not whole bytes stops the simulation at time zero.
+//
+// THE START. `start` is a pulse; the kernel holds the arguments until `answer`. Five stages, one add of at most 70 bits
+// each, decide, in this order:
+//     a run going here                                                                KERNEL_BUSY
+//     base not a multiple of a beat (MEMORY_SLOT_BYTES, the master's width)            REPLAY_ALIGN
+//     (first + frames) x FB, rounded up to a beat, more than size, or base plus it
+//     past 2^64                                                                        REPLAY_SIZE
+//     [base, base + size) and [rec_base, rec_base + rec_size) sharing a byte           REPLAY_OVERLAP
+// `answer` is high for one clock, with `code`: 0 when the run began at that edge, else the refusal's number, and then
+// nothing began. A run of no frames begins nothing and answers 0 (the kernel refuses it first, STREAM_LENGTH).
+//
+// THE READER. Bursts of INCR, a beat a slot, ID 0, as the kernel's writer. A burst is as many beats as are left, at
+// most RLEN (16, or the queue's depth if that is less), and never across a GROUP of 16 beats, 512 bytes, so never
+// across a 4 KB page. One burst offered at a time, its address held until taken, at most ROUTS unanswered. A burst is
+// offered only while the queue has room for it: the beats queued, the beats asked and not answered, and its own, never
+// more than QUEUE_BEATS. So the queue cannot overflow, and RREADY is always high.
+//
+// THE ANSWERS. Each beat is the oldest burst's next, by the lengths kept as each burst was offered. A beat answered
+// other than OKAY, one with no burst asked, one under another ID, or one whose RLAST is not its burst's last: `fault`
+// for one clock, the first time; from that beat on no beat is queued and no burst offered. The beats asked are still
+// counted down, so that the run ends only when every one is answered.
+//
+// THE FRAMES. The head beat is a register shifted a byte a clock; the run's leading bytes in its first beat are
+// skipped; a frame's FB bytes are shifted in from the top, so that its first byte ends lowest. A frame made waits in
+// `hold` for its slot. A slot is PERIOD clocks after the frame offered before (after the start, for frame 0); PERIOD is
+// rtl/source/source.sv's SAMPLE_CLOCKS times CHANNELS, so with memory in time the frames come at the source's own rate,
+// and never faster. A frame not made by its slot is offered when it is made, and counted in `late` unless it is the
+// run's first.
+//
+// THE END. `busy` while frames are still to be offered or beats still to be answered. `stopped` when frames are still
+// to be offered and no frame can be made any more: after `fault`, once the beats before it are used.
+//
+// WHAT IT DOES NOT DO, each a stated limit of docs/rtl/rtlr.md: it reads only while its run goes, and looks at no
+// answer outside one; it waits without end for an answer that never comes, as the writer does; it checks no payload
+// against any hash (the host does, before it writes the payload); it has been read by Icarus Verilog alone.
+module krnl_replay #(
+    parameter int SAMPLE_BITS = 16,
+    parameter int CHANNELS    = 1,
+    parameter int QUEUE_BEATS = 64           // the queue, in beats: a power of two
+) (
+    input  logic                                          clk,
+    input  logic                                          rst,          // synchronous, active high
+    input  logic                                          start,
+    input  logic [63:0]                                   base,         // rpl_buffer
+    input  logic [63:0]                                   size,         // rpl_size
+    input  logic [63:0]                                   first,        // rpl_first
+    input  logic [63:0]                                   frames,       // krn_frames
+    input  logic [63:0]                                   rec_base,     // krn_buffer
+    input  logic [63:0]                                   rec_size,     // krn_size
+    output logic                                          answer,
+    output logic [7:0]                                    code,
+    output logic                                          out_valid,
+    output logic [CHANNELS*SAMPLE_BITS-1:0]               out_frame,    // channel c at [c*SAMPLE_BITS +: SAMPLE_BITS]
+    output logic                                          busy,
+    output logic                                          stopped,
+    output logic                                          fault,
+    output logic [63:0]                                   late,
+    output logic [0:0]                                    m_axi_gmem_arid,
+    output logic [63:0]                                   m_axi_gmem_araddr,
+    output logic [7:0]                                    m_axi_gmem_arlen,
+    output logic [2:0]                                    m_axi_gmem_arsize,
+    output logic [1:0]                                    m_axi_gmem_arburst,
+    output logic [0:0]                                    m_axi_gmem_arlock,
+    output logic [3:0]                                    m_axi_gmem_arcache,
+    output logic [2:0]                                    m_axi_gmem_arprot,
+    output logic [3:0]                                    m_axi_gmem_arqos,
+    output logic                                          m_axi_gmem_arvalid,
+    input  logic                                          m_axi_gmem_arready,
+    input  logic [0:0]                                    m_axi_gmem_rid,
+    input  logic [8*undertone_pkg::MEMORY_SLOT_BYTES-1:0] m_axi_gmem_rdata,
+    input  logic [1:0]                                    m_axi_gmem_rresp,
+    input  logic                                          m_axi_gmem_rlast,
+    input  logic                                          m_axi_gmem_rvalid,
+    output logic                                          m_axi_gmem_rready
+);
+    import undertone_pkg::*;
+
+    localparam int BEAT      = MEMORY_SLOT_BYTES;      // bytes a beat: the master is one slot wide
+    localparam int BEAT_BITS = 8 * BEAT;
+    localparam int BSHIFT    = $clog2(BEAT);
+    localparam int SB        = SAMPLE_BITS / 8;        // bytes a sample
+    localparam int FB        = CHANNELS * SB;          // bytes a frame
+    localparam int FW        = CHANNELS * SAMPLE_BITS;
+    // rtl/source/source.sv's clocks a frame: SAMPLE_CLOCKS = 5 + STEPS, STEPS = $clog2(MAX_NOISE_TABLE + 1), a sample
+    // a channel. Retyped here, as the kernel retypes the core's stages; bench_rtlr_krnl holds the two rates equal.
+    localparam int PERIOD    = (5 + $clog2(MAX_NOISE_TABLE + 1)) * CHANNELS;
+    localparam int PB        = $clog2(PERIOD + 1);
+    localparam int GROUP     = 16;                     // beats: no burst crosses a multiple of 512 bytes
+    localparam int GB        = $clog2(GROUP);
+    localparam int RLEN      = (QUEUE_BEATS < GROUP) ? QUEUE_BEATS : GROUP;
+    localparam int ROUTS     = 8;                      // bursts unanswered at most
+    localparam int OB        = $clog2(ROUTS);
+    localparam int QB        = $clog2(QUEUE_BEATS);
+    localparam int CODE      = 8;                      // a refusal's number fits a byte, by the definition's rule
+    localparam logic [CODE-1:0] R_BUSY    = REFUSAL_KERNEL_BUSY;
+    localparam logic [CODE-1:0] R_ALIGN   = REFUSAL_REPLAY_ALIGN;
+    localparam logic [CODE-1:0] R_SIZE    = REFUSAL_REPLAY_SIZE;
+    localparam logic [CODE-1:0] R_OVERLAP = REFUSAL_REPLAY_OVERLAP;
+    localparam logic [69:0]     PAST      = 70'd1 << 64;
+
+    initial begin
+        if (SAMPLE_BITS % 8 != 0 || QUEUE_BEATS < 2 || (1 << QB) != QUEUE_BEATS || (1 << BSHIFT) != BEAT
+                || $bits(m_axi_gmem_rdata) != BEAT_BITS) begin
+            $fatal(1, "krnl_replay: DEFINITION-MISMATCH: samples not of whole bytes, a queue not a power of two, or a beat not a slot");
+        end
+    end
+
+    // what the read channels put out that never changes
+    assign m_axi_gmem_arid    = 1'b0;
+    assign m_axi_gmem_arsize  = BSHIFT;
+    assign m_axi_gmem_arburst = 2'b01;      // INCR
+    assign m_axi_gmem_arlock  = 1'b0;
+    assign m_axi_gmem_arcache = 4'b0011;
+    assign m_axi_gmem_arprot  = 3'b000;
+    assign m_axi_gmem_arqos   = 4'b0000;
+    assign m_axi_gmem_rready  = 1'b1;       // the queue always has room for every beat asked
+
+    // ---- the start's check ----
+    logic [3:0]  ck;                                   // ck[k]: stage k + 2 takes this clock's start
+    logic [69:0] s_sum, s_off, s_rpl_end, s_rec_end, s_end, s_at, s_need, s_fin, s_beats;
+    logic [63:0] s_frames;
+    logic        s_align, s_overlap, s_short, s_busy, s_none;
+
+    // ---- the run ----
+    logic                 on, failed;
+    logic [63:0]          n_frames, made, sent;
+    logic [63:0]          ar_addr, ar_left;            // the next beat to ask for; beats not yet asked for
+    logic [QB:0]          asked;                       // beats asked for and not yet answered
+    logic [OB:0]          nb;                          // bursts offered and not wholly answered
+    logic [4:0]           blen [0:ROUTS-1];            // their lengths, the oldest at br
+    logic [OB-1:0]        bw, br;
+    logic [4:0]           in_burst;                    // beats of the oldest burst answered so far
+    logic [BEAT_BITS-1:0] qmem [0:QUEUE_BEATS-1];      // the queue of beats
+    logic [QB:0]          qw, qr;
+    logic [BEAT_BITS-1:0] head;                        // the head beat, its next byte lowest
+    logic [BSHIFT:0]      head_n;                      // bytes left in it, 0 to BEAT
+    logic [BSHIFT-1:0]    skip;                        // bytes of the first beat before the run's first byte
+    logic [FW-1:0]        part, hold;                  // the frame being made; a frame made, waiting for its slot
+    logic [7:0]           part_n;
+    logic                 hold_v;
+    logic [PB-1:0]        since;                       // clocks since the last frame offered, to PERIOD
+    logic                 waited;                      // the slot came and its frame was not made
+
+    wire  [QB:0]          queued = qw - qr;
+    assign busy = on;
+
+    always @(posedge clk) begin : rpl
+        logic [4:0]  len, to_group;
+        logic [QB:0] room, asked_n;
+        logic [OB:0] nb_n;
+        logic        offer_ar, beat, last_beat, bad, done_burst, more, loading, taking, dry;
+
+        if (rst) begin
+            ck <= '0; answer <= 1'b0; code <= '0;
+            s_sum <= '0; s_off <= '0; s_rpl_end <= '0; s_rec_end <= '0; s_end <= '0; s_at <= '0; s_need <= '0;
+            s_fin <= '0; s_beats <= '0; s_frames <= '0;
+            s_align <= 1'b0; s_overlap <= 1'b0; s_short <= 1'b0; s_busy <= 1'b0; s_none <= 1'b0;
+            on <= 1'b0; failed <= 1'b0; n_frames <= '0; made <= '0; sent <= '0;
+            ar_addr <= '0; ar_left <= '0; asked <= '0; nb <= '0; bw <= '0; br <= '0; in_burst <= '0;
+            qw <= '0; qr <= '0; head <= '0; head_n <= '0; skip <= '0; part <= '0; part_n <= '0;
+            hold <= '0; hold_v <= 1'b0; since <= '0; waited <= 1'b0;
+            out_valid <= 1'b0; out_frame <= '0; stopped <= 1'b0; fault <= 1'b0; late <= '0;
+            m_axi_gmem_arvalid <= 1'b0; m_axi_gmem_araddr <= '0; m_axi_gmem_arlen <= '0;
+        end else begin
+            answer    <= 1'b0;
+            out_valid <= 1'b0;
+            fault     <= 1'b0;
+
+            // ---- the start's check: a stage a clock ----
+            ck <= {ck[2:0], start};
+            if (start) begin                                                    // stage 1
+                s_sum     <= {6'd0, first} + {6'd0, frames};
+                s_off     <= {6'd0, first} * FB;
+                s_rpl_end <= {6'd0, base} + {6'd0, size};
+                s_rec_end <= {6'd0, rec_base} + {6'd0, rec_size};
+                s_align   <= (base[BSHIFT-1:0] != '0);
+                s_frames  <= frames;
+                s_busy    <= on;
+            end
+            if (ck[0]) begin                                                    // stage 2
+                s_end     <= s_sum * FB;
+                s_at      <= {6'd0, base} + s_off;
+                s_overlap <= (size != '0) && (rec_size != '0) && ({6'd0, base} < s_rec_end)
+                             && ({6'd0, rec_base} < s_rpl_end);
+            end
+            if (ck[1]) begin                                                    // stage 3: the end, up to a beat
+                s_need    <= ((s_end + (BEAT - 1)) >> BSHIFT) << BSHIFT;
+            end
+            if (ck[2]) begin                                                    // stage 4
+                s_fin     <= {6'd0, base} + s_need;
+                s_beats   <= (s_need >> BSHIFT) - (s_off >> BSHIFT);
+                s_short   <= (s_need > {6'd0, size});
+                s_none    <= (s_frames == '0);
+            end
+            if (ck[3]) begin                                                    // stage 5: the answer
+                answer <= 1'b1;
+                if (s_busy)                             code <= R_BUSY;        // a run going at the start's edge
+                else if (s_align)                       code <= R_ALIGN;
+                else if (s_short || (s_fin > PAST))     code <= R_SIZE;
+                else if (s_overlap)                     code <= R_OVERLAP;
+                else begin
+                    code <= '0;
+                    if (!s_none) begin                                          // the run begins at this edge
+                        on <= 1'b1; failed <= 1'b0; stopped <= 1'b0; late <= '0;
+                        n_frames <= s_frames; made <= '0; sent <= '0;
+                        ar_addr <= {s_at[63:BSHIFT], {BSHIFT{1'b0}}};
+                        ar_left <= s_beats[63:0];
+                        skip    <= s_at[BSHIFT-1:0];
+                        asked <= '0; nb <= '0; bw <= '0; br <= '0; in_burst <= '0;
+                        qw <= '0; qr <= '0; head_n <= '0; part_n <= '0; hold_v <= 1'b0;
+                        since <= 1; waited <= 1'b0;
+                    end
+                end
+            end
+
+            // ---- the reader: a burst, when the queue has room for it ----
+            to_group = GROUP - ar_addr[BSHIFT+GB-1:BSHIFT];
+            len = RLEN;
+            if (ar_left < len) len = ar_left[4:0];
+            if (to_group < len) len = to_group;
+            room = QUEUE_BEATS - queued - asked;
+            offer_ar = on && !failed && !m_axi_gmem_arvalid && (ar_left != '0) && (nb != ROUTS) && (room >= len);
+            if (m_axi_gmem_arvalid && m_axi_gmem_arready) m_axi_gmem_arvalid <= 1'b0;
+            if (offer_ar) begin
+                m_axi_gmem_araddr  <= ar_addr;
+                m_axi_gmem_arlen   <= len - 1'b1;
+                m_axi_gmem_arvalid <= 1'b1;
+                ar_addr  <= ar_addr + ({59'd0, len} << BSHIFT);
+                ar_left  <= ar_left - len;
+                blen[bw] <= len;
+                bw       <= bw + 1'b1;
+            end
+
+            // ---- the answers: each beat the oldest burst's next ----
+            beat      = on && m_axi_gmem_rvalid;
+            last_beat = (in_burst == blen[br] - 5'd1);
+            bad       = (nb == '0) || (m_axi_gmem_rid != 1'b0) || (m_axi_gmem_rresp != 2'b00) || (m_axi_gmem_rlast != last_beat);
+            done_burst = beat && (nb != '0) && last_beat;
+            if (beat) begin
+                if (bad && !failed) begin
+                    failed <= 1'b1;
+                    fault  <= 1'b1;
+                end
+                if (!bad && !failed) begin
+                    qmem[qw[QB-1:0]] <= m_axi_gmem_rdata;
+                    qw <= qw + 1'b1;
+                end
+                if (nb != '0) in_burst <= last_beat ? 5'd0 : in_burst + 5'd1;
+            end
+            if (done_burst) br <= br + 1'b1;
+            nb_n    = nb + (offer_ar ? 1 : 0) - (done_burst ? 1 : 0);
+            asked_n = asked + (offer_ar ? len : 5'd0) - ((beat && nb != '0) ? 1 : 0);
+            if (on) begin
+                nb    <= nb_n;
+                asked <= asked_n;
+            end
+
+            // ---- the bytes: a beat into the head, or a byte out of it ----
+            more    = (skip != '0) || (made != n_frames && !hold_v);
+            loading = on && (head_n == '0) && (queued != '0) && more;
+            taking  = on && (head_n != '0) && more;
+            if (loading) begin
+                head   <= qmem[qr[QB-1:0]];
+                qr     <= qr + 1'b1;
+                head_n <= BEAT;
+            end
+            if (taking) begin
+                head   <= head >> 8;
+                head_n <= head_n - 1'b1;
+                if (skip != '0) begin
+                    skip <= skip - 1'b1;
+                end else if (part_n == FB - 1) begin
+                    hold   <= {head[7:0], part[FW-1:8]};
+                    hold_v <= 1'b1;
+                    made   <= made + 64'd1;
+                    part_n <= 8'd0;
+                end else begin
+                    part   <= {head[7:0], part[FW-1:8]};
+                    part_n <= part_n + 8'd1;
+                end
+            end
+
+            // ---- the frames: one at its slot, PERIOD clocks after the one before, never sooner ----
+            if (on && (sent != n_frames) && hold_v && (since == PERIOD)) begin
+                out_valid <= 1'b1;
+                out_frame <= hold;
+                hold_v <= 1'b0; sent <= sent + 64'd1;
+                since  <= 1;
+                if (waited) late <= late + 64'd1;
+                waited <= 1'b0;
+            end else if (on) begin
+                if (since != PERIOD) since <= since + 1'b1;
+                if ((since == PERIOD) && !hold_v && (sent != '0) && (sent != n_frames)) waited <= 1'b1;
+            end
+
+            // ---- the end: a frame that cannot be made, and a run with nothing left to answer ----
+            dry = on && (sent != n_frames) && !hold_v
+                  && ((made == n_frames)
+                      || ((failed || (ar_left == '0 && nb == '0 && !m_axi_gmem_arvalid)) && (queued == '0) && (head_n == '0)));
+            if (dry) stopped <= 1'b1;
+            if (on && ((sent == n_frames) || stopped) && (asked == '0) && (nb == '0) && !m_axi_gmem_arvalid) on <= 1'b0;
         end
     end
 endmodule

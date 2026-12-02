@@ -25,7 +25,10 @@ that each number and name in them is the one the definition and the RTL give:
                 2026-11-24 11:06); each port's width is the definition's
                 (address_bits, word_bits, slot_bytes), the profile and the
                 pool and shift maxima are the definition's, the other maxima
-                inside the definition's, and the queue a power of two
+                inside the definition's, and the queue a power of two; since
+                round 8 the replay's queue (REPLAY_QUEUE) a power of two too
+                (RTL-R, docs/rtl/rtlr.md). The replay reads through the same
+                master, so kernel.xml, the script and link.cfg are unchanged
 
 `findings` is the check; the tests run it on the tree, and on copies with one
 fault planted each, which it must report.
@@ -141,6 +144,10 @@ def header_findings(top_text):
     q = params.get("RECORD_QUEUE", 0)
     if q < 2 or q & (q - 1):
         out.append("RECORD_QUEUE's default %r is not a power of two" % q)
+    # Round 8 (RTL-R, docs/rtl/rtlr.md): the replay's queue, in beats, a power of two as krnl_replay requires.
+    q = params.get("REPLAY_QUEUE", 0)
+    if q < 2 or q & (q - 1):
+        out.append("REPLAY_QUEUE's default %r is not a power of two" % q)
     widths = {}
     for bracket, name in re.findall(r"(?:input|output)\s+logic\s*(\[[^\]]*\])?\s*(\w+)", header):
         if bracket:
@@ -196,6 +203,9 @@ PLANTED = (
     ("a shift one short", 3, "B_HIDDEN_SHIFT = 31,", "B_HIDDEN_SHIFT = 30,", "B_HIDDEN_SHIFT's default is 30"),
     # Round 5 (KRNL-L): a file the packaged top instantiates, built by its bench and left out of the package.
     ("the learner's port not packaged", 1, "  rtl/learn/learn_port.sv\n", "", "not what krnl-first builds"),
+    # Round 8 (RTL-R): the replay's queue not a power of two, and gone from the parameter list.
+    ("the replay's queue of 48 beats", 3, "REPLAY_QUEUE   = 64", "REPLAY_QUEUE   = 48", "REPLAY_QUEUE's default 48"),
+    ("the replay's queue gone", 3, "REPLAY_QUEUE   = 64", "REPLAYS_QUEUE  = 64", "REPLAY_QUEUE's default 0"),
 )
 
 

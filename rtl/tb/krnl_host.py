@@ -454,3 +454,156 @@ async def capabilities_are_accepted(host, profile):
         NAME_OF.get(got, got),)
     await host.write(off("krn_reset"), 1)
     return caps
+
+
+# ------------------------------------------------------------------ the replay (round 8, parcel RTL-R; docs/rtl/rtlr.md)
+#
+# A REPLAY RUN: the core loaded and started; the injector handed the schedule's truth records; the replay's rows
+# (rpl_buffer, rpl_size, rpl_first, then rpl_mode 1); the kernel's three arguments; krn_start; krn_status polled
+# until done. The payload is in a krnl_mem.ReadMemory, the records go to a krnl_mem.Memory, as in every kernel bench.
+#
+# THE MODEL'S SIDE (`replay_records`): model.source.recording of the buffer's frames, read back by
+# model.source.parse_recording (the reader Replay is: its header and hash checked), the run's slice of its frames
+# from rpl_first, model.inject.inject over them with the schedule, and model.detector.Core's step for each. The
+# memory is handed the recording's bytes after its header: the fabric never sees a header.
+#
+# Nothing above this line is changed by the replay.
+
+from model import source as msource                    # noqa: E402  (the replay's helpers only)
+from model import inject as minject                    # noqa: E402
+from model.detector import Core                        # noqa: E402
+
+import rtlr_plan                                       # noqa: E402
+
+
+class ReplayCase:
+    """One replay run: the frames in the buffer, the run's first frame in it and its length, the truth records
+    (indexed in the run), and the core's configuration."""
+
+    def __init__(self, profile, buffer_frames, first, frames, schedule, blob, epoch=0):
+        self.profile, self.buffer_frames = profile, tuple(buffer_frames)
+        self.first, self.frames = first, frames
+        self.schedule, self.blob, self.epoch = [dict(r) for r in schedule], blob, epoch
+        assert 0 <= first and first + frames <= len(self.buffer_frames), "the run is not inside the buffer's frames"
+
+    def recording(self):
+        return msource.recording(self.profile, self.buffer_frames)
+
+    def payload(self):
+        """The bytes the memory holds: the recording without its header."""
+        return self.recording()[msource.HEADER_BYTES:]
+
+    def run_frames(self):
+        """The model's frames of this run: Replay's reader over the whole recording, then the run's slice."""
+        frames = msource.parse_recording(self.profile, self.recording())
+        return frames[self.first:self.first + self.frames]
+
+    def but(self, **changed):
+        parts = dict(profile=self.profile, buffer_frames=self.buffer_frames, first=self.first, frames=self.frames,
+                     schedule=self.schedule, blob=self.blob, epoch=self.epoch)
+        parts.update(changed)
+        return ReplayCase(**parts)
+
+
+def replay_records(case, before=()):
+    """(the model's score records of the replay run, the truth), as seam_host.model_records makes a noise run's."""
+    core = Core(case.blob, case.epoch)
+    stream = case.run_frames()
+    assert len(stream) == case.frames
+    injected, truth = minject.inject(weights.unpack(case.blob)["profile"], stream, case.schedule, case.frames)
+    for method, argument in before:
+        getattr(core, method)(argument)
+    return tuple(core.step(frame) for frame in injected), truth
+
+
+def buffer_size(case):
+    """The replay buffer's bytes: its payload rounded up to a beat."""
+    n = len(case.buffer_frames) * rtlr_plan.frame_bytes(case.profile)
+    return -(-n // rtlr_plan.BEAT) * rtlr_plan.BEAT
+
+
+async def begin_replay(dut, base, size, rbase, rsize, payload, seed=0, read=None, **mem):
+    """`begin` with both memories: the records' (krnl_mem.Memory, `mem`) and the replay's (krnl_mem.ReadMemory,
+    `read`, its latency and stalls)."""
+    host, m = await begin(dut, base=base, size=size, seed=seed, **mem)
+    r = krnl_mem.ReadMemory(dut, rbase, rsize, payload, seed=seed + 1, **(read or {}))
+    return host, m, r
+
+
+async def replay_arguments(host, rbase, rsize, first, mode=1):
+    """The replay's rows: its buffer, its size and the run's first frame in it; then rpl_mode."""
+    await host.put("rpl_buffer", rbase)
+    await host.put("rpl_size", rsize)
+    await host.put("rpl_first", first)
+    await host.put("rpl_mode", mode)
+
+
+def replay_bound(case, extra=0):
+    """Clocks a replay run may take: every frame at the source's rate, the chain, the drain, and room for memory."""
+    return 2 * (seam.period(case.profile) * (case.frames + 2) + 64 + DRAIN) + 4000 + extra
+
+
+async def wait_done_replay(host, mem, rmem, clocks):
+    """As wait_done, and whether every read the replay asked for was answered when done was first read."""
+    start = mem.clock
+    while True:
+        state = await host.status()
+        if state["done"]:
+            answered = len(mem.answers) == len(mem.bursts) and not mem._b
+            return state, mem.clock, answered, rmem.outstanding() == 0
+        assert mem.clock - start < clocks, "after %d clocks the kernel has not said done: %r" % (mem.clock - start, state)
+        target = mem.clock + POLL_GAP
+        while mem.clock < target:
+            await RisingEdge(host.dut.ap_clk)
+
+
+async def run_replay(host, mem, rmem, case, base, rbase, rsize, size=None, truth=None, during=None, extra=0,
+                     noise=None, mode=1):
+    """Load the core and the truth, the replay's rows and the kernel's arguments, start, and wait for done.
+    `noise`, a (table, seed), also hands the source a table and a seed: a replay run must not use them."""
+    await load_core(host, case.blob, case.epoch)
+    pairs = []
+    if noise is not None:
+        pairs += seam.table_writes(noise[0]) + source_bus.words_of("src_seed", noise[1])
+    for record in (case.schedule if truth is None else truth):
+        pairs += seam.truth_writes(record)
+    await host.write_many(pairs)
+    await replay_arguments(host, rbase, rsize, case.first, mode)
+    await arguments(host, base, case.frames * SLOT if size is None else size, case.frames)
+    await host.write(off("krn_start"), 1)
+    started = await host.status()
+    task = cocotb.start_soon(during(host, mem)) if during is not None else None
+    state, done_at, answered, reads = await wait_done_replay(host, mem, rmem, replay_bound(case, extra))
+    if task is not None:
+        await task
+    out = {"started": started, "status": state, "done_at": done_at, "answered_at_done": answered,
+           "reads_answered_at_done": reads, "records": await host.wide("krn_records"),
+           "peak": await host.get("krn_queue_peak"), "late": await host.wide("rpl_late")}
+    out.update(await host.refusals())
+    return out
+
+
+def check_reads(rmem, out, rbase, case, queue_beats):
+    """The replay's reads: no fault of protocol, every read answered OKAY, every one answered before done was
+    first read, and the bursts, in order, the ones rtlr_plan says the replay asks for."""
+    assert not rmem.faults, "the read memory saw faults of protocol: %s" % rmem.faults[:5]
+    assert out["reads_answered_at_done"], "done was read at clock %d with a read not yet answered" % out["done_at"]
+    want = rtlr_plan.bursts(rbase, case.first, case.frames, case.profile, queue_beats)
+    have = [(a, n) for _c, a, n in rmem.bursts]
+    assert have == want, "the replay asked for %r, not %r" % (have[:6], want[:6])
+    assert all(r == 0 for _c, _a, _d, r in rmem.beats), "a read was answered other than OKAY"
+
+
+async def hold_replay_run(test, label, host, mem, rmem, case, base, rbase, rsize, queue_beats, expected=None, **kw):
+    """A replay run no one refuses, held whole: memory and as written against the model's run of the replayed
+    frames, the slots, the quiet, and the reads. Returns what run_replay read."""
+    if expected is None:
+        expected, _truth = replay_records(case)
+    assert len(expected) == case.frames
+    out = await run_replay(host, mem, rmem, case, base, rbase, rsize, **kw)
+    hold_memory(test, label, mem, base, expected)
+    hold_written(test, label, mem, expected)
+    check_memory(mem, base, case.frames)
+    check_quiet(out, case.frames)
+    check_reads(rmem, out, rbase, case, queue_beats)
+    return out

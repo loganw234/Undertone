@@ -2,7 +2,8 @@
 //
 // It is rtl/krnl/undertone_krnl.sv, the same lines, with the core at the seam's small maxima
 // (rtl/seam/seam_core.sv: 2 filters, 64 taps, 3 rows, a pool of 4, shifts 12 and 16, 2 hidden units)
-// and RECORD_QUEUE = 8. The runner hands a top two parameters, SAMPLE_BITS and CHANNELS, and the
+// and RECORD_QUEUE = 8; since round 8 (RTL-R) REPLAY_QUEUE = 8 beats, so that a replay wraps its queue in a few
+// hundred frames. The runner hands a top two parameters, SAMPLE_BITS and CHANNELS, and the
 // manifest has no key for more, so a build at other maxima is a top of its own (as core_small.sv is).
 // Why small: the kernel's queue, its writer and its edge are the same lines at every maxima, and a
 // stall longer than a queue of eight costs 8 records' clocks, not 512.
@@ -79,7 +80,8 @@ module krnl_small #(
         .B_SCORE_SHIFT(12),
         .B_HIDDEN(2),
         .B_HIDDEN_SHIFT(16),
-        .RECORD_QUEUE(8)
+        .RECORD_QUEUE(8),
+        .REPLAY_QUEUE(8)
     ) u_krnl (
         .ap_clk(ap_clk),
         .ap_rst_n(ap_rst_n),
