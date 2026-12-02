@@ -1,6 +1,6 @@
 # Round 8: recorded noise in the fabric, stage E3 on the card
 
-Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I draft round 8's plan, E3 on the card first?", and Logan answered: "Tomorrow at 06:00". **This is the first draft.** It goes past a verifier on Sonnet before it goes to him with its questions.
+Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I draft round 8's plan, E3 on the card first?", and Logan answered: "Tomorrow at 06:00". **This is the second draft.** The first went past a verifier pass on Sonnet, VR8P. What it found, and how each point is answered, are near the end. This draft goes past a narrow pass before it goes to him with its questions.
 
 ## What binds it
 
@@ -30,7 +30,7 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
 | L6 | **The kernel reads nothing from memory.** Its one AXI4 master, `m_axi_gmem`, is 256 bits wide and only writes; its read channels are tied off. `hw/link.cfg` puts it on HBM[0] | READ | `docs/rtl/krnl.md`, sections 1 and 7 | that file |
 | L7 | One run's records fit one segment of HBM up to 8,388,484 frames. The card's HBM is 32 pseudo-channels; a segment is 2^28 bytes if "8GB" is 8 x 2^30 bytes and the segments are equal | READ | `docs/host/lrn-c.md`, K16; `docs/studies/P03-platform.md`, P6 and P7 | those files |
 | L8 | The source's block is 0xF00 to 0xF80. Its seven registers take 0xF00 to 0xF27; 0xF28 to 0xF7C, 22 words, are free | COMPUTED | `spec/undertone.toml`, `[blocks]` and `src_seed` to `cap_noise_table`: (0xF80 - 0xF28) / 4 = 22 | that file |
-| L9 | The chain takes a frame every 20 clocks under s16x1 and every 60 under s24x3, the source's rate. On the card at 100 MHz under s16x1 that is about 200 ns a frame | READ | `docs/ROADMAP.md`, "Routes for later", R5 and R11 | another card day |
+| L9 | The chain takes a frame every 20 clocks under s16x1 and every 60 under s24x3, the source's rate. On the card at 100 MHz under s16x1 that is about 200 ns a frame. Both figures are COMPUTED in their source | READ | `docs/ROADMAP.md`, "Routes for later", R5 and R11, each COMPUTED there | another card day |
 | L10 | **Stage E1's card day loaded its sets from the host.** The sets were learned on the desktop; 51 runs on round 3's image at 100 MHz were the model's; E1's judge says of the card's parts what it said in software. Its held-out stretch was cut on a grid of 64 frames from A, and a gate holds that each piece's reads equal the continuous stream's | READ | `docs/ROADMAP.md`, round 5; `hw/e1c/cut.py`'s docstring; `tests/test_e1c_replay.py` | those files |
 | L11 | The injector's store holds 1,024 truth records, and the host writes them while a run goes (`--ahead`) | READ | `docs/host/e0c.md`, "One process a piece" and X9 | that file |
 | L12 | **A change to the definition makes records stale by name.** The tree's skip names today: E1-RECORD-STALE, E1C-E1-RECORD-STALE, E2-RECORD-STALE, E2F-RECORD-STALE, E3-RECORD-STALE and E0C-PREMISE-STALE for software records; E0C-CARD-STALE, E1C-CARD-STALE, LRN-C-CARD-STALE, R6-CARD-STALE and R7-CARD-STALE for card records. The first four card names skip already; R7-CARD-STALE does not | MEASURED | `grep -o -E '[A-Z0-9_-]+-STALE' tests/*.py`, 2026-12-02; the gate's verdict of 2026-12-01, six inner skips | the gate |
@@ -47,10 +47,12 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
   - The change makes six software records stale (L12). The lead makes them again, as round 7 did (L13).
   - R7-CARD-STALE joins the four card skips. By v1.0's reading, the card records are made again last, under the final definition.
 - **The held-out stretch cuts cleanly at a block's edge.** No window crosses a block's edge, and a block is 65,536 frames, 1,024 reads of the grid of 64 (L2). So a piece that starts at a block's first frame reads every window as the continuous stream does, once its injector's schedule is moved to its first frame. That must still be held by a test, as E1's card day held its cut (L10).
-  - A piece of 100 blocks is 6,553,600 frames, under one segment's 8,388,484 (L7). The held-out stretch is four such pieces a station.
+  - A piece of 100 blocks is 6,553,600 frames, under the 8,388,484 frames of records one buffer holds in a segment (L7). The held-out stretch is four such pieces a station.
+  - A piece's records take most of a segment (T2). So the replay's payloads go on another segment, or are loaded a piece at a time. Which is RTL-R's and E3C's design.
 - **The training stretch need not run on the card** while the sets are the host's (L10). E3's whole held-out stretch, at four stations and for two sets, is 32 runs and about 42 seconds of card time (T1).
 - **The records are the round's largest cost on the box.** 32 runs kept whole are 6.7 GB of records (T1), against a /data that is tight (L16). How much the box keeps, and how the rest is judged before it is removed, is E3C's design. One way is a hash of each piece's records against the model's, with only the records E3's judge reads kept (one in 64).
-- **Replay serves later rounds too.** A stream made on the desktop by the model, coloured noise among them, could be replayed with no new generator in the fabric. That is why the lead puts replay before the two tries of v1.0 (question 4). It is BELIEVED, and no part of this round depends on it.
+- **Replay serves later rounds too.** A stream made on the desktop could be replayed with no new generator in the fabric. That is why the lead puts replay before the two tries of v1.0 (question 4). It is BELIEVED, and no part of this round depends on it.
+  - **The model makes no coloured noise today.** Noise-colour drift needs D8's coloured-noise form, the whitened filter, which D0 section 6 holds as believed and uncommitted. Its source is committed before any comparison is made against it (the ROADMAP's reading of his v1.0 word). Replay would carry such a stream to the card; it would not make it.
 
 ## What round 8 could be
 
@@ -65,7 +67,7 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
 - **Its out-of-context check states its limit** (L15): a block whose inputs come from another SLR is judged by a link.
 
 **B. The definition.** The lead's, from RTL-R's ruled design:
-- the replay's registers and refusal names; no capability, as round 7's question 3 ruled for the injector's pulses, since an image of an earlier definition is refused anyway (L14);
+- the replay's registers and refusal names, and a capability only if question 7 takes it;
 - then `python tools/gen_spec.py` and its three generated copies, committed together.
 
 **Then the stale software records are made again under it, by the lead, booked** (L12, L13): E1's six parts, E2's full part, E2F's full part, the premise and E3's four stations.
@@ -92,7 +94,7 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
 
 **F. The build and the card.** The lead's, on the box and the card, booked:
 - **the out-of-context check** on the changed blocks, read as register to register only (L15);
-- **a full link at 100 MHz,** the split floorplan by default. A full link and not an incremental one, since round 7's incremental link failed (L15);
+- **a full link at 100 MHz,** the split floorplan by default. A full link and not an incremental one, since round 7's incremental link failed (L15). That is the lead's call, his to overturn;
 - **the card day:** E3's 32 runs; E1F's runs if question 3 takes it. The from-step image's question stays as round 6 left it.
 
 *Shows:* bit identity of recorded noise in the fabric, read from HBM, with the card's records giving E3's software readings again. *Does not show:* any sensitivity fact on the card that software does not hold; E3 with a set learned in the fabric, unless question 1 takes it; s24x3; noise-colour drift.
@@ -133,11 +135,11 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
 
 | # | claim | basis | source or command | falsified by |
 |---|---|---|---|---|
-| T1 | E3 on the card: 4 stations x 4 pieces x 2 sets = 32 runs of 6,553,600 frames, 209,715,200 frames in all; about 41.9 s of card time at 200 ns a frame; 6,710,886,400 bytes of records kept whole, and about 105 MB if one record in 64 is kept | COMPUTED | L2, L9; 100 x 65,536 = 6,553,600; 32 x 6,553,600 = 209,715,200; x 200 ns = 41.94 s; x 32 bytes = 6,710,886,400; / 64 = 104,857,600 | the card day |
-| T2 | The replay buffer: a station's held-out payload is 52,428,800 bytes under s16x1; the four stations' 209,715,200 bytes, 200 MiB, fit in one segment of 2^28 bytes | COMPUTED | 26,214,400 x 2 = 52,428,800; x 4 = 209,715,200 = 200 x 2^20; L7 | RTL-R's design |
+| T1 | E3 on the card: 4 stations x 4 pieces x 2 sets = 32 runs of 6,553,600 frames, 209,715,200 frames in all; 6,710,886,400 bytes of records kept whole, and about 105 MB if one record in 64 is kept. **If the replay keeps the source's rate,** a frame every 20 clocks, that is about 41.9 s of card time at 200 ns a frame; the replay's rate is RTL-R's design | COMPUTED | L2, L9; 100 x 65,536 = 6,553,600; 32 x 6,553,600 = 209,715,200; x 200 ns = 41.94 s; x 32 bytes = 6,710,886,400; / 64 = 104,857,600 | the card day |
+| T2 | The replay's payloads: a station's held-out stretch is 52,428,800 bytes under s16x1, and the four stations' 209,715,200 bytes, 200 MiB, which alone fit in one segment of 2^28 bytes. **A piece's records also take 209,715,200 bytes,** on the segment the kernel writes. So the payloads and a piece's records do not fit in one segment together, 400 MiB against 256 | COMPUTED | 26,214,400 x 2 = 52,428,800; x 4 = 209,715,200 = 200 x 2^20; 6,553,600 x 32 = 209,715,200; L6, L7 | RTL-R's design |
 | T3 | The stale software records are thirteen jobs: round 7's twelve and E2F's full part. Side by side, about 20 to 30 minutes, as the desktop's other work allows | ESTIMATE | L13: twelve in about 19 minutes; E2F's 8 min 57 s | the runs |
-| T4 | The round's box time is an out-of-context check of about 25 minutes and one full link of 2 to 4 h | ESTIMATE | L15; round 6's full link 4 h 00 min 29 s; round 7's 2 h 02 min 05 s | the round |
-| T5 | The round takes three to five days by the clock, bounded by RTL-R and the box | ESTIMATE | round 7's two days with no new block; round 6's four | the round |
+| T4 | The round's box time is an out-of-context check of about 25 minutes and one full link of 2 to 4 h | ESTIMATE | round 7's close, T6: its out-of-context check 24 min 50 s for three runs; round 6's full link 4 h 00 min 29 s; round 7's 2 h 02 min 05 s (L15) | the round |
+| T5 | The round takes three to five days by the clock, bounded by RTL-R and the box | ESTIMATE | round 7's two days, which changed two blocks and added none; round 6's four | the round |
 
 ## How the round is held
 
@@ -150,7 +152,8 @@ As round 7, with what it taught:
 
 ## What this plan does not settle
 
-- **The replay's design:** where its read path sits, how far ahead it fetches, its registers and refusals. RTL-R's design, ruled.
+- **The replay's design:** where its read path sits, how far ahead it fetches, its rate, its registers and refusals. RTL-R's design, ruled.
+- **Where the payloads sit:** on another segment, or loaded a piece at a time, since a piece's records take most of the kernel's segment (T2). RTL-R's and E3C's designs.
 - **Whether the model needs a change.** The lead's reading is that it does not; RTL-R's design says.
 - **What the box keeps** of each run's records, and how the rest is judged first. E3C's design, ruled.
 - **Whether the recordings on the desktop are still each their `blocks.json` hash.** Read in wave 0.
@@ -159,7 +162,25 @@ As round 7, with what it taught:
 
 1. **Which sets score E3 on the card?** *(Recommended)* The host's: the named learner's and the matched filter's sets from E3's software run, loaded as E1's card day loaded its own. Or the learner in the fabric, making E3's named set from the last 32 training blocks. That needs E3 cast for the fabric's learner first, a new software run, as E2F was for E2.
 2. **How much of E3 runs on the card?** *(Recommended)* All four stations' whole held-out stretch, both sets: 32 runs, about 42 seconds of card time (T1). Or the named learner's set alone, with the matched filter's scores from the model's run. Or one station.
-3. **What else this round takes.** *(Recommended)* E1 by the fabric's own learner (track D) and the provenance gate's row (track E), beside E3. Neither changes the RTL, and both are in v1.0's list. Or E3 alone.
-4. **When the two tries are made.** *(Recommended)* Round 9, together: an s24x3 image tried on the card, and noise-colour drift tried by replaying coloured noise the model makes. Or the s24x3 image linked in this round, after this round's own link.
+3. **What else this round takes.** *(Recommended)* E1 by the fabric's own learner (track D) and the provenance gate's row (track E), beside E3. Neither changes the RTL. Both are in v1.0's list as the lead read his word of 2026-12-01: it kept the six items the lead recommended and added E3 and the two tries (ROADMAP, round 7's open item 3). Or E3 alone.
+4. **When the two tries are made.** *(Recommended)* Round 9, together: an s24x3 image tried on the card, and noise-colour drift tried by replaying a coloured stream. The model makes none today: its coloured-noise form and the whitened filter are written and committed first. Or the s24x3 image linked in this round, after this round's own link.
 5. **Models.** *(Recommended)* Parcels on Opus and verifiers on Sonnet, named in every dispatch, as round 7. His word on models has been given round by round, so it is asked again.
 6. **Card and box time.** *(Recommended)* As round 7: the card day in a weekday daytime window booked with cft-fp256's lead, outside their nightly card (S001, 18:00 to 07:45, read on the TimeSheet 2026-12-02); box links at nice 19 on our own shared bookings in their windows.
+7. **A capability for the replay.** *(Recommended)* None: an image of an earlier definition is refused anyway (L14), as round 7's question 3 found for the injector's pulses. Or a capability register naming the replay, in the same change.
+
+## The verifier's pass, answered
+
+**VR8P, on Sonnet,** read the first draft on a sealed clone with four faults the lead planted, and found all four. Its other points on the lead's own text, each answered in this draft:
+
+| its point | the answer |
+|---|---|
+| T2 put the payloads in one segment, where a piece's records take 200 MiB of the kernel's: together 400 MiB against 256 | T2 restated; where the payloads sit is RTL-R's and E3C's design, and the plan does not settle it |
+| L7's bound is the records buffer's, not the payload's | the cut's bullet names it so |
+| L9 is labelled READ where its source rows are COMPUTED | READ kept, since its figures are taken from the ROADMAP, as VR7P ruled for round 7's L15; the row now says they are COMPUTED there |
+| T1's card time holds only if the replay keeps the source's rate | T1 says so; the rate is RTL-R's design |
+| "no capability" extended round 7's ruling without asking | question 7 |
+| the full link over an incremental one was stated flatly | the lead's call, his to overturn, in track F |
+| "both are in v1.0's list" is the lead's reading | question 3 says whose |
+| the model makes no coloured noise; the drift needs the whitened filter first | "What the evidence says" and question 4 name the dependency |
+| T4 cited L15 for the out-of-context check's time | round 7's close, T6 |
+| T5's "no new block" was loose: round 7 changed RTL | "changed two blocks and added none" |
