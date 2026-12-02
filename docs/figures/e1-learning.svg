@@ -69,10 +69,10 @@
 <rect fill="#2e8b3e" fill-opacity="0.18" height="12.00" stroke="#2e8b3e" stroke-dasharray="2 3" stroke-width="1" width="24.00" x="548" y="192.00"/>
 <text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="202.00">its tolerance, 4 se (stats.tolerance)</text>
 </g>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="486.00">source: docs/studies/e1/c0.json  sha256 01cfde0dea0462dbc72d3e6081fb5375c4b5723069da57c96f277449ea04d40e</text>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="500.00">source: docs/studies/e1/c1.json  sha256 7dd0ba40af065ebfa55eaacd92db7dc2f19b8b208d6bdabd948dd633b23610db</text>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="514.00">source: docs/studies/e1/c2.json  sha256 3a7c37faf2bb26505808bf84e70f950169157e3308e8d4afbb5d98e7c30e3064</text>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="528.00">source: docs/studies/e1/c3.json  sha256 80395868949ac1ccd56543348ef0a2539249231421c0d2893dea3dc8db841dd8</text>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="542.00">source: docs/studies/e1/c4.json  sha256 aa7e554a1fe7bc387c2b3b0d713e2c9988af3de1188bc743b3d7708dd4f4ac93</text>
-<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="556.00">source: docs/studies/e1/c5.json  sha256 2a9501d6b345942d759a58741313fc40b38b10d6105d8e6edfbb81db580d518a</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="486.00">source: docs/studies/e1/c0.json  sha256 edff5850c7c8b76e65b5f93115c186071423c26056307fe6a555cd7a6779ba63</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="500.00">source: docs/studies/e1/c1.json  sha256 ee98dc0b78c3dfe1b83efed818e6b83c308c70b3a89a17ae70e9831edb1e3b67</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="514.00">source: docs/studies/e1/c2.json  sha256 c937442857b9c3ee0a21e4523e30f1ce5c1031869b8168ea0a0741e98655f867</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="528.00">source: docs/studies/e1/c3.json  sha256 d47a64b2758cc79c15ff7a97838461b5be5b13eb486d844d06aaa3035adf0072</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="542.00">source: docs/studies/e1/c4.json  sha256 69778aee93f07d5b6f5ce83265cce8d664ac04213fd6959c8777358d0d35874a</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="556.00">source: docs/studies/e1/c5.json  sha256 d872d2742ad9e38178cfea595f5bfab9682fc25cab05d5e825b06135996855c5</text>
 </svg>

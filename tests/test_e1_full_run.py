@@ -65,13 +65,18 @@ OUTPUT = "judge-output.txt"
 # differ from the fifth run's in one field of each part, the definition's hash, and in nothing else; the judge's
 # output is unchanged. The fifth run's hashes were d1e0618c..., f9301233..., 874b949e..., 32f92c06..., b1a17fd9...
 # and 93b115af....
+# Restated by the lead again on 2026-12-02, in round 8: the six parts are now the SEVENTH run's, made on a git archive
+# export of 2aba270 from 11:02:20 that day, under round 8's definition with the kernel's replay (7f0620d6...). They
+# differ from the sixth run's in one field of each part, the definition's hash, and in nothing else; the judge's
+# output is unchanged. The sixth run's hashes were 01cfde0d..., 7dd0ba40..., 3a7c37fa..., 80395868..., aa7e554a...
+# and 2a9501d6....
 SHA256 = {
-    "c0.json": "01cfde0dea0462dbc72d3e6081fb5375c4b5723069da57c96f277449ea04d40e",
-    "c1.json": "7dd0ba40af065ebfa55eaacd92db7dc2f19b8b208d6bdabd948dd633b23610db",
-    "c2.json": "3a7c37faf2bb26505808bf84e70f950169157e3308e8d4afbb5d98e7c30e3064",
-    "c3.json": "80395868949ac1ccd56543348ef0a2539249231421c0d2893dea3dc8db841dd8",
-    "c4.json": "aa7e554a1fe7bc387c2b3b0d713e2c9988af3de1188bc743b3d7708dd4f4ac93",
-    "c5.json": "2a9501d6b345942d759a58741313fc40b38b10d6105d8e6edfbb81db580d518a",
+    "c0.json": "edff5850c7c8b76e65b5f93115c186071423c26056307fe6a555cd7a6779ba63",
+    "c1.json": "ee98dc0b78c3dfe1b83efed818e6b83c308c70b3a89a17ae70e9831edb1e3b67",
+    "c2.json": "c937442857b9c3ee0a21e4523e30f1ce5c1031869b8168ea0a0741e98655f867",
+    "c3.json": "d47a64b2758cc79c15ff7a97838461b5be5b13eb486d844d06aaa3035adf0072",
+    "c4.json": "69778aee93f07d5b6f5ce83265cce8d664ac04213fd6959c8777358d0d35874a",
+    "c5.json": "d872d2742ad9e38178cfea595f5bfab9682fc25cab05d5e825b06135996855c5",
     "judge-output.txt": "6691abfacb69aee9c02abfc2f4a705e0157b024e3acafacf23d58edaf6f80f0e",
 }
 VERDICT = "== E1 SOFTWARE VERDICT: PASS, the reported model is inside the tolerance of E0's efficiency"

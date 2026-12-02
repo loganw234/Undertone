@@ -50,6 +50,8 @@ The judge's whole output is [e2f/judge-output.txt](e2f/judge-output.txt), and th
 - **A first run,** from 11:58:33 to 12:05:24 the same day on an export of `c069741`, E2F's commit before its verifier's fix to the probe's check, **gave the same two files byte for byte.** The fix changed no figure of this run. The record is the second.
 - **The seed,** 2026113000, and the injection set's digest, e75f3de8..., were fixed in E2F's design and its ledger before any run. The judge refuses a part on another set.
 
+*Restated by the lead on 2026-12-02, in round 8:* **the part was made a second time, and the part under `docs/studies/e2f/` is now that run's.** Round 8's change to the definition, the kernel's replay (`2aba270`), made the judge refuse the first part for its hash, and the gate skipped by name, `E2F-RECORD-STALE` (limit 9). The run was from 11:02:21 to 11:14:34 on 2026-12-02, on a `git archive` export of the lead branch `lead/r8-spec` at `2aba270bf30024ab922bc04439520122d9e571bf`, under the definition 7f0620d6..., beside the other software records' reruns. The part exited 0, and the judge printed PASS. **The result is the same:** the part equals the first in every field but `spec_sha256`, and the judge's output is the committed one byte for byte, so each figure of "The result" stands, now under round 8's definition. No file under `model/`, `learn/` or E2F's tests changed.
+
 ## What stands behind it
 
 The parcel went past one verifier pass, VE2F on Sonnet, before the record's run, and a narrow pass on its one fix.
@@ -91,3 +93,4 @@ The statistics package: D8, and the tolerance for a count out of 100,000 at a th
 | EF6 | Every measured gain of the curve is within 2.46 standard errors of its first-order prediction | READ | the judge's output, each set's "predicted" figure | that file |
 | EF7 | E2F predicted the named model OUTSIDE the e1 filter's figure before the run | READ | [e2f.md](../model/e2f.md), row F6, and E2F's design in the round's ledger, 10:55 | that page's history |
 | EF8 | The seed and the injection set's digest were fixed before any run | READ | E2F's ledger, its entry of 11:00; `vectors/e2f/injection_sets.json` | that ledger |
+| EF9 | A second run on 2026-12-02, 11:02:21 to 11:14:34, on an export of 2aba270 under round 8's definition, 7f0620d6...; the part exit 0; the judge PASS. Its part equals the first in every field but `spec_sha256`, and the judge's output is the committed one byte for byte once its line ends are | MEASURED | the run's log (`reruns_r8.out`) and the lead's `put_records_r8.py`, which refuses to write unless both hold, kept in the round's folder and not committed; the lead's ledger, round 8; `tests/test_e2f_full_run.py` holds both files | that log; that test |
