@@ -5,7 +5,7 @@ of verify/run.sh fails when this file and the definition disagree.
 """
 
 SPEC_VERSION = 1
-SPEC_SHA256 = "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba"
+SPEC_SHA256 = "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
 
 PROFILES = {
     "s16x1": {"sample_bits": 16, "channels": 1, "sample_min": -32768, "sample_max": 32767},
@@ -123,6 +123,10 @@ REFUSALS = (
     "UPDATE_UNFINISHED",
     "LEARN_BOUND",
     "RESET_PENDING",
+    "REPLAY_ALIGN",
+    "REPLAY_SIZE",
+    "REPLAY_OVERLAP",
+    "MEMORY_READ",
 )
 
 PULSES = {
@@ -211,6 +215,10 @@ REFUSAL_CODES = {
     "UPDATE_UNFINISHED": 54,
     "LEARN_BOUND": 55,
     "RESET_PENDING": 56,
+    "REPLAY_ALIGN": 57,
+    "REPLAY_SIZE": 58,
+    "REPLAY_OVERLAP": 59,
+    "MEMORY_READ": 60,
 }
 
 BUS = {"word_bits": 32, "address_bits": 12, "first_offset": 16, "magic": 0x554E4454}
@@ -285,6 +293,11 @@ REGISTERS = {
     "krn_records": (0xE28, "ro", 2),
     "krn_queue_peak": (0xE30, "ro", 1),
     "cap_record_queue": (0xE34, "ro", 1),
+    "rpl_mode": (0xE3C, "rw", 1),
+    "rpl_buffer": (0xE40, "rw", 2),
+    "rpl_size": (0xE48, "rw", 2),
+    "rpl_first": (0xE50, "rw", 2),
+    "rpl_late": (0xE58, "ro", 2),
     "src_seed": (0xF00, "wo", 2),
     "src_frames": (0xF08, "wo", 2),
     "src_table_length": (0xF10, "wo", 1),

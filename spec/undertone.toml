@@ -177,6 +177,16 @@ names = [
     # a reset offered while another is named and not made. One reset at a time,
     # as one commit at a time. A reset at an index already passed is SWAP_INDEX.
     "RESET_PENDING",
+    # The kernel's replay (round 8, parcel RTL-R's design, ruled by the lead).
+    # The model raises none of these: it has no buffer and no memory path. A
+    # replay buffer's base that is not a beat's multiple; a replay buffer
+    # shorter than the beats the run reads; a replay buffer that shares a byte
+    # with the records buffer; a read the memory answers with an error, unasked,
+    # under another ID, or with its last beat misplaced.
+    "REPLAY_ALIGN",
+    "REPLAY_SIZE",
+    "REPLAY_OVERLAP",
+    "MEMORY_READ",
 ]
 
 # Reference pulses, as integer data, by path under spec/.
@@ -253,6 +263,10 @@ RECORD_SLOT = 53
 UPDATE_UNFINISHED = 54
 LEARN_BOUND = 55
 RESET_PENDING = 56
+REPLAY_ALIGN = 57
+REPLAY_SIZE = 58
+REPLAY_OVERLAP = 59
+MEMORY_READ = 60
 
 # Bounds the fabric has and the model does not: the model takes any noise
 # table its profile's samples can index, and a schedule of any length. Both are
@@ -373,6 +387,16 @@ inject = [0xF80, 0x1000]
 #   krn_records            records written and answered, in order, from slot 0
 #   krn_queue_peak         the most records the kernel's queue held in the run
 #   cap_record_queue       the build's depth of that queue
+# The replay's rows (round 8, parcel RTL-R's design, ruled by the lead), after
+# the word at 0xE38, which holds no row. Each is cleared to 0 by krn_reset,
+# unlike the arguments above, so that a run after a reset is the noise source's
+# whatever an earlier host armed. No row starts anything: krn_start does.
+#   rpl_mode               0: a run's frames are the noise source's; 1: they
+#                          are the replay buffer's
+#   rpl_buffer, rpl_size   the replay buffer's base and size in bytes
+#   rpl_first              the replay buffer's frame that is a run's frame 0
+#   rpl_late               frames of the last replay run, after its first, not
+#                          ready at their slot
 #
 # From 0xD00: the learner's block, drawn at the design stop of parcel LRN-B
 # (round 5), taken from the end of the core's range, where the core has no row.
@@ -457,6 +481,11 @@ krn_refusal = [0xE24, "rw", 1]
 krn_records = [0xE28, "ro", 2]
 krn_queue_peak = [0xE30, "ro", 1]
 cap_record_queue = [0xE34, "ro", 1]
+rpl_mode = [0xE3C, "rw", 1]
+rpl_buffer = [0xE40, "rw", 2]
+rpl_size = [0xE48, "rw", 2]
+rpl_first = [0xE50, "rw", 2]
+rpl_late = [0xE58, "ro", 2]
 src_seed = [0xF00, "wo", 2]
 src_frames = [0xF08, "wo", 2]
 src_table_length = [0xF10, "wo", 1]

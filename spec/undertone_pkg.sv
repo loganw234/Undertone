@@ -6,7 +6,7 @@
 package undertone_pkg;
 
   // the SHA-256 of the definition this package was generated from
-  localparam logic [255:0] SPEC_SHA256 = 256'h486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba;
+  localparam logic [255:0] SPEC_SHA256 = 256'h7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85;
 
   // the definition
   localparam int SPEC_VERSION = 1;
@@ -292,6 +292,10 @@ package undertone_pkg;
   localparam int REFUSAL_UPDATE_UNFINISHED = 54;
   localparam int REFUSAL_LEARN_BOUND = 55;
   localparam int REFUSAL_RESET_PENDING = 56;
+  localparam int REFUSAL_REPLAY_ALIGN = 57;
+  localparam int REFUSAL_REPLAY_SIZE = 58;
+  localparam int REFUSAL_REPLAY_OVERLAP = 59;
+  localparam int REFUSAL_MEMORY_READ = 60;
 
   // the register map's frame: one register is one word at a byte offset
   localparam int BUS_WORD_BITS = 32;
@@ -556,6 +560,26 @@ package undertone_pkg;
   localparam int REG_CAP_RECORD_QUEUE_WORDS = 1;
   localparam int REG_CAP_RECORD_QUEUE_READABLE = 1;
   localparam int REG_CAP_RECORD_QUEUE_WRITABLE = 0;
+  localparam int REG_RPL_MODE_OFFSET = 3644;
+  localparam int REG_RPL_MODE_WORDS = 1;
+  localparam int REG_RPL_MODE_READABLE = 1;
+  localparam int REG_RPL_MODE_WRITABLE = 1;
+  localparam int REG_RPL_BUFFER_OFFSET = 3648;
+  localparam int REG_RPL_BUFFER_WORDS = 2;
+  localparam int REG_RPL_BUFFER_READABLE = 1;
+  localparam int REG_RPL_BUFFER_WRITABLE = 1;
+  localparam int REG_RPL_SIZE_OFFSET = 3656;
+  localparam int REG_RPL_SIZE_WORDS = 2;
+  localparam int REG_RPL_SIZE_READABLE = 1;
+  localparam int REG_RPL_SIZE_WRITABLE = 1;
+  localparam int REG_RPL_FIRST_OFFSET = 3664;
+  localparam int REG_RPL_FIRST_WORDS = 2;
+  localparam int REG_RPL_FIRST_READABLE = 1;
+  localparam int REG_RPL_FIRST_WRITABLE = 1;
+  localparam int REG_RPL_LATE_OFFSET = 3672;
+  localparam int REG_RPL_LATE_WORDS = 2;
+  localparam int REG_RPL_LATE_READABLE = 1;
+  localparam int REG_RPL_LATE_WRITABLE = 0;
   localparam int REG_SRC_SEED_OFFSET = 3840;
   localparam int REG_SRC_SEED_WORDS = 2;
   localparam int REG_SRC_SEED_READABLE = 0;
