@@ -1,0 +1,11 @@
+E1F in software, E1 with the fabric's learner: profile s16x1, sigma 1477/1, Pfa 0.01, amplitude 1/1; the matched filter's d is 2.3269
+  part full, seed 2026120200: the learner's set made at 2097152 from 16384 truth records (32768 labelled windows), committed at 2105344; 100000 held-out injections from 2113536, 300000 signal-free reads, k 3000
+  the learner's set: found 50010 of 100000 (0.50010); its d 2.3253; against its own D8 0.4996 +0.15 se INSIDE; against E0's D8 0.5003 -0.05 se INSIDE; tolerance 0.01258
+  the baseline, E0's matched filter on the same held-out stream: measured threshold 50191 of 100000, 0.5003 +0.53 se INSIDE; D8's own threshold 49981, 0.5002 -0.25 se INSIDE
+  the paired cost against the baseline, each at its own threshold (reported; not in the verdict): +0.00181, se 0.00088 (pairs 0.00036, thresholds 0.00080); its coefficients predict +0.00064: +1.34 se
+  the instrument: flags 0; records before H not the blank set's and then the named set's filter: 0; scores not 0 while blank: 0; the probe {'records': 8192, 'rank': 64, 'exact': True, 'equals_named': True}; the set E1's trainer's on the same windows: yes (counts [16384, 16384]); every read the statistics': yes; the core equal to the baseline on the first 256 trials: yes; peak at truth + 63; a rate of 0.01 in 300000 reads is COUNTED
+  the operations: [[0, 'update', 2097152, None], [2098432, 'commit', 2105344, None]]; the learner's update [[2097152, 16384, 16384, 'made']]; epoch 1 from [2105344]; its last window taken at 2097152
+  THE REPORTED MODEL, named before the run: the learner's set made at 2097152 from 16384 truth records, committed at 2105344, epoch 1: 50010 of 100000, efficiency 0.50010; E0's figure 0.50026; -0.05 se, tolerance 0.01258, INSIDE
+  beside it, E1's own named model, part 5 of E1's run under another seed (docs/studies/E1-software.md): 49,492 of 100,000, 0.49492, -1.70 se; another draw, not a paired comparison
+  the parts against the experiment as this file states it: as stated
+== E1F SOFTWARE VERDICT: PASS, the fabric's learner's named set is inside the tolerance of E0's efficiency
