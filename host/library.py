@@ -28,6 +28,7 @@ write and does something else with it (only the comparison with the model sees
 that); a refusal of a block it did not write in that call, until a later call
 reads it; whether a write landed, other than through a register that says so.
 """
+import hashlib
 import struct
 import sys
 
@@ -199,6 +200,118 @@ def truth_pairs(record):
                (offset("inj_truth_amplitude_den"), record["amplitude_den"])])
 
 
+# ---------------------------------------------------------------- a replay's recordings (round 8, parcel E3C)
+#
+# A SECOND READER of a recording, on purpose, as host/blob.py is of a blob: the format of model/source.py's docstring
+# and its HEADER, written again here from its description, importing nothing of model/ but the refusal. If the library
+# took a recording's payload from the model's own reader, a fault in that reader would pass both sides.
+# tests/test_e3c_library.py holds the two readers to one answer, under both profiles, on recordings made by the model
+# and on each fault alone (docs/host/e3c.md).
+RECORDING_MAGIC = b"UNDTSTRM"
+RECORDING_VERSION = 1
+RECORDING_HEADER = (("magic", 8), ("version", 2), ("sample_bits", 2), ("channels", 2), ("reserved", 2),
+                    ("frames", 8), ("sha256", 32))
+RECORDING_HEADER_BYTES = sum(size for _name, size in RECORDING_HEADER)
+REPLAY_GUARD = 4096              # bytes of the pattern before a replay buffer's first payload byte (docs/host/e3c.md)
+# model.source refuses a sample outside its profile's range, SAMPLE_RANGE. Under each profile of the definition every
+# value a payload's whole bytes can hold is inside that range, so no payload can meet it and this reader checks no
+# sample; a profile under which one could would be passed unseen, so it is refused here, at import.
+for _rname, _rprof in sorted(C.PROFILES.items()):
+    _rbits = 8 * ((_rprof["sample_bits"] + 7) // 8)
+    if (_rprof["sample_min"], _rprof["sample_max"]) != (-(1 << (_rbits - 1)), (1 << (_rbits - 1)) - 1):
+        raise ImportError("host/library.py checks no sample of a recording: profile %s's range %d..%d is not every "
+                          "value of its %d bits" % (_rname, _rprof["sample_min"], _rprof["sample_max"], _rbits))
+
+
+def check_recording(data, profile, i=0):
+    """One recording's payload, (payload, frames, its SHA-256 in hex), or a refusal by name, in
+    model.source.parse_recording's order: fewer bytes than a header, a first field that is not the magic, or a version
+    that is not 1, REPLAY_FORMAT; a reserved field not zero, RESERVED_BITS; sample bits or channels not the profile's,
+    REPLAY_PROFILE; a payload that is not frames x channels x sample bytes, REPLAY_FORMAT; a payload whose SHA-256 is
+    not the header's, REPLAY_HASH. `i` is its place in a replay, for the detail."""
+    prof = C.PROFILES[profile]
+    if not isinstance(data, (bytes, bytearray)):
+        raise Refusal("REPLAY_FORMAT", "recording %d is bytes, not %s" % (i, type(data).__name__))
+    data = bytes(data)
+    if len(data) < RECORDING_HEADER_BYTES:
+        raise Refusal("REPLAY_FORMAT", "recording %d: %d bytes is shorter than the %d-byte header"
+                      % (i, len(data), RECORDING_HEADER_BYTES))
+    field, at = {}, 0
+    for name, size in RECORDING_HEADER:
+        raw = data[at:at + size]
+        field[name] = raw if name in ("magic", "sha256") else int.from_bytes(raw, "little")
+        at += size
+    if field["magic"] != RECORDING_MAGIC:
+        raise Refusal("REPLAY_FORMAT", "recording %d: the first %d bytes are not %r" % (i, len(RECORDING_MAGIC),
+                                                                                       RECORDING_MAGIC))
+    if field["version"] != RECORDING_VERSION:
+        raise Refusal("REPLAY_FORMAT", "recording %d: format version %d, this library reads %d"
+                      % (i, field["version"], RECORDING_VERSION))
+    if field["reserved"] != 0:
+        raise Refusal("RESERVED_BITS", "recording %d: header reserved = 0x%04X" % (i, field["reserved"]))
+    if (field["sample_bits"], field["channels"]) != (prof["sample_bits"], prof["channels"]):
+        raise Refusal("REPLAY_PROFILE", "recording %d is %d bits on %d channel(s); the build's profile %s is %d on %d"
+                      % (i, field["sample_bits"], field["channels"], profile, prof["sample_bits"], prof["channels"]))
+    payload = data[RECORDING_HEADER_BYTES:]
+    want = field["frames"] * prof["channels"] * ((prof["sample_bits"] + 7) // 8)
+    if len(payload) != want:
+        raise Refusal("REPLAY_FORMAT", "recording %d: the header says %d frames, which is %d payload bytes; there are %d"
+                      % (i, field["frames"], want, len(payload)))
+    digest = hashlib.sha256(payload).digest()
+    if digest != field["sha256"]:
+        raise Refusal("REPLAY_HASH", "recording %d: the payload's SHA-256 is not the header's" % i)
+    return payload, field["frames"], digest.hex()
+
+
+def _is_digest(h):
+    return isinstance(h, str) and len(h) == 64 and all(c in "0123456789abcdef" for c in h)
+
+
+def check_recordings(recordings, profile, expected=None):
+    """A replay's recordings checked, each in order: its own checks (`check_recording`), then, with `expected`, its
+    payload's SHA-256 against the caller's (REPLAY_HASH). Refused also, REPLAY_FORMAT: a replay that is not a non-empty
+    list of recordings, or that holds no frame. `expected` is None, or a list of lower-case hex SHA-256s, one a
+    recording: anything else is the caller's error, ValueError. Writes nothing and reads no register. Returns a dict:
+    payloads, frames (each recording's), total (frames), bytes (the payloads'), sha256 (each payload's)."""
+    if not isinstance(recordings, (list, tuple)) or not recordings:
+        raise Refusal("REPLAY_FORMAT", "a replay is a non-empty list of recordings, not %s" % type(recordings).__name__)
+    if expected is not None and (not isinstance(expected, (list, tuple)) or len(expected) != len(recordings)
+                                 or not all(_is_digest(h) for h in expected)):
+        raise ValueError("expected is None or one lower-case hex SHA-256 a recording (%d), not %r"
+                         % (len(recordings), expected if not isinstance(expected, (list, tuple)) else
+                            "a list of %d" % len(expected)))
+    out = {"payloads": [], "frames": [], "sha256": []}
+    for i, data in enumerate(recordings):
+        payload, frames, digest = check_recording(data, profile, i)
+        if expected is not None and digest != expected[i]:
+            raise Refusal("REPLAY_HASH", "recording %d's payload hashes to %s; the caller's is %s" % (i, digest, expected[i]))
+        out["payloads"].append(payload)
+        out["frames"].append(frames)
+        out["sha256"].append(digest)
+    out["total"] = sum(out["frames"])
+    out["bytes"] = sum(len(x) for x in out["payloads"])
+    if out["total"] == 0:
+        raise Refusal("REPLAY_FORMAT", "a replay of %d recordings that holds no frame" % len(recordings))
+    return out
+
+
+def replay_bytes(checked):
+    """A replay buffer's bytes: REPLAY_GUARD bytes of the pattern, then each payload, in order."""
+    return bytes([PATTERN]) * REPLAY_GUARD + b"".join(checked["payloads"])
+
+
+def replay_read_back(data, checked):
+    """What a replay buffer read back holds: (each recording's payload SHA-256 as `data` holds it, in order, and
+    whether its guard is still the pattern). `data` is the buffer's bytes from its first, guard and all."""
+    if len(data) != REPLAY_GUARD + checked["bytes"]:
+        raise ValueError("%d bytes read back of a replay buffer of %d" % (len(data), REPLAY_GUARD + checked["bytes"]))
+    out, at = [], REPLAY_GUARD
+    for payload in checked["payloads"]:
+        out.append(hashlib.sha256(data[at:at + len(payload)]).hexdigest())
+        at += len(payload)
+    return out, data[:REPLAY_GUARD] == bytes([PATTERN]) * REPLAY_GUARD
+
+
 def parse_slot(data, n):
     """Slot n of a run as a score record, in the model's own form; RECORD_SLOT or RESERVED_BITS otherwise."""
     *values, pad = SLOT_FORMAT.unpack(data)
@@ -294,6 +407,14 @@ class RunState:
         self.least_slack = None       # the least (index - next_index) when a record was written while it ran
         self.records = None           # krn_records, read at the end
         self.peak = None
+
+
+class ReplayState:
+    """What the library knows of the replay it armed (round 8, parcel E3C): its buffer, the recordings checked into it,
+    and the size it declared in rpl_size."""
+
+    def __init__(self, buffer, checked, declared, address):
+        self.buffer, self.checked, self.declared, self.address = buffer, checked, declared, address
 
 
 class Library:
@@ -401,6 +522,7 @@ class Library:
                 yield Write(offset(register), 0)
                 raise named(code, "the %s refused the reset" % block)
         self.shape, self.run_state = None, None
+        self.replay_state = None      # krn_reset clears the replay's rows (round 8, the lead's ruling A8)
 
     def load(self, blob, epoch=0):
         """The core configured from a blob and started at an epoch. Returns the shape and the count of words."""
@@ -523,6 +645,9 @@ class Library:
         ahead = caps["cap_inject_pending"] if ahead is None else ahead
         if not _is_int(ahead, 1, caps["cap_inject_pending"]):
             raise Refusal("INJECT_PENDING", "ahead %r; the build's store holds %d" % (ahead, caps["cap_inject_pending"]))
+        if self.replay_state is not None and frames > self.replay_state.checked["total"]:
+            # round 8, parcel E3C: the fabric would refuse it at krn_start; the library knows it from its own inputs
+            raise Refusal("REPLAY_SIZE", "a run of %d frames from a replay of %d" % (frames, self.replay_state.checked["total"]))
         # A refusal already latched is raised before anything below the seam changes: before the buffer is
         # allocated or filled, and before the last run's state is replaced, whose records stay readable.
         yield from self._latched(tuple(r for _b, r in CHAIN), "start")
@@ -880,3 +1005,51 @@ class Library:
             out["caps"][name] = yield from self._value(name)
         out["lrn_reset_at"] = yield from self._value("lrn_reset_at")
         return out
+
+    # -------------------------------------------------------------- the replay (round 8, parcel E3C)
+    #
+    # The kernel's replay rows (RTL-R's design, ruled 2026-12-02 08:28): rpl_mode (1 arms the replay), rpl_buffer (the
+    # address of the buffer's frame 0), rpl_size (its bytes from there), rpl_first (the buffer's frame that is the run's
+    # frame 0), and rpl_late (read only). krn_start starts the run; the replay's own refusals (REPLAY_ALIGN,
+    # REPLAY_SIZE, REPLAY_OVERLAP) answer krn_start, and MEMORY_READ the run, each latched in krn_refusal, so `start`
+    # and `finish` raise them by name as they raise the kernel's. krn_reset clears every replay row, so a run of noise
+    # after it is today's run, and the library writes nothing new for it. Outside PROCEDURES, as the learner's calls are.
+
+    replay_state = None          # what `replay` armed; a class default, so that Library.__init__ stays as it was
+
+    def replay(self, recordings, expected=None):
+        """Arm a replay of `recordings` (each a recording's whole bytes, in order) for the next `start`.
+
+        Before any write, by this library's own reader of a recording (`check_recordings`): each recording's header and
+        hash, its profile the build's, and with `expected` its payload's SHA-256 the caller's (REPLAY_FORMAT,
+        RESERVED_BITS, REPLAY_PROFILE, REPLAY_HASH); then a refusal already latched in any block is raised, nothing
+        written. Then one Allocate of REPLAY_GUARD bytes and the payloads rounded up to whole slots; one Fill of the
+        pattern, the payloads in order and the pattern again to the slot; one WriteMany of rpl_buffer (the payloads'
+        first byte, past the guard), rpl_size (the payloads' bytes rounded up to a slot), rpl_first 0 and last rpl_mode
+        1; krn_refusal read back, a code (REGISTER_ACCESS, KERNEL_BUSY) cleared and raised. Returns {"recordings",
+        "frames", "bytes", "declared", "address"}. A slot is the master's beat, 32 bytes (RTL-R's design, N2 and N3)."""
+        ident = yield from self._ident()
+        checked = check_recordings(recordings, ident["profile"], expected)
+        declared = -(-checked["bytes"] // SLOT) * SLOT
+        yield from self._latched(tuple(r for _b, r in CHAIN), "replay")
+        buffer = yield Allocate(REPLAY_GUARD + declared)
+        yield Fill(buffer, 0, replay_bytes(checked) + bytes([self.pattern]) * (declared - checked["bytes"]))
+        address = buffer.address + REPLAY_GUARD
+        yield WriteMany(tuple(words_of("rpl_buffer", address) + words_of("rpl_size", declared)
+                              + words_of("rpl_first", 0) + words_of("rpl_mode", 1)))
+        yield from self._after("krn_refusal", "the replay's rows")
+        self.replay_state = ReplayState(buffer, checked, declared, address)
+        return {"recordings": len(checked["payloads"]), "frames": checked["total"], "bytes": checked["bytes"],
+                "declared": declared, "address": address}
+
+    def replay_report(self):
+        """After a run: the replay buffer read back (one Fetch, guard and payloads) and each recording's payload
+        SHA-256 as the device's memory then holds it, whether the guard is still the pattern, and rpl_late (frames
+        after the first that were not ready at their slot). ValueError when no replay was armed since the last reset."""
+        state = self.replay_state
+        if state is None:
+            raise ValueError("no replay was armed through this library since its last reset")
+        data = yield Fetch(state.buffer, 0, REPLAY_GUARD + state.checked["bytes"])
+        hashes, guard = replay_read_back(data, state.checked)
+        late = yield from self._value("rpl_late")
+        return {"read_back_sha256": hashes, "guard_intact": guard, "late": late}

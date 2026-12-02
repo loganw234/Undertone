@@ -6,6 +6,7 @@
                             [--swap-blob <blob> --swap-at n --swap-after n [--swap-unbatched]]
                             [--memory-group n] [--cu undertone_krnl] [--device 0]
                             [--learn <script.json> [--count-bits n] [--update-frames n]]
+                            [--replay <list.json> --recordings <folder>]
 
 It needs the library and nothing of the model: the inputs are made beside the
 model, wherever it runs, and the records are compared with the model's there.
@@ -26,6 +27,14 @@ model, wherever it runs, and the records are compared with the model's there.
                         goes on. Not with --swap-blob. --count-bits and --update-frames are what the case's
                         model run needs, the definition's maxima by default: a build whose learner is not that
                         is refused, LEARN_BOUND, before the reset.
+  --replay              a replay (round 8, parcel E3C; docs/host/e3c.md): a JSON object {"frames": n,
+                        "recordings": [{"file": a path under --recordings, "payload_sha256": its payload's
+                        SHA-256}, ...]}. Each file is read before the backend opens; after the load, the library's
+                        `replay` checks each recording and its payload's SHA-256 before any write, writes the payloads
+                        into a buffer and arms the replay, and the run's frames are the payloads'. After the run,
+                        `replay_report` reads the buffer back: report.json's "replay" holds the call's answer, each
+                        recording's payload SHA-256 as read back, whether its guard is intact, and rpl_late.
+  --recordings          the folder the replay list's files are under
 
 BEFORE THE BACKEND OPENS, nothing is written: argparse refuses a malformed
 argument, --polls below 1 among them, with its usage and "error:" on stderr
@@ -129,9 +138,21 @@ def main(argv=None):
     ap.add_argument("--learn", help="the learner's script, a JSON list of operations (docs/host/lrn-c.md)")
     ap.add_argument("--count-bits", type=int, default=L.C.LEARN_COUNT_BITS)
     ap.add_argument("--update-frames", type=int, default=L.C.LEARN_UPDATE_FRAMES)
+    ap.add_argument("--replay", help="a replay list, JSON (docs/host/e3c.md)")
+    ap.add_argument("--recordings", help="the folder the replay list's files are under")
     a = ap.parse_args(argv)
     if a.polls < 1:
         ap.error("--polls is a count of at least 1, not %d" % a.polls)
+    replay = None
+    if a.replay or a.recordings:
+        if not (a.replay and a.recordings):
+            ap.error("--replay and --recordings are given together")
+        try:
+            replay = read_replay(a.replay, a.recordings)
+        except ValueError as e:
+            ap.error("--replay: %s" % e)
+        if replay["frames"] != a.frames:
+            ap.error("--replay: the list is of %d frames; --frames is %d" % (replay["frames"], a.frames))
     script = None
     if a.learn:
         if a.swap_blob:
@@ -163,6 +184,8 @@ def main(argv=None):
                 report["learner"] = {"caps": _call(lib, "lrn_open", a.count_bits, a.update_frames), "ops": []}
             lib.reset()
             lib.load(blob, epoch=a.epoch)
+            if replay is not None:
+                report["replay"] = _call(lib, "replay", replay["recordings"], replay["expected"])
             lib.start(a.seed, table, a.frames, schedule, ahead=a.ahead)
             if script is not None:
                 _learn(lib, script, report["learner"]["ops"], a.polls)
@@ -176,6 +199,8 @@ def main(argv=None):
             report["run"] = lib.finish(a.polls)
             if script is not None:
                 report["learner"]["end"] = _call(lib, "lrn_registers")
+            if replay is not None:
+                report["replay"].update(_call(lib, "replay_report"))
         except Refusal as e:
             end, said = EXIT_REFUSED, "REFUSED host.run_case %s: %s" % (e.name, e.detail)
             report["refused"] = {"name": e.name, "detail": e.detail}
@@ -262,6 +287,28 @@ def read_script(path, frames):
             with open(os.path.join(os.path.dirname(os.path.abspath(path)), op["blob"]), "rb") as f:
                 item["bytes"] = f.read()
         out.append(item)
+    return out
+
+
+def read_replay(path, folder):
+    """The replay list from its file (round 8, parcel E3C), its form checked, and each recording's bytes read from under
+    `folder`: a dict of recordings (each file's bytes, in order), expected (their payloads' SHA-256) and frames. A form
+    that is not {"frames": an int, "recordings": a non-empty list of {"file": a str, "payload_sha256": a str}} is a
+    ValueError, which main() hands argparse; a file that cannot be read raises Python's own error. The recordings' own
+    checks are the library's (`replay`), before any write."""
+    with open(path, encoding="utf-8") as f:
+        rep = json.load(f)
+    if not isinstance(rep, dict) or set(rep) != {"frames", "recordings"} or type(rep["frames"]) is not int \
+            or not isinstance(rep["recordings"], list) or not rep["recordings"]:
+        raise ValueError('a replay list is {"frames": an int, "recordings": a non-empty list}')
+    out = {"recordings": [], "expected": [], "frames": rep["frames"]}
+    for k, r in enumerate(rep["recordings"]):
+        if not isinstance(r, dict) or set(r) != {"file", "payload_sha256"} or not isinstance(r["file"], str) \
+                or not isinstance(r["payload_sha256"], str):
+            raise ValueError('recording %d is not {"file": a str, "payload_sha256": a str}' % k)
+        with open(os.path.join(folder, r["file"]), "rb") as f:
+            out["recordings"].append(f.read())
+        out["expected"].append(r["payload_sha256"])
     return out
 
 
