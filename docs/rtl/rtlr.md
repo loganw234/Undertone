@@ -33,7 +33,7 @@ Parcel RTL-R, round 8, 2026-12-02. The kernel's fabric had no replay ([source.md
 
 - **No replay row starts anything. `krn_start` starts a run, of noise or of replay by `rpl_mode`.**
 - `rpl_mode` written with anything but 0 or 1: REGISTER_ACCESS, not taken. Then, as every other replay row's word, while a run goes: KERNEL_BUSY, not taken. `rpl_late` written: REGISTER_ACCESS.
-- **`krn_reset` clears every replay row to 0**, where it keeps `krn_buffer`, `krn_size` and `krn_frames`: after it, a host that knows nothing of the replay runs today's noise, whatever the last host left armed (the lead's ruling A8, which E1F's card side rests on).
+- **`krn_reset` clears every replay row to 0**, where it keeps `krn_buffer`, `krn_size` and `krn_frames`: after it, a host that knows nothing of the replay runs today's noise, whatever the last host left armed (the lead's ruling A8, which E1F's card side rests on). *Restated by the lead at round 8's merge (2026-12-02), VRTLR's point 5:* one register outside the rows keeps its value: `late_hold`, which holds `rpl_late`'s upper word when its lower word is read, is cleared by `ap_rst_n` alone. After `krn_reset`, a read of `rpl_late`'s upper word with no read of its lower word first gives the last run's held upper half. Read the lower word first, as `krn_records` is read; no bench reads the upper word alone, and no run can make it nonzero (limit 17).
 
 **At `krn_start` with `rpl_mode` 1**, in this order, the first seven today's ([krnl.md](krnl.md), section 5):
 1. any value but 1: REGISTER_ACCESS;
@@ -56,7 +56,7 @@ The four names are the fabric's alone, codes 57 to 60; the model raises none. Th
 
 ## 3. A run of noise is today's
 
-`rpl_mode` is 0 after `ap_rst_n` and after `krn_reset`. With it 0, `krn_start` takes today's states (S_LO to S_ST_CHK) and starts the source, and nothing of the replay's is asked for: its read address is never offered. Four of the lines a noise run takes changed, each to today's value in a noise run:
+`rpl_mode` is 0 after `ap_rst_n` and after `krn_reset`. With it 0, `krn_start` takes today's states (S_LO to S_ST_CHK) and starts the source, and nothing of the replay's is asked for: its read address is never offered. Four of the lines a noise run takes changed, each to today's value in a noise run (*restated by the lead at round 8's merge, VRTLR's point 6:* five, with RUN_LENGTH's line, which gains `!rd_err &&`; `rd_err` is cleared at S_ST_CHK and is 0 in a noise run):
 - the injector's frames come through a select that is the source's in a noise run (`run_rp`, the run's source, latched at its start);
 - the run's frame count counts the same selected frames;
 - the run's end has two terms more, the replay's stop (read only in a replay run) and the replay's being busy (it is idle in a noise run);
