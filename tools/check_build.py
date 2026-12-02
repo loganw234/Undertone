@@ -28,8 +28,14 @@ WHAT THESE CHECKS CANNOT SEE (stated limits):
                 nor whether a simulator or a compiler reads a copy's lines as
                 the numbers the Python copy holds.
   model-tests   reads the results file pytest writes, not its exit code alone.
-                It runs the tests pytest selects under tests/. A conftest.py
-                or a pytest.ini can deselect tests, and this stage would run
+                It runs the tests pytest selects under tests/, with a
+                configuration of its own and the tree as rootdir, so no
+                pytest.ini, pyproject.toml, tox.ini or setup.cfg, in the
+                tree or above it, and no conftest.py above the tree,
+                PYTEST_ADDOPTS or autoloaded plugin reaches it (restated
+                2026-12-01, after a pyproject.toml above a Linux clone made
+                the model-tests control misfire). A conftest.py inside the
+                tree can deselect tests, and this stage would run
                 what is left: it prints how many ran, and that number is read
                 at each merge. Only the lead adds a conftest.py. A test file
                 outside tests/, or not named test_*.py, is not run. A property
@@ -51,7 +57,10 @@ WHAT THESE CHECKS CANNOT SEE (stated limits):
                 control's copies keep only the tests named test_p0_*, so it
                 shows the stage sees a failing test, an unimportable one and
                 an empty folder among those, and says nothing about a parcel's
-                tests: see drop_tests(). A test file that is not named
+                tests: see drop_tests(). It runs them under a pyproject.toml
+                above the copies and a pytest.ini in one, which the stage must
+                not read; it plants no conftest.py above the tree, no
+                PYTEST_ADDOPTS and no plugin. A test file that is not named
                 test_*.py or *_test.py in some case is kept in the copies; the
                 real stage does not run such a file either. Nothing guards
                 control() itself: one rewritten to always answer DETECTED
@@ -87,9 +96,24 @@ def check_generated(root, state):
         "file(s) match their sources" % (ncopies, nfolders, nfiles)
 
 
+# What the gate's pytest reads from outside the tree: nothing. A pyproject.toml in a folder above the tree, with
+# no pytest table at all, became pytest 9.2.0's configuration file and rootdir (measured on 2026-12-01 in an
+# Ubuntu 24.04 container): every test's name then began with the folders between it and the tree, and the
+# model-tests control misfired, as a fresh Linux clone had reported that day. The run is given its own empty configuration file, the tree
+# as rootdir and as confcutdir (no conftest.py above the tree is loaded), no PYTEST_ADDOPTS, and no plugin
+# loaded from the environment's entry points: the gate's pytest is pytest alone.
+ENV_PYTEST = {k: v for k, v in ENV.items() if k not in ("PYTEST_ADDOPTS", "PYTEST_PLUGINS")}
+ENV_PYTEST["PYTEST_DISABLE_PLUGIN_AUTOLOAD"] = "1"
+
+
 def pytest_run(root, args):
-    return subprocess.run([sys.executable, "-m", "pytest", "-p", "no:cacheprovider"] + args,
-                          cwd=root, capture_output=True, text=True, env=ENV)
+    with tempfile.TemporaryDirectory(prefix="gate-pytest-") as d:
+        ini = os.path.join(d, "pytest.ini")
+        with open(ini, "w", encoding="utf-8", newline="\n") as f:
+            f.write("[pytest]\n")
+        return subprocess.run([sys.executable, "-m", "pytest", "-c", ini, "--rootdir", root, "--confcutdir", root,
+                               "-p", "no:cacheprovider"] + args,
+                              cwd=root, capture_output=True, text=True, env=ENV_PYTEST)
 
 
 def check_model_tests(root, state):
@@ -313,9 +337,15 @@ def plants(kind, root, scratch):
         return [(a, {"spec/constants.py", "spec/undertone_pkg.sv", "spec/undertone.h",
                      "vectors/p0/sample_range.json", "vectors/p0/deeper/unlisted.json"})]
     if kind == "model-tests":
+        # Two hazards beside the faults, each of which made the stage report something else before 2026-12-01:
+        # a pyproject.toml with no pytest table in the folder above every copy (pytest 9.2.0 took it as
+        # rootdir, and every name then began with the folders between), and, in copy a, a pytest.ini
+        # that would deselect the planted failing test if the stage read it.
+        write(scratch, "pyproject.toml", '[project]\nname = "planted-above-the-copies"\nversion = "0"\n')
         a = copy_tree(root, scratch, "a")
         drop_tests(a, keep="test_p0_")
         write(a, "tests/test_planted_fail.py", "def test_planted_must_fail():\n    assert 1 == 2\n")
+        write(a, "pytest.ini", "[pytest]\naddopts = --deselect tests/test_planted_fail.py::test_planted_must_fail\n")
         b = copy_tree(root, scratch, "b")
         drop_tests(b, keep=None)
         # A test file that cannot be imported. It gets a copy of its own: pytest stops at a

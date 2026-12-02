@@ -3023,3 +3023,39 @@ Asked "Push round 7 to main?", he answered "Push it" (2026-12-01). Before the pu
 - This section and the ROADMAP's lines on the push go into one more commit on `r7`: documents only, past the four document stages and no verifier.
 
 Then `main` moves to `r7`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened.
+
+## 2026-12-01 - after round 7: the first size on a fresh Linux clone; three faults found there, and fixed
+
+### What was reported
+
+Logan passed on a report (2026-12-01, evening) that `bash verify/run.sh` failed on a fresh Linux clone of `main`, `8ee0978`. It named three clusters:
+- 46 failures in `test_bld_build` and `test_bld_ooc`: stub tools written without the executable bit;
+- 12 in `test_viz_*`: a figure's value one ulp from the committed one;
+- `ctl-model-tests` misfiring, its findings carrying long dotted module paths. The report put this down to pytest 9.
+
+### Reproduced
+
+The lead ran the first size on a fresh clone of `main` in a container of the simulation image: Ubuntu 24.04, Python 3.12.3, pytest 9.2.0, with git, g++ and numpy 2.2.6 installed, cloned from a bundle onto the container's own filesystem, run as a user that is not root. The run was `20261202-030341-8ee0978`, 20:03 to 20:16 local.
+- **The tests failed 58 times:** 29 in `test_bld_build` and 14 in `test_bld_ooc` (43, where the report says 46); 13 in `test_viz_figures` and 2 in `test_viz_writer` (15, where it says 12). The verdict was FAIL.
+- **`ctl-model-tests` passed there.** It misfired only once a `pyproject.toml`, with no pytest table, was put in the folder above the clone (run `20261202-031703-8ee0978`). pytest 9.2.0 then took that folder as its rootdir, and the planted test was reported as `u.verify.state.<run>.control-model-tests.plant-a-<id>.tests.test_planted_fail`. The cause is that file, not pytest 9: the desktop's pytest is 9.1.1.
+- **The figure value:** E1's D8 at 32 labelled windows, `pd_matched((k + 1) / (m + 1), d_learned)`, is `0.19065954470015242` on the desktop and `0.1906595447001524` on Linux, one ulp apart. Every other float `stats/` works for a figure has the same `repr` on both, and `pd_matched(pfa, d)` equals each E0 part's `expected` on both.
+
+### The fixes, on `lead/linux-front-door`
+
+- `tests/test_bld_build.py` and `tests/test_bld_ooc.py` give each stub they write mode 0755.
+- `viz/svg.py` gains `worked`. Every float `stats/` works reaches a figure rounded to 9 significant digits, through `viz/figures.py`. The test file rounds the same way with its own `nine`. E0's and E1's figures were made again: their carried values changed, and no coordinate moved. `docs/figures/README.md` restates limit 3 and adds V19.
+- `tools/check_build.py`'s `pytest_run` gives pytest a configuration file of its own, with `--rootdir` and `--confcutdir` at the tree, no `PYTEST_ADDOPTS` and no autoloaded plugins. The `model-tests` control now plants a plain `pyproject.toml` above its copies, and a deselecting `pytest.ini` in copy a. Against the old `pytest_run` it reports NOT detected on both. A `pytest.ini` inside the tree is no longer read by the gate.
+- README.md says what the first size needs (Python 3 with pytest and numpy, and git) and where it has run. CLAUDE.md gains trap 32.
+
+### Measured, with the fixes
+
+| run | where | result |
+|---|---|---|
+| `20261202-032455-8ee0978`, 20:24:55 to about 20:38 | Linux container, fresh clone of `main` with the fixes applied uncommitted, a plain `pyproject.toml` above it | PASS for the first size: 2692 tests ran, 0 failed, 6 skipped by name (the six stale card records); every control fired |
+| `20261201-202339-8ee0978`, 20:23:39 to 20:43:22 | the desktop, Git Bash, the same changes uncommitted | PASS for the first size: 2692 tests ran, 0 failed, the same 6 skipped; every control fired |
+
+The two runs shared the desktop. The logs, the container's script and the lead's scripts are in the round's folder, `Data/runs/2026-11-30-r7/linux/`, not in the tree.
+
+### Not seen by a verifier
+
+These fixes went past the gate's first size on both platforms, and past no verifier. The second size was not run: nothing under `rtl/`, `spec/`, `docker/` or the RTL checks changed. Nothing has run on macOS.

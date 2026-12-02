@@ -283,6 +283,9 @@ def ran(tmp_path_factory):
     for name, body in STUBS.items():
         with open(base / "bin" / name, "w", encoding="utf-8", newline="\n") as f:
             f.write(STUB_HEAD.replace("{name}", name) + body)
+        # Executable for its owner: on Linux the shell will not start a stub without this bit (2026-12-01, a fresh
+        # clone failed 46 tests here); Git Bash on Windows runs a file that begins "#!" without it.
+        os.chmod(base / "bin" / name, 0o755)
     with ThreadPoolExecutor(max_workers=8) as pool:
         done = dict(pool.map(lambda kv: run_one(shell, base, *kv), enumerate(SCENARIOS)))
     return done

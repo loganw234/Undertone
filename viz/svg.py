@@ -20,7 +20,12 @@ written "0.00". Attributes are written in sorted order, one element a line,
 LF line ends and one final newline. Text and attributes must be printable
 ASCII, or VIZ-NOT-ASCII. A value drawn from a record carries its exact form on
 the element (`exact`): an int as written, a `Ratio` as "num/den" of the
-record's own integers, unreduced, a float as Python's `repr`.
+record's own integers, unreduced, a float as Python's `repr`. A float worked
+by `stats/` is first rounded to 9 significant digits (`worked`), so that a
+figure made on another platform, whose libm differs in the last bits, is the
+same bytes; it is not, if such a value lies within those bits of a rounding
+boundary at the ninth digit (restated 2026-12-01, after a Linux clone's figure
+differed from the committed one by one ulp).
 
 LIGHT AND DARK. The background is an opaque rectangle. The theme's colours
 (background, ink, muted ink, grid) are written as presentation attributes in
@@ -82,6 +87,24 @@ def exact(v):
     if type(v) is float:
         return repr(v)
     raise TypeError("no exact form for %r" % (v,))
+
+
+WORKED_DIGITS = 9
+
+
+def worked(v):
+    """A float worked by `stats/`, rounded to WORKED_DIGITS significant digits before it is drawn.
+
+    `stats/` goes through the platform's libm (`math.erfc`, `exp`, `log`) and numpy's sums, whose last
+    bits differ between platforms: on 2026-12-01 a figure made on Linux differed from the committed one,
+    made on Windows, by one ulp in one value. Python's own "%.*g" and `float` are correctly rounded
+    everywhere, so a value that differs in its last bits gives the same digits here, unless it lies within
+    those bits of a rounding boundary at the ninth digit. A record's own float is never passed through
+    this: it is parsed from its text, which is exact on every platform.
+    """
+    if not isinstance(v, float) or not math.isfinite(v):
+        raise TypeError("worked() takes the float stats/ returned, not %r" % (v,))
+    return float("%.*g" % (WORKED_DIGITS, v))
 
 
 def number(v):

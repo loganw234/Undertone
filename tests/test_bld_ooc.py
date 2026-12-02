@@ -136,6 +136,10 @@ def ran(tmp_path_factory):
     with open(b / "python3", "w", encoding="utf-8", newline="\n") as f:
         f.write("#!/bin/sh\nprintf '%%s\\n' \"${PYTHONDONTWRITEBYTECODE:-unset}\" >> \"$REC/pyenv\"\nexec '%s' \"$@\"\n"
                 % posix(sys.executable))
+    # Executable for its owner: on Linux the shell will not start a stub without this bit (2026-12-01, a fresh
+    # clone failed every test here); Git Bash on Windows runs a file that begins "#!" without it.
+    for stub in ("vivado", "python3"):
+        os.chmod(b / stub, 0o755)
     with ThreadPoolExecutor(max_workers=8) as pool:
         return dict(pool.map(lambda kv: run_one(shell, base, *kv), enumerate(SCENARIOS)))
 

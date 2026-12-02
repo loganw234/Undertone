@@ -2,7 +2,8 @@
 
 A figure function takes a `viz.records.Reader` rooted at a tree and returns the
 SVG text. Every number it draws is read from a committed record through that
-reader, or is `stats/`' formula evaluated at parameters read from a record. No
+reader, or is `stats/`' formula evaluated at parameters read from a record,
+rounded to 9 significant digits (`viz.svg.worked`: libm differs by platform). No
 figure types a number that a record holds. What is typed is presentation: the
 pixel layout, the colours, the theory curve's sampling step (`CURVE_STEP`), and
 the words.
@@ -20,7 +21,7 @@ from stats.tolerance import tolerance
 
 from viz.errors import VizRefusal
 from viz.records import field, fraction_pair
-from viz.svg import (SERIES, Figure, CategoryAxis, LinearAxis, Log10Axis, Panel, Ratio)
+from viz.svg import (SERIES, Figure, CategoryAxis, LinearAxis, Log10Axis, Panel, Ratio, worked)
 
 CURVE_STEP = Fraction(1, 100)   # the D8 curve is sampled at every hundredth of the amplitude
 PLOT_LEFT = 84
@@ -109,9 +110,9 @@ def e0_efficiency(r):
     for k in range(steps + 1):
         a = k * CURVE_STEP
         d = deflection(e0, [float(a) * x for x in e0], sigma_f)
-        curve.append((float(a), pd_matched(pfa, d)))
+        curve.append((float(a), worked(pd_matched(pfa, d))))
     judged = [tolerance(s["pfa"], s["d"], s["n"]) for s, _ in pairs]
-    tols = [t["tolerance"] for t in judged]
+    tols = [worked(t["tolerance"]) for t in judged]
     z = agree([("stats.tolerance", t) for t in judged], "z", "the tolerances")
     soft_off = [float(Ratio(s["found"], s["n"])) - s["expected"] for s, _ in pairs]
     card_off = [float(Ratio(c["found"], c["n"])) - c["expected"] for _, c in pairs]
@@ -194,10 +195,10 @@ def e1_learning(r):
     # false-alarm probability is then stats.recovery.threshold_from_scores's pfa_effective,
     # (k + 1) / (m + 1), which is what E1's judge hands D8 and the tolerance; not the target pfa.
     pfa_effective = (k + 1) / (m + 1)
-    e0_figure = pd_matched(pfa_effective, d_matched)
+    e0_figure = worked(pd_matched(pfa_effective, d_matched))
     judged = tolerance(pfa_effective, d_matched, n, m)
-    tol = judged["tolerance"]
-    own = [pd_matched(pfa_effective, p["d_learned"]) for p in parts]
+    tol = worked(judged["tolerance"])
+    own = [worked(pd_matched(pfa_effective, p["d_learned"])) for p in parts]
 
     yvals = [Ratio(p["found"], p["n"]) for p in parts] + [Ratio(p["base_found"], p["n"]) for p in parts]
     yvals += own + [e0_figure - tol, e0_figure + tol]

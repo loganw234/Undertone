@@ -10,7 +10,8 @@ What these hold, and the answer each expects:
    this file reads from the record itself with `json`; every marker's, line's and
    bar's position is compared with this file's own map of those values onto the
    panel's axes, to 0.006 px (the figure rounds to 0.01 px). The theory curves are
-   recomputed here from the record's parameters and `stats/`, and the D8 figures of
+   recomputed here from the record's parameters and `stats/`, to 9 significant
+   digits as the figure carries them (`nine`), and the D8 figures of
    E0 and E1 are held to the records and to the judges' printed values.
 3. Each figure's source lines name exactly the files it read, with the SHA-256 of
    their bytes worked here; the pulses' line the SHA-256 of PULSES as canonical JSON.
@@ -200,6 +201,13 @@ def check_sources(fig, lines, out):
 # ---------------------------------------------------------------- what each figure must show
 
 
+def nine(v):
+    """What a figure carries for a float stats/ worked: its value to 9 significant digits. Written here, not
+    imported from viz: libm's last bits differ by platform (a Linux clone, 2026-12-01), Python's formatting
+    does not."""
+    return float("%.9g" % v)
+
+
 def e0_pairs(root):
     soft = [(rel, load(root, rel)) for rel in numbered(root, "vectors/e0c/round1", r"part(\d+)\.json")]
     card = load(root, CARD)["parts"]
@@ -223,7 +231,7 @@ def e0_findings(data, root):
     bars = [(e.get("data-x"), e.get("data-lo"), e.get("data-hi")) for e in fig.series("residual", "d8-tolerance")]
     want = []
     for _, s, _ in pairs:
-        t = tolerance(s["pfa"], s["d"], s["n"])["tolerance"]
+        t = nine(tolerance(s["pfa"], s["d"], s["n"])["tolerance"])
         want.append((amp(s), repr(-t), repr(t)))
     if bars != want:
         out.append("residual/d8-tolerance: %r, expected %r" % (bars, want))
@@ -234,7 +242,7 @@ def e0_findings(data, root):
     s0 = pairs[0][1]
     sigma = s0["sigma"][0] / s0["sigma"][1]
     top = max(Fraction(*s["amplitude"]) for _, s, _ in pairs)
-    curve = [(k / 100, pd_matched(s0["pfa"], (k / 100) * norm / sigma)) for k in range(math.ceil(top * 100) + 1)]
+    curve = [(k / 100, nine(pd_matched(s0["pfa"], (k / 100) * norm / sigma))) for k in range(math.ceil(top * 100) + 1)]
     check_polyline(fig, "main", "d8-curve", curve, out)
     check_sources(fig, [file_line(root, rel) for rel, _, _ in pairs] + [file_line(root, CARD), pulses_line(root)], out)
     return out
@@ -254,9 +262,9 @@ def e1_findings(data, root):
     check_points(fig, "main", "matched",
                  [(str(p["labelled_windows"]), "%d/%d" % (p["base_found"], p["n"])) for _, p in parts], out)
     check_points(fig, "main", "own-d8",
-                 [(str(p["labelled_windows"]), repr(pd_matched(pfa, p["d_learned"]))) for _, p in parts], out)
-    figure = pd_matched(pfa, p0["d_matched"])
-    tol = tolerance(pfa, p0["d_matched"], p0["n"], p0["m"])["tolerance"]
+                 [(str(p["labelled_windows"]), repr(nine(pd_matched(pfa, p["d_learned"])))) for _, p in parts], out)
+    figure = nine(pd_matched(pfa, p0["d_matched"]))
+    tol = nine(tolerance(pfa, p0["d_matched"], p0["n"], p0["m"])["tolerance"])
     check_hline(fig, "main", "e0-figure", repr(figure), out)
     band = fig.series("main", "e0-tolerance")
     if [(e.get("data-lo"), e.get("data-hi")) for e in band] != [(repr(figure - tol), repr(figure + tol))]:

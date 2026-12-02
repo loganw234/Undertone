@@ -68,19 +68,19 @@
 <rect class="axis" fill="none" height="130.00" stroke="#1f2328" stroke-width="1" width="440.00" x="84.00" y="420.00"/>
 <text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" x="304.00" y="586.00">amplitude (of the definition's e0)</text>
 <text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" transform="rotate(-90 32.00 485.00)" x="32.00" y="485.00">efficiency - D8</text>
-<path d="M230.67 516.76V453.24M225.67 516.76H235.67M225.67 453.24H235.67" data-hi="0.0029317977807543465" data-lo="-0.0029317977807543465" data-series="d8-tolerance" data-x="1/2" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
+<path d="M230.67 516.76V453.24M225.67 516.76H235.67M225.67 453.24H235.67" data-hi="0.00293179778" data-lo="-0.00293179778" data-series="d8-tolerance" data-x="1/2" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
 <circle cx="230.67" cy="487.41" data-expected="0.1224327580952651" data-series="software-offset" data-x="1/2" data-y="-0.00022275809526510482" fill="#2f6fd0" r="3.50" stroke="#2f6fd0" stroke-width="1.5"/>
 <rect data-cx="230.67" data-cy="487.41" data-expected="0.1224327580952651" data-series="card-offset" data-x="1/2" data-y="-0.00022275809526510482" fill="none" height="13.00" stroke="#c8640a" stroke-width="1.5" width="13.00" x="224.17" y="480.91"/>
-<path d="M304.00 528.53V441.47M299.00 528.53H309.00M299.00 441.47H309.00" data-hi="0.00401819136113369" data-lo="-0.00401819136113369" data-series="d8-tolerance" data-x="3/4" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
+<path d="M304.00 528.53V441.47M299.00 528.53H309.00M299.00 441.47H309.00" data-hi="0.00401819136" data-lo="-0.00401819136" data-series="d8-tolerance" data-x="3/4" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
 <circle cx="304.00" cy="498.25" data-expected="0.28050802448293854" data-series="software-offset" data-x="3/4" data-y="-0.0012230244829385395" fill="#2f6fd0" r="3.50" stroke="#2f6fd0" stroke-width="1.5"/>
 <rect data-cx="304.00" data-cy="498.25" data-expected="0.28050802448293854" data-series="card-offset" data-x="3/4" data-y="-0.0012230244829385395" fill="none" height="13.00" stroke="#c8640a" stroke-width="1.5" width="13.00" x="297.50" y="491.75"/>
-<path d="M377.33 533.45V436.55M372.33 533.45H382.33M372.33 436.55H382.33" data-hi="0.004472135575488616" data-lo="-0.004472135575488616" data-series="d8-tolerance" data-x="1/1" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
+<path d="M377.33 533.45V436.55M372.33 533.45H382.33M372.33 436.55H382.33" data-hi="0.00447213558" data-lo="-0.00447213558" data-series="d8-tolerance" data-x="1/1" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
 <circle cx="377.33" cy="501.15" data-expected="0.5002059869262129" data-series="software-offset" data-x="1/1" data-y="-0.0014909869262128561" fill="#2f6fd0" r="3.50" stroke="#2f6fd0" stroke-width="1.5"/>
 <rect data-cx="377.33" data-cy="501.15" data-expected="0.5002059869262129" data-series="card-offset" data-x="1/1" data-y="-0.0014909869262128561" fill="none" height="13.00" stroke="#c8640a" stroke-width="1.5" width="13.00" x="370.83" y="494.65"/>
-<path d="M450.67 528.51V441.49M445.67 528.51H455.67M445.67 441.49H455.67" data-hi="0.004016669906621388" data-lo="-0.004016669906621388" data-series="d8-tolerance" data-x="5/4" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
+<path d="M450.67 528.51V441.49M445.67 528.51H455.67M445.67 441.49H455.67" data-hi="0.00401666991" data-lo="-0.00401666991" data-series="d8-tolerance" data-x="5/4" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
 <circle cx="450.67" cy="479.20" data-expected="0.7198397956820526" data-series="software-offset" data-x="5/4" data-y="0.000535204317947402" fill="#2f6fd0" r="3.50" stroke="#2f6fd0" stroke-width="1.5"/>
 <rect data-cx="450.67" data-cy="479.20" data-expected="0.7198397956820526" data-series="card-offset" data-x="5/4" data-y="0.000535204317947402" fill="none" height="13.00" stroke="#c8640a" stroke-width="1.5" width="13.00" x="444.17" y="472.70"/>
-<path d="M524.00 516.74V453.26M519.00 516.74H529.00M519.00 453.26H529.00" data-hi="0.0029296391535255937" data-lo="-0.0029296391535255937" data-series="d8-tolerance" data-x="3/2" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
+<path d="M524.00 516.74V453.26M519.00 516.74H529.00M519.00 453.26H529.00" data-hi="0.00292963915" data-lo="-0.00292963915" data-series="d8-tolerance" data-x="3/2" fill="none" stroke="#2e8b3e" stroke-width="1.5"/>
 <circle cx="524.00" cy="481.39" data-expected="0.8777766276209038" data-series="software-offset" data-x="3/2" data-y="0.0003333723790961418" fill="#2f6fd0" r="3.50" stroke="#2f6fd0" stroke-width="1.5"/>
 <rect data-cx="524.00" data-cy="481.39" data-expected="0.8777766276209038" data-series="card-offset" data-x="3/2" data-y="0.0003333723790961418" fill="none" height="13.00" stroke="#c8640a" stroke-width="1.5" width="13.00" x="517.50" y="474.89"/>
 </g>

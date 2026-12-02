@@ -33,12 +33,14 @@ Every card result is bit identity with the model, on one card, at its image's cl
 
 ## Does it still hold?
 
-    bash verify/run.sh             # the first size: needs Python and git; 7 to 14 minutes (2026-11-30)
+    bash verify/run.sh             # the first size: Python 3 with pytest and numpy, and git; 7 to 14 minutes (2026-11-30)
     bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; 17 to 23 minutes (2026-12-01)
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line
 
 Eleven checks, each with a negative control that plants a list of faults and must see every one reported: twenty-two stages, and no cache. Four hold the documents: relative links resolve, no committable file carries a personal path, every row of a claims register names its basis, no text file carries a CR byte. Four hold the build: the generated copies equal the one definition, the tests pass, the model and the statistics import nothing from each other, and every gate has a test and a negative control that carry its name. Three run in the simulation image, built once with `python tools/sim_image.py build`: the image holds what is pinned, a simulator and a compiler read the generated copies as the numbers the Python copy holds, and every bench passes while every mutant of the RTL fails as named. Each check's file states what it cannot see.
+
+**Where it has run.** Until 2026-12-01 the gate ran only on the lead's Windows desktop, in Git Bash. That day a fresh clone on Linux failed the first size, in three ways the desktop could not show. The build tests' stub tools lacked the executable bit, which Git Bash does not need. One figure value differed from the committed one in its last bit, because libm differs between platforms. A `pyproject.toml` in a folder above the clone renamed every test for pytest, so the `model-tests` control misfired. All three are fixed. Since then the first size has also passed on a fresh clone in an Ubuntu 24.04 container (Python 3.12.3, pytest 9.2.0, numpy 2.2.6), with such a `pyproject.toml` above it. The times above are the desktop's. One test compiles `host/slot_parse.cpp` with `g++` and is skipped by name, `HOSTP-NO-CXX`, without it. Nothing has been run on macOS.
 
 A run of the first size says so on its verdict line; only a bare `== VERDICT: PASS` means every stage ran. When stage E1's committed record was made under an earlier definition, the first size passes with one check skipped by name, `E1-RECORD-STALE`, and `--require-all` fails on it. The record was made again under the current definition on 2026-11-25. *Restated on 2026-12-01:* the gate now skips six checks by name, each a card record made under an earlier definition: E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE and R6-CARD-STALE twice. `--require-all` fails on them until they are made again, which waits for the definition's last change before v1.0.
 
