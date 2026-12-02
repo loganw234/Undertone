@@ -3,8 +3,9 @@
 The second size runs the benches; this, in the first size, holds what can be held without a simulator:
   - the replay's rows as the ruled design draws them (lead.md, 2026-12-02 08:28): the five rows of the kernel's
     block, the hole at 0xE38 kept, the four names at their codes;
-  - its five bench rows: the replay alone under each profile, through krnl_small under each, and the packaged top
-    under both, each built from the packaged kernel's own sources;
+  - its six bench rows: the replay alone under each profile, through krnl_small under each, the packaged top under
+    both, and the host library's replay call over the packaged top under both (E3C's Q10), each built from the
+    packaged kernel's own sources;
   - its twenty-one mutants by name, the brief's seven faults among them, each naming tests its module has;
   - EVERY mutant of the manifest on the two files the replay changed (rtl/krnl/undertone_krnl.sv and
     rtl/krnl/krnl_small.sv) applies to the tree: each `old` of its edits occurs exactly once when its turn comes.
@@ -28,7 +29,8 @@ ROWS = {"rtlr-replay-s16x1": ("krnl_replay", "bench_rtlr_replay", ["s16x1"]),
         "rtlr-replay-s24x3": ("krnl_replay", "bench_rtlr_replay", ["s24x3"]),
         "rtlr-krnl-s16x1": ("krnl_small", "bench_rtlr_krnl", ["s16x1"]),
         "rtlr-krnl-s24x3": ("krnl_small", "bench_rtlr_krnl", ["s24x3"]),
-        "rtlr-first": ("undertone_krnl", "bench_rtlr_first", ["s16x1", "s24x3"])}
+        "rtlr-first": ("undertone_krnl", "bench_rtlr_first", ["s16x1", "s24x3"]),
+        "rtlr-host": ("undertone_krnl", "bench_rtlr_host", ["s16x1", "s24x3"])}
 MUTANTS = {
     "rtlr-replay-s16x1": ["a-frame-skipped", "a-beat-read-twice-at-a-burst-edge", "samples-big-endian",
                           "first-frame-ignored", "read-error-taken", "page-rule-dropped", "credit-ignored"],
@@ -37,7 +39,8 @@ MUTANTS = {
     "rtlr-krnl-s16x1": ["replay-start-runs-the-noise", "read-fault-not-latched", "done-before-the-reads",
                         "replay-buffer-taken-while-running"],
     "rtlr-krnl-s24x3": ["noise-start-reads-memory", "stopped-ignored-by-the-kernel", "krn-reset-keeps-the-replay"],
-    "rtlr-first": []}
+    "rtlr-first": [],
+    "rtlr-host": []}
 # The brief's seven faults, each a mutant: a frame skipped; a frame repeated at a burst's edge; samples in the wrong
 # byte order; a read from the wrong address; a read error not refused; the noise table's frames offered in replay's
 # place; under s24x3, two channels swapped.

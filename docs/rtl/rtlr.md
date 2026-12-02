@@ -14,7 +14,7 @@ Parcel RTL-R, round 8, 2026-12-02. The kernel's fabric had no replay ([source.md
 | what the benches predict, without a simulator or the model | `rtl/tb/rtlr_plan.py`, held by `tests/test_rtl_r_plan.py` |
 | the read side of the memory model | `rtl/tb/krnl_mem.py`, `ReadMemory` |
 | the host's moves and the model's side | `rtl/tb/krnl_host.py`, from "the replay" on |
-| the benches | `rtl/tb/bench_rtlr_replay.py`, `bench_rtlr_krnl.py`, `bench_rtlr_first.py` |
+| the benches | `rtl/tb/bench_rtlr_replay.py`, `bench_rtlr_krnl.py`, `bench_rtlr_first.py`, and `bench_rtlr_host.py` (the host library's replay call) |
 | the rows and the mutants | `rtl/tb/benches.toml`, from "RTL-R (round 8)" on; `tests/test_rtl_r_manifest.py` |
 
 - **The read path is the read channels of `m_axi_gmem`**, the kernel's one master, which until now only wrote. No second master: under s16x1 a piece of E3's held-out stretch, 100 blocks, fits beside its records in one HBM segment (parcel E3C's figures, RR6), and a second master would cost a port, an interface, an argument and an HBM path in SLR0, where round 7's image closed by +0.169 ns. **`hw/kernel.xml`, `hw/package_kernel.tcl` and `hw/link.cfg` are unchanged.** The host allocates the replay's buffer in the bank of the argument at `krn_buffer`'s offset, as it allocates the records'.
@@ -102,6 +102,13 @@ The payload is `model.source`'s: frame by frame, channel by channel, each sample
 
 **`bench_rtlr_first`**: the packaged top at the first build's maxima, one row under both profiles. One run of E0's shape laid out as E3C lays a card day's replay out: a 4 KB guard before the payload, the address written the payload's first byte, `rpl_first` 0, the buffer longer than the run, all above 2^32; random holds; every record the model's.
 
+**`bench_rtlr_host`**: the host library's own replay call (parcel E3C's `host/library.py`) over the packaged top, one row under both profiles, added at round 8's merge for E3C's Q10, before the card day. The library runs through its coroutine driver, in the card's order (open, reset, load, replay, start, finish, replay_report, records), over HOST's simulated backend with the replay's memory beside the records' (`ReplaySim`):
+- `replay_through_the_library`: three recordings, their payloads together not whole beats, the truth written before the start. Every record the model's run of the recordings' frames. The library's writes as the kernel took them and reads back: `rpl_buffer` the payload's first byte past the 4 KB guard, `rpl_size` the payloads rounded up to a beat, `rpl_first` 0, `rpl_mode` written last. The replay read nothing of the guard; the bursts are `rtlr_plan`'s; the library's read-back gives each recording's SHA-256 and the guard intact.
+- `control_library_reads_the_guard`: a library broken in a subclass to write `rpl_buffer` as the buffer's own address. The records are, word for word, the model's run of the guard's pattern, and against the true model they part at record 1, the score.
+- `control_library_size_not_rounded`: a library that declares `rpl_size` as the payloads' bytes, not rounded to a beat. The kernel refuses the start, REPLAY_SIZE, and the library raises it by that name, no record written and no read asked for.
+
+**The library and the RTL agree** (RR15): the library's call, as it stands in `r8`, needed no change.
+
 **Why a fault cannot hide in these streams.** Every sample of a payload is distinct from every other in its run, and no sample's bytes are all one byte (`rtlr_plan.distinct_frames`), so a frame skipped, repeated or moved, or its bytes or channels reordered, changes the stream at that frame. Runs start inside a beat, are longer than the queue, cross a 4 KB page, and meet random latency and holds of every channel, from two read slaves. A fault of the frames is held first on the frames themselves, by the replay's own bench, since the records are a view of the frames that can hide some faults.
 
 ## 8. The mutants
@@ -156,6 +163,7 @@ All edit `rtl/krnl/undertone_krnl.sv`. Each is read against the frame or record,
 ## 11. For the host
 
 - Allocate the replay buffer in the group of the argument at offset 0xE00 (`krn_buffer`'s). Write the payload there, after checking the recording's header and hash.
+- The library's call that does this, parcel E3C's `replay` in `host/library.py`, is held against this RTL by `bench_rtlr_host` (section 7).
 - Write `rpl_buffer` (a multiple of 32: a 4 KB guard before the payload is taken), `rpl_size`, `rpl_first` and `rpl_mode` 1, after `krn_reset` and before `krn_start`, every run: `krn_reset` clears them.
 - The run's length is `krn_frames`, as for noise. The source's table and seed are neither needed nor checked in a replay run.
 - After the run: `krn_refusal` (REPLAY_ALIGN, REPLAY_SIZE, REPLAY_OVERLAP, MEMORY_READ among its names), `krn_records`, and `rpl_late`.
@@ -184,6 +192,7 @@ Each is stated by the behaviour it concedes.
 17. **`rpl_late`'s upper word is never seen nonzero.** No run is late 2^32 times, so a read of the lower word that did not hold the upper would pass here.
 18. **The replay's own end for a frame that can never be made** (the run's frames all made but not all offered) is reached only by a faulty design. It is there so that such a design stops, `stopped`, and a bench fails on its records, not on a hang; the mutant `a-frame-skipped` reaches it.
 19. **The times are of a loaded desktop.** Every figure of time in section 13 was measured while the lead's own work loaded the desktop; none is a clean figure.
+20. **The library's call is held over a simulated backend, not XRT.** `bench_rtlr_host` places the two buffers itself, the replay's above 2^32 and the records' at HOST's own address; where XRT puts them, and whether in one bank, is the card day's. Its runs are short, three recordings of 161 or 70 frames.
 
 ## 13. Register
 
@@ -201,5 +210,6 @@ Each is stated by the behaviour it concedes.
 | RR10 | On a copy whose manifest held the replay's five rows alone, the stage passed 30 tests in 6 runs of 5 benches, 7,302 words identical to the model's, and its 21 mutant runs each failed as named | MEASURED | `python tools/check_rtl.py rtl-benches --root <the copy> --state <a folder>`, 2026-12-02 11:19:34 to 11:21:06, the copy made by the parcel's scratch script from the worktree then: its OK line | that command |
 | RR11 | In that run the 27 runs took 384 s in all, six side by side, the longest `rtlr-krnl-s24x3` at 64 s and the replay's own benches 14 and 21 s; the stage took 92 s from start to end. The desktop was loaded by the lead's own work | MEASURED | that run's `runner.log`, its lines "ran <run> in <n> s"; the two times read from `date` around it | a rerun |
 | RR12 | Fifteen probes, each a condition of the replay's RTL removed alone and not in the manifest, each failed a test it named | MEASURED | the same command on a copy holding `rtlr-replay-s16x1` and `rtlr-krnl-s16x1` and the probes, 2026-12-02 11:17:32 to 11:18:40: "15 mutant run(s) each failed as named" | a rerun |
+| RR15 | The host library's replay call, over the packaged top under both profiles, gave every record the model's: 161 under s16x1 and 70 under s24x3; its two controls each failed as predicted, the guard's at record 1, the score, and the size's by REPLAY_SIZE | MEASURED | `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>` on a copy whose manifest held the row `rtlr-host` alone, 2026-12-02 14:36:53 to 14:37:03: its OK line ("6 test(s) passed in 2 run(s) ... 231 record(s) identical") and the runs' evidence | that command |
 | RR14 | `host-first` under s24x3, alone, took 47 and 39 s with the replay and 43 and 41 s without it (the kernel at 2aba270), run in that order of with, without, without, with: means 43.0 and 42.0 s, a ratio of 1.02, each side's own spread 39 to 47 and 41 to 43 s. The desktop was loaded by the lead's own gate | MEASURED | `python tools/check_rtl.py rtl-benches --root <a copy> --state <a folder>` on two copies whose manifest held that row alone, its limit raised to 900, 2026-12-02 from 13:04:23, the four runs one after another: each run's line "ran host-first.s24x3 in <n> s" in its `runner.log` | a rerun |
 | RR13 | Fourteen faults planted one at a time in a copy of `rtl/tb/rtlr_plan.py` each failed a test of `tests/test_rtl_r_plan.py`. A fifteenth as first written, a multiplier of 2 for the distinct samples, was not seen: it still gives distinct samples for the counts run. It was written again as a multiplier of 2^(bits - 4), and seen | MEASURED | the parcel's scratch script `plant_plan.py`, 2026-12-02 11:11 to 11:12, which prints the tests each plant failed | a rerun |

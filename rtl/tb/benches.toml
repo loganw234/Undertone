@@ -2887,3 +2887,15 @@ module = "bench_rtlr_first"
 profiles = ["s16x1", "s24x3"]
 identity = ["first_build_replay"]
 limit = 60
+
+# The host library's replay call (parcel E3C's host/library.py) over the packaged top, in the card day's order: E3C's
+# register writes held against the replay's RTL (E3C's Q10, the lead's sequencing). No RTL mutant: its controls are
+# libraries broken in a subclass, each failing at the record or the refusal it predicts (docs/rtl/rtlr.md, section 7).
+[[bench]]
+name = "rtlr-host"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlr_host"
+profiles = ["s16x1", "s24x3"]
+identity = ["replay_through_the_library"]
+limit = 240
