@@ -762,7 +762,7 @@ def test_e2f_drift_the_setup_is_the_one_stated():
     assert [E2.held_blocks(MODEL, t) for t in (3, 7, 11, 12, 15)] == [[0, 1, 2, 3], [4, 5, 6, 7], list(range(4, 12)), [12],
                                                                       [12, 13, 14, 15]]
     # no two streams of the tree share a word of the generator's cycle: E2's own check, with every seed in the tree.
-    # E2's bound of 2^57 held its nineteen seeds; with every seed the closest pairs are 2^54.15 apart (seeds 308
+    # E2's bound of 2^57 held its nineteen seeds; with every seed the closest pairs are 2^54.20 apart (seeds 308
     # apart, 2026112692 and 2026113000 among them), and every stream is under 2^27 words, so the bound is 2^40.
     seeds = tree_seeds()
     assert FULL_SEED in seeds and SHORT_SEED in seeds and len(seeds) >= 40

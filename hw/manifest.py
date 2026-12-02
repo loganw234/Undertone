@@ -23,7 +23,9 @@ design's timing summary, as printed.
 The lead's (round 3, BUILD). `write` runs at the end of hw/build.sh, where the build ran. `check` and `control`
 run wherever `xclbinutil` is, the card day's machine above all. Nothing here runs in the gate: there is no
 image and no `xclbinutil` on the desktop. Its pure functions (the readers of the tools' text) are held by
-tests/test_build_manifest.py on excerpts of real output.
+tests/test_build_manifest.py on excerpts of real output. *Restated by the lead at round 8's merge (2026-12-02):*
+since PROV, `write`, `check`, `control` and the command line do run in the gate, in tests/test_prov_manifest.py,
+under a stand-in for xclbinutil on two real images' text; no image and no `xclbinutil` still run here.
 
 THE MANIFEST is one `key: value` a line. Fields written from the tool's own output, each with where it came
 from: the image's SHA-256 and size; the kernel clock the image carries (`xclbinutil --info`, its "Scalable
@@ -52,7 +54,8 @@ block carries the definition's hash, which the card day reads, and not the commi
 Vitis 2022.2's as read on 2026-11-24; another version's may not be read, and then the field says "unread".
 The check reads the image's clock with the same reader that wrote the manifest's field, so a reader of the wrong
 clock writes it and checks it alike, and passes both the check and its control: the fault mended in 68989eb.
-Only tests/test_build_manifest.py, on two images' text as printed, holds the reader itself. And a field can say
+Only tests/test_build_manifest.py, on two images' text as printed, holds the reader itself (*restated at round
+8's merge:* and, since PROV, tests/test_prov_manifest.py on l-r1's and e67967d's). And a field can say
 "unread" under 2022.2 too: the third link's `kernel_util_report` does, since no file named `kernel_util_routed`
 was found where this reader looks; why not is not known (the round's closing verifier, 2026-11-25).
 Round 6's fields concede more: the HBM clock asked for is read nowhere (no option asks it; the platform's figure

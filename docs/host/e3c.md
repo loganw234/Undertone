@@ -54,7 +54,7 @@ D0's gate `bit identity` is held by the stage `rtl-benches`, so no pytest test m
 **Why every read equals the continuous stream's.** A read's window is local 64 q to 64 q + 63, whole inside one block, since E3's layout has no window that crosses a block's edge, and a block's last pulse ends on its last frame (E4). In its piece the core's delay line holds the piece's own samples from local 63 on; the injector carries nothing across a block's edge; and the set loaded at epoch 1 is the set the continuous stream committed at A, at epoch 1. Records 0 to 62 of a piece differ, the delay line holding zeros there. None of them is read, and each is still held to the model's run of the piece by its block's SHA-256.
 
 **Refused by name** (`hw/e3c/errors.py`):
-- PIECE_CUT: a bound that is not a held-out block's first frame (a grid of 65,536, tighter than E1C's 64); a first piece not at A; bounds that do not rise, or that pass the stream's end; a pulse a bound splits;
+- PIECE_CUT: a bound that is not a held-out block's first frame (a grid of 65,536, coarser than E1C's 64; *restated by the lead at round 8's merge, 2026-12-02,* where it said "tighter", VE3C's point 6); a first piece not at A; bounds that do not rise, or that pass the stream's end; a pulse a bound splits;
 - PIECE_LENGTH: a piece of more frames than one segment of HBM holds beside its replay: 7,894,923 frames under s16x1 and 6,547,009 under s24x3 (E9). So a piece of 100 blocks fits under s16x1 and is refused under s24x3, where 99 blocks would fit (E11);
 - PIECE_SET: schedules that do not join back into the station's own; a cases folder whose pieces are not the stated cut.
 
