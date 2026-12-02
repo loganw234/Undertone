@@ -42,8 +42,11 @@ PART = "e2f-part.json"
 OUTPUT = "judge-output.txt"
 # `sha256sum` of the committed files, taken by the lead when they were put in the tree, 2026-11-30: the part as the
 # run wrote it on an export of 5183ee0, under round 7's definition (486f2101...); the output with its line ends LF.
+# Restated by the lead on 2026-12-02, in round 8: the part is now a second run's, made on a git archive export of
+# 2aba270 from 11:02:21 that day under round 8's definition (7f0620d6...). It differs from the first's in the
+# definition's hash alone; the first part's SHA-256 was 2dc50fe9.... The judge's output is unchanged.
 SHA256 = {
-    "e2f-part.json": "2dc50fe93bc80eb59f3b070c326c9fc7dbf2bffa9fc300e6052b3a8f9834e4f8",
+    "e2f-part.json": "ccd556a31f333fe4f03082c569331338a261c5c6f42c269830821b47e58b27a9",
     "judge-output.txt": "0b92f4df8f253a769f97eb8ea9417d9407db33dbe6361f7a372e00e9f93a9843",
 }
 VERDICT = "== E2F SOFTWARE VERDICT: PASS, the named model recovers events the frozen model misses"

@@ -48,11 +48,15 @@ OUTPUT = "judge-output.txt"
 # 8491d38 from 10:46:16 that day, on the same recordings, under round 7's definition (486f2101...). Each differs from
 # the first run's in the definition's hash alone; the first run's were cc2fce35..., 45f59a22..., bc606cf1... and
 # 50da1827.... The judge's output is unchanged.
+# Restated by the lead on 2026-12-02, in round 8: the parts are now a third run's, made on a git archive export of
+# 2aba270 from 11:15:01 that day, on the same recordings, under round 8's definition (7f0620d6...). Each differs from
+# the second run's in the definition's hash alone; the second run's were 78a851ce..., f4e4b8a7..., 2c09c9c1... and
+# 9cb48e81.... The judge's output is unchanged.
 SHA256 = {
-    "e3-MPP.json": "78a851ce9f9c3bc8be88279e4ec3b06df9bb1a729b2da510a7aab00a77454254",
-    "e3-CDM.json": "f4e4b8a70245020622c8ca92789b093a75a3b3beadce324347727a45c9d4bc8b",
-    "e3-HDH.json": "2c09c9c1d34ab56e6d73f5314ddde02e75954c7739e048bd522294f95645ca7a",
-    "e3-SRN.json": "9cb48e81644db80534ec3e38ee94420fa5b2bc0bb62c834eedfe42e319c19bd5",
+    "e3-MPP.json": "f243f28f7fb5603a79ec5bb0c083f406748341614f8c3ac10ccd32120ba7d6f7",
+    "e3-CDM.json": "973745a4baee748944bf8c09257691bb95e9fd26bc02432c1c8971b5bc3ffaac",
+    "e3-HDH.json": "374f709cd16b14cbf21b7dd4a2bd4c89a0a87d35dc4df8f51192b470baa1f1e5",
+    "e3-SRN.json": "13769924859f220c78ab30268f538fa4f1f3624eaed5a384a6747501745d90c1",
     "judge-output.txt": "98b25ed6a352c9d71b2e20d0f2e148228b47bfca4e0459d3740102b59c0497d2",
 }
 VERDICT = "== E3 SOFTWARE: the experiment held at every station"

@@ -28,7 +28,7 @@
  "pfa": 0.01,
  "z": 4.0,
  "taps": 64,
- "spec_sha256": "486f2101d6bae2b256dffc2a5f0872b6d1df266ebd4b83967a7f23a5dd62a6ba",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
  "n": 102400,
  "m": 307200,
  "k": 3072,
