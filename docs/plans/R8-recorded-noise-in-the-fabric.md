@@ -193,3 +193,21 @@ As round 7, with what it taught:
 | question 2 and the evidence's training-stretch bullet gave 42 seconds without T1's condition | each says "at the source's rate" |
 
 This third draft went past no verifier.
+
+## Logan's word (2026-12-02, verbatim)
+
+The lead had put the seven questions to him, each with its recommendation, as one question: "Approve round 8's plan with every recommendation?", with the plan's file sent to him.
+
+> Approve all
+
+*The lead's reading.* Round 8 runs as this plan has it, each question answered as recommended:
+
+1. **E3's sets on the card are the host's:** the named learner's and the matched filter's, from E3's software run.
+2. **All four stations' whole held-out stretch, both sets,** 32 runs.
+3. **E1 by the fabric's own learner (E1F) and the provenance gate's row (PROV)** run beside E3.
+4. **The two tries are round 9's,** together.
+5. **Parcels on Opus and verifiers on Sonnet,** named in every dispatch.
+6. **The card day** is in a weekday daytime window booked with cft-fp256's lead. Box links run at nice 19 on our own shared bookings in their windows.
+7. **No capability** for the replay.
+
+The waves run as written above. His word is not leave to push.
