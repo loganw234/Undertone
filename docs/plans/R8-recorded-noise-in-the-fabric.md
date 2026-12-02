@@ -1,6 +1,6 @@
 # Round 8: recorded noise in the fabric, stage E3 on the card
 
-Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I draft round 8's plan, E3 on the card first?", and Logan answered: "Tomorrow at 06:00". **This is the second draft.** The first went past a verifier pass on Sonnet, VR8P. What it found, and how each point is answered, are near the end. This draft goes past a narrow pass before it goes to him with its questions.
+Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I draft round 8's plan, E3 on the card first?", and Logan answered: "Tomorrow at 06:00". **This is the third draft.** The first went past a verifier pass on Sonnet, VR8P; the second, which answered it, past a narrow pass, VR8N. What each found and how each point is answered are near the end. This draft goes to him with its questions.
 
 ## What binds it
 
@@ -49,7 +49,7 @@ Drafted by the lead on 2026-12-02. On 2026-12-01 the lead asked, "When should I 
 - **The held-out stretch cuts cleanly at a block's edge.** No window crosses a block's edge, and a block is 65,536 frames, 1,024 reads of the grid of 64 (L2). So a piece that starts at a block's first frame reads every window as the continuous stream does, once its injector's schedule is moved to its first frame. That must still be held by a test, as E1's card day held its cut (L10).
   - A piece of 100 blocks is 6,553,600 frames, under the 8,388,484 frames of records one buffer holds in a segment (L7). The held-out stretch is four such pieces a station.
   - A piece's records take most of a segment (T2). So the replay's payloads go on another segment, or are loaded a piece at a time. Which is RTL-R's and E3C's design.
-- **The training stretch need not run on the card** while the sets are the host's (L10). E3's whole held-out stretch, at four stations and for two sets, is 32 runs and about 42 seconds of card time (T1).
+- **The training stretch need not run on the card** while the sets are the host's (L10). E3's whole held-out stretch, at four stations and for two sets, is 32 runs and about 42 seconds of card time if the replay keeps the source's rate (T1).
 - **The records are the round's largest cost on the box.** 32 runs kept whole are 6.7 GB of records (T1), against a /data that is tight (L16). How much the box keeps, and how the rest is judged before it is removed, is E3C's design. One way is a hash of each piece's records against the model's, with only the records E3's judge reads kept (one in 64).
 - **Replay serves later rounds too.** A stream made on the desktop could be replayed with no new generator in the fabric. That is why the lead puts replay before the two tries of v1.0 (question 4). It is BELIEVED, and no part of this round depends on it.
   - **The model makes no coloured noise today.** Noise-colour drift needs D8's coloured-noise form, the whitened filter, which D0 section 6 holds as believed and uncommitted. Its source is committed before any comparison is made against it (the ROADMAP's reading of his v1.0 word). Replay would carry such a stream to the card; it would not make it.
@@ -161,7 +161,7 @@ As round 7, with what it taught:
 ## Questions for Logan
 
 1. **Which sets score E3 on the card?** *(Recommended)* The host's: the named learner's and the matched filter's sets from E3's software run, loaded as E1's card day loaded its own. Or the learner in the fabric, making E3's named set from the last 32 training blocks. That needs E3 cast for the fabric's learner first, a new software run, as E2F was for E2.
-2. **How much of E3 runs on the card?** *(Recommended)* All four stations' whole held-out stretch, both sets: 32 runs, about 42 seconds of card time (T1). Or the named learner's set alone, with the matched filter's scores from the model's run. Or one station.
+2. **How much of E3 runs on the card?** *(Recommended)* All four stations' whole held-out stretch, both sets: 32 runs, about 42 seconds of card time at the source's rate (T1). Or the named learner's set alone, with the matched filter's scores from the model's run. Or one station.
 3. **What else this round takes.** *(Recommended)* E1 by the fabric's own learner (track D) and the provenance gate's row (track E), beside E3. Neither changes the RTL. Both are in v1.0's list as the lead read his word of 2026-12-01: it kept the six items the lead recommended and added E3 and the two tries (ROADMAP, round 7's open item 3). Or E3 alone.
 4. **When the two tries are made.** *(Recommended)* Round 9, together: an s24x3 image tried on the card, and noise-colour drift tried by replaying a coloured stream. The model makes none today: its coloured-noise form and the whitened filter are written and committed first. Or the s24x3 image linked in this round, after this round's own link.
 5. **Models.** *(Recommended)* Parcels on Opus and verifiers on Sonnet, named in every dispatch, as round 7. His word on models has been given round by round, so it is asked again.
@@ -176,7 +176,7 @@ As round 7, with what it taught:
 |---|---|
 | T2 put the payloads in one segment, where a piece's records take 200 MiB of the kernel's: together 400 MiB against 256 | T2 restated; where the payloads sit is RTL-R's and E3C's design, and the plan does not settle it |
 | L7's bound is the records buffer's, not the payload's | the cut's bullet names it so |
-| L9 is labelled READ where its source rows are COMPUTED | READ kept, since its figures are taken from the ROADMAP, as VR7P ruled for round 7's L15; the row now says they are COMPUTED there |
+| L9 is labelled READ where its source rows are COMPUTED | READ kept: this plan labels a figure taken from another document READ, and the row now says they are COMPUTED there. That is the lead's call |
 | T1's card time holds only if the replay keeps the source's rate | T1 says so; the rate is RTL-R's design |
 | "no capability" extended round 7's ruling without asking | question 7 |
 | the full link over an incremental one was stated flatly | the lead's call, his to overturn, in track F |
@@ -184,3 +184,12 @@ As round 7, with what it taught:
 | the model makes no coloured noise; the drift needs the whitened filter first | "What the evidence says" and question 4 name the dependency |
 | T4 cited L15 for the out-of-context check's time | round 7's close, T6 |
 | T5's "no new block" was loose: round 7 changed RTL | "changed two blocks and added none" |
+
+**VR8N, on Sonnet,** read the second draft's changes on a sealed clone with two faults the lead planted, and found both. Its other points, each answered in this draft:
+
+| its point | the answer |
+|---|---|
+| the answer on L9 claimed VR7P had ruled on READ against COMPUTED; VR7P ruled on MEASURED against READ | the answer restated as this plan's own convention, the lead's call |
+| question 2 and the evidence's training-stretch bullet gave 42 seconds without T1's condition | each says "at the source's rate" |
+
+This third draft went past no verifier.
