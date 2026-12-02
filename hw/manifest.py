@@ -3,7 +3,7 @@
 
     python3 hw/manifest.py write --out DIR --target hw|hw_emu --mhz N --commit C --started T --platform P --part P
                                  [the build's options, each recorded] [--no-image]
-    python3 hw/manifest.py check --xclbin FILE --manifest FILE
+    python3 hw/manifest.py check --xclbin FILE --manifest FILE [--commit C]
     python3 hw/manifest.py control --xclbin FILE --manifest FILE --scratch DIR
     python3 hw/manifest.py ooc --util FILE --timing FILE
 
@@ -36,6 +36,15 @@ THE CHECK compares TWO fields with the image itself: its SHA-256, and its kernel
 it from the image. Either differing is REFUSED by name. Its control (the plan's row BUILD): the right image
 with its own manifest must be accepted, and a copy of the manifest with its hash changed, and one with its
 clock changed, must each be refused by name.
+
+ROUND 8 (parcel PROV, on the lead's ruling of 2026-12-02 08:13; docs/rtl/prov.md): `check --commit C` also
+refuses, MANIFEST-COMMIT, a manifest whose `commit` is not C, compared as the whole string, after the hash and
+the clock. It is the day's statement of which build it wants: an image and its own manifest of another build agree
+with each other, and without it are accepted. The commit is still the manifest's word and not the image's; this
+compares the manifest with C and nothing more. Without --commit the check is what it was. `control` plants no
+commit: the comparison's control is tests/test_prov_manifest.py's, a copy of this file with it taken out. That
+file, the provenance gate's, also runs `write`, `check`, `control` and the command line in the gate, under a
+stand-in for xclbinutil, on two real images' text, so the reader is held there on those two as well.
 
 What it cannot see (stated limits): the commit, the tree's hash, the slack and the utilisation are the build
 script's word and the reports' text, and nothing here checks them against the image; the image's identity
@@ -421,8 +430,9 @@ def read_manifest(path):
     return fields
 
 
-def check(xclbin, manifest, info=None):
-    """Returns None when the image and its manifest agree on both fields, else the refusal's text."""
+def check(xclbin, manifest, info=None, commit=None):
+    """Returns None when the image and its manifest agree on both fields, else the refusal's text. Given `commit`
+    (round 8), the manifest must also name that commit, the whole string, or it is refused MANIFEST-COMMIT."""
     m = read_manifest(manifest)
     if m.get("sha256") != sha256_file(xclbin):
         return "MANIFEST-HASH: the image's SHA-256 is %s; the manifest says %s" % (sha256_file(xclbin), m.get("sha256"))
@@ -430,6 +440,8 @@ def check(xclbin, manifest, info=None):
     if clock is None or m.get("kernel_clock_mhz") != str(clock):
         return "MANIFEST-CLOCK: the image carries a kernel clock of %s MHz; the manifest says %s" % (
             clock, m.get("kernel_clock_mhz"))
+    if commit is not None and m.get("commit") != commit:
+        return "MANIFEST-COMMIT: the manifest names the commit %s; the commit asked for is %s" % (m.get("commit"), commit)
     return None
 
 
@@ -476,6 +488,7 @@ def main():
     c = sub.add_parser("check")
     c.add_argument("--xclbin", required=True)
     c.add_argument("--manifest", required=True)
+    c.add_argument("--commit", default=None)    # round 8 (PROV): the build the day wants, the whole commit
     k = sub.add_parser("control")
     k.add_argument("--xclbin", required=True)
     k.add_argument("--manifest", required=True)
@@ -490,9 +503,11 @@ def main():
     if a.what == "ooc":
         return ooc(a)
     if a.what == "check":
-        said = check(a.xclbin, a.manifest)
-        print("OK manifest: the image's SHA-256 and kernel clock are the manifest's" if said is None
-              else "REFUSED %s" % said)
+        said = check(a.xclbin, a.manifest, commit=a.commit)
+        ok = "OK manifest: the image's SHA-256 and kernel clock are the manifest's"
+        if a.commit is not None:
+            ok += ", and it names the commit asked for, %s" % a.commit
+        print(ok if said is None else "REFUSED %s" % said)
         return 0 if said is None else 1
     return control(a.xclbin, a.manifest, a.scratch)
 

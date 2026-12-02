@@ -143,3 +143,21 @@ d0 = "learner"
 kind = "stage"
 test = "rtl-benches"
 control = "ctl-rtl-benches"
+
+# PROV, round 8: D0's gate "provenance", on the build's manifest (hw/manifest.py; docs/rtl/prov.md). Two builds
+# made here as hw/build.sh makes them: a stand-in image's bytes, a real image's xclbinutil text and routed timing
+# summary each (vectors/bld/, vectors/prov/), and the manifest written by the build's own writer. That manifest
+# carries the build's commit, its kernel clock as applied (DATA_CLK, not the clock asked) and its timing result,
+# the lines the box wrote for the same build; `check` accepts the right image against it, and refuses another
+# build's image, MANIFEST-HASH, and a clock that is not the image's, MANIFEST-CLOCK; given the day's commit
+# (`check --commit`, round 8) it refuses another build's image with its own manifest, MANIFEST-COMMIT. Tests in
+# tests/test_prov_manifest.py. A recorded manifest's commit is the tree its build hashed, by git's export of that
+# commit (tests/test_prov_tree.py). Its controls are D0's: a manifest with one field written by hand, and a
+# checker that refuses everything, which the acceptance catches. What it cannot hold: no image or xclbinutil runs
+# here; the commit and the slack are the build's word, checked against nothing in the image, so a manifest with
+# either written by hand passes `check`; without --commit an image and its own manifest of another build are
+# accepted. The check of a real image is hw/manifest.py check and control, run on the box.
+[[gate]]
+name = "provenance"
+d0 = "provenance"
+kind = "pytest"

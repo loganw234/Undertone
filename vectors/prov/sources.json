@@ -1,0 +1,47 @@
+{
+  "what": "Where each of parcel PROV's vectors was cut from. Each is text our own builds printed on the box, copied back to the desktop, cut by line and unchanged; none carries text of any guide.",
+  "files": {
+    "info-l-r1.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-30-r7/box/box-back-r1/l-r1/out/undertone_hw.xclbin.info",
+      "source_sha256": "3b0d136063a032392d06c1428e9996f2bdc43a730645b8a578c2c8ac98577794",
+      "lines": "37 to 70: Scalable Clocks and System Clocks",
+      "for": "tests/test_prov_manifest.py: the stand-in xclbinutil's text for build l-r1, DATA_CLK 100, requested and achieved 100, HBM 450"
+    },
+    "timing-l-r1.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-30-r7/box/box-back-r1/l-r1/out/_x_hw/link/vivado/vpl/prj/prj.runs/impl_1/hw_bb_locked_timing_summary_routed.rpt",
+      "source_sha256": "fb3acab473e8c62f81119362ddcc23c28c7137af328c39468c1264ef15392f42",
+      "lines": "133 to 281 of 91877: the Design Timing Summary and the Intra Clock Table, to the Inter Clock Table's heading",
+      "for": "tests/test_prov_manifest.py: the routed timing summary the stand-in link leaves in impl_1, from which the writer takes design_wns_ns and the intra_clock rows"
+    },
+    "timing-e67967d.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/e67967d-logs/logs.tar, member build-e67967d/out/_x_hw/link/vivado/vpl/prj/prj.runs/impl_1/hw_bb_locked_timing_summary_routed.rpt",
+      "source_sha256": "7628ab7f1102946a4435b4b1e2543b082700148bd09566c0e969af94b14e6f8a",
+      "lines": "133 to 281 of 92952: the Design Timing Summary and the Intra Clock Table, to the Inter Clock Table's heading",
+      "for": "tests/test_prov_manifest.py: the routed timing summary the stand-in link leaves in impl_1, from which the writer takes design_wns_ns and the intra_clock rows"
+    },
+    "manifest-l-r1.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-30-r7/box/box-back-r1/l-r1/out/undertone_hw.manifest.txt",
+      "source_sha256": "28ca670fec9ce359f5547b3561f3e1a9089b0c3ab2eb6c2140177fcf8a084178",
+      "lines": "all",
+      "for": "tests/test_prov_manifest.py (l-r1, e67967d: the lines the writer here must give) and tests/test_prov_tree.py (each: its commit against its tree_sha256)"
+    },
+    "manifest-e67967d.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/e67967d-logs/logs.tar, member build-e67967d/out/undertone_hw.manifest.txt",
+      "source_sha256": "441d896fc478a0db41994592886ff818c1dde1ca92a8f1c628ca0f464e17064d",
+      "lines": "all",
+      "for": "tests/test_prov_manifest.py (l-r1, e67967d: the lines the writer here must give) and tests/test_prov_tree.py (each: its commit against its tree_sha256)"
+    },
+    "manifest-9bf71d7.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-25-r5/link/9bf71d7-logs/x/build-9bf71d7/out/undertone_hw.manifest.txt",
+      "source_sha256": "aeab948f8ddec3efba4f149b1475f2ff7fc9794d7a53216fa8e01624f0611f02",
+      "lines": "all",
+      "for": "tests/test_prov_manifest.py (l-r1, e67967d: the lines the writer here must give) and tests/test_prov_tree.py (each: its commit against its tree_sha256)"
+    },
+    "manifest-d-split-full.txt": {
+      "source": "<repos>/AOTPU/Data/runs/2026-11-27-r6/reports/d-split-full/undertone_hw.manifest.txt",
+      "source_sha256": "e4ce1ab0e9e2bec4b31a5e829a613ab07838135b776896b338b96e2d732d58ac",
+      "lines": "all",
+      "for": "tests/test_prov_manifest.py (l-r1, e67967d: the lines the writer here must give) and tests/test_prov_tree.py (each: its commit against its tree_sha256)"
+    }
+  }
+}
