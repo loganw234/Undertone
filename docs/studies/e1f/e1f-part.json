@@ -1,0 +1,190 @@
+{
+ "name": "full",
+ "trained_on": 16384,
+ "labelled_windows": 32768,
+ "seed": 2026120200,
+ "profile": "s16x1",
+ "sigma": [
+  1477,
+  1
+ ],
+ "pfa": 0.01,
+ "amplitude": [
+  1,
+  1
+ ],
+ "taps": 64,
+ "spacing": 128,
+ "training_end": 2097152,
+ "update": 2097152,
+ "commit": 2105344,
+ "probe_stretch": [
+  2105344,
+  2113536
+ ],
+ "delay": 8192,
+ "guard": 1024,
+ "update_frames": 256,
+ "count_bits": 32,
+ "A": 2113536,
+ "B": 14913536,
+ "length": 27713536,
+ "n": 100000,
+ "m": 300000,
+ "k": 3000,
+ "above": 3000,
+ "threshold": 1592991761.0,
+ "threshold_epoch": 1,
+ "rate_floor": 3.3333333333333335e-05,
+ "rate_label": "COUNTED",
+ "coefficients": [
+  1133,
+  -2102,
+  -811,
+  -1965,
+  4270,
+  6647,
+  9691,
+  4842,
+  5879,
+  -9267,
+  -23229,
+  -32138,
+  -41574,
+  -46434,
+  -39167,
+  -20858,
+  -1114,
+  30287,
+  59771,
+  81051,
+  92405,
+  93155,
+  76329,
+  41590,
+  -1770,
+  -47519,
+  -90063,
+  -122485,
+  -126871,
+  -125480,
+  -93268,
+  -48205,
+  -1447,
+  51828,
+  94663,
+  124589,
+  131071,
+  116049,
+  85176,
+  42890,
+  -782,
+  -41975,
+  -73191,
+  -88407,
+  -84074,
+  -73920,
+  -52294,
+  -25716,
+  -1043,
+  19602,
+  36906,
+  39847,
+  36652,
+  26131,
+  16124,
+  6588,
+  -1459,
+  -6694,
+  -2334,
+  -1212,
+  -2675,
+  1369,
+  -1733,
+  -2011
+ ],
+ "blob_sha256": "6ce44626ae4ee29eb75d6b862674eb369024808325503f4bf6a07481ee3ed2d2",
+ "d_learned": 2.3252658580539145,
+ "d_matched": 2.3268642067172336,
+ "found": 50010,
+ "base_threshold": 1592223571.0,
+ "base_above": 3000,
+ "base_found": 50191,
+ "base_found_known_threshold": 49981,
+ "scores_identical_to_stats": true,
+ "core_equals_baseline_on_first_trials": true,
+ "peak_offset": 63,
+ "reported": true,
+ "named": {
+  "model": "learner",
+  "u": 2097152,
+  "epoch": 1,
+  "trained_on": 16384
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "injection_sha256": "59043120150c119e753d97e21bfbccedf1e971f6f8df3f0ddbc3feee44996ea5",
+ "stream_sha256": "c8b713551621c3baf2521fe54d3ef11c6056934d656c511d1242032b3c4dcd54",
+ "flags": 0,
+ "training_replay_differ": 0,
+ "scores_not_zero_while_blank": 0,
+ "probe": {
+  "records": 8192,
+  "rank": 64,
+  "exact": true,
+  "equals_named": true
+ },
+ "epoch_ranks": [
+  64,
+  64
+ ],
+ "trainer_sha256": "6ce44626ae4ee29eb75d6b862674eb369024808325503f4bf6a07481ee3ed2d2",
+ "trainer_counts": [
+  16384,
+  16384
+ ],
+ "named_equals_trainer": true,
+ "base_only": 741,
+ "learned_only": 560,
+ "noise_base_only": 128,
+ "noise_learned_only": 128,
+ "noise_both": 2872,
+ "comparison_refused": null,
+ "outcomes": [
+  [
+   0,
+   "update",
+   2097152,
+   null
+  ],
+  [
+   2098432,
+   "commit",
+   2105344,
+   null
+  ]
+ ],
+ "updates": [
+  [
+   2097152,
+   16384,
+   16384,
+   "made"
+  ]
+ ],
+ "epoch_starts": [
+  2105344
+ ],
+ "last_window_judged_at": 2097152,
+ "learner_counts": [
+  16384,
+  16384
+ ],
+ "skips": {
+  "start": 0,
+  "busy": 0,
+  "full": 0
+ },
+ "held_out_epochs": [
+  1
+ ]
+}

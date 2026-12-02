@@ -1016,7 +1016,9 @@ def test_gate_statistics__e1f_the_short_form():
 def test_gate_comparison_rules__e1f_the_named_set_is_e1s_learner_on_the_same_windows():
     """The fabric's learner took exactly the windows E1's trainer takes, N a label and none skipped, so its set is the
     trainer's hand-over of them, word for word (lrn-b.md, L2). Two other trainers' sets are other blobs: on N - 1
-    records, and on windows one frame late."""
+    records, and on all N records' windows one frame late (the frames to E, the last label-1 window's last frame
+    among them, handed over; mended after the verifier VE1F, whose finding 5 was that this control dropped a record
+    too)."""
     got, part = short()
     p = got["plan"]
     learner = got["learner"]
@@ -1026,8 +1028,9 @@ def test_gate_comparison_rules__e1f_the_named_set_is_e1s_learner_on_the_same_win
     e = p["training_end"]
     x = got["train"][:e].astype(np.int64).reshape(-1, 1)
     labels = [r["index"] for r in got["truth"] if r["index"] < e]
-    others = {"N - 1 records": trainer.train(x, labels[:-1], TAPS),
-              "windows a frame late": trainer.train(x, [j + 1 for j in labels[:-1]], TAPS)}
+    late = trainer.train(got["train"][:e + 1].astype(np.int64).reshape(-1, 1), [j + 1 for j in labels], TAPS)
+    assert late.counts == [1024, 1024], "every record's two windows, each a frame late: the shift alone"
+    others = {"N - 1 records": trainer.train(x, labels[:-1], TAPS), "N records' windows a frame late": late}
     for what, other in others.items():
         sha = weights.unpack(handover.candidate_blob(PROFILE, other.weights()))["sha256"]
         print("CONTROL E1F the trainer's equality, %s: blob %s..., the learner's %s..." % (what, sha[:12],

@@ -4,7 +4,9 @@ test may start that shell (CLAUDE.md, trap 13).
 It holds that the script is E2C's hw/e2c/box_e2.sh, line for line, but for what E1F changes: its name and words, this
 round's folder, two arguments more, the manifest's existence, and the image checked against its manifest by
 hw/manifest.py's `check` with the build's commit and by its `control`, each refusing the day before any run (the lead's
-ruling X2, 2026-12-02 08:13). So E2C's own checks of its script hold of this one too, and are made again here: that the
+ruling X2, 2026-12-02 08:13), and a relative path for the image or the manifest refused first (VE1F's finding 4: the
+check and the control run from the host tree). So E2C's own checks of its script hold of this one too, and are made
+again here: that the
 script runs `hw/e0c/run_piece.py`, `hw/manifest.py` and Python's -c with json and sys, nothing else of Python; that what
 run_piece reaches imports nothing from tests/, learn/, stats/ or hw/e1f/ and needs no more than the standard library;
 that every flag it hands run_piece is one host.run_case declares and every flag it hands hw/manifest.py one that file
@@ -41,6 +43,11 @@ def code(path=SCRIPT):
     return [line for line in text(path).split("\n") if line.strip() and not line.lstrip().startswith("#")]
 
 
+ABSOLUTE_LINES = (   # VE1F's finding 4: the manifest's check and control run from the host tree, so no relative path
+    'case "$IMG" in /*) ;; *) refuse "the image\'s path $IMG is not absolute: the build folder is given relative";; esac',
+    'case "$MAN" in /*) ;; *) refuse "the manifest\'s path $MAN is not absolute";; esac',
+)
+
 MANIFEST_LINES = (
     'test -f "$MAN" || refuse "no manifest at $MAN"',
     'echo "the image against its manifest (the lead\'s ruling X2): hw/manifest.py\'s check, with the build\'s commit, '
@@ -63,6 +70,8 @@ def test_e1f_the_box_script_is_e2cs_but_for_what_e1f_changes():
         if line.startswith('echo "== $(date \'+%H:%M:%S\') E2 on the card'):
             want.append('echo "== $(date \'+%H:%M:%S\') E1 with the fabric\'s learner on the card, the $FORM form, at $R; '
                         'host tree $H; image $IMG; commit $COMMIT; manifest $MAN; cases $CASES; runs: ${*:-all}"')
+        elif line == 'test -f "$ORDER" || refuse "no order file $ORDER"':
+            want += list(ABSOLUTE_LINES) + [line]
         elif line == '[ "$GOT" = "$WANT" ] || refuse "the image is $GOT, not $WANT"':
             want += [line, MANIFEST_LINES[0]]
         elif line.startswith('sha256sum "$(readlink -f "$IMG")" "$LIB"'):
@@ -146,12 +155,19 @@ def test_e1f_the_box_scripts_refusals_are_each_before_any_run_the_manifests_amon
     health = lines.index("health before")
     first_one = lines.index('    one "$name" "$case" "$blob" "$epoch" "$kind" "$script"')
     refusals = [i for i, line in enumerate(lines) if "refuse " in line and "refuse()" not in line]
-    assert len(refusals) == 11 and max(refusals) < health < first_one
+    assert len(refusals) == 13 and max(refusals) < health < first_one
     said = " ".join(lines[i] for i in refusals)
-    for what in ("no order file", "exists", "no image at", "the image is", "no manifest at", "the tree's definition",
+    for what in ("the image's path $IMG is not absolute", "the manifest's path $MAN is not absolute", "no order file",
+                 "exists", "no image at", "the image is", "no manifest at", "the tree's definition",
                  "bytes free; the $FORM form needs", "no run $name in", "cannot enter",
                  "the manifest's check refused the image", "the manifest's control did not detect"):
         assert what in said, what
+    # the two paths the manifest's check and control are handed from the host tree are refused relative, first
+    absolute = [lines.index(line) for line in ABSOLUTE_LINES]
+    assert absolute == sorted(absolute) and refusals[:2] == absolute, "the paths' refusals are the first two"
+    assert lines.index('IMG=$B/out/undertone_hw.xclbin') < absolute[0] and lines.index('H=$1; B=$2; CASES=$3; FORM=$4; '
+                                                                                         'WANT=$5; COMMIT=$6; MAN=$7; '
+                                                                                         'shift 7') < absolute[1]
     for line in MANIFEST_LINES:
         assert line in lines, line
     check = lines.index(MANIFEST_LINES[2])

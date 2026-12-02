@@ -309,6 +309,20 @@ def test_e1f_card_control_a_blank_records_score_not_zero_is_named_by_the_blank_l
     assert any(x.startswith("== E1F RUN s-learner: IDENTICAL") for x in lines), "the run's own hashes were made to match"
 
 
+@pytest.mark.parametrize("field, value, said", [("index", 701, "index 701, epoch 0, flags 0, score 0"),
+                                                ("epoch", 1, "index 700, epoch 1, flags 0, score 0"),
+                                                ("flags", 1, "index 700, epoch 0, flags 1, score 0")])
+def test_e1f_card_control_a_blank_records_index_epoch_or_flags_is_named_by_the_blank_line(copy, field, value, said):
+    """The blank line's other three fields, each alone (VE1F's finding 3, F: the score's control alone left the epoch's
+    condition untried), the expectation's hashes made to match so that the run's own identity passes."""
+    set_record(copy, "s-learner", 700, field, value)
+    hashes_made_to_match(copy, "s-learner")
+    code, lines = judged(copy, "short")
+    blank = [line for line in lines if line.startswith("== E1F BLANK s-learner")][0]
+    assert code == 1 and blank == "== E1F BLANK s-learner: 1 of records 0 to 1407 are not the blank set's; the first, " \
+                                  "700: %s" % said, blank
+
+
 def test_e1f_card_control_a_later_piece_seeded_without_its_offset_differs_and_its_first_read_differs(copy):
     lay = small("full")
     r = [x for x in e1f.X.read_order(copy, "full") if x["name"] == "f-matched-p2"][0]
@@ -586,6 +600,33 @@ def test_e1f_card_an_expectation_refuses_a_case_that_is_not_the_models(fresh, ch
     with pytest.raises(E2CRefusal) as e:
         e1f.expect(fresh, "short", part="learner", out=QUIET)
     assert e.value.name == name
+
+
+def test_e1f_card_an_operation_landing_on_an_unmade_updates_latch_is_refused_script_latch(fresh):
+    """VE1F's finding 3, E: no test planted one. The update named at 0 for index 0 is made at once from no window,
+    unmade, and its QUANTISE_INPUT is latched at its finish, 256; the commit placed at 1,312 lands on the latch, and the
+    library would raise it "latched before this call". The expectation refuses the case, SCRIPT_LATCH, by name."""
+    edit_json(os.path.join(fresh, "script-short.json"), lambda s: s[0].update(arg=0))
+    with pytest.raises(E2CRefusal) as e:
+        e1f.expect(fresh, "short", part="learner", out=QUIET)
+    print("CONTROL E1F an operation on an unmade update's latch: %s" % e.value)
+    assert e.value.name == "SCRIPT_LATCH" and "s-learner: operation 1 lands on" in str(e.value)
+
+
+@pytest.mark.parametrize("wins, edge", [([[0, 1024 + 64], [1280, 1408]], "hi"), ([[0, 1024], [1279, 1408]], "lo")])
+def test_e1f_card_the_edge_runs_refuse_a_window_whose_edge_gives_another_run(wins, edge):
+    """VE1F's finding 3, D: the edges were held through test_e1f_script.py's own runs, not through `e1f.edge_runs`.
+    Here, through it: the layout's own windows give three runs that are one; a window that reaches an index where its
+    operation is refused (the update's hi past its u: SWAP_INDEX; the commit's lo before the update's finish:
+    UPDATE_UNFINISHED) gives another run at that edge, refused EDGES_DIFFER by name."""
+    lay = small("short", moved=False)
+    found = e1f.edge_runs(lay, lay["script"], lay["windows"])
+    assert [found[k]["same"] for k in ("canonical", "lo", "hi")] == [True, True, True]
+    assert (found["lo"]["placed"], found["hi"]["placed"]) == ([0, 1280], [1024, 1408])
+    with pytest.raises(E2CRefusal) as e:
+        e1f.edge_runs(lay, lay["script"], wins)
+    print("CONTROL E1F the edge runs, the windows %r: %s" % (wins, str(e.value)[:110]))
+    assert e.value.name == "EDGES_DIFFER" and ("every operation at its %s " % edge) in str(e.value)
 
 
 def test_e1f_card_the_premise_refuses_a_piece_or_a_read_not_the_continuous_streams(fresh):

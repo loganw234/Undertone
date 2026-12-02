@@ -11,7 +11,9 @@
 #   checked against its manifest by hw/manifest.py's check, with the commit, and its control: either refusing refuses
 #   the day.
 # <cases>: hw/e1f/e1f.py cases' folder, with the lead's expect/ in it for the SHA-256 lines.
-# Refused before any run, each by a line "REFUSED: ..." and exit 1: no order file for the form; the run folder there
+# Refused before any run, each by a line "REFUSED: ..." and exit 1: the image's path (the build folder's) or the
+# manifest's not absolute, since the manifest's check and control run from the host tree (VE1F's finding 4), and every
+# path is best given absolute; no order file for the form; the run folder there
 # already; the image missing or not the SHA-256 given; no manifest; the tree's definition not the cases'; /data with
 # fewer bytes free than cases.json's box_needs_bytes for the form (5 GB, under which another project's card driver
 # stops, and the form's records with a quarter more: trap 25); a run named that is not in the form's order; the
@@ -44,6 +46,8 @@ refuse() {
 }
 
 echo "== $(date '+%H:%M:%S') E1 with the fabric's learner on the card, the $FORM form, at $R; host tree $H; image $IMG; commit $COMMIT; manifest $MAN; cases $CASES; runs: ${*:-all}"
+case "$IMG" in /*) ;; *) refuse "the image's path $IMG is not absolute: the build folder is given relative";; esac
+case "$MAN" in /*) ;; *) refuse "the manifest's path $MAN is not absolute";; esac
 test -f "$ORDER" || refuse "no order file $ORDER"
 test ! -e "$R" || refuse "$R exists"
 test -f "$IMG" || refuse "no image at $IMG"
