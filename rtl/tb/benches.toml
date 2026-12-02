@@ -2648,3 +2648,242 @@ module = "bench_rtle_krnl"
 profiles = ["s24x3"]
 identity = ["reset_through_the_kernel", "e1_through_the_kernel"]
 limit = 400
+
+# ---------------------------------------------------------------------------------------------------
+# RTL-R (round 8): recorded noise replayed from memory, krnl_replay at the end of rtl/krnl/undertone_krnl.sv;
+# docs/rtl/rtlr.md. Three benches: the replay alone (its frames against model.source's Replay), the replay through
+# krnl_small (records, at a replay queue of 8 beats), and the packaged top (one run in E3C's layout). Two rows a bench
+# where it has mutants, one a profile, so that each mutant runs under one. Each mutant is read by its evidence
+# against the frame or the record, and the field, that docs/rtl/rtlr.md's table predicts, never by its verdict alone.
+# The sources are the packaged kernel's: the replay is a module of the kernel's own file.
+
+[[bench]]
+name = "rtlr-replay-s16x1"
+toplevel = "krnl_replay"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlr_replay"
+profiles = ["s16x1"]
+identity = ["frames_are_replays", "hand_worked_bytes", "the_rate_is_the_sources", "late_frames_are_counted", "refused_at_its_edge", "read_error_stops_it", "identity_on_axi_ram_read"]
+limit = 60
+
+# A frame skipped: the sixth frame made is never held (as drops-one-record drops a record). Predicted: r1, frame 5.
+[[bench.mutant]]
+name = "a-frame-skipped"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["hold_v <= 1'b1;", "hold_v <= (made != 64'd5);"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# A frame repeated at a burst's edge: each burst after the first begins a beat early, so the beat before it is read
+# again. Predicted: r2 (from frame 5, bursts of 16 and 4 beats), run frame 251 is buffer frame 240, where 256 is due.
+[[bench.mutant]]
+name = "a-beat-read-twice-at-a-burst-edge"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["ar_addr  <= ar_addr + ({59'd0, len} << BSHIFT);", "ar_addr  <= ar_addr + ({59'd0, len - 5'd1} << BSHIFT);"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# Samples in the wrong byte order: a frame's bytes shifted in from the bottom, its first byte ending highest.
+# Predicted: r1, frame 0, its two bytes swapped (no sample's bytes are all equal).
+[[bench.mutant]]
+name = "samples-big-endian"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["hold   <= {head[7:0], part[FW-1:8]};", "hold   <= {part[FW-9:0], head[7:0]};"], ["part   <= {head[7:0], part[FW-1:8]};", "part   <= {part[FW-9:0], head[7:0]};"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# A read from the wrong address: the start's address leaves rpl_first out. r1 starts at frame 0 and does not see it.
+# Predicted: r2, frame 0 is buffer frame 0, where 5 is due.
+[[bench.mutant]]
+name = "first-frame-ignored"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["s_at      <= {6'd0, base} + s_off;", "s_at      <= {6'd0, base};"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# A read error not refused: RRESP not read, so the poisoned beat is taken as frames. Predicted: the first case
+# (SLVERR on the run's fourth beat, from frame 5), word 43: a poisoned frame where the state word is due.
+[[bench.mutant]]
+name = "read-error-taken"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [[" || (m_axi_gmem_rresp != 2'b00)", ""]]
+must_fail = ["read_error_stops_it"]
+kind = "WORD"
+
+# The 512-byte boundary not kept. Predicted: r3's bursts cross a 4 KB page, which the memory model reports as a
+# fault of protocol; the frames themselves are right.
+[[bench.mutant]]
+name = "page-rule-dropped"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["if (to_group < len) len = to_group;", ""]]
+must_fail = ["frames_are_replays"]
+kind = ""
+
+# A burst asked for without room in the queue. Predicted (BELIEVED: it rests on the fast memory's timing): r3, frame
+# 5, the run's second beat overwritten by its 66th before it was read.
+[[bench.mutant]]
+name = "credit-ignored"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["(room >= len)", "1'b1"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlr-replay-s24x3"
+toplevel = "krnl_replay"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlr_replay"
+profiles = ["s24x3"]
+identity = ["frames_are_replays", "hand_worked_bytes", "the_rate_is_the_sources", "late_frames_are_counted", "refused_at_its_edge", "read_error_stops_it", "identity_on_axi_ram_read"]
+limit = 60
+
+# Two channels swapped, under s24x3: channel 0 and channel 1 of every frame trade places. Predicted: r1, frame 0,
+# channels 0 and 1 differ and channel 2 is right.
+[[bench.mutant]]
+name = "channels-0-and-1-swapped"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["out_frame <= hold;", "out_frame <= {hold[FW-1:2*SAMPLE_BITS], hold[SAMPLE_BITS-1:0], hold[2*SAMPLE_BITS-1:SAMPLE_BITS]};"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# A frame repeated: the hold not emptied when the eighth frame is offered, so frame 7 is offered again. Predicted:
+# r1, frame 8 is frame 7.
+[[bench.mutant]]
+name = "a-frame-offered-twice"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["hold_v <= 1'b0; sent <= sent + 64'd1;", "hold_v <= (sent == 64'd7); sent <= sent + 64'd1;"]]
+must_fail = ["frames_are_replays"]
+kind = "WORD"
+
+# rpl_late never counts. Predicted: late_frames_are_counted reads 0 against the bench's own count, at least 1.
+[[bench.mutant]]
+name = "late-not-counted"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["if (waited) late <= late + 64'd1;", "if (waited) late <= late;"]]
+must_fail = ["late_frames_are_counted"]
+kind = ""
+
+# RLAST not read. Predicted: the second case (RLAST a beat early in the first burst, from frame 7), word 42: a
+# frame where the state word is due.
+[[bench.mutant]]
+name = "rlast-not-checked"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [[" || (m_axi_gmem_rlast != last_beat)", ""]]
+must_fail = ["read_error_stops_it"]
+kind = "WORD"
+
+# After a fault the replay never says it has stopped, so it never goes idle. Predicted: the bounded wait for idle,
+# in the first case.
+[[bench.mutant]]
+name = "stops-never"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["if (dry) stopped <= 1'b1;", "if (dry) stopped <= 1'b0;"]]
+must_fail = ["read_error_stops_it"]
+kind = ""
+
+# The replay's alignment checked on bits 4 to 1 only. Predicted: a base one byte off is answered 0.
+[[bench.mutant]]
+name = "replay-alignment-checked-above-bit-0"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["s_align   <= (base[BSHIFT-1:0] != '0);", "s_align   <= (base[BSHIFT-1:1] != '0);"]]
+must_fail = ["refused_at_its_edge"]
+kind = ""
+
+# The size checked against the run's last byte, not its last beat. Predicted: 10 frames, 90 bytes, in a buffer of 90
+# bytes answered 0 where REPLAY_SIZE is due (its beats need 96).
+[[bench.mutant]]
+name = "size-not-rounded-to-a-beat"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["s_need    <= ((s_end + (BEAT - 1)) >> BSHIFT) << BSHIFT;", "s_need    <= s_end;"]]
+must_fail = ["refused_at_its_edge"]
+kind = ""
+
+[[bench]]
+name = "rtlr-krnl-s16x1"
+toplevel = "krnl_small"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv", "rtl/krnl/krnl_small.sv"]
+module = "bench_rtlr_krnl"
+profiles = ["s16x1"]
+identity = ["identity_replay", "replay_wraps_the_queue", "noise_is_todays", "replay_is_not_the_noise", "refused_at_the_replays_edge", "read_error_refused"]
+limit = 150
+
+# The noise table's frames offered in replay's place: a start that ignores rpl_mode runs the source, never the
+# replay. Predicted: the record at which the model's noise run first parts from its replay run, its score.
+[[bench.mutant]]
+name = "replay-start-runs-the-noise"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["if (go_start && r_mode) begin", "if (go_start && 1'b0) begin"]]
+must_fail = ["replay_is_not_the_noise"]
+kind = "WORD"
+
+# The kernel ignores the replay's fault. Predicted: krn_refusal reads 0 where MEMORY_READ is due (the run's read
+# fault still keeps RUN_LENGTH off).
+[[bench.mutant]]
+name = "read-fault-not-latched"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["x_code = C_READ;", "x_code = '0;"]]
+must_fail = ["read_error_refused"]
+kind = ""
+
+# The run's end does not wait for the replay's reads. Predicted: done read with a read unanswered, the last beat of
+# the first burst held 3,000 clocks.
+[[bench.mutant]]
+name = "done-before-the-reads"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [[" && !rp_busy) begin", ") begin"]]
+must_fail = ["read_error_refused"]
+kind = ""
+
+# rpl_buffer's lower word taken while a run goes. Predicted: that word written during the run is not refused
+# KERNEL_BUSY.
+[[bench.mutant]]
+name = "replay-buffer-taken-while-running"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["REG_RPL_BUFFER_OFFSET:          if (running) f_code = C_BUSY; else r_buffer[31:0]  <= w_q;", "REG_RPL_BUFFER_OFFSET:          r_buffer[31:0]  <= w_q;"]]
+must_fail = ["refused_at_the_replays_edge"]
+kind = ""
+
+[[bench]]
+name = "rtlr-krnl-s24x3"
+toplevel = "krnl_small"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv", "rtl/krnl/krnl_small.sv"]
+module = "bench_rtlr_krnl"
+profiles = ["s24x3"]
+identity = ["identity_replay", "replay_wraps_the_queue", "noise_is_todays", "replay_is_not_the_noise", "refused_at_the_replays_edge", "read_error_refused"]
+limit = 240
+
+# A noise start that also starts the replay. Predicted: a read address offered during a run of noise, by the run
+# whose replay rows hold a replay's values with rpl_mode 0; every record still the noise run's.
+[[bench.mutant]]
+name = "noise-start-reads-memory"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["run_rp    <= 1'b0;                   // a run of noise: the injector takes the source's frames", "run_rp    <= 1'b0; rp_start <= 1'b1;"]]
+must_fail = ["noise_is_todays"]
+kind = ""
+
+# The run's end does not take the replay's stop. Predicted: after MEMORY_READ the run never ends, and the bounded wait
+# for done fails.
+[[bench.mutant]]
+name = "stopped-ignored-by-the-kernel"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["(src_count == k_frames || rp_stop) && drain_left != '0)", "(src_count == k_frames) && drain_left != '0)"], ["(src_count == k_frames || rp_stop) && drain_left == '0", "(src_count == k_frames) && drain_left == '0"]]
+must_fail = ["read_error_refused"]
+kind = ""
+
+# krn_reset clears no replay row, so a run after it replays. Predicted: the run after rpl_mode 1 and krn_reset, at
+# the record where the armed replay's records first part from the noise run's, its score.
+[[bench.mutant]]
+name = "krn-reset-keeps-the-replay"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["r_mode <= 1'b0; r_buffer <= '0; r_size <= '0; r_first <= '0;  // krn_reset clears the replay's rows", "// (a mutant: krn_reset keeps the replay's rows)"]]
+must_fail = ["noise_is_todays"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlr-first"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlr_first"
+profiles = ["s16x1", "s24x3"]
+identity = ["first_build_replay"]
+limit = 60

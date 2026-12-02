@@ -170,3 +170,186 @@ class Memory:
 
 
 RECORD_BYTES = sum(f[1] for f in C.RECORDS["score"]) // 8
+
+
+# ------------------------------------------------------------------------------------------------------------------
+# THE READ SIDE, for the replay (round 8, parcel RTL-R; docs/rtl/rtlr.md). `Memory` above is unchanged.
+
+POISON = 0xDE           # every byte of a beat answered with an error
+FILL = 0x3C             # the replay buffer past the payload it was handed
+
+
+class ReadMemory:
+    """An AXI4 read slave on m_axi_gmem's AR and R channels, written for parcel RTL-R. One look a clock.
+
+    It holds one buffer, [base, base + size): the bytes it is handed at its start and FILL after them. What the
+    replay's benches need of it:
+
+      - every burst checked against what the replay must do (`faults`): size of one slot, INCR, at most 16 beats,
+        aligned to a beat, no 4 KB page crossed, wholly inside the buffer, ID 0;
+      - answers in the order asked (AXI4 gives one ID's answers in order: BELIEVED, the specification not read),
+        each burst's first beat at least `latency` clocks after its address is taken (drawn from a seed, per
+        burst, from the pair given), and its last beat `late_last` clocks later still;
+      - ARREADY and RVALID held at random from a seed (`stall`, a hold begun with that chance a clock and lasting
+        1 to `stall_len` clocks), or until a bench says (`hold_ar`, `hold_r`). A beat once offered stays offered
+        until taken, as AXI4 asks of a slave (BELIEVED);
+      - the faults a bench plants: one beat answered SLVERR, its data POISON (`error_beat`, counted from 0 from
+        `renew`); RLAST a beat early in one burst, every beat still sent (`rlast_early_burst`); one beat under
+        ID 1 (`wrong_id_beat`); and one beat no one asked for, `unasked_after` clocks after every beat asked
+        for has been answered;
+      - logs: `bursts` (clock, address, beats), `beats` (clock, address, data, resp), and `ar_seen`, the clocks at
+        which ARVALID was high, so that a bench can say no address was offered;
+      - `outstanding()`: the beats asked for and not yet taken.
+
+    WHAT IT DOES NOT DO, each a stated limit of docs/rtl/rtlr.md: it holds one buffer; it never answers out of
+    order or interleaves bursts; it is this parcel's own reading of AXI4, cross-checked by `identity_on_axi_ram_read`
+    against cocotbext-axi's AxiRamRead.
+    """
+
+    def __init__(self, dut, base, size, data, clk=None, seed=0, latency=(1, 1), stall=0.0, stall_len=1,
+                 prefix="m_axi_gmem"):
+        self.dut, self.p = dut, prefix
+        self.clk = dut.ap_clk if clk is None else clk
+        self.rng = random.Random(seed)
+        self.clock = 0
+        self._drive = {"arready": 0, "rvalid": 0}
+        self._held = {"ar": 0, "r": 0}
+        self.renew(base, size, data, latency, stall, stall_len)
+        for name in ("arready", "rvalid", "rdata", "rresp", "rlast", "rid"):
+            self._sig(name).value = 0
+        self.task = cocotb.start_soon(self._run())
+
+    def renew(self, base, size, data, latency=(1, 1), stall=0.0, stall_len=1):
+        """A fresh buffer and fresh logs, for another run in the same test. Call it with nothing in flight."""
+        assert len(data) <= size, "the payload is longer than the buffer"
+        self.base, self.size = base, size
+        self.mem = bytearray(data) + bytearray([FILL]) * (size - len(data))
+        self.latency, self.stall, self.stall_len = latency, stall, stall_len
+        self.hold_ar = self.hold_r = False
+        self.late_last = 0
+        self.error_beat = None
+        self.rlast_early_burst = None
+        self.wrong_id_beat = None
+        self.unasked_after = None
+        self.bursts = []
+        self.beats = []
+        self.faults = []
+        self.ar_seen = 0
+        self._pending = []              # [due clock, address, beats, beats made, burst number]
+        self._beat = None               # the next beat, made and not yet taken: (address, data, resp, last, id)
+        self._made = 0                  # beats made since renew, the unasked one not counted
+        self._unasked_sent = False
+        self._idle_since = None
+
+    def _sig(self, name):
+        return getattr(self.dut, "%s_%s" % (self.p, name))
+
+    def _one(self, name):
+        return str(self._sig(name).value) == "1"
+
+    def _stalled(self, channel):
+        if self._held[channel] > 0:
+            self._held[channel] -= 1
+            return True
+        if self.stall > 0 and self.rng.random() < self.stall:
+            self._held[channel] = self.rng.randint(1, self.stall_len) - 1
+            return True
+        return False
+
+    def outstanding(self):
+        """Beats asked for and not yet taken by the master."""
+        return sum(p[2] - p[3] for p in self._pending) + (1 if self._beat is not None and self._beat[0] is not None else 0)
+
+    def read(self, address, length):
+        assert self.base <= address and address + length <= self.base + self.size, "a read outside the buffer"
+        return bytes(self.mem[address - self.base:address - self.base + length])
+
+    def _data(self, address):
+        if self.base <= address and address + SLOT <= self.base + self.size:
+            return bytes(self.mem[address - self.base:address - self.base + SLOT])
+        return bytes([POISON]) * SLOT
+
+    def _next(self):
+        """The next beat to offer, or None: the oldest burst's next, once due; or the one no one asked for."""
+        if self._pending:
+            head = self._pending[0]
+            due, address, beats, made, number = head
+            if made == beats - 1:
+                due += self.late_last
+            if due > self.clock:
+                return None
+            at = address + made * SLOT
+            g = self._made
+            resp = 2 if g == self.error_beat else 0
+            data = bytes([POISON]) * SLOT if resp else self._data(at)
+            last = made == beats - 1
+            if number == self.rlast_early_burst and beats >= 2:
+                last = made == beats - 2
+            rid = 1 if g == self.wrong_id_beat else 0
+            head[3] += 1
+            self._made += 1
+            if head[3] == beats:
+                self._pending.pop(0)
+            return (at, data, resp, last, rid)
+        if self.unasked_after is not None and not self._unasked_sent and self.bursts:
+            if self._idle_since is None:
+                self._idle_since = self.clock
+            if self.clock >= self._idle_since + self.unasked_after:
+                # OKAY, ID 0 and RLAST low: a beat whose only fault is that no one asked for it, so that the replay's
+                # check of a burst outstanding is what must see it (not its check of RLAST)
+                self._unasked_sent = True
+                return (None, bytes([FILL]) * SLOT, 0, False, 0)
+        return None
+
+    async def _run(self):
+        while True:
+            await RisingEdge(self.clk)
+            self.clock += 1
+            # ---- the handshakes at this edge ----
+            arvalid = self._one("arvalid")
+            if arvalid:
+                self.ar_seen += 1
+            if self._drive["arready"] and arvalid:
+                addr = self._sig("araddr").value.to_unsigned()
+                beats = self._sig("arlen").value.to_unsigned() + 1
+                size = self._sig("arsize").value.to_unsigned()
+                burst = self._sig("arburst").value.to_unsigned()
+                aid = 0 if str(self._sig("arid").value) == "0" else 1      # one bit: anything but 0 is a fault
+                n = len(self.bursts)
+                self.bursts.append((self.clock, addr, beats))
+                if (1 << size) != SLOT or burst != 1 or beats > MAX_BEATS or aid != 0:
+                    self.faults.append("read burst %d: size %d, type %d, %d beats, ID %d" % (n, size, burst, beats, aid))
+                if addr % SLOT or (addr % PAGE) + beats * SLOT > PAGE:
+                    self.faults.append("read burst %d at 0x%X of %d beats is unaligned or crosses a 4 KB page"
+                                       % (n, addr, beats))
+                if not (self.base <= addr and addr + beats * SLOT <= self.base + self.size):
+                    self.faults.append("read burst %d at 0x%X of %d beats is outside the buffer" % (n, addr, beats))
+                lo, hi = self.latency
+                self._pending.append([self.clock + 1 + self.rng.randint(lo, hi), addr, beats, 0, n])
+                self._idle_since = None
+            if self._drive["rvalid"] and self._one("rready"):
+                at, data, resp, _last, _rid = self._beat
+                self.beats.append((self.clock, at, data, resp))
+                self._beat = None
+                self._drive["rvalid"] = 0
+            # ---- what to drive for the next edge ----
+            self._drive["arready"] = int(not self._stalled("ar") and not self.hold_ar)
+            if not self._drive["rvalid"]:          # a beat once offered stays offered until taken
+                if self._beat is None:
+                    self._beat = self._next()
+                if self._beat is not None and not self._stalled("r") and not self.hold_r:
+                    self._drive["rvalid"] = 1
+            self._sig("arready").value = self._drive["arready"]
+            self._sig("rvalid").value = self._drive["rvalid"]
+            if self._drive["rvalid"]:
+                _at, data, resp, last, rid = self._beat
+                self._sig("rdata").value = int.from_bytes(data, "little")
+                self._sig("rresp").value = resp
+                self._sig("rlast").value = int(last)
+                self._sig("rid").value = rid
+            else:
+                self._sig("rlast").value = 0
+
+    def taken(self):
+        """The beats the master took, as (address, data), the one no one asked for with address None."""
+        return [(a, d) for _c, a, d, _r in self.beats]
