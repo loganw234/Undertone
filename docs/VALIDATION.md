@@ -3333,3 +3333,12 @@ Since the answers changed a test, the first size ran again on their commit, `524
 ### Changed after the pass, and not seen by a verifier
 
 The ROADMAP's count and this entry.
+
+### The push, on Logan's word
+
+Asked "Push round 8 to main?", he answered "Push it" (2026-12-04). Before the push:
+- `git fetch` showed `origin/main` at `15c5ba0`, the same as local `main`, the Linux fixes' push. That is an ancestor of `r8`.
+- `git grep` of `r8`'s tree found no line with the box's address range and none with his mail domain.
+- This section and the ROADMAP's lines on the push go into one more commit on `r8`: documents only, past the four document stages and no verifier.
+
+Then `main` moves to `r8`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened.
