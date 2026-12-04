@@ -676,7 +676,8 @@ def test_r8_card_record_e3s_record_and_printed_outputs_agree_on_what_each_verdic
     reports, logs, records.sha256 and manifest files are the bytes the sums name; each records.sha256 is one line
     naming records.bin with the expectation's hash, the model's, and where records.bin came back the sums give it the
     same; the sums' hashes of the kept reads and head are the expectation's; each expectation is its order row's run
-    and each report has every record of its frames. The step's log (check_day, and each run's start line, run_piece
+    and each report has every record of its frames, its replay's `late` 0 and its guard intact (added at the closing
+    verifier VCLOSE8's point: the documents claim `rpl_late` 0 in all 35 runs). The step's log (check_day, and each run's start line, run_piece
     and keep exit 0, PASS line and KEEP line IDENTICAL with its reads and head kept); the manifest files' lines in it;
     the judge JSON PASS; the printed output line for line: the full form's premises EQUAL, run lines IDENTICAL,
     stations EQUAL to E3's committed part, E3's judge's output byte for byte and its PASS line; the short form's
@@ -712,6 +713,8 @@ def test_r8_card_record_e3s_record_and_printed_outputs_agree_on_what_each_verdic
                 "%s: its kept reads or head are not the model's" % name
             assert (exp["name"], exp["case"], exp["blob"], exp["epoch"]) == (name, case, blob, int(epoch)), name
             assert report["records"] == report["run"]["records"] == exp["records"] == exp["frames"], name
+            assert report["replay"]["late"] == 0 and report["replay"]["guard_intact"] is True, \
+                "%s: the replay late or its guard not intact" % name
             run_log = lines("%s/runs/%s.log" % (step, name))
             assert len(run_log) == 1 and run_log[0].startswith("PASS host.run_case: %d records of %d frames "
                                                                % (exp["frames"], exp["frames"])), name

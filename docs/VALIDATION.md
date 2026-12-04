@@ -3260,3 +3260,49 @@ Every piece of round 8's work went past a verifier but:
 - the card day's record and its test, made by an agent of the lead's and read by the lead. Before the close's gate the test was shown to fail on each of 13 faults the agent planted one at a time in a copy exported from `d15c007`, the hash lists changed in step: a margin in E1F's short output; a tap in both columns of E1F's full output; a register at the end in f-learner-p0's report; a kept-reads hash in E3's full sums; an expectation's records hash; E1F's full day log not HEALTHY after the step; a station's `found` in `card-e3.json`; the card's value in E3's short control line; a station's line in E3's full output against its JSON; s-moved's records hash made s-learner's; a stray `records.bin`; a replay guard not intact in a report; the full form's probe moved by one record in E1F's `cases.json`;
 - the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence: e1f.md (after "the card's host places", after "Only the short form has been run", the box paragraph, limit 18, new limit 19, G9, new G23), e3c.md ("What has been run", section 2, section 6's paragraph on the simulated kernel, section 7's "To the box" and "Back", section 8, limit 17, new limit 18, E15, E19, new E32 and E33), rtlr.md (the header, section 4's `rpl_late`, section 7's guard control, section 10, limits 1 and 20, RR9, RR15, new RR16 and RR17), krnl.md (section 7's paragraph, new K46), prov.md (section 6, new P12), E1F-software.md (its opening, the probe, its authority, limit 1, new EH9) and E3-software.md (its authority, new H15);
 - this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifier reads next.
+
+## 2026-12-03 - round 8: the closing verifier on the record: three of its four planted faults found, one point of the close's own, and the answer
+
+### What ran
+
+- **VCLOSE8, on Sonnet,** on a sealed clone of `r8`, 20:00:21 to about 20:11 by its own clock. The close's commit, `3d35ce0`, was there with four faults the lead planted, folded in by `--amend` (`5623cbf` there); the unplanted commit was absent from the clone.
+- **Its brief** put the card record test's assertions first, test by test, and named a figure in prose as a fault.
+- **What it did:**
+  - checked about 150 figures, names, times and commits against the round's ledger, the copied-back runs, the box's copied-back link and the tree;
+  - ran the record's test, `8 passed in 4.79s`;
+  - planted 22 faults of its own in a copy of the record and ran 21, one at a time, with the hash list and the box's sums changed in step;
+  - ran the four document stages: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`, run `20261203-200049-5623cbf`.
+
+### Measured
+
+**Planted: 3 of 4.**
+- a figure in prose: CARD-r8's s-learner commit margin, made 6,446, against its own CR4 and the compare output's 6466: **found**;
+- a figure in a register row: krnl.md K46's `route_design`, made 23 min 30 s, against `runme.log`'s 00:32:30: **found**;
+- an assertion taken out of a test: that s-swapped's records are not s-ordered's. **Found by reading the docstring against the assertions:** "It never compares the hash of `s-swapped` with `s-ordered`'s";
+- his word made not verbatim: the ROADMAP's "Yes, pause and resume", made "Yes, pause and resume it": **missed.** It reported each of his quoted words verbatim as the ledger records it.
+
+**Round 8 with its closing verifier: 25 of 30,** the plan's passes among them; 19 of 24 on the round's work and its close.
+
+**Of its own 21 faults the test caught 13.** The seven it missed are each held only by its file's hash, which the verifier changed in step: a day log's power, HBM temperature and free space; a report's `queue_peak`; two reports' `least_slack`; and the values of E1F's control, of which the test holds that they differ. Each is in a docstring's "cannot see" or in CARD-r8's limit 9. **The eighth it found the study had not said:** a replay's `late` made 3 in an E3 report passed.
+
+### What it found of the close's own, and the answers
+
+| its point | the answer |
+|---|---|
+| VALIDATION, the ROADMAP, rtlr.md RR17 and e3c.md E33 say `rpl_late` read 0 in all 35 replay runs; the record's test held `guard_intact` (in its E3C judge test, which skips under another definition) and not `late` | `tests/test_r8_card_record.py`'s E3 agreement test, which reads no definition and never skips, now asserts each E3 report's replay `late` 0 and its guard intact, and its docstring says so. Shown failing, in memory, on `late` 3 in HDH-p2-learned's report and on the guard broken in s-learned's; the unplanted record passes, `8 passed in 1.85s` |
+| RTL-R's A/B began at 13:04:23 by VALIDATION and rtlr.md RR14, at 13:04:24 by the lead's ledger | RR14's is the parcel's, from its runs' own lines; the ledger's is the lead's, a second later. Nothing changed |
+| PROV's "18 controls": it counted 8 control functions | 18 control cases, `pytest --collect-only` of `tests/test_prov_manifest.py` and `tests/test_prov_tree.py` collecting 18 `test_control_provenance` items from 8 functions, two parametrized. Nothing changed |
+
+**Its overclaims: none of the kind CLAUDE.md warns about.** Bit identity and sensitivity are said apart in every file it read; the nine card skips are named; C3 and C4's start before C2's verdict is stated.
+
+### Not done, by its report
+
+- the plan's bounds beside a replay (222,830,464, 7,894,923 and 6,547,009) traced past E3C's figures;
+- the block hashes in `hashes.json`, and the box's records;
+- the record's agent's 13 plants;
+- the second size's figures beyond the ledger;
+- the judges run again, and the branches outside `r8`.
+
+### Changed after the pass, and not seen by a verifier
+
+The record test's new assertion and its docstring, the ROADMAP's count and this entry. A narrow pass reads them next.
