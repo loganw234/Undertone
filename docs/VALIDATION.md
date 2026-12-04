@@ -3306,3 +3306,30 @@ Every piece of round 8's work went past a verifier but:
 ### Changed after the pass, and not seen by a verifier
 
 The record test's new assertion and its docstring, the ROADMAP's count and this entry. A narrow pass reads them next.
+
+## 2026-12-03 - round 8: a narrow pass on the answers: one of its two planted faults found; the first size again
+
+### What ran
+
+- **VNARROW8, on Sonnet,** on a sealed clone of `r8`, 20:15:08 to about 20:17 by its own clock. The answers' commit, `52406b7`, was there with two faults the lead planted, folded in by `--amend` (`f2d1562` there); the unplanted commit was absent from the clone.
+- It checked about 25 figures against VCLOSE8's report (`reports/VCLOSE8.md` in the round's folder), the ledger and the clone; ran the record's test, `8 passed in 3.21s`; planted one fault of its own in a copy; and ran the four document stages, run `20261203-201554-f2d1562`, `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`.
+
+### Measured
+
+**Planted: 1 of 2.**
+- an assertion taken out of a test: the new assertion made to hold the guard alone, its docstring, its message and the commit message still saying `late` 0: **found**, by listing the commit's assertions against its docstring, with `grep -n late` of the test;
+- a figure in prose: VALIDATION's PROV answer, "from 8 functions" made "from 9 functions": **missed.** It held the 18 collected cases as the ledger states them and did not count the functions.
+
+**Round 8 with its closing passes: 26 of 32,** the plan's passes among them.
+
+**Its own fault,** a report's `late` made 3 with its hash kept in step in the box's sums and the test's table, failed the files test on a second hash it did not chase, so it could not show the agreement test's result on it. On its clone, with the plant, that test passes on `late` 3, which is its finding.
+
+**It found nothing wrong in the answers beyond the plants.** Its suspicion of this record's "shown failing, in memory" follows from the plant: on `52406b7`, the tree's own, the assertion holds `late` and the guard, and the lead's in-memory check failed it on each.
+
+### The first size again, on the answers' commit
+
+Since the answers changed a test, the first size ran again on their commit, `52406b7`, with this entry uncommitted: run `20261203-202005-52406b7`, 20:20:04 to 20:34:09 under B0676 (the desktop, shared, 20:20 to 21:20, released at 20:34:13): `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them), with 0 stage(s) and 9 inner check(s) skipped by name above`, the nine the card records'; `model-tests` 779 s, 2979 tests, 0 failed; `registry` 17 rows, 301 gate-claiming tests.
+
+### Changed after the pass, and not seen by a verifier
+
+The ROADMAP's count and this entry.
