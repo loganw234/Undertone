@@ -1,0 +1,141 @@
+{
+ "records": 1171456,
+ "sha256": "8330f810cd5bc10ab5908254013d3b2c6d3b6f4726759646a2a714b8f9959816",
+ "block": 65536,
+ "blocks": [
+  "3efd4bc27c1abee7c8ac1a49e046d5bb7c4d9ef641da92ce03266e09eaf617e8",
+  "174c52213e766b2db8a7457261e562de8ca5398ccb6eab7d749d232f1030b36e",
+  "50c10262e4fc8db14f383159685110cec80581eef57b8e89c62e474a0b9b19a7",
+  "d6a6c51555c6912c4afd9145d279a4c4cb9ae0deb960063d3ddf9c39d524db97",
+  "796c5cdf158323987979854870ef551d95b60669f87c8072600cd0fcef1dadca",
+  "d28ce0d6f0eaebb693454e37a86d27a131f0b58cd35127b8ef87255ff4753472",
+  "4bd8e86c96f587b9cce96bf11b46fa02f1ee3bfb2329612f633db4cef824caf7",
+  "2b535c33dfa0534f2eef0b35b14187755b438adc432e413c12b71b4fbd2c6e81",
+  "676d9cef3fa7c02abe6f69965367aa0a00e9ad4f68093ca3aa5297eb3bfb144a",
+  "9a1ee53d471b4aa7317802d33ca17ab28a9ce83a12dff91f7ebf7ddd3b09119f",
+  "c7c492f5b8f937a0b367ad8fe8aff1756b8c320ad9d0bc6293d8b069ed1e28ff",
+  "d43f49c78e8928e1d1a54204d3529e379af04bbab9d7b9533da0e37292f8cefb",
+  "7eae55a4e12c3504205e1f0845992d99f596c79ca17d7d1e5045294d49926dd5",
+  "116dde8716be8f8e9b51f6dd4cedc0cbbcb42d938eda3aa1842f48b29a721265",
+  "87030621a9dfbdc0286f141a9fd03bab8309aeefd31839c95126e4cd98a1f586",
+  "3d7634e8fa8bbb07fb9486b9e1c811a38912dca1409bd10bd6b6da86765ad119",
+  "ec2bb19862e1709d387c0f0797ba15da687a574f3bda16b21ed00731affe4f06",
+  "bbdd3f9472e5ea5c24f6e539c3a7222a8f31f91ca5d05af1eaa3e9ad564b083f"
+ ],
+ "flags": 0,
+ "name": "s-learner",
+ "case": "short/learner",
+ "blob": "blank.blob",
+ "epoch": 0,
+ "learn": true,
+ "first": 0,
+ "frames": 1171456,
+ "model": "named",
+ "script": [
+  {
+   "op": "update",
+   "arg": 131072,
+   "after": 0
+  },
+  {
+   "op": "commit",
+   "arg": 139264,
+   "after": 132352
+  }
+ ],
+ "windows": [
+  [
+   0,
+   131072
+  ],
+  [
+   131328,
+   139264
+  ]
+ ],
+ "margins": [
+  131072,
+  6912
+ ],
+ "edges": {
+  "canonical": {
+   "placed": [
+    0,
+    132352
+   ],
+   "sha256": "d080f76270751e5efe90a6a345741e770613f202988adb8776979d5aa0959156",
+   "same": true
+  },
+  "lo": {
+   "placed": [
+    0,
+    131328
+   ],
+   "sha256": "d080f76270751e5efe90a6a345741e770613f202988adb8776979d5aa0959156",
+   "same": true
+  },
+  "hi": {
+   "placed": [
+    131072,
+    139264
+   ],
+   "sha256": "d080f76270751e5efe90a6a345741e770613f202988adb8776979d5aa0959156",
+   "same": true
+  }
+ },
+ "kept": 147456,
+ "reads": {
+  "count": 16000,
+  "first_index": 147519,
+  "epochs": [
+   1
+  ],
+  "flags": 0,
+  "sha256": "cc0dc5e7471211bfbad32420548f3232da02a7ed6006fae27a5b6f6482b9316e"
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "outcomes": [
+  null,
+  null
+ ],
+ "end": {
+  "lrn_update_at": 0,
+  "lrn_status": {
+   "named": 0,
+   "running": 0,
+   "made": 1,
+   "unmade": 0,
+   "refused": 0,
+   "refused_again": 0,
+   "reset_named": 0
+  },
+  "lrn_refusal": null,
+  "counts": {
+   "lrn_count0": 5024,
+   "lrn_count1": 5024,
+   "lrn_skip_start": 0,
+   "lrn_skip_busy": 0,
+   "lrn_skip_full": 0,
+   "lrn_made": 1,
+   "lrn_unmade": 0,
+   "lrn_early": 0
+  },
+  "caps": {
+   "lrn_cap_count_bits": 32,
+   "lrn_cap_update_frames": 256
+  },
+  "lrn_reset_at": 0
+ },
+ "updates": [
+  {
+   "u": 131072,
+   "counts": [
+    1024,
+    1024
+   ],
+   "outcome": "made",
+   "blob_sha256": "2c32cd2974b245e7a4b44c7fdf7806328cef7594dd769710ecd66aabaf51c215"
+  }
+ ],
+ "resets": []
+}

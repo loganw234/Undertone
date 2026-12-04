@@ -1,0 +1,190 @@
+{
+ "name": "short",
+ "trained_on": 1024,
+ "labelled_windows": 2048,
+ "seed": 2026120201,
+ "profile": "s16x1",
+ "sigma": [
+  1477,
+  1
+ ],
+ "pfa": 0.01,
+ "amplitude": [
+  1,
+  1
+ ],
+ "taps": 64,
+ "spacing": 128,
+ "training_end": 131072,
+ "update": 131072,
+ "commit": 139264,
+ "probe_stretch": [
+  139264,
+  147456
+ ],
+ "delay": 8192,
+ "guard": 1024,
+ "update_frames": 256,
+ "count_bits": 32,
+ "A": 147456,
+ "B": 659456,
+ "length": 1171456,
+ "n": 4000,
+ "m": 12000,
+ "k": 120,
+ "above": 120,
+ "threshold": 1614412632.0,
+ "threshold_epoch": 1,
+ "rate_floor": 0.0008333333333333334,
+ "rate_label": "COUNTED",
+ "coefficients": [
+  2096,
+  10104,
+  145,
+  17034,
+  15322,
+  -21643,
+  11454,
+  1271,
+  6867,
+  -18509,
+  -14641,
+  -45838,
+  -34810,
+  -67639,
+  -26963,
+  -21600,
+  -10096,
+  19927,
+  65262,
+  84197,
+  92179,
+  102799,
+  72105,
+  54315,
+  12061,
+  -51020,
+  -84744,
+  -114373,
+  -120083,
+  -102880,
+  -110423,
+  -40696,
+  4550,
+  71893,
+  92311,
+  131071,
+  124412,
+  118958,
+  89132,
+  47913,
+  -8079,
+  -33857,
+  -68411,
+  -98066,
+  -106967,
+  -89661,
+  -54510,
+  -20759,
+  -5626,
+  33373,
+  36590,
+  38725,
+  17478,
+  29865,
+  18299,
+  7916,
+  10137,
+  2460,
+  -4836,
+  -17001,
+  -12618,
+  4873,
+  2134,
+  1193
+ ],
+ "blob_sha256": "2c32cd2974b245e7a4b44c7fdf7806328cef7594dd769710ecd66aabaf51c215",
+ "d_learned": 2.2949997093678447,
+ "d_matched": 2.3268642067172336,
+ "found": 2023,
+ "base_threshold": 1593817752.0,
+ "base_above": 120,
+ "base_found": 2046,
+ "base_found_known_threshold": 2042,
+ "scores_identical_to_stats": true,
+ "core_equals_baseline_on_first_trials": true,
+ "peak_offset": 63,
+ "reported": true,
+ "named": {
+  "model": "learner",
+  "u": 131072,
+  "epoch": 1,
+  "trained_on": 1024
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "injection_sha256": "9f6e1f9fa36c000bfc9608886cb2f70009bd6a63573c6279204825a306e5b5fb",
+ "stream_sha256": "b1fc928eeda8749cb982eeb59f320d37ed0ddf40081cda5e07ff5b7a7b987919",
+ "flags": 0,
+ "training_replay_differ": 0,
+ "scores_not_zero_while_blank": 0,
+ "probe": {
+  "records": 8192,
+  "rank": 64,
+  "exact": true,
+  "equals_named": true
+ },
+ "epoch_ranks": [
+  64,
+  64
+ ],
+ "trainer_sha256": "2c32cd2974b245e7a4b44c7fdf7806328cef7594dd769710ecd66aabaf51c215",
+ "trainer_counts": [
+  1024,
+  1024
+ ],
+ "named_equals_trainer": true,
+ "base_only": 109,
+ "learned_only": 86,
+ "noise_base_only": 21,
+ "noise_learned_only": 21,
+ "noise_both": 99,
+ "comparison_refused": null,
+ "outcomes": [
+  [
+   0,
+   "update",
+   131072,
+   null
+  ],
+  [
+   132352,
+   "commit",
+   139264,
+   null
+  ]
+ ],
+ "updates": [
+  [
+   131072,
+   1024,
+   1024,
+   "made"
+  ]
+ ],
+ "epoch_starts": [
+  139264
+ ],
+ "last_window_judged_at": 131072,
+ "learner_counts": [
+  1024,
+  1024
+ ],
+ "skips": {
+  "start": 0,
+  "busy": 0,
+  "full": 0
+ },
+ "held_out_epochs": [
+  1
+ ]
+}

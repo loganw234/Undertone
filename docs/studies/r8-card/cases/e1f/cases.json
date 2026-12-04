@@ -1,0 +1,181 @@
+{
+ "forms": {
+  "short": {
+   "seed": 2026120201,
+   "H": 147456,
+   "B": 659456,
+   "L": 1171456,
+   "bounds": [
+    147456
+   ],
+   "learner_frames": 1171456,
+   "named_epoch": 1,
+   "named_sha256": "2c32cd2974b245e7a4b44c7fdf7806328cef7594dd769710ecd66aabaf51c215",
+   "plan": {
+    "name": "short",
+    "trained_on": 1024,
+    "labelled_windows": 2048,
+    "training_end": 131072,
+    "update": 131072,
+    "commit": 139264,
+    "probe": [
+     139264,
+     147456
+    ],
+    "delay": 8192,
+    "guard": 1024,
+    "update_frames": 256,
+    "A": 147456,
+    "B": 659456,
+    "m_cal": 8000,
+    "n": 4000,
+    "m": 12000,
+    "length": 1171456,
+    "seed": 2026120201,
+    "learner_reads": 4000
+   },
+   "windows": [
+    [
+     0,
+     131072
+    ],
+    [
+     131328,
+     139264
+    ]
+   ],
+   "intended": [
+    null,
+    null
+   ],
+   "probe": [
+    139264,
+    8192
+   ],
+   "end_counts": {
+    "lrn_count0": 5024,
+    "lrn_count1": 5024,
+    "lrn_skip_start": 0,
+    "lrn_skip_busy": 0,
+    "lrn_skip_full": 0,
+    "lrn_made": 1,
+    "lrn_unmade": 0,
+    "lrn_early": 0
+   },
+   "runs": [
+    "s-learner",
+    "s-matched",
+    "s-moved"
+   ],
+   "frames": 3366912,
+   "records_bytes": 70705152,
+   "truth": 14048,
+   "longest_buffer_bytes": 37490560,
+   "box_needs_bytes": 5088381440,
+   "moved": {
+    "windows": [
+     [
+      0,
+      130944
+     ],
+     [
+      131200,
+      139264
+     ]
+    ],
+    "intended": [
+     null,
+     null
+    ],
+    "predicted": {
+     "record": 139264,
+     "field": "score"
+    }
+   }
+  },
+  "full": {
+   "seed": 2026120200,
+   "H": 2113536,
+   "B": 14913536,
+   "L": 27713536,
+   "bounds": [
+    2113536,
+    8257536,
+    14913536,
+    21313536
+   ],
+   "learner_frames": 8257536,
+   "named_epoch": 1,
+   "named_sha256": "6ce44626ae4ee29eb75d6b862674eb369024808325503f4bf6a07481ee3ed2d2",
+   "plan": {
+    "name": "full",
+    "trained_on": 16384,
+    "labelled_windows": 32768,
+    "training_end": 2097152,
+    "update": 2097152,
+    "commit": 2105344,
+    "probe": [
+     2105344,
+     2113536
+    ],
+    "delay": 8192,
+    "guard": 1024,
+    "update_frames": 256,
+    "A": 2113536,
+    "B": 14913536,
+    "m_cal": 200000,
+    "n": 100000,
+    "m": 300000,
+    "length": 27713536,
+    "seed": 2026120200,
+    "learner_reads": 96000
+   },
+   "windows": [
+    [
+     0,
+     2097152
+    ],
+    [
+     2097408,
+     2105344
+    ]
+   ],
+   "intended": [
+    null,
+    null
+   ],
+   "probe": [
+    2105344,
+    8192
+   ],
+   "end_counts": {
+    "lrn_count0": 16384,
+    "lrn_count1": 16384,
+    "lrn_skip_start": 0,
+    "lrn_skip_busy": 0,
+    "lrn_skip_full": 0,
+    "lrn_made": 1,
+    "lrn_unmade": 0,
+    "lrn_early": 0
+   },
+   "runs": [
+    "f-learner-p0",
+    "f-learner-p1",
+    "f-learner-p2",
+    "f-learner-p3",
+    "f-matched-p0",
+    "f-matched-p1",
+    "f-matched-p2",
+    "f-matched-p3"
+   ],
+   "frames": 53313536,
+   "records_bytes": 1119584256,
+   "truth": 216384,
+   "longest_buffer_bytes": 264245120,
+   "box_needs_bytes": 6399480320,
+   "moved": null
+  }
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "record_bytes": 21
+}

@@ -1,0 +1,80 @@
+{
+ "runs": {
+  "s-matched": {
+   "name": "s-matched",
+   "ok": true,
+   "why": [],
+   "identity": {
+    "identical": true,
+    "records": 65536,
+    "expected_records": 65536,
+    "blocks_differ": 0,
+    "first": null,
+    "trailing_bytes": 0
+   },
+   "first": null,
+   "end": "pass",
+   "read_back_sha256": [
+    "836ad44df5f5f5230f9c5816243647b534339ed074c60b439bfe95d7a320066f"
+   ],
+   "flags": 0
+  },
+  "s-learned": {
+   "name": "s-learned",
+   "ok": true,
+   "why": [],
+   "identity": {
+    "identical": true,
+    "records": 65536,
+    "expected_records": 65536,
+    "blocks_differ": 0,
+    "first": null,
+    "trailing_bytes": 0
+   },
+   "first": null,
+   "end": "pass",
+   "read_back_sha256": [
+    "836ad44df5f5f5230f9c5816243647b534339ed074c60b439bfe95d7a320066f"
+   ],
+   "flags": 0
+  },
+  "s-swapped": {
+   "name": "s-swapped",
+   "ok": true,
+   "why": [],
+   "identity": {
+    "identical": true,
+    "records": 131072,
+    "expected_records": 131072,
+    "blocks_differ": 0,
+    "first": null,
+    "trailing_bytes": 0
+   },
+   "first": null,
+   "end": "pass",
+   "read_back_sha256": [
+    "4175db94f425e6c6ab3bd02c1509df86150e635a490eedd89ff2383bd435a327",
+    "836ad44df5f5f5230f9c5816243647b534339ed074c60b439bfe95d7a320066f"
+   ],
+   "flags": 0
+  }
+ },
+ "form": "short",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "control": {
+  "predicted": {
+   "record": 1,
+   "field": "score",
+   "swapped": -132030,
+   "ordered": -238680
+  },
+  "first": {
+   "record": 1,
+   "field": "score",
+   "card": -132030,
+   "model": -238680
+  },
+  "seen": true
+ },
+ "verdict": "PASS"
+}

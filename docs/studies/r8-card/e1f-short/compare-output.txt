@@ -1,0 +1,80 @@
+== E1F RUN s-learner: IDENTICAL, 1171456 records
+   s-learner op 0 update(131072): taken, the model's taken; bracket [362, 830] inside [0, 131072]; margin left 130242
+   s-learner op 1 commit(139264): taken, the model's taken; bracket [132501, 132798] inside [131328, 139264]; margin left 6466
+   s-learner registers at the end: 20 of 20 the model's
+== E1F RUN s-matched: IDENTICAL, 1024000 records
+== E1F RUN s-moved: IDENTICAL, 1171456 records
+   s-moved op 0 update(130944): taken, the model's taken; bracket [344, 795] inside [0, 130944]; margin left 130149
+   s-moved op 1 commit(139264): taken, the model's taken; bracket [132494, 132797] inside [131200, 139264]; margin left 6467
+   s-moved registers at the end: 20 of 20 the model's
+== E1F BLANK s-learner: records 0 to 139263 each epoch 0, flags 0, score 0: the blank set's
+== E1F PROBE s-learner: records 139264 to 147455: the windows rank 64; the set solved from the card's own score words is the model's named set at all 64 taps; it gives the card's score at all 8192 records
+   tap  0: card 2096, model 2096
+   tap  1: card 10104, model 10104
+   tap  2: card 145, model 145
+   tap  3: card 17034, model 17034
+   tap  4: card 15322, model 15322
+   tap  5: card -21643, model -21643
+   tap  6: card 11454, model 11454
+   tap  7: card 1271, model 1271
+   tap  8: card 6867, model 6867
+   tap  9: card -18509, model -18509
+   tap 10: card -14641, model -14641
+   tap 11: card -45838, model -45838
+   tap 12: card -34810, model -34810
+   tap 13: card -67639, model -67639
+   tap 14: card -26963, model -26963
+   tap 15: card -21600, model -21600
+   tap 16: card -10096, model -10096
+   tap 17: card 19927, model 19927
+   tap 18: card 65262, model 65262
+   tap 19: card 84197, model 84197
+   tap 20: card 92179, model 92179
+   tap 21: card 102799, model 102799
+   tap 22: card 72105, model 72105
+   tap 23: card 54315, model 54315
+   tap 24: card 12061, model 12061
+   tap 25: card -51020, model -51020
+   tap 26: card -84744, model -84744
+   tap 27: card -114373, model -114373
+   tap 28: card -120083, model -120083
+   tap 29: card -102880, model -102880
+   tap 30: card -110423, model -110423
+   tap 31: card -40696, model -40696
+   tap 32: card 4550, model 4550
+   tap 33: card 71893, model 71893
+   tap 34: card 92311, model 92311
+   tap 35: card 131071, model 131071
+   tap 36: card 124412, model 124412
+   tap 37: card 118958, model 118958
+   tap 38: card 89132, model 89132
+   tap 39: card 47913, model 47913
+   tap 40: card -8079, model -8079
+   tap 41: card -33857, model -33857
+   tap 42: card -68411, model -68411
+   tap 43: card -98066, model -98066
+   tap 44: card -106967, model -106967
+   tap 45: card -89661, model -89661
+   tap 46: card -54510, model -54510
+   tap 47: card -20759, model -20759
+   tap 48: card -5626, model -5626
+   tap 49: card 33373, model 33373
+   tap 50: card 36590, model 36590
+   tap 51: card 38725, model 38725
+   tap 52: card 17478, model 17478
+   tap 53: card 29865, model 29865
+   tap 54: card 18299, model 18299
+   tap 55: card 7916, model 7916
+   tap 56: card 10137, model 10137
+   tap 57: card 2460, model 2460
+   tap 58: card -4836, model -4836
+   tap 59: card -17001, model -17001
+   tap 60: card -12618, model -12618
+   tap 61: card 4873, model 4873
+   tap 62: card 2134, model 2134
+   tap 63: card 1193, model 1193
+== E1F READS named: 16000 reads, each the continuous stream's, epoch 1, flags 0
+== E1F READS matched: 16000 reads, each the continuous stream's, epoch 0, flags 0
+== E1F CONTROL s-moved: SEEN: different from s-learner's model first at record 139264, score, -640048393 where s-learner's is -640137826, as predicted
+== E1F JUDGE: every field of the part the software part's; E1F's verdict PASS, the software's
+== E1F CARD VERDICT short: PASS

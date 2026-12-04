@@ -1,0 +1,242 @@
+== 08:15:58 E3 on the card, the full form, at /data/undertone-r8/e3c/run-full-081558; host tree /data/undertone-r8/host-f209bd0; image /data/undertone-r8/img-r8/out/undertone_hw.xclbin; cases /data/undertone-r8/cases-e3c-f209bd0; recordings /data/undertone-r8/e3-recordings; runs: all
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, 174246a8e2be0f0e2e92477385e252b427c45c6e
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted
+/data: 10020032512 bytes free; the form needs 5276851760; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r8/l-r8a/out/undertone_hw.xclbin
+5a3dfe3977477a543b6bc506f075f265955cc8455a178d9d0a72ae5d4689e609  /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r8/host-f209bd0/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r8/host-f209bd0/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r8/host-f209bd0/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r8/host-f209bd0/host/library.py
+150917e8000e192c166da5e14ba60615499b816f8761aff5a8d74961e070e510  /data/undertone-r8/host-f209bd0/hw/e3c/keep.py
+7f88c5daf20f77c13cc18342acec76e0dc21035aa448a52d7861d2152f2a5905  /data/undertone-r8/host-f209bd0/hw/e3c/box_e3.sh
+76d6791b0a12d7e29989b2f2f7e9dcb311aa52f7c20ff133b0ea6c3e743f57b7  /data/undertone-r8/cases-e3c-f209bd0/order-full.txt
+cb3c185c6aa8775df4b7b4815acf7d507e350ca583ecf01bc6adc3ad38002252  /data/undertone-r8/cases-e3c-f209bd0/cases.json
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 08:16:01 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.374578 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+== 08:16:01 MPP-p0-learned: MPP/p0, 6553600 frames, blob MPP/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p0/replay.json
+MPP-p0-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p0-learned
+KEEP MPP-p0-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p0-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p0-learned records.bin and trace.json removed, 137625600 and 18477469 bytes
+== 08:16:22 MPP-p0-matched: MPP/p0, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p0/replay.json
+MPP-p0-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p0-matched
+KEEP MPP-p0-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p0-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p0-matched records.bin and trace.json removed, 137625600 and 20152264 bytes
+== 08:16:43 MPP-p1-learned: MPP/p1, 6553600 frames, blob MPP/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p1/replay.json
+MPP-p1-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p1-learned
+KEEP MPP-p1-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p1-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p1-learned records.bin and trace.json removed, 137625600 and 19922466 bytes
+== 08:17:04 MPP-p1-matched: MPP/p1, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p1/replay.json
+MPP-p1-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p1-matched
+KEEP MPP-p1-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p1-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p1-matched records.bin and trace.json removed, 137625600 and 18827339 bytes
+== 08:17:25 MPP-p2-learned: MPP/p2, 6553600 frames, blob MPP/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p2/replay.json
+MPP-p2-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p2-learned
+KEEP MPP-p2-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p2-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p2-learned records.bin and trace.json removed, 137625600 and 19667479 bytes
+== 08:17:45 MPP-p2-matched: MPP/p2, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p2/replay.json
+MPP-p2-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p2-matched
+KEEP MPP-p2-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p2-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p2-matched records.bin and trace.json removed, 137625600 and 18256383 bytes
+== 08:18:06 MPP-p3-learned: MPP/p3, 6553600 frames, blob MPP/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p3/replay.json
+MPP-p3-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p3-learned
+KEEP MPP-p3-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p3-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p3-learned records.bin and trace.json removed, 137625600 and 19702937 bytes
+== 08:18:27 MPP-p3-matched: MPP/p3, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/MPP/p3/replay.json
+MPP-p3-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/MPP-p3-matched
+KEEP MPP-p3-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+MPP-p3-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+MPP-p3-matched records.bin and trace.json removed, 137625600 and 19608659 bytes
+== 08:18:48 CDM-p0-learned: CDM/p0, 6553600 frames, blob CDM/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p0/replay.json
+CDM-p0-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p0-learned
+KEEP CDM-p0-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p0-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p0-learned records.bin and trace.json removed, 137625600 and 19888111 bytes
+== 08:19:09 CDM-p0-matched: CDM/p0, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p0/replay.json
+CDM-p0-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p0-matched
+KEEP CDM-p0-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p0-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p0-matched records.bin and trace.json removed, 137625600 and 19796486 bytes
+== 08:19:30 CDM-p1-learned: CDM/p1, 6553600 frames, blob CDM/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p1/replay.json
+CDM-p1-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p1-learned
+KEEP CDM-p1-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p1-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p1-learned records.bin and trace.json removed, 137625600 and 19196173 bytes
+== 08:19:51 CDM-p1-matched: CDM/p1, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p1/replay.json
+CDM-p1-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p1-matched
+KEEP CDM-p1-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p1-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p1-matched records.bin and trace.json removed, 137625600 and 18947421 bytes
+== 08:20:12 CDM-p2-learned: CDM/p2, 6553600 frames, blob CDM/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p2/replay.json
+CDM-p2-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p2-learned
+KEEP CDM-p2-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p2-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p2-learned records.bin and trace.json removed, 137625600 and 19664450 bytes
+== 08:20:33 CDM-p2-matched: CDM/p2, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p2/replay.json
+CDM-p2-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p2-matched
+KEEP CDM-p2-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p2-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p2-matched records.bin and trace.json removed, 137625600 and 20379110 bytes
+== 08:20:54 CDM-p3-learned: CDM/p3, 6553600 frames, blob CDM/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p3/replay.json
+CDM-p3-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p3-learned
+KEEP CDM-p3-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p3-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p3-learned records.bin and trace.json removed, 137625600 and 19354847 bytes
+== 08:21:15 CDM-p3-matched: CDM/p3, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/CDM/p3/replay.json
+CDM-p3-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/CDM-p3-matched
+KEEP CDM-p3-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+CDM-p3-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+CDM-p3-matched records.bin and trace.json removed, 137625600 and 19521069 bytes
+== 08:21:36 HDH-p0-learned: HDH/p0, 6553600 frames, blob HDH/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p0/replay.json
+HDH-p0-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p0-learned
+KEEP HDH-p0-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p0-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p0-learned records.bin and trace.json removed, 137625600 and 19697627 bytes
+== 08:21:57 HDH-p0-matched: HDH/p0, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p0/replay.json
+HDH-p0-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p0-matched
+KEEP HDH-p0-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p0-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p0-matched records.bin and trace.json removed, 137625600 and 20308912 bytes
+== 08:22:18 HDH-p1-learned: HDH/p1, 6553600 frames, blob HDH/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p1/replay.json
+HDH-p1-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p1-learned
+KEEP HDH-p1-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p1-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p1-learned records.bin and trace.json removed, 137625600 and 19561417 bytes
+== 08:22:39 HDH-p1-matched: HDH/p1, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p1/replay.json
+HDH-p1-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p1-matched
+KEEP HDH-p1-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p1-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p1-matched records.bin and trace.json removed, 137625600 and 20065224 bytes
+== 08:23:00 HDH-p2-learned: HDH/p2, 6553600 frames, blob HDH/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p2/replay.json
+HDH-p2-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p2-learned
+KEEP HDH-p2-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p2-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p2-learned records.bin and trace.json removed, 137625600 and 20214395 bytes
+== 08:23:21 HDH-p2-matched: HDH/p2, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p2/replay.json
+HDH-p2-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p2-matched
+KEEP HDH-p2-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p2-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p2-matched records.bin and trace.json removed, 137625600 and 19796335 bytes
+== 08:23:42 HDH-p3-learned: HDH/p3, 6553600 frames, blob HDH/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p3/replay.json
+HDH-p3-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p3-learned
+KEEP HDH-p3-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p3-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p3-learned records.bin and trace.json removed, 137625600 and 20322772 bytes
+== 08:24:03 HDH-p3-matched: HDH/p3, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/HDH/p3/replay.json
+HDH-p3-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/HDH-p3-matched
+KEEP HDH-p3-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+HDH-p3-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+HDH-p3-matched records.bin and trace.json removed, 137625600 and 19732329 bytes
+== 08:24:24 SRN-p0-learned: SRN/p0, 6553600 frames, blob SRN/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p0/replay.json
+SRN-p0-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p0-learned
+KEEP SRN-p0-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p0-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p0-learned records.bin and trace.json removed, 137625600 and 19735737 bytes
+== 08:24:45 SRN-p0-matched: SRN/p0, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p0/replay.json
+SRN-p0-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p0-matched
+KEEP SRN-p0-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p0-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p0-matched records.bin and trace.json removed, 137625600 and 17703487 bytes
+== 08:25:07 SRN-p1-learned: SRN/p1, 6553600 frames, blob SRN/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p1/replay.json
+SRN-p1-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p1-learned
+KEEP SRN-p1-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p1-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p1-learned records.bin and trace.json removed, 137625600 and 19420015 bytes
+== 08:25:28 SRN-p1-matched: SRN/p1, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p1/replay.json
+SRN-p1-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p1-matched
+KEEP SRN-p1-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p1-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p1-matched records.bin and trace.json removed, 137625600 and 19883569 bytes
+== 08:25:48 SRN-p2-learned: SRN/p2, 6553600 frames, blob SRN/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p2/replay.json
+SRN-p2-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p2-learned
+KEEP SRN-p2-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p2-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p2-learned records.bin and trace.json removed, 137625600 and 19291114 bytes
+== 08:26:09 SRN-p2-matched: SRN/p2, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p2/replay.json
+SRN-p2-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p2-matched
+KEEP SRN-p2-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p2-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p2-matched records.bin and trace.json removed, 137625600 and 19623566 bytes
+== 08:26:30 SRN-p3-learned: SRN/p3, 6553600 frames, blob SRN/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p3/replay.json
+SRN-p3-learned run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p3-learned
+KEEP SRN-p3-learned: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p3-learned keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p3-learned records.bin and trace.json removed, 137625600 and 20617478 bytes
+== 08:26:51 SRN-p3-matched: SRN/p3, 6553600 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/SRN/p3/replay.json
+SRN-p3-matched run_piece exit 0
+PASS host.run_case: 6553600 records of 6553600 frames written to /data/undertone-r8/e3c/run-full-081558/SRN-p3-matched
+KEEP SRN-p3-matched: IDENTICAL, 6553600 records, every block the model's; 102400 reads and 64 head records kept
+SRN-p3-matched keep exit 0; records.bin 137625600 bytes for 6553600 records of 21
+SRN-p3-matched records.bin and trace.json removed, 137625600 and 18708759 bytes
+== 08:27:12 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.355932 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+processes holding the card's device files:
+SHA256SUMS: 200 files
+the run folder: 69645261 bytes, every file of it to copy back; then remove it, /data/undertone-r8/cases-e3c-f209bd0, /data/undertone-r8/e3-recordings and /data/undertone-r8/host-f209bd0
+/data after: 9949790208 bytes free
+== 08:27:13 end

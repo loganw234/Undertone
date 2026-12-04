@@ -1,0 +1,45 @@
+E3 on the card: profile s16x1; stations MPP, CDM, HDH, SRN
+  bit identity, run by run (the model's authority), and each station's part from the card's own reads:
+== E3C PREMISE MPP: EQUAL: every model read the statistics', the model in pieces E3's part key for key
+== E3C RUN MPP-p0-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p0-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p1-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p1-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p2-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p2-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p3-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN MPP-p3-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+  MPP: EQUAL to E3's committed part, key for key; the card's baseline reads the statistics' at every read; the card's core equal to the baseline on the first 256 trials: True
+== E3C PREMISE CDM: EQUAL: every model read the statistics', the model in pieces E3's part key for key
+== E3C RUN CDM-p0-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p0-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p1-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p1-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p2-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p2-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p3-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN CDM-p3-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+  CDM: EQUAL to E3's committed part, key for key; the card's baseline reads the statistics' at every read; the card's core equal to the baseline on the first 256 trials: True
+== E3C PREMISE HDH: EQUAL: every model read the statistics', the model in pieces E3's part key for key
+== E3C RUN HDH-p0-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p0-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p1-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p1-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p2-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p2-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p3-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN HDH-p3-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+  HDH: EQUAL to E3's committed part, key for key; the card's baseline reads the statistics' at every read; the card's core equal to the baseline on the first 256 trials: True
+== E3C PREMISE SRN: EQUAL: every model read the statistics', the model in pieces E3's part key for key
+== E3C RUN SRN-p0-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p0-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p1-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p1-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p2-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p2-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p3-learned: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN SRN-p3-matched: IDENTICAL, 6553600 records, every kept record the model's, its replay read back blocks.json's
+  SRN: EQUAL to E3's committed part, key for key; the card's baseline reads the statistics' at every read; the card's core equal to the baseline on the first 256 trials: True
+  E3's own judge on the four card parts: its output EQUAL to docs/studies/e3/run/judge-output.txt, byte for byte; it returned 0
+  == E3 SOFTWARE: the experiment held at every station
+== E3 CARD VERDICT full: PASS, every record of every run the model's, every part E3's key for key, E3's judge's output byte for byte

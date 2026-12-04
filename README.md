@@ -4,9 +4,9 @@ A research project: a small machine-learning model in FPGA fabric whose weights 
 
 The name is the thing it listens for: a faint signal under the noise. The project began as AOTPU, "Adaptable OpenTPU"; the survey found OpenTPU long unmaintained, and the owner renamed it on 2026-11-21. The first round's records keep the old name.
 
-## Where it stands (2026-12-01)
+## Where it stands (2026-12-03)
 
-**Round 7 is done: stage E2, induced drift, on the card.** While the test pulse changed shape, the learner in the fabric made its sets and forgot at the two resets the host named. Every record the card put out was the reference model's, and the last set, worked out from the card's own score words, was the model's, which the model makes from the new pulse's windows alone. The work is done in rounds, each with a plan the owner approves:
+**Round 8 is done: stage E3, recorded seismic noise, on the card.** Noise recorded at four seismic stations was replayed from the card's memory by the fabric, the test pulse injected and scored there. Every record the card put out was the reference model's, and stage E3's judge read the card's records exactly as it read the software's. On the same card, stage E1 ran with the learner in the fabric making its own set, and that set, worked out from the card's own score words, was the model's. The work is done in rounds, each with a plan the owner approves:
 
 - **Round 1 (2026-11-23): the reference model and the statistics, in software.** A plain integer Python model of the noise source, the injector, the detector core, the weight store and the scorer (`model/`), and a second, independent authority for sensitivity (`stats/`). As a matched filter the model reproduces the textbook curve at five amplitudes.
 - **Round 2 (2026-11-23): the fabric in simulation, and a learner in software.** SystemVerilog for the noise source, the injector and the detector core, each held against the model word for word in a simulation image of the project's own, and the three wired together ([docs/rtl/README.md](docs/rtl/README.md)). A learner that starts blank reaches the matched filter's efficiency at stage E1 in software ([E1-software.md](docs/studies/E1-software.md)).
@@ -19,22 +19,26 @@ The name is the thing it listens for: a faint signal under the noise. The projec
   - **Stage E2 for that learner, in software:** its set, named before the run, finds 47% of 100,000 held-out injections of the new pulse, where the frozen model finds 12%: a gain of +0.35 ([E2F-software.md](docs/studies/E2F-software.md)).
   - **The clock:** the reset's first build reached only 53 MHz. With its clear of the sums decided a clock later, the kernel closes at 100 MHz again.
   - **The card, 2026-12-01:** E2's short form and its full run, 16 runs, every record the model's. The set the learner made in the fabric, worked out from the card's own score words, is the model's. On the same image, round 5's learner cases and round 4's timed generations are the model's too ([CARD-r7.md](docs/studies/CARD-r7.md)).
+- **Round 8 (2026-12-02 and 03): recorded noise in the fabric.**
+  - **A replay in the fabric:** the kernel reads a recording from the card's memory and offers its samples in place of the noise source's, at the source's rate, held against the model word for word in simulation ([rtlr.md](docs/rtl/rtlr.md)). The host checks each recording and writes it there ([e3c.md](docs/host/e3c.md)).
+  - **Stage E1 for the fabric's learner, in software:** its set, named before the run, finds 50,010 of 100,000 held-out injections, inside the tolerance of the matched filter's efficiency ([E1F-software.md](docs/studies/E1F-software.md)).
+  - **Provenance:** the last of the design's sixteen gates has its row. Each card day checks that the image is the build of the commit it names ([prov.md](docs/rtl/prov.md)).
+  - **The card, 2026-12-03:** stage E3's held-out stretch at four stations, 32 runs, and its short form: every record the model's, and E3's judge printed of the card's records what it printed in software, byte for byte. Stage E1 with the fabric's learner, both forms: every record the model's, and the set the learner made in the fabric, worked out from the card's own score words, the model's ([CARD-r8.md](docs/studies/CARD-r8.md)).
 
-By the owner's word of 2026-12-01, a first release, v1.0, waits for stage E3 on the card, and for a try of the 24-bit three-channel format and of drift; [the roadmap](docs/ROADMAP.md) has his words and how they are read.
+By the owner's word of 2026-12-01, a first release, v1.0, waits for stage E3 on the card, which round 8 has done, and for a try of the 24-bit three-channel format and of drift; [the roadmap](docs/ROADMAP.md) has his words and how they are read. By that reading v1.0 also waits for the card records made under earlier definitions to be made again, last, under the final one, so that the gate passes with `--require-all`.
 
 **Not yet shown:**
-- **stage E3 on the card:** recorded noise would be replayed in the fabric, and the fabric has no replay source ([source.md](docs/rtl/source.md), limit 13);
 - **s24x3 on the card,** the 24-bit three-channel format: every image so far takes 16-bit samples on one channel;
 - **noise-colour drift,** the other half of stage E2: only the pulse's shape has changed so far;
-- **stage E1 by the fabric's own learner on the card:** E1's card day ran sets learned on the desktop;
+- **stage E3 with a set the fabric learned:** the card ran E3's held-out stretch under the sets the host loaded, made on the desktop;
 - **a clock above 100 MHz.**
 
-Every card result is bit identity with the model, on one card, at its image's clock. A sensitivity figure, E2's +0.35 among them, is a result in software, which the card's records reproduce word for word and add nothing to. A result here rests on one of two authorities and says which: bit identity with the model is not evidence about sensitivity, and a sensitivity result in software is not evidence about the fabric.
+Every card result is bit identity with the model, on one card, at its image's clock. A sensitivity figure, E2's +0.35, the fabric learner's E1 figure and E3's readings among them, is a result in software, which the card's records reproduce word for word and add nothing to. A result here rests on one of two authorities and says which: bit identity with the model is not evidence about sensitivity, and a sensitivity result in software is not evidence about the fabric.
 
 ## Does it still hold?
 
-    bash verify/run.sh             # the first size: Python 3 with pytest and numpy, and git; 7 to 14 minutes (2026-11-30)
-    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; 17 to 23 minutes (2026-12-01)
+    bash verify/run.sh             # the first size: Python 3 with pytest and numpy, and git; 7 to 18 minutes (2026-11-30 and 12-03)
+    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; about 25 minutes (2026-12-02)
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line
 
@@ -42,7 +46,7 @@ Eleven checks, each with a negative control that plants a list of faults and mus
 
 **Where it has run.** Until 2026-12-01 the gate ran only on the lead's Windows desktop, in Git Bash. That day a fresh clone on Linux failed the first size, in three ways the desktop could not show. The build tests' stub tools lacked the executable bit, which Git Bash does not need. One figure value differed from the committed one in its last bit, because libm differs between platforms. A `pyproject.toml` in a folder above the clone renamed every test for pytest, so the `model-tests` control misfired. All three are fixed. Since then the first size has also passed on a fresh clone in an Ubuntu 24.04 container (Python 3.12.3, pytest 9.2.0, numpy 2.2.6), with such a `pyproject.toml` above it. The times above are the desktop's. One test compiles `host/slot_parse.cpp` with `g++` and is skipped by name, `HOSTP-NO-CXX`, without it. Nothing has been run on macOS.
 
-A run of the first size says so on its verdict line; only a bare `== VERDICT: PASS` means every stage ran. When stage E1's committed record was made under an earlier definition, the first size passes with one check skipped by name, `E1-RECORD-STALE`, and `--require-all` fails on it. The record was made again under the current definition on 2026-11-25. *Restated on 2026-12-01:* the gate now skips six checks by name, each a card record made under an earlier definition: E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE and R6-CARD-STALE twice. `--require-all` fails on them until they are made again, which waits for the definition's last change before v1.0.
+A run of the first size says so on its verdict line; only a bare `== VERDICT: PASS` means every stage ran. When stage E1's committed record was made under an earlier definition, the first size passes with one check skipped by name, `E1-RECORD-STALE`, and `--require-all` fails on it. The record was made again under the current definition on 2026-11-25. *Restated on 2026-12-01:* the gate now skips six checks by name, each a card record made under an earlier definition: E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE and R6-CARD-STALE twice. `--require-all` fails on them until they are made again, which waits for the definition's last change before v1.0. *Restated on 2026-12-03, at round 8's close:* nine are skipped now, round 7's card record three times (R7-CARD-STALE) beside the six, since round 8 changed the definition. The software records that change made stale were made again, and skip nothing.
 
 ## The authority
 
@@ -57,7 +61,7 @@ Sensitivity has a second authority, deliberately not the model: `stats/`, a text
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Where the project stands, the owner's decisions in his words, the plan of record, the routes for later, and how rounds are held. |
 | [docs/VALIDATION.md](docs/VALIDATION.md) | The append-only ledger: what ran, when, and what it does and does not show. |
 | [docs/studies/D0-rough-design.md](docs/studies/D0-rough-design.md) | The rough design, approved 2026-11-21. The owner's answers to its six questions close it. |
-| `docs/plans/` | Each round's plan: [round 1](docs/plans/R1-reference-model.md), [round 2](docs/plans/R2-fabric-in-simulation-and-the-learner.md), [round 3](docs/plans/R3-first-light.md); [round 4](docs/plans/R4-card-e0-and-drift.md); [round 5](docs/plans/R5-learning-in-fabric-and-real-noise.md); [round 6](docs/plans/R6-routing-build-and-clock.md); [round 7](docs/plans/R7-drift-in-the-fabric.md). |
+| `docs/plans/` | Each round's plan: [round 1](docs/plans/R1-reference-model.md), [round 2](docs/plans/R2-fabric-in-simulation-and-the-learner.md), [round 3](docs/plans/R3-first-light.md); [round 4](docs/plans/R4-card-e0-and-drift.md); [round 5](docs/plans/R5-learning-in-fabric-and-real-noise.md); [round 6](docs/plans/R6-routing-build-and-clock.md); [round 7](docs/plans/R7-drift-in-the-fabric.md); [round 8](docs/plans/R8-recorded-noise-in-the-fabric.md). |
 | `docs/model/`, `docs/rtl/`, `docs/host/` | How the model, the RTL and the host library work, each page with its register of claims and its limits. The RTL starts at [docs/rtl/README.md](docs/rtl/README.md). |
 | `docs/studies/` | The studies: the launch data (D1 to D3), stage E1 in software, the head's synthesis, the card's platform, the card day. |
 | [CLAUDE.md](CLAUDE.md) | Notes for an agent working here: the front door and what has already bitten. |

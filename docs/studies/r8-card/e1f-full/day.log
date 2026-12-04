@@ -1,0 +1,98 @@
+== 08:28:18 E1 with the fabric's learner on the card, the full form, at /data/undertone-r8/e1f/run-full-082818; host tree /data/undertone-r8/host-f209bd0; image /data/undertone-r8/img-r8/out/undertone_hw.xclbin; commit 174246a8e2be0f0e2e92477385e252b427c45c6e; manifest /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt; cases /data/undertone-r8/cases-e1f-f209bd0; runs: all
+/data: 9871831040 bytes free; the form needs 6399480320; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r8/l-r8a/out/undertone_hw.xclbin
+5a3dfe3977477a543b6bc506f075f265955cc8455a178d9d0a72ae5d4689e609  /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r8/host-f209bd0/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r8/host-f209bd0/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r8/host-f209bd0/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r8/host-f209bd0/host/library.py
+4d138710a8f7ae85f4f616f49f94611a90b3da6a0203a6d047e738ef02573334  /data/undertone-r8/host-f209bd0/hw/manifest.py
+b215347f3041ba973cc32f7254e35c03bfa0eaee08669aa417007e1d5f91029a  /data/undertone-r8/host-f209bd0/hw/e1f/box_e1f.sh
+f82c5ec8c2281c6697e98f56f5a0518cab5e5267b1c0913de34011de1f522c80  /data/undertone-r8/cases-e1f-f209bd0/order-full.txt
+d5b9f47871816026c31d17df646e2aeccbe3e29157820c478db318b5afbf8bfc  /data/undertone-r8/cases-e1f-f209bd0/cases.json
+the image against its manifest (the lead's ruling X2): hw/manifest.py's check, with the build's commit, then its control
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, 174246a8e2be0f0e2e92477385e252b427c45c6e
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 08:28:20 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.332844 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+== 08:28:21 f-learner-p0: full/learner, 8257536 frames, seed 2026120200, blob blank.blob, epoch 0, --learn /data/undertone-r8/cases-e1f-f209bd0/script-full.json --count-bits 32 --update-frames 256
+f-learner-p0 run_piece exit 0
+PASS host.run_case: 8257536 records of 8257536 frames written to /data/undertone-r8/e1f/run-full-082818/f-learner-p0; 2 learner operation(s), 0 refused by name
+f-learner-p0 IDENTICAL by its SHA-256 96651a70c925b3422b69b3676b6d792ba5e8d864db5ea1bb49d5d6d0339d22ea
+f-learner-p0 SIZE 173408256 bytes, 8257536 records
+== 08:28:46 f-learner-p1: full/held-p1, 6656000 frames, seed 16810994756180648968, blob named-full.blob, epoch 1
+f-learner-p1 run_piece exit 0
+PASS host.run_case: 6656000 records of 6656000 frames written to /data/undertone-r8/e1f/run-full-082818/f-learner-p1
+f-learner-p1 IDENTICAL by its SHA-256 7184d74c8ee5b35707b4a5e744be0170a0927e024893eae145d986ac4526ddd1
+f-learner-p1 SIZE 139776000 bytes, 6656000 records
+f-learner-p1 trace.json removed, 31501118 bytes
+== 08:29:07 f-learner-p2: full/held-p2, 6400000 frames, seed 2590755773934924808, blob named-full.blob, epoch 1
+f-learner-p2 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r8/e1f/run-full-082818/f-learner-p2
+f-learner-p2 IDENTICAL by its SHA-256 88095e63711017c150b4647fe2b99ae1fcc9bdb61acc89929d010eb89bdf9ba8
+f-learner-p2 SIZE 134400000 bytes, 6400000 records
+f-learner-p2 trace.json removed, 16424138 bytes
+== 08:29:26 f-learner-p3: full/held-p3, 6400000 frames, seed 12330624230714620936, blob named-full.blob, epoch 1
+f-learner-p3 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r8/e1f/run-full-082818/f-learner-p3
+f-learner-p3 IDENTICAL by its SHA-256 f488e022a6725695f454105c7deeb39d67a18bd4c59ff7df04c0b905fc282092
+f-learner-p3 SIZE 134400000 bytes, 6400000 records
+f-learner-p3 trace.json removed, 16704147 bytes
+== 08:29:46 f-matched-p0: full/held-p0, 6144000 frames, seed 1557762934085084168, blob matched.blob, epoch 0
+f-matched-p0 run_piece exit 0
+PASS host.run_case: 6144000 records of 6144000 frames written to /data/undertone-r8/e1f/run-full-082818/f-matched-p0
+f-matched-p0 IDENTICAL by its SHA-256 bc510a027890ab7d7fbce222a5e2e399098e52f5375c001a404feadd9c6d63aa
+f-matched-p0 SIZE 129024000 bytes, 6144000 records
+f-matched-p0 trace.json removed, 28366268 bytes
+== 08:30:05 f-matched-p1: full/held-p1, 6656000 frames, seed 16810994756180648968, blob matched.blob, epoch 0
+f-matched-p1 run_piece exit 0
+PASS host.run_case: 6656000 records of 6656000 frames written to /data/undertone-r8/e1f/run-full-082818/f-matched-p1
+f-matched-p1 IDENTICAL by its SHA-256 566864c4ad74721d75c7f1574c6084f57504fe80aea136fcb05e23114f787161
+f-matched-p1 SIZE 139776000 bytes, 6656000 records
+f-matched-p1 trace.json removed, 30775418 bytes
+== 08:30:26 f-matched-p2: full/held-p2, 6400000 frames, seed 2590755773934924808, blob matched.blob, epoch 0
+f-matched-p2 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r8/e1f/run-full-082818/f-matched-p2
+f-matched-p2 IDENTICAL by its SHA-256 c269b4db8f46716d8e576b6160beb487d9e22dd950cbcb539763888e8c7b15fc
+f-matched-p2 SIZE 134400000 bytes, 6400000 records
+f-matched-p2 trace.json removed, 15912761 bytes
+== 08:30:45 f-matched-p3: full/held-p3, 6400000 frames, seed 12330624230714620936, blob matched.blob, epoch 0
+f-matched-p3 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r8/e1f/run-full-082818/f-matched-p3
+f-matched-p3 IDENTICAL by its SHA-256 0fbb9591c00fc6a0bd278d62c94b1f17c82d94436beb40f63c7fa39c41e29503
+f-matched-p3 SIZE 134400000 bytes, 6400000 records
+f-matched-p3 trace.json removed, 17116561 bytes
+== 08:31:05 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.308020 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+processes holding the card's device files:
+SHA256SUMS: 33 files
+the run folder: 1152288442 bytes, every file of it to copy back; then remove it, /data/undertone-r8/cases-e1f-f209bd0 and /data/undertone-r8/host-f209bd0
+/data after: 8719384576 bytes free
+== 08:31:08 end

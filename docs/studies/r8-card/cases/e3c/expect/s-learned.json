@@ -1,0 +1,20 @@
+{
+ "records": 65536,
+ "sha256": "7e3aa0621d49fe686e42f1b58ac1c8c3a5b31f63349a994502c63dec774aeebc",
+ "block": 65536,
+ "blocks": [
+  "7e3aa0621d49fe686e42f1b58ac1c8c3a5b31f63349a994502c63dec774aeebc"
+ ],
+ "flags": 0,
+ "name": "s-learned",
+ "case": "short/b0",
+ "blob": "SRN/learned.blob",
+ "epoch": 1,
+ "frames": 65536,
+ "reads_sha256": "9d7cfd72497fa68b624ae2772b904ec954c080bd32fc16eb0efd71ba06e655b6",
+ "head_sha256": "fc711f2e82f2884c92d3f1468b3968dadba34756e13718eb35498bbcae840264",
+ "replay_sha256": [
+  "836ad44df5f5f5230f9c5816243647b534339ed074c60b439bfe95d7a320066f"
+ ],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

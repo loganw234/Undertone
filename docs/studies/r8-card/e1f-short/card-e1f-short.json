@@ -1,0 +1,26 @@
+{
+ "form": "short",
+ "verdict": "PASS",
+ "runs": {
+  "s-learner": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "8330f810cd5bc10ab5908254013d3b2c6d3b6f4726759646a2a714b8f9959816"
+  },
+  "s-matched": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "8751b1e2fd916703ef74b04b0dd9c5e7cdfba3571c331b8692e5c9f3c5931e7e"
+  },
+  "s-moved": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "210ada626180d8e837df98a42c8d41d7101fa7a671777334b4ef1eeb97b972a6"
+  }
+ },
+ "failed": [],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

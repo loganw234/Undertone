@@ -1,0 +1,3 @@
+s-learner short/learner blank.blob 0 learn script-short.json
+s-matched short/held-p0 matched.blob 0 load -
+s-moved short/learner blank.blob 0 learn script-short-moved.json

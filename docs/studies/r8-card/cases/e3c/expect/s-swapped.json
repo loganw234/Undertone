@@ -1,0 +1,29 @@
+{
+ "records": 131072,
+ "sha256": "45c539248da86990f7950035dfa05e58960edcc21e3d176fb1eef6796081735c",
+ "block": 65536,
+ "blocks": [
+  "5182475ea217fed1782ee4540951b30167c50f6022a54ab940ff5a6b156f7ec8",
+  "5cc1f89b6e6c01112d5b0655d14935639f144a6997f51bac015ad4eef78390d4"
+ ],
+ "flags": 0,
+ "name": "s-swapped",
+ "case": "short/b10",
+ "blob": "matched.blob",
+ "epoch": 0,
+ "frames": 131072,
+ "reads_sha256": "0fa03b32dbf77c16630ba7761068b9ccd9bef03520ce26b566738240f15d77d2",
+ "head_sha256": "1bdd382b86dfa58d4368a69ec30fcdf251cc6c938f89e951adf7dc220731f2a7",
+ "replay_sha256": [
+  "4175db94f425e6c6ab3bd02c1509df86150e635a490eedd89ff2383bd435a327",
+  "836ad44df5f5f5230f9c5816243647b534339ed074c60b439bfe95d7a320066f"
+ ],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "predicted": {
+  "record": 1,
+  "field": "score",
+  "swapped": -132030,
+  "ordered": -238680
+ },
+ "against": "s-ordered"
+}

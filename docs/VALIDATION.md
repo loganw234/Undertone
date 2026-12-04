@@ -3059,3 +3059,204 @@ The two runs shared the desktop. The logs, the container's script and the lead's
 ### Not seen by a verifier
 
 These fixes went past the gate's first size on both platforms, and past no verifier. The second size was not run: nothing under `rtl/`, `spec/`, `docker/` or the RTL checks changed. Nothing has run on macOS.
+
+## 2026-12-02 and 03 - round 8: recorded noise in the fabric; the kernel's replay, the host's replay call, stage E1 cast for the fabric's learner, the provenance gate's row; stage E3 and E1F on the card, every record the model's
+
+Round 8's plan, [plans/R8-recorded-noise-in-the-fabric.md](plans/R8-recorded-noise-in-the-fabric.md), was approved by Logan on 2026-12-02, after 06:53 and before 07:53 ("Approve all"). It had three drafts, past two verifier passes on Sonnet (VR8P and VR8N). Its tracks:
+- A: the replay in RTL, frames read from memory in the fabric;
+- B: the definition's change for it, and the stale software records made again;
+- C: stage E3's cases, expectations and judge for the card, and the host's replay buffer;
+- D: stage E1 cast for the fabric's learner, in software and for the card (question 3);
+- E: the provenance gate's row (question 3);
+- F: the build and the card.
+
+His later words, each in the ROADMAP:
+- the link's pause and resume, if it ran past 17:55 ("Yes, pause and resume"). It ended at 15:55:45, and neither was needed;
+- and the close ("Close round 8").
+
+The round ran on the local branch `r8`, cut from `r8-plan`'s tip (`cdae31b`) at its opening on 2026-12-02, 07:53:44. Its last work commit is RTL-R's Q10, `d15c007`, on 2026-12-02 at 15:03:55; this record and the card day's follow it. Its folder, `Data/runs/2026-12-02-r8/`, is not committed; its ledger, briefs, reports, box scripts, the card day's scripts and runs, and the link's copied-back folder are there. The plan's own folder is `Data/runs/2026-12-02-r8-plan/`.
+
+### What ran: four parcels on Opus, verified on Sonnet
+
+Each parcel was designed first, ruled by the lead, built, then verified on a sealed clone with faults the lead planted. Merged into `r8`:
+- **PROV,** the provenance gate's row, its tests and controls, and `hw/manifest.py check --commit` ([rtl/prov.md](rtl/prov.md); `e947020`; `r8` fast-forwarded to it at 12:40:46).
+- **RTL-R,** the replay in RTL: `krnl_replay`, the second module of the kernel's file, which reads a recording's payload through `m_axi_gmem`'s read channels and offers its frames in the source's place ([rtl/rtlr.md](rtl/rtlr.md); `4559618`, merged `cb542f6`). Then **its Q10,** a bench that holds E3C's `replay` call against the RTL over the simulated kernel (`d15c007`; `r8` fast-forwarded to it).
+- **E1F,** stage E1 cast for the fabric's learner, in software and for the card ([model/e1f.md](model/e1f.md); `4897f7c`, then `428230d` with its full run's record and the answers to its verifier; merged `432763f`).
+- **E3C,** stage E3's cut, expectations, keep, judge and box script for the card, and the host library's replay call ([host/e3c.md](host/e3c.md); `7f09851`, merged `f662623`).
+
+**The lead's own pieces:**
+- the definition's change: the replay's five rows and four refusal names (`2aba270`, on `lead/r8-spec`; merged `cff90ff`);
+- the stale software records made again under it (`34fd60a`, on `lead/r8-records`; merged `7fe07f0`);
+- E1F's full run, its record written by E1F on the lead's word;
+- the merges, on `lead/r8-merge` with no conflict, and the restatements made there (`174246a`, `f209bd0`);
+- the box's runs: the out-of-context check of `krnl_replay`, and a full link of `174246a`, which closed;
+- the card day's cases and the model's expectations (made on `f209bd0`), its scripts, the card day, and its record ([studies/CARD-r8.md](studies/CARD-r8.md), `docs/studies/r8-card/`, `tests/test_r8_card_record.py`; the record 210 files of 1,365,094 bytes, its test 8 tests).
+
+### Measured: the gate runs of the round
+
+Every run of `verify/run.sh` the round's state folders hold, the lead's and the parcels', with its verdict. "No verdict" is a run its own limit stopped before it printed one. The plan's six runs are of `--only links,paths,claims,eol`.
+
+| run | whose, on what | verdict |
+|---|---|---|
+| `20261202-064427-15c5ba0` | the lead's, the plan's first draft, uncommitted | FAIL, `claims`: a pipe character inside a code span split L3's row (round 7's ledger, 06:46); reworded |
+| `20261202-064437-15c5ba0` | the same, mended | PASS for the selected stages |
+| `20261202-064727-15c5ba0` | the first draft with the ROADMAP's lines | PASS for the selected stages |
+| `20261202-064958-8a7d14b`, `20261202-065023-8a7d14b` | the second draft, and again before its commit | PASS for the selected stages, each |
+| `20261202-065240-f216bdf` | the third draft, before its commit | PASS for the selected stages |
+| `20261202-075326-5ea879b` | the lead's, the four document stages at the round's opening, 07:53:24 to 07:53:30, in a command that did not wait on the TimeSheet's answer, TAKEN (the lead's slips, below) | PASS for the selected stages |
+| `20261202-104805-cdae31b` | the lead's, the first size on `lead/r8-spec` with the definition uncommitted, 10:48:04 to 11:01:30 | PASS for the first size, 15 inner checks skipped by name; 2692 tests, 0 failed; 16 registry rows |
+| `20261202-111139-2aba270` | E1F's first size, beside four others | no verdict: its 40-minute limit, 11:51:49, inside `ctl-model-tests`; every stage it reached passed |
+| `20261202-111508-cdae31b` | PROV's first size, beside four others | no verdict: its 40-minute limit, 11:55:06, inside `ctl-model-tests`; every stage it reached passed |
+| `20261202-112315-2aba270` | RTL-R's, the document stages and `registry` alone | PASS for the selected stages |
+| `20261202-112527-2aba270` | RTL-R's second size, 11:25:19 to 12:15:32 | no verdict: its `timeout 3000` inside `rtl-benches`, after 275 runs had finished; its container ran on after its driver ended, until the lead stopped it at about 12:19 |
+| `20261202-113429-2aba270` | E3C's first size, 11:34:23 to 12:14:26 | no verdict: its 40-minute limit inside `ctl-model-tests`; every stage it reached passed, `model-tests` 2134 s |
+| `20261202-113431-2aba270` | the lead's, the first size on `lead/r8-records`, stopped by the lead at 12:05 to 12:06 to let two others finish | FAIL: `model-tests` rc=127, the stop |
+| `20261202-121922-2aba270` | E1F's first size, 12:19:19 to 12:36:25, two at a time | PASS for the first size, 15 skipped by name; 2846 tests, 0 failed |
+| `20261202-121923-cdae31b` | PROV's first size, 12:19:20 to 12:35:04, two at a time | PASS for the first size, 6 skipped by name; 2719 tests, 0 failed; 17 registry rows, 274 gate-claiming tests |
+| `20261202-123559-2aba270` | RTL-R's second size, 12:35:58 to 13:03:09 | FAIL, one finding: `host-first.s24x3` RUN-TIMEOUT at its limit of 80 s. Every other bench passed, every mutant failed as named; 2707 tests, 0 failed |
+| `20261202-123722-2aba270` | E3C's first size, 12:37:21 to 12:53:30 | PASS for the first size, 19 skipped by name (the 15 and its four E3C-E3-RECORD-STALE); 2765 tests, 0 failed |
+| `20261202-125425-2aba270` | the lead's first size on `lead/r8-records`, 12:54:23 to 13:10:49 | PASS for the first size, 9 skipped by name, the card records alone; 2692 tests, 0 failed |
+| `20261202-125716-4897f7c` | E1F's first size on its record, 12:57:14 to 13:14:37 | PASS for the first size, 15 skipped by name; 2856 tests, 0 failed |
+| `20261202-131105-2aba270` | RTL-R's second size, 13:11:04 to 13:36:50, alone of ours | **`== VERDICT: PASS`**, 15 skipped by name; `rtl-benches` 406 tests in 52 runs of 47 benches, 175,401 records identical, 289 mutant runs each failed as named; 2707 tests, 0 failed |
+| `20261202-134018-174246a` | the lead's, the four document stages on the merged tip with its restatements | PASS for the selected stages |
+| `20261202-134620-f209bd0` | the lead's, **the second size on the merged tip**, 13:46:19 to 14:11:13, alone of ours | **`== VERDICT: PASS, with 0 stage(s) and 9 inner check(s) skipped by name`**; `model-tests` 2971 tests, 0 failed; `registry` 17 rows, 301 gate-claiming tests; `rtl-benches` 406 tests in 52 runs of 47 benches, 175,401 records identical, 289 mutant runs each failed as named; every control CONTROL-DETECTED |
+| `20261202-143751-f209bd0` | RTL-R's, the document stages and `registry` alone, on its Q10 | PASS for the selected stages |
+| `20261202-143846-f209bd0` | RTL-R's second size on its Q10, 14:38:45 to 15:03:37, the tree it committed as `d15c007` | **`== VERDICT: PASS`**, 9 skipped by name; `rtl-benches` 412 tests in 54 runs of 48 benches, 175,632 records identical, 289 mutant runs each failed as named; 2971 tests, 0 failed |
+| `20261203-194007-d15c007` | the lead's, the first size at the close's tip, 19:40:06 to 19:58:17 under B0675, the close uncommitted. Nothing under `rtl/`, `spec/`, `docker/` or the RTL checks changed after `d15c007`'s second size, and the RTL stage's containers carry no memory cap, which cft-fp256's lead asked for beside their night | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them), with 0 stage(s) and 9 inner check(s) skipped by name above`; the nine the card records' (E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE, R6-CARD-STALE twice, R7-CARD-STALE three times); `model-tests` 999 s, 2979 tests, 0 failed, the record's 8 among them; `registry` 17 rows, 301 gate-claiming tests; 801 links, 1396 register rows, 0 broken or unlabelled |
+
+Beside them, stages run alone: RTL-R's A/B of `host-first.s24x3` on two cut copies, four runs from 13:04:23 (rtlr.md, RR14); its `rtlr-host` row alone, 14:36:53 to 14:37:03 (RR15); and the verifiers' own runs, under "the verifiers" below.
+
+**The skips.** The 15 by name of `2aba270`'s tree were the six card records of before (E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE, R6-CARD-STALE twice), R7-CARD-STALE three times, and six software records (E0C-PREMISE-STALE, E1-RECORD-STALE, E1C-E1-RECORD-STALE, E2-RECORD-STALE, E2F-RECORD-STALE, E3-RECORD-STALE). The records made again stopped the six; from `f209bd0` on, the nine skipped are the card records alone. PROV's six are of `cdae31b`, before the definition changed.
+
+### Measured: the verifiers
+
+| pass | found |
+|---|---|
+| the plan's two passes (VR8P, VR8N) | 4 of 4, 2 of 2 |
+| VPROV | 3 of 4 |
+| VE1F | 2 of 4 |
+| VE1F2 (E1F's record, narrow) | 1 of 2 |
+| VE3C | 4 of 4 |
+| VRTLR | 4 of 4 |
+| VQ10 (RTL-R's Q10, narrow) | 2 of 2 |
+
+**Round 8: 22 of 26**, the plan's passes among them; 16 of 20 on the round's own work.
+
+**Their own runs,** each on its sealed clone or a copy of it, each after a FREE check, none of the gate:
+- VPROV: PROV's three test files on the clone as planted, 14 failed and 34 passed; with its own fix of finding 1 in a copy, 2 failed;
+- VE1F: E1F's five test files, 154 passed;
+- VE3C: E3C's test files on the clone as planted, 5 failed, 64 passed and 4 skipped;
+- VE1F2: E1F's four test files of the record, 145 passed in 64 s;
+- VRTLR: RTL-R's five rows on a cut copy as planted, FAIL with 9 findings, each a REPLAY_SIZE refusal of a valid start; with the size check's `>=` made `>` alone, 30 tests in 6 runs of 5 benches, 7,302 records identical and 21 mutant runs as named, RR10's figures;
+- VQ10: the row `rtlr-host` alone, 15:05:55 to 15:06:10, 6 tests and 231 records identical.
+
+**The four missed:**
+- **VPROV missed a figure beside a row it checked:** prov.md section 2's table, "DATA_CLK, 94 where 100 was asked", for 93. It checked P3, "DATA_CLK 93", and found it right. Round 7's VRTLE4 missed the same kind.
+- **VE1F missed shipped code weakened:** `hw/e1f/e1f.py`'s NAMED_SET check comparing the blob's hash on its first 8 hex characters. A wrong set would almost surely differ in those too, so no test could see it; reading could.
+- **VE1F missed an assertion taken out of a gate test:** rule 2's "every read under the named set", in `tests/test_e1f_learn.py`. It is the assertion round 7's VE2F missed in E2F's rule 2, and the kind missed in rounds 4 to 7.
+- **VE1F2 missed an assertion taken out of a new test:** the edge-runs test's `found[k]["same"] == [True, True, True]`. It read the test and described its other assertions.
+
+So two of the four were assertions taken out, one a figure beside its row, and one shipped code that no test could see. *The ledger's entry of 2026-12-02 13:19 counts "an assertion taken out (3)": it is 2, the four misses being VPROV's one, VE1F's two and VE1F2's one.*
+
+**Found where the kind was found before:** VE3C found its assertion plant by reading the doc's claim against the test, and its prose plant, the first prose plant found this round. VRTLR found the RTL plant by running RTL-R's rows on a cut copy (9 findings, and with `>` alone RR10's figures again), and its bench plant by two variables set and never used. VQ10 found its assertion plant by `names` computed and never compared.
+
+**What the verifiers found that was the work's own,** each answered by a test, a fix, a restatement or a stated limit (the ledger has each):
+- **VPROV:** nothing of PROV's own.
+- **VE1F:** three refusal paths of `hw/e1f/e1f.py` that every E1F test let through when each was made `if False:` (`edge_runs`' EDGES_DIFFER, `_expect_learner`'s SCRIPT_LATCH, the blank line's epoch check); `box_e1f.sh` running the manifest's check after `cd "$H"`, so a relative image or manifest path would resolve against the host tree; a trainer control on N - 1 records that did not isolate the shift. E1F answered all three in its record commit (`428230d`): a test through each path, the script refusing a relative image or manifest path first, the control on all N; each removal planted alone, 6 of 6 caught.
+- **VE1F2:** `box_e1f.sh` refuses a relative image or manifest path, but a relative host tree (`$H`) or cases folder (`$CASES`) would resolve against the run folder after its `cd`. It refuses before any run either way. *Answered at the close:* a stated limit, e1f.md limit 19.
+- **VE3C:** section 2's "a grid of 65,536, tighter than E1C's 64" is coarser (restated at the merge, `174246a`); four assertions of the replay gate test judged by reading to be tied to no fault, not tried against the controls. *Answered at the close:* a limit of the pass, e3c.md section 2 and limit 18.
+- **VRTLR:** `late_hold`, which holds `rpl_late`'s upper word, cleared by `ap_rst_n` alone, so an upper word read alone after `krn_reset` gives a stale half; five changed lines in a noise run, not four. Both restated in rtlr.md at the merge (`f209bd0`), the RTL unchanged.
+- **VQ10:** the guard control's "record 1" is computed from the model's run and printed, not asserted as 1; `rpl_late` is read and not asserted, and not claimed; RR15 stands before RR14 in the register. *Answered at the close:* rtlr.md, section 7 and limit 20; the register's order stated, nothing moved (RR14 also stands before RR13).
+- **The parcels' own findings in the plan and the tree,** recorded for this close: RTL-R's F1, the plan's L8 is 21 usable words, not 22 (0xF28 is a hole an earlier bench holds); E3C's F1 to F3, three of the plan's figures (the plan's close restates them); PROV's R6, the manifest's check had not run on a card day since round 3, and R8, W6's image of other RTL passes `check` with its own manifest; E1F's, e2f.md F13's closest seeds are 2^54.20 apart, not 2^54.15 (restated at the merge); E3C's, `hw/manifest.py` imports `judge_place` by its bare name, so a host tree on the box needs `hw/judge_place.py` beside it (the day's host tree held `hw/` whole).
+- **The box,** which is no verifier, found nothing this round: the out-of-context check and the first link both passed.
+
+### Measured: the results
+
+- **The definition** (`2aba270`, the lead's; the round's ledger, 08:28 to 11:02):
+  - the replay's rows in the kernel's block: `rpl_mode` 0xE3C rw 1, `rpl_buffer` 0xE40 rw 2, `rpl_size` 0xE48 rw 2, `rpl_first` 0xE50 rw 2, `rpl_late` 0xE58 ro 2; the kernel block 15 registers in 23 words to 0xE60, 0xE38 holding no row; 81 registers in all;
+  - four refusal names, the fabric's alone: REPLAY_ALIGN 57, REPLAY_SIZE 58, REPLAY_OVERLAP 59, MEMORY_READ 60;
+  - its hash 7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85;
+  - **its second size could not pass until RTL-R built the rows,** so it went onto a lead branch, as round 7's did, and reached `r8` with RTL-R.
+- **The stale software records, made again** (`34fd60a`): thirteen jobs on an export of `2aba270`, 11:02:18 to 11:29:49 on 2026-12-02, side by side: E1's six parts, E2's, E2F's, the premise, then E3's four, each station 14 min 21 s to 14 min 43 s on a loaded desktop. The lead's script wrote all fourteen files: every part equals the committed one in every key but `spec_sha256`, and every judge's output is the committed one byte for byte once LF. The six software skips stopped.
+- **The replay, in simulation** ([rtl/rtlr.md](rtl/rtlr.md)):
+  - read through `m_axi_gmem`'s read channels, never faster than the source's rate, in bursts that never cross 512 bytes, asked for only while the queue has room; no change to `hw/kernel.xml`, `hw/package_kernel.tcl` or `hw/link.cfg`; no change to the model;
+  - `krn_reset` clears every replay row, so a host that knows nothing of the replay runs today's noise (the lead's ruling A8);
+  - **W1 holds:** the second size at `f209bd0`, every bench passing and every mutant failing as named, RTL-R's 21 among the 289 runs, under both profiles. With Q10, at `d15c007`'s tree, 412 tests in 54 runs of 48 benches, 175,632 records identical;
+  - **E3C's `replay` call against the RTL** (Q10, `bench_rtlr_host`): three recordings through the library, every record the model's, 161 under s16x1 and 70 under s24x3; the library's writes as the kernel took them, `rpl_mode` last; the guard never read; two controls each as predicted. The library needed no change.
+- **The out-of-context check of `krnl_replay`** (on `174246a`, 2026-12-02 from 13:50:14; rtlr.md RR16): under s16x1, 1,592 LUTs (300 as memory), 1,471 registers, no block RAM, WNS +6.561 ns, 0 failing of 4,487 endpoints, 107 s; under s24x3, 1,722 LUTs (300 as memory), 1,654 registers, WNS +6.557 ns, 0 failing of 4,847, 109 s. RTL-R had believed 1,000 to 1,500 LUTs. Read as "no register-to-register path fails" (trap 31).
+- **The link, `l-r8a`: a full link of `174246a`** with no `--floorplan`, so the split, at nice 19, 2026-12-02 13:52:09 to 15:55:45, 2 h 03 min 36 s ([rtl/krnl.md](rtl/krnl.md), K46):
+  - the judge PASS at 14:55:08, no global region at or above 64x64; the placer's WNS estimate +0.035 ns;
+  - routed, **the kernel clock's worst slack +0.267 ns, 0 failing of 295,828 endpoints;** the design's +0.055 ns, 0 failing of 724,172, on a platform transceiver clock, `GTYE4_CHANNEL_TXOUTCLK[3]_7`, as round 7's was. The ledger's first entry of 17:56 gave +0.055 as the link's slack, and its second corrected it;
+  - DATA_CLK 100 asked and achieved; HBM 450; System Clocks filled;
+  - the image: 40,120,646 bytes, cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04, UUID a267c36f-...; its manifest's commit `174246a`;
+  - **W2 holds.** `git diff 174246a d15c007 -- rtl spec hw ':!rtl/tb'` is empty (the ledger, 2026-12-03 18:44): the image is `r8`'s RTL.
+- **E1F's full run, the lead's** ([studies/E1F-software.md](studies/E1F-software.md); 2026-12-02 12:37:21 to 12:45:20, 7 min 59 s, on an export of `4897f7c`): **PASS.** On 100,000 held-out injections of `e0` at a false-alarm rate of 0.01:
+  - the learner's set, named before the run, made at 2,097,152 from 16,384 truth records and committed at 2,105,344: **50,010, 0.50010, -0.05 se against E0's figure 0.50026, inside the tolerance of 0.01258,** as E1F predicted (0.4995, INSIDE) before the run;
+  - E0's matched filter on the same stream, 50,191 at its measured threshold;
+  - the probe: 8,192 records, rank 64, solved exactly to the named set.
+- **E3C** ([host/e3c.md](host/e3c.md)): each station's held-out stretch cut into four pieces of 100 blocks, each a run of 6,553,600 frames; the model's expectations in 25 processes; `keep.py` on the box judging each run by its blocks' SHA-256 and keeping one record in 64 and the first 64; the judge, E3's own `evaluate` on the card's learned reads, the baseline by equality; the box script, refusing the day on eleven conditions, PROV's X2 among them; the library's `replay` and `replay_report`.
+- **PROV** ([rtl/prov.md](rtl/prov.md)): the row `provenance` in `tests/gates.toml`, the seventeenth row and the sixteenth of D0's gates; 9 gate tests and 18 controls; `check --commit`, refusing MANIFEST-COMMIT. **Every one of D0's sixteen gates now has a row.**
+- **The card day's desktop side** (on an export of `f209bd0`, 2026-12-02 14:12:22 to 14:33:16, no part failed): E3C's cases with the recordings, its twenty parts, four joins and short form; E1F's short and full cases, the full held to the committed `docs/studies/e1f/e1f-part.json`, and their expectations. **Every premise EQUAL.** The SHA-256 of the day's 58 expectation files printed before the card ran. `git diff f209bd0 d15c007 -- model spec learn stats host hw` is empty.
+- **The card, 2026-12-03, 08:15:05 to 08:31:08: PASS** ([studies/CARD-r8.md](studies/CARD-r8.md)). On `l-r8a`'s image of `174246a` at DATA_CLK 100 MHz, read from the image's Scalable Clocks at each form's start, with the host of `f209bd0`. Before each form, `hw/manifest.py check --commit 174246a8...` said `OK manifest` and its control `CONTROL-DETECTED`.
+  - **C1, E3's short form:** three runs, each IDENTICAL. The control s-swapped SEEN at record 1, in the score, -132,030 against the ordered run's -238,680, as predicted. `== E3 CARD VERDICT short: PASS`.
+  - **C2, E3's full form:** 32 runs of 6,553,600 records, each IDENTICAL by keep, 08:15:58 to 08:27:13. Each station's premise EQUAL, every kept record the model's, each replay read back as `blocks.json`'s, each station's card part EQUAL to E3's committed part key for key, and **E3's own judge on the four card parts printing its committed output byte for byte.** `== E3 CARD VERDICT full: PASS`.
+  - **C3, E1F's short form:** three runs, each IDENTICAL by SHA-256; the control s-moved SEEN at record 139,264, in the score, as predicted; E1F's verdict on the card's reads PASS, the software's.
+  - **C4, E1F's full form:** eight runs, each IDENTICAL. In the learner's first piece the update and the commit each taken as the model's, inside their windows, the commit's with 6,496 frames to spare; the learner's registers 20 of 20 the model's; the blank stretch the blank set's; **the probe's set, solved from the card's own score words, the model's named set at all 64 taps;** 400,000 reads a model, the continuous stream's; E1F's verdict PASS, the software's.
+  - In all 35 replay runs the replay's `late` read 0 and its guard was intact (each run's `report.json`). So no replayed frame after the first waited past its slot: the replay kept the source's rate on the card. The card's own time of a run was not taken apart from the host's.
+  - The card was HEALTHY before and after every form. Before C1 it held an image not ours; from C1's end the UUID loaded was this image's, A267C36F-....
+  - **W3 and the card half of W6 hold.** It is bit identity, on one card, in s16x1, at the image's 100 MHz. **It is not a sensitivity result:** E3's readings are E3's software result, and E1F's 0.50010 is E1F's software result, each read back from the card's records.
+- **The copy back and the box:** each form's run folder came back with every file of its SHA256SUMS the same; the link's and the check's folders came back, 1.2G and 7,106 files, every file's SHA-256 equal; then `/data/undertone-r8`, 3.1G, was removed whole at 08:36:05 to 08:36:07. /data showed 12G free.
+- **The gate:** the second size passes at `f209bd0` and at `d15c007`'s tree, with nine inner checks skipped by name, every one a card record's. At the close, the first size, run `20261203-194007-d15c007`, 18 min 11 s: PASS for the first size with the same nine skipped by name, 2979 tests, 0 failed, the card record's 8 among them. **W5 holds, with those nine skips stated.**
+
+### Which authority this rests on
+
+- **Bit identity rests on the model.** The RTL in simulation, both sizes of the gate, and the card day: every record of every card run, each replay's frames as the records show them, every learner operation's outcome, the learner's registers, and the set the probe solves from the card's own score words are the model's. None of it is evidence about sensitivity.
+- **Sensitivity rests on `stats/`.** E1F's 0.50010 inside E0's figure is a result in software, by D8's tolerance. E3's readings, MPP REACHES, CDM REACHES, HDH SHORT and SRN REACHES, are E3's software result of round 5, made again under this round's definition. The card reproduces each part's records word for word, and each judge on the card's reads gives its software verdict. That adds nothing to what software said.
+- **The link is a build result.** The image's clock is read from its Scalable Clocks, DATA_CLK (trap 20). It rests on neither authority.
+- **The out-of-context figures are synthesis's own,** of one module with its inputs free. They decide nothing.
+
+### The lead's calls in the round, each a departure or a decision, for Logan
+
+- **The replay's rows in the kernel's block, 0xE3C to 0xE5F** (RTL-R's A1), where the plan's track A said the source's free words. Rows there would need new ports on `source.sv`, which two other parents instantiate, and the replay's refusals belong in `krn_refusal` beside the records buffer's.
+- **Four names, REPLAY_OVERLAP kept** (A2): without it the frames would depend on timing.
+- **`krn_reset` clears every replay row** (A8), a departure from "the arguments are kept" for these rows alone. E1F's card side rests on it: a run with no replay row written takes the noise table as before.
+- **The read path on `m_axi_gmem`'s read channels, no second master;** the replay's buffer in the records buffer's memory group, a piece at a time, on E3C's F2.
+- **The definition's change committed on `lead/r8-spec`, not on `r8`,** as round 7's, since its second size could not pass before RTL-R's rows.
+- **E1F's cast and cut:** the full form's held-out stretch cut at [H, H + 64 x 96,000, B, B + 128 x 50,000], since E1C's stated cut would make the learner's first piece 8,513,536 frames, over one buffer; s-moved the short form's control; no curve; seeds 2026120200 and 2026120201.
+- **E3C's judge:** a card part is E3's own `evaluate` on the card's learned reads, made only when the card's matched reads equal the statistics' baseline at every read; so the baseline's keys are the card's by equality, not by computation (e3c.md, limit 6). The day stopped at the first run not IDENTICAL; s-swapped the short form's control; a guard of 4,096 bytes of 0xA5 before the payloads; `keep.py` on the box.
+- **PROV:** part B in (`tests/test_prov_tree.py`), a missing commit skipping by name, PROV-NO-HISTORY; `hw/manifest.py` given to PROV for `check --commit` (X1); the card-day scripts calling it and `control` before the first run (X2).
+- **VE1F's points closed in E1F's record commit,** before its gate, and not sent back: no wrong answer. **VE1F2's relative paths a stated limit,** the lead handing the script absolute paths.
+- **The link started on the merged tip, `174246a`, before VRTLR reported,** so that it would likelier end before cft-fp256's 17:55. A fault VRTLR found in the RTL would have moved the card day anyway; it found none.
+- **RTL-R's Q10 after the merge, before the card day,** so that E3C's register writes were held against the RTL before the card ran them.
+- **`r8` fast-forwarded to PROV's commit at 12:40, and to `f209bd0` and `d15c007`,** with no merge commit for those: each tree was the one its gate passed.
+- **The card day's host tree, cases and expectations from `f209bd0`,** not `d15c007`: the two differ in `rtl/tb`, `tests` and `docs` alone, which the box runs nothing of.
+- **The card day's compares on the desktop inside the window,** once cft-debris released its Thursday reserve (the ledger, 2026-12-02 19:47), each after a FREE check.
+- **The nine card skips at the close.** The six of round 7's close stay, and R7-CARD-STALE three times joins them: round 7's card record is of round 7's definition. By v1.0's reading they are made again last, under the final definition.
+- **The parcels' documents restated by the lead at the merges and the close, not sent back,** by the standing rule: e3c.md's "coarser", `hw/manifest.py`'s docstring after PROV, e2f.md F13 and its test's comment (2^54.20), rtlr.md's two sentences after VRTLR; and at the close, the restatements listed below.
+
+### The lead's slips
+
+- **A run that did not wait on the TimeSheet's answer** (07:53:24): the document stages ran in a command that read the TimeSheet but did not gate on it, and the answer was TAKEN, the short-work window reaching into B0523's 08:00. It ended 6.5 minutes before B0523 began.
+- **Five gates at once** (11:11 to 11:35): E1F's, PROV's and E3C's first sizes, RTL-R's second size and the lead's records gate, beside cft-REBOUND's three shared bookings. The desktop's 12 logical processors read 100% load; `model-tests`, about 12 minutes alone, took 2,128 s and 2,217 s. Four of the five ran out of their limits. The lead stopped its own at 12:05 to let two finish, too late for them. Two at a time, PROV's and E1F's first sizes then took 15 min 44 s and 17 min 06 s. Then the lead's message of 12:50 told E1F to run its record's gate "now": it began at 12:57:14 beside the lead's records gate and RTL-R's A/B, and from about 13:11 RTL-R's third second size, three of ours at its end against the order just set.
+- **A container that outlived its gate:** RTL-R's second size ended at its `timeout 3000`, and its container ran on and wrote to the run's folder until the lead stopped it at about 12:19. A limit on the gate's driver does not stop its containers.
+- **Times written that were not read:** the fast-forward of `parcel/RTL-R` "at about 11:03" and the reruns' start "at about 11:04", where the log reads 11:02:18 and 11:02:20; three parcels' asks "about 11:14", "11:15" and "11:32"; the verifiers VPROV and VE1F sent "about 12:40" and "12:44", in an entry appended at 12:39:38. Each was corrected in the ledger.
+- **A fast-forward's command run in RTL-R's worktree with a `cd`,** the shell's working folder staying there for one command; nothing but `git` ran there.
+- **An empty shell heredoc to Python** (about 12:37), trap 7's form though it passed no script; and **the two planted clones' commits fetched into the lead's checkout** as FETCH_HEAD to compare them (objects only, no branch).
+- **The box's wait matched the first of two end lines:** `box_after8.sh` waited for any end line in the check's log, and `hw/ooc.sh` prints one after each of its two runs. The link began at 13:52:09, 1 min 41 s before the check's second run ended. Both ran at nice 19 on our own booking.
+- **The link's end unseen for two hours:** it ended at 15:55:45, and nothing of the lead's watched for it after 15:07, only the 17:55 cron that would have paused it.
+- **The link's slack first given as the design's:** the ledger's first entry of 17:56 called `design_wns_ns`, +0.055, the link's slack, and so did the message to cft-fp256's lead; the kernel clock's own is +0.267 ns. The second entry of 17:56 corrected it, as round 7's close had for that round's link.
+- **The short forms' compare outputs were not kept on the card day.** The record's agent ran the two short compares again to keep them (CARD-r8.md).
+- **A watcher of round 7's, still running at round 8's close:** the lead's `wait_link7b.sh end`, started 2026-12-01 09:52:23, asking the box by ssh every 5 minutes whether round 7's link still ran, was found among the desktop's processes on 2026-12-03 and stopped by its id before 19:33. Why it never ended was not read. Nothing else of this project's was running.
+- **At the close, a read-only check passed to Python through a shell heredoc,** trap 7's form, and three times in a ledger entry written before they were read; each corrected in the next entry.
+- **The parcels' slips, each in its ledger:** RTL-R's two read-only `python -` runs inside B0523, about 08:05 to 08:17, through a heredoc and with no TimeSheet check, a breach of the terms with cft-debris; their lead was told, and nothing of theirs was voided. PROV's `sed -i` at 08:24 and a `python -c` at 10:51 not gated, and a background clock-check left waiting inside B0523. E3C's 0.1 s `python -c` at 11:32 not gated.
+
+### Changed after the last pass, and not seen by a verifier
+
+Every piece of round 8's work went past a verifier but:
+- the definition's change beyond its rows and names, which VRTLR held against `spec/undertone.toml`: the restated `tests/test_p0_spec.py` (`2aba270`). *Inferred: nothing in the ledger records a verifier reading it;*
+- the stale records made again, and their restatements in the studies and the record tests' hash tables (`34fd60a`);
+- the merges, which had no conflict, and the lead's restatements made there (`174246a`, `f209bd0`);
+- the box's and the card day's scripts, which are not in the tree, and the image's provenance diffs read at the close;
+- the card day's record and its test, made by an agent of the lead's and read by the lead. Before the close's gate the test was shown to fail on each of 13 faults the agent planted one at a time in a copy exported from `d15c007`, the hash lists changed in step: a margin in E1F's short output; a tap in both columns of E1F's full output; a register at the end in f-learner-p0's report; a kept-reads hash in E3's full sums; an expectation's records hash; E1F's full day log not HEALTHY after the step; a station's `found` in `card-e3.json`; the card's value in E3's short control line; a station's line in E3's full output against its JSON; s-moved's records hash made s-learner's; a stray `records.bin`; a replay guard not intact in a report; the full form's probe moved by one record in E1F's `cases.json`;
+- the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence: e1f.md (after "the card's host places", after "Only the short form has been run", the box paragraph, limit 18, new limit 19, G9, new G23), e3c.md ("What has been run", section 2, section 6's paragraph on the simulated kernel, section 7's "To the box" and "Back", section 8, limit 17, new limit 18, E15, E19, new E32 and E33), rtlr.md (the header, section 4's `rpl_late`, section 7's guard control, section 10, limits 1 and 20, RR9, RR15, new RR16 and RR17), krnl.md (section 7's paragraph, new K46), prov.md (section 6, new P12), E1F-software.md (its opening, the probe, its authority, limit 1, new EH9) and E3-software.md (its authority, new H15);
+- this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifier reads next.

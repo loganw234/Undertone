@@ -1,0 +1,9 @@
+{
+ "form": "short",
+ "premise": "EQUAL",
+ "reads": {
+  "named": 16000,
+  "matched": 16000
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

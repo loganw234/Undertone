@@ -1,0 +1,4 @@
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted

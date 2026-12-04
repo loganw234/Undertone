@@ -1,0 +1,63 @@
+== 08:15:06 E3 on the card, the short form, at /data/undertone-r8/e3c/run-short-081506; host tree /data/undertone-r8/host-f209bd0; image /data/undertone-r8/img-r8/out/undertone_hw.xclbin; cases /data/undertone-r8/cases-e3c-f209bd0; recordings /data/undertone-r8/e3-recordings; runs: all
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, 174246a8e2be0f0e2e92477385e252b427c45c6e
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted
+/data: 10027155456 bytes free; the form needs 5022303200; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r8/l-r8a/out/undertone_hw.xclbin
+5a3dfe3977477a543b6bc506f075f265955cc8455a178d9d0a72ae5d4689e609  /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r8/host-f209bd0/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r8/host-f209bd0/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r8/host-f209bd0/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r8/host-f209bd0/host/library.py
+150917e8000e192c166da5e14ba60615499b816f8761aff5a8d74961e070e510  /data/undertone-r8/host-f209bd0/hw/e3c/keep.py
+7f88c5daf20f77c13cc18342acec76e0dc21035aa448a52d7861d2152f2a5905  /data/undertone-r8/host-f209bd0/hw/e3c/box_e3.sh
+417965392372ec9d4b971df281261973eb9e52c1d8802409d9f238636f9ec51f  /data/undertone-r8/cases-e3c-f209bd0/order-short.txt
+cb3c185c6aa8775df4b7b4815acf7d507e350ca583ecf01bc6adc3ad38002252  /data/undertone-r8/cases-e3c-f209bd0/cases.json
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 08:15:08 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 16658FE4-F5E9-1E70-F20C-041145575AC8
+  Power                  : 21.997728 Watts
+  |FPGA           |32       |
+== 08:15:09 s-matched: short/b0, 65536 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/short/b0/replay.json
+s-matched run_piece exit 0
+PASS host.run_case: 65536 records of 65536 frames written to /data/undertone-r8/e3c/run-short-081506/s-matched
+KEEP s-matched: IDENTICAL, 65536 records, every block the model's; 1024 reads and 64 head records kept
+s-matched keep exit 0; records.bin 1376256 bytes for 65536 records of 21
+== 08:15:13 s-learned: short/b0, 65536 frames, blob SRN/learned.blob, epoch 1, replay /data/undertone-r8/cases-e3c-f209bd0/short/b0/replay.json
+s-learned run_piece exit 0
+PASS host.run_case: 65536 records of 65536 frames written to /data/undertone-r8/e3c/run-short-081506/s-learned
+KEEP s-learned: IDENTICAL, 65536 records, every block the model's; 1024 reads and 64 head records kept
+s-learned keep exit 0; records.bin 1376256 bytes for 65536 records of 21
+== 08:15:13 s-swapped: short/b10, 131072 frames, blob matched.blob, epoch 0, replay /data/undertone-r8/cases-e3c-f209bd0/short/b10/replay.json
+s-swapped run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r8/e3c/run-short-081506/s-swapped
+KEEP s-swapped: IDENTICAL, 131072 records, every block the model's; 2048 reads and 64 head records kept
+s-swapped keep exit 0; records.bin 2752512 bytes for 131072 records of 21
+== 08:15:14 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.400510 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+processes holding the card's device files:
+SHA256SUMS: 32 files
+the run folder: 6788782 bytes, every file of it to copy back; then remove it, /data/undertone-r8/cases-e3c-f209bd0, /data/undertone-r8/e3-recordings and /data/undertone-r8/host-f209bd0
+/data after: 10020036608 bytes free
+== 08:15:15 end

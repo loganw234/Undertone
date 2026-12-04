@@ -1,0 +1,8 @@
+f-learner-p0 full/learner blank.blob 0 learn script-full.json
+f-learner-p1 full/held-p1 named-full.blob 1 load -
+f-learner-p2 full/held-p2 named-full.blob 1 load -
+f-learner-p3 full/held-p3 named-full.blob 1 load -
+f-matched-p0 full/held-p0 matched.blob 0 load -
+f-matched-p1 full/held-p1 matched.blob 0 load -
+f-matched-p2 full/held-p2 matched.blob 0 load -
+f-matched-p3 full/held-p3 matched.blob 0 load -

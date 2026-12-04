@@ -1,0 +1,67 @@
+== 08:27:38 E1 with the fabric's learner on the card, the short form, at /data/undertone-r8/e1f/run-short-082738; host tree /data/undertone-r8/host-f209bd0; image /data/undertone-r8/img-r8/out/undertone_hw.xclbin; commit 174246a8e2be0f0e2e92477385e252b427c45c6e; manifest /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt; cases /data/undertone-r8/cases-e1f-f209bd0; runs: all
+/data: 9949786112 bytes free; the form needs 5088381440; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r8/l-r8a/out/undertone_hw.xclbin
+5a3dfe3977477a543b6bc506f075f265955cc8455a178d9d0a72ae5d4689e609  /data/undertone-r8/l-r8a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r8/host-f209bd0/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r8/host-f209bd0/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r8/host-f209bd0/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r8/host-f209bd0/host/library.py
+4d138710a8f7ae85f4f616f49f94611a90b3da6a0203a6d047e738ef02573334  /data/undertone-r8/host-f209bd0/hw/manifest.py
+b215347f3041ba973cc32f7254e35c03bfa0eaee08669aa417007e1d5f91029a  /data/undertone-r8/host-f209bd0/hw/e1f/box_e1f.sh
+2a096cd2194dbbf70a04e16d25187c6a5f67003620d1680ac82b940608930c56  /data/undertone-r8/cases-e1f-f209bd0/order-short.txt
+d5b9f47871816026c31d17df646e2aeccbe3e29157820c478db318b5afbf8bfc  /data/undertone-r8/cases-e1f-f209bd0/cases.json
+the image against its manifest (the lead's ruling X2): hw/manifest.py's check, with the build's commit, then its control
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, 174246a8e2be0f0e2e92477385e252b427c45c6e
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 08:27:40 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.355932 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+== 08:27:40 s-learner: short/learner, 1171456 frames, seed 2026120201, blob blank.blob, epoch 0, --learn /data/undertone-r8/cases-e1f-f209bd0/script-short.json --count-bits 32 --update-frames 256
+s-learner run_piece exit 0
+PASS host.run_case: 1171456 records of 1171456 frames written to /data/undertone-r8/e1f/run-short-082738/s-learner; 2 learner operation(s), 0 refused by name
+s-learner IDENTICAL by its SHA-256 8330f810cd5bc10ab5908254013d3b2c6d3b6f4726759646a2a714b8f9959816
+s-learner SIZE 24600576 bytes, 1171456 records
+== 08:27:44 s-matched: short/held-p0, 1024000 frames, seed 15123472824724055049, blob matched.blob, epoch 0
+s-matched run_piece exit 0
+PASS host.run_case: 1024000 records of 1024000 frames written to /data/undertone-r8/e1f/run-short-082738/s-matched
+s-matched IDENTICAL by its SHA-256 8751b1e2fd916703ef74b04b0dd9c5e7cdfba3571c331b8692e5c9f3c5931e7e
+s-matched SIZE 21504000 bytes, 1024000 records
+s-matched trace.json removed, 3390478 bytes
+== 08:27:48 s-moved: short/learner, 1171456 frames, seed 2026120201, blob blank.blob, epoch 0, --learn /data/undertone-r8/cases-e1f-f209bd0/script-short-moved.json --count-bits 32 --update-frames 256
+s-moved run_piece exit 0
+PASS host.run_case: 1171456 records of 1171456 frames written to /data/undertone-r8/e1f/run-short-082738/s-moved; 2 learner operation(s), 0 refused by name
+s-moved IDENTICAL by its SHA-256 210ada626180d8e837df98a42c8d41d7101fa7a671777334b4ef1eeb97b972a6
+s-moved SIZE 24600576 bytes, 1171456 records
+== 08:27:52 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.313071 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+processes holding the card's device files:
+SHA256SUMS: 19 files
+the run folder: 77872331 bytes, every file of it to copy back; then remove it, /data/undertone-r8/cases-e1f-f209bd0 and /data/undertone-r8/host-f209bd0
+/data after: 9871835136 bytes free
+== 08:27:53 end
