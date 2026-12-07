@@ -11,14 +11,13 @@ D0's stage E2 asks what happens when, "mid-run, the pulse shape or the noise col
 - The colour's optimum over the core's 64-tap window is the whitened filter, the window's C^-1 e0.
 - The learner's set is a difference of the two labels' mean windows. It estimates the pulse, not the noise's covariance, so it is not predicted to whiten (the prediction below, committed before any full run).
 
-Three things are here now:
+Four things are here now:
 1. **The generator** (`model/colour.py`) and its tests (`tests/test_e2k_colour.py`): the model's white noise, then the ruled law from a named frame, in integers.
 2. **The experiment** (`tests/test_e2k_drift.py`): a short form the gate runs, and a full form the lead runs. Each part's noise is written as recordings and read back through the model's own replay, so the files the card replays are the frames the model ran on.
 3. **The prediction**, with numbers, committed here before the full run, in software or on the card (the lead's ruling, 07:48).
+4. **The card's side** (`hw/e2k/`, `tests/test_e2k_cut.py`, `tests/test_e2k_card.py`): the cut into replay pieces, the cases, the model's expectations, the stand-in, the box's script and the judge. Its section is below.
 
-Two more come later in this parcel, each added to this page with its commit:
-- **The judge** (`tests/test_e2k_judge.py`) and **the seam test** (`tests/test_e2k_seam.py`). Both read parcel STW's coloured figures (`stats/coloured.py`). They stay out of this parcel's commits until STW is merged into the round's branch and that branch into this one (the lead's ruling, 07:51).
-- **The card's side** (`hw/e2k/` and `tests/test_e2k_cut.py`).
+One more comes later in this parcel, added to this page with its commit: **the judge** (`tests/test_e2k_judge.py`) and **the seam test** (`tests/test_e2k_seam.py`). Both read parcel STW's coloured figures (`stats/coloured.py`). They stay out of this parcel's commits until STW is merged into the round's branch and that branch into this one (the lead's ruling, 07:51). The card's judge then prints the experiment's judge on the card's part as well, byte for byte against its software output.
 
 **What a pass here is evidence of.** Sensitivity, by D8's authority, in software, for the learner the fabric holds: one colour, one pulse, one noise level, `s16x1`. **It is not evidence that the fabric is correct.** The card's result will be bit identity against this run, and adds nothing about sensitivity to it. **Only the short form has been run.** Every figure here about the full run is COMPUTED or an ESTIMATE, and says so.
 
@@ -31,8 +30,14 @@ Two more come later in this parcel, each added to this page with its commit:
 | `tests/test_e2k_drift.py` | the plan, the recordings, the run, the whitened model, the prediction, the part, the instruments; rules 1, 2, 3 and 5; `--record`, `--full`, `--predict` | the model, the statistics' exact filter, `learn/`, E1's, E2's and E2F's scripts |
 | `vectors/e2k/injection_sets.json` | each form's injection set, hashed before any run | written by code that imports nothing of the project |
 | `vectors/e2k/recordings.json` | each form's recordings: file, first frame, frames, payload SHA-256 | written by the experiment's own writer |
+| `hw/e2k/e2k.py` | the card's side on the desktop: `cases`, `expect`, `compare`, `short` | the model, the statistics' exact filter, `learn/`'s refusals, the experiment, E0C's, E1C's, E2C's and E3C's card code |
+| `hw/e2k/standin.py` | the first size's card: E2C's reset card taught round 8's replay, and E3C's replay card | the model, the host, E2C's and E3C's stand-ins |
+| `hw/e2k/box_e2k.sh` | the box's day, on E3C's pattern with E2C's learner arguments | runs `hw/e0c/run_piece.py`, `hw/e3c/keep.py`, `hw/manifest.py` |
+| `hw/e2k/errors.py` | the card side's refusals | the standard library and `spec/` |
+| `tests/test_e2k_cut.py` | the stated cut of both forms, each of the cut's refusals, the box's script read | the above; 13 tests |
+| `tests/test_e2k_card.py` | both forms through every step on a small plan, the stand-in the card; the judge's controls | the above; 11 tests |
 
-Nothing of `spec/`, `rtl/`, `host/`, `stats/` or `learn/` changed, and nothing of `model/` but the new `model/colour.py` (the lead's ruling, 07:48). The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (the same ruling).
+Nothing of `spec/`, `rtl/`, `host/`, `stats/` or `learn/` changed, nothing of `model/` but the new `model/colour.py` (the lead's ruling, 07:48), and nothing of another parcel's `hw/` folder. The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (the same ruling).
 
 ## The colour
 
@@ -282,6 +287,100 @@ The first command writes the 217 recordings and holds them to `vectors/e2k/recor
 
 **Its time is an ESTIMATE of 8 to 14 minutes of one core** for the first two. The recordings took 126.6 s. The short form's file of 23 tests, the short form's run among them, took 81.43 s for a tenth of the frames.
 
+## The card's side
+
+**What the card runs.** Round 8's image, l-r8a, in `s16x1`, at its own clock. Nothing is new in the fabric. The card replays each form's recordings from HBM through `krnl_replay`, in the source's place, as E3C's runs did ([e3c.md](../host/e3c.md)). The colour is in the files, so the fabric never makes it. Each run goes through `hw/e0c/run_piece.py` and `host.run_case`, unchanged, with `--replay` and `--recordings`. The learner's run adds E2F's script with `--learn`, as E2C's did ([e2c.md](../host/e2c.md)).
+
+**What it can show.** Bit identity: every record the model's, every learner operation and register the model's, and the named set solved from the card's own score words. The experiment's part on the card's reads is then the software part, count for count. **That adds nothing about sensitivity:** the card's counts equal the software's exactly when every read is the model's.
+
+### The cut
+
+The cut is on the grid of 64 from H, each bound a recording's first frame. So every piece's reads, its records at local 63 + 64 q, are the continuous stream's reads, and every pulse lies inside one piece. Every piece is under 7,894,923 frames, the most one segment holds beside its replay under `s16x1` (`hw/e3c/cut.py`, `most_frames`).
+
+| form | run | frames | first frame | recordings | truth records | set, epoch |
+|---|---|---|---|---|---|---|
+| short | s-learner | 1,302,528 | 0 | 33 | 6,048 | the frozen blob, 0; E2F's 34 operations |
+| short | s-frozen | 1,024,000 | 278,528 (H) | 16 | 4,000 | the frozen model, 0 |
+| short | s-whitened | 1,024,000 | 278,528 | 16 | 4,000 | the whitened filter, 0 |
+| short | s-changed | 1,024,000 | 278,528 | 16, one changed | 4,000 | the whitened filter, 0 |
+| full | f-learner-p0 | 6,678,528 | 0 | 117 | 2,048 | the frozen blob, 0; E2F's 34 operations |
+| full | f-named-p1 | 6,400,000 | 6,678,528 (B) | 100 | 50,000 | the named set, 16 |
+| full | f-frozen-p0 and f-whitened-p0 | 6,400,000 each | 278,528 | 100 | 0 | each its own, 0 |
+| full | f-frozen-p1 and f-whitened-p1 | 6,400,000 each | 6,678,528 | 100 | 50,000 | each its own, 0 |
+
+The short form is 4,374,528 frames in all, and the full form 38,678,528. **The full form's learner runs to B, not to L:** 13,078,528 frames do not fit one segment. From B the named set is loaded by the host at epoch 16, as E2C's full form did. That is the learner's own core from B: no operation follows c_15. The learner's run of the short form is one piece, 0 to L, so its reads from H are the named model's live reads.
+
+### The steps, and whose each is
+
+All are the lead's, the card day among them. On the desktop, for the short form:
+
+    python tests/test_e2k_drift.py --record short <rec>
+    python tests/test_e2k_drift.py --short <rec> --out <part>
+    python hw/e2k/e2k.py cases  <cases> --form short --data <rec> --part <part>
+    python hw/e2k/e2k.py expect <cases> --form short --data <rec>
+
+For the full form, `--record full` and `--full`, which is the full run itself: its part is the one the card is judged against. Then `cases` and `expect` with `--form full`. On the box, `hw/e2k/box_e2k.sh`, started detached as its header says. On the desktop after the copy back:
+
+    python hw/e2k/e2k.py compare <cases> <runs> --form short --data <rec>
+
+`python hw/e2k/e2k.py short <folder>` runs every step of the short form on the desktop, with the stand-in as the card.
+
+**`cases`** writes, for each run, its piece, its schedule (the form's truth records in it, moved to its first frame) and its replay list (the recordings that tile it, in order). It also writes the three blobs, the script, the software part, the order file, `recordings.sha256` and `cases.json`. It refuses a software part that is not this layout's, by its name, seed, length or recordings (CASE_SET). The named set is packed from the part's coefficients and held to its blob hash (NAMED_SET).
+
+**`expect`** runs each run through the model, from the same files through `model.source.Replay`. It keeps the records' SHA-256, whole and by blocks of 65,536 records, their flags, the reads and the first 64 records, in the shape `hw/e3c/keep.py` reads on the box. For the learner it also keeps:
+- every operation's outcome at its canonical placement, each taken (SCRIPT_WINDOW otherwise);
+- its registers at the end, its counts held to E2C's window rules (CASE_SET);
+- its last set, held to the software part's named set (NAMED_SET).
+
+**THE PREMISE:** each model's reads of its pieces, put in stream order, are the statistics' reads of the continuous stream from H, every one once (E1's `stat_scores_at_reads`, exact for integer sets; PIECE_READS otherwise).
+
+### What the box keeps
+
+The short form keeps every file. In the full form, f-learner-p0 keeps its records (140,249,088 bytes) and its trace: the probe and the training replay read the records, and the trace times each operation. A host-loaded run of the full form has its records (134,400,000 bytes) and its trace removed once keep finds it IDENTICAL; its reads, head and hashes stay. The first run keep does not find IDENTICAL stops the day, and nothing of it is removed.
+
+Before any run, the script refuses a /data with fewer bytes free than `cases.json` asks. That figure is 5 GB plus five quarters of four things: the records kept, the largest removed, 15 MB for each run's trace (E3C's ESTIMATE), and the recordings.
+
+### The judge's lines
+
+- **`== E2K RUN <run>`**: IDENTICAL, or what is not. A block that differs is made again by the model (`remake`), and its first differing record is named, field and values.
+- **Each learner operation**: its outcome and its bracket inside its window; then the registers at the end. These are E2C's lines.
+- **`== E2K PROBE`**: the named set solved from the card's own score words, against the model's, tap by tap.
+- **`== E2K READS <model>`**: every read against the statistics' read of the continuous stream: index, epoch, flags and score.
+- **`== E2K CONTROL s-changed`**: the short form only.
+- **`== E2K PART`**: `test_e2k_drift.evaluate`, unchanged, run on the card's records. The learner's records before H and each model's reads are the card's. The continuous stream and the learner's run of [0, H), whose sets the curve replays, are the model's. Every entry's counts, the part's checks and the instruments' verdict must be the software part's. It runs only when every line above passed.
+- **`== E2K VERDICT <form>: PASS`**, or FAIL.
+
+### The s-changed control
+
+**What is changed.** One sample is moved by one, down at the range's top: the held piece's local frame 100,017, stream index 378,545. Its recording is written again beside the form's own, its header's hash made again.
+
+**What the model predicts.** The control's run is the whitened filter on the held piece with that recording in place. It is the model's, and it differs from s-whitened's run first at record 100,017, in the score, with every record before it the same. `expect` checks this prediction before any card runs (CASE_SET otherwise), and the judge holds the card's two runs to it.
+
+**With the hash left as it was,** the model's replay and the host library each refuse the recording, REPLAY_HASH, before a frame is read. This is shown on the small plan.
+
+### The small plan through every step, and the controls
+
+The tests run both forms through every step on a small plan:
+- **The plan:** E2C's small plan, 96 calibration blocks and 8 test trials, with E2K's colour. H = 8,704, B = 14,848, L = 15,872.
+- **The recordings:** 31, of 512 frames each.
+- **The floor:** the statistics' floor of crossings is lowered to 1 for that module, as E2C's tests do.
+- **The card:** the stand-in, `hw/e2k/standin.py`. It is E2C's reset card taught round 8's replay: at krn_start with rpl_mode 1 the learner's frames are the replay buffer's. A host-loaded run uses E3C's replay card.
+
+Each form's judge printed PASS. Each control was seen. **Where a control's fault falls on a record, the model predicted that record before the stand-in ran the fault**, and the judge named the same one.
+
+| control | what the judge printed |
+|---|---|
+| one record of s-frozen's moved by one | `== E2K RUN s-frozen: NOT AS IT MUST BE: DIFFERENT: {"record": 4000, "field": "score", "card": 687812233, "model": 687812232}`; the verdict FAIL; the part not run |
+| s-changed's records s-whitened's | `== E2K CONTROL s-changed: NOT SEEN: the card's two runs differ first at None, not at record 3601, score` |
+| a reset made 128 frames late, in the stand-in's learner | predicted by the model, before the run: record 2,944, the score, 368,020,317 where the canonical run has 75,902,655. That is the commit of update 2,560, the first set whose sums the late reset changed. And lrn_count0 23 where the canonical run has 24: one trial's pair of windows is judged and then cleared. The judge: `DIFFERENT: {"record": 2944, "field": "score", "card": 368020317, "model": 75902655}`, and `lrn_count0 23 where the model has 24; lrn_count1 23 where the model has 24` |
+| s-frozen's frames read from the replay buffer's guard | predicted by the model: record 1, the score, 6,245,370 where it is 92,610. Record 0 is the same in both: its window holds one frame, and the frozen set's two end taps are each 0. The judge names the same record |
+| one named read moved to the bottom, in the card's part alone | `== E2K PART: NOT the software's: reset g=8 found 3 where the software's is 2; reset g=8 threshold 3477865393.0 where the software's is 4216402316.0; ...` |
+| one read of s-frozen's expectation moved by one | `PIECE_READS: frozen: ... the first at odds is stream index 9087`, the premise |
+| the changed sample with its hash left | `REPLAY_HASH: the payload's SHA-256 is not the header's`, the model; `REPLAY_HASH: recording 0: the payload's SHA-256 is not the header's`, the library |
+| an unaligned replay buffer at the stand-in's start | REPLAY_ALIGN latched, krn_status refused; krn_reset clears the five replay rows |
+
+**The stated short form through every step** is the lead's to allow. It is booked, and has not been run.
+
 ## Limits
 
 Each is stated by the behaviour it concedes. A fault inside one of these passes the gate.
@@ -300,6 +399,13 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 12. **The seeds' check reads the tree's literal seeds and the generator tests' run-time seeds.** A seed made by other arithmetic is not seen.
 13. **The judge will take counts on trust,** as E1's, E2's and E2F's do (e2l.md, limit 7).
 14. **E2F's limits 1, 2, 4 to 7 and 9 to 14 hold here as there.** One colour, one pulse, one sigma; `s16x1` on the card, `s24x3` in the generator's tests only.
+15. **The stand-in is the model.** A PASS on it says that the cases, the expectations, the box's path and the judge agree with each other and with the model's own run. It says nothing about the card. It models no clock, no AXI, no HBM bank, no MEMORY_READ and no late replay (rpl_late reads 0); a write lands at once. These are E2C's and E3C's stand-ins' limits.
+16. **On the card's part, the curve's sets are software's.** The judge runs the model's learner over [0, H) for g = 0 to 7. The card's records before H are held to the model's by SHA-256, and the probe solves only the named set from them, as in E2C's judge.
+17. **keep and the judge cannot see a difference that keeps a block's SHA-256,** nor the card's frames, which never come back: only its records do.
+18. **The box's need for /data takes 15 MB for each run's trace,** E3C's ESTIMATE.
+19. **The full form's card day needs the full run's part first.** `cases` refuses any other part.
+20. **The s-changed control's first difference rests on two facts.** The whitened filter's end taps are not 0, and the injected frame does not saturate at the changed sample. `expect` checks the predicted record before any card run, and refuses otherwise.
+21. **The experiment's own judge on the card's part,** byte for byte against its software output, comes with STW's merge.
 
 ## Register
 
@@ -335,3 +441,12 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K25 | The full run's two commands take 8 to 14 minutes of one core | ESTIMATE | the recordings' 126.6 s (K21) and the short form's file, 81.43 s for a tenth of the frames | the lead's run |
 | K26 | The full run's size, m1 100,000 and n 50,000; NOISE_SIGMA reused; the verdict the instruments' and T1 to T4 printed apart; no row in `tests/gates.toml`; the s-changed control on the card | DECISION | the lead's ruling, 07:48 | the lead deciding otherwise |
 | K27 | The two blocks' independence in the draws makes no visible difference to the prediction | ESTIMATE | this parcel's, stated at the lead's word of 08:03 | the software run |
+| K28 | The card runs round 8's image l-r8a in `s16x1`, replaying the recordings from HBM; nothing new in the fabric | DECISION | the brief, E2K.md, item 6 | the lead deciding otherwise |
+| K29 | The stated cut: the short form's 4 runs, 4,374,528 frames; the full form's 6 runs, 38,678,528; each run's frames, first frame, recordings and truth records as in the table | COMPUTED | `test_e2k_cut_the_stated_short_form_is_one_learner_piece_and_three_held_runs_of_1024000_frames` and its full form's twin | those tests |
+| K30 | One segment holds 7,894,923 frames beside a replay under `s16x1` | READ | `hw/e3c/cut.py`, `most_frames`, held by `test_e2k_cut_every_stated_piece_is_under_one_segments_bound_beside_its_replay` | E3C's figure changed |
+| K31 | The box keeps 91,865,088 bytes of records in the short form; in the full form the learner's 140,249,088, with 134,400,000 at most held before a removal | COMPUTED | `box_records`, held by the two stated-cut tests | those tests |
+| K32 | A run's trace.json is taken as 15 MB in the box's need | ESTIMATE | E3C's `TRACE_BYTES`, `hw/e3c/e3c.py`, from E0C's 14 MB a piece of 6.4 million frames | a card day's traces |
+| K33 | Each run under `timeout 900`; the first run keep does not find IDENTICAL stops the day; records removed only in the full form, only for a host-loaded run, only after keep's exit 0 | DECISION | this parcel's, on E3C's pattern (the lead's ruling of 2026-12-02 for E3C, read from `hw/e3c/box_e3.sh`'s header) and E2C's learner arguments | the lead deciding otherwise |
+| K34 | The s-changed sample at the held piece's local frame 100,017, stream index 378,545, predicted to differ first at record 100,017 in the score | COMPUTED | `layout`'s `changed_at`, held by the short stated-cut test | that test |
+| K35 | On the small plan both forms' judges printed PASS, and every control the line in its table, each predicted record the model's before the run | MEASURED | `python -m pytest -q -s -p no:cacheprovider tests/test_e2k_card.py tests/test_e2k_cut.py`, 2026-12-07 09:02 to 09:04 (24 passed); the controls of a predicted record 09:07 to 09:10 | a rerun |
+| K36 | The small plan: H 8,704, B 14,848, L 15,872, 31 recordings, 112 reads a model, the probe's records 8,576 to 8,703 | COMPUTED | `test_e2k_card_the_short_form_on_the_stand_in_is_every_line_the_models` | that test |

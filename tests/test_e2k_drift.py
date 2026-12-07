@@ -54,6 +54,9 @@ THE FULL RUN is the lead's, booked:
     python tests/test_e2k_drift.py --full <folder> --out e2k-part.json
     python tests/test_e2k_judge.py --judge e2k-part.json
 
+`--short <folder> --out <file>` writes the short form's part the same way, from `--record short <folder>`'s recordings:
+the part the card's short form is judged against (hw/e2k/e2k.py cases, docs/model/e2k.md, "The card's side").
+
 WHAT THIS DOES NOT SHOW: anything about the fabric's clocks, or on the card; anything at another colour, amplitude,
 noise level or profile. It is evidence about sensitivity, by the statistics' authority, in software, for the learner
 the fabric holds, and bit identity of nothing. Its limits are docs/model/e2k.md's.
@@ -621,11 +624,13 @@ def record_form(form, folder):
     return 0 if same else 1
 
 
-def full_part(folder, out):
-    p = plan("full")
-    print("E2K full run: %d frames, seed %d, the colour from %d, the last commit at %d, held out from %d; recordings in %s"
-          % (p["length"], p["seed"], p["change"], p["commits"][-1], p["A"], folder), flush=True)
-    part = evaluate(p, measure(p, folder, committed_recordings("full"), progress=SPACING * 20000))
+def full_part(folder, out, form="full"):
+    """A form's part from its recordings in `folder`, written to `out`: the full run, or with form "short" the short
+    form's part, which the card's cases are made from (hw/e2k/e2k.py cases)."""
+    p = plan(form)
+    print("E2K %s run: %d frames, seed %d, the colour from %d, the last commit at %d, held out from %d; recordings in %s"
+          % (form, p["length"], p["seed"], p["change"], p["commits"][-1], p["A"], folder), flush=True)
+    part = evaluate(p, measure(p, folder, committed_recordings(form), progress=SPACING * 20000))
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(part, fh, indent=1)
         fh.write("\n")
@@ -637,10 +642,12 @@ def main(argv):
     if "--record" in argv:
         at = argv.index("--record")
         return record_form(argv[at + 1], argv[at + 2])
-    if "--full" in argv:
-        at = argv.index("--full")
-        full_part(argv[at + 1], argv[argv.index("--out") + 1] if "--out" in argv else "e2k-part.json")
-        return 0
+    for form in ("full", "short"):
+        if "--" + form in argv:
+            at = argv.index("--" + form)
+            full_part(argv[at + 1], argv[argv.index("--out") + 1] if "--out" in argv else "e2k-%spart.json" % (
+                "" if form == "full" else "short-"), form)
+            return 0
     if "--predict" in argv:
         (d_f, pd_f), (d_w, pd_w) = predicted_frozen_and_whitened()
         print("E2K prediction, first order: frozen d %.6f P_D %.6f; whitened d %.6f P_D %.6f" % (d_f, pd_f, d_w, pd_w))
