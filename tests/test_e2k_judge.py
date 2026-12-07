@@ -13,10 +13,12 @@ THE VERDICT, PASS or FAIL, is the instruments' alone (the lead's ruling, 07:48).
     entry's own deflection in the colour, at pfa_effective = (k + 1) / (m + 1), with m given;
   - the whitened filter INSIDE its own figure through `stats.coloured.check_whitened`, the frozen model's d its
     rival: the same check at the same figure, refused when it cannot tell the claim from the rival.
-Each clause has a case that fails it alone, and a control that takes it out of this file and finds its case passing
-(the tests at the end; STW's cba8628 is the pattern). Three more paths print FAIL, each a part the judge cannot read:
-a part without one entry for every model and set; figures that cannot be worked (StatRefusal, KeyError or TypeError);
-and the reported model refused by `D.report` (rule 5). None of the three has a case or a control in this file.
+Each clause has a case that fails it alone, and a control that takes it out of a copy of this file and finds its case
+passing (the tests at the end; STW's cba8628 is the pattern). Three more paths print FAIL, each a part the judge cannot
+read: a part without one entry for every model and set; figures that cannot be worked (StatRefusal, KeyError or
+TypeError); and the reported model refused by `D.report` (rule 5). Each has a case and a control in the same table,
+marked as the clauses are (the lead's message of 11:32): a stated part with a zero set reaches the second; the first
+and the third each stand in for one call of the judge's, since no stated part reaches them.
 THE TRY'S FINDINGS, each printed HELD or NOT HELD with its z, none of them in the verdict (the page's table):
   T1  the colour is there: the whitened filter gains over the frozen model by more than 4 paired standard errors;
   T2  both fall short of the whitened filter: the named model OUTSIDE, below the whitened filter's figure;
@@ -29,6 +31,7 @@ A paired standard error is E2's (`test_e2l_drift.paired`, LRN-A's derivation, tw
 WHAT IT TAKES ON TRUST: the counts, as E1's, E2's and E2F's judges do. WHAT IT CANNOT SEE: a colour near the named one
 (docs/model/e2k.md, its limits); anything of the card, whose records the card's judge holds to the model's.
 """
+import importlib.util
 import json
 import os
 import sys
@@ -155,13 +158,13 @@ def judge(parts, parts_wanted=("full",), out=print):
     for part in parts:
         wanted = [("frozen", None), ("whitened", None)] + [(D.MODEL, g) for g in range(len(D.JUDGED))]
         if any(D.find(part, model, g) is None for model, g in wanted):
-            ok = False
+            ok = False  # clause: missing-entry
             out("  part %s: not every model and set has one entry; nothing of it is read" % part.get("name"))
             continue
         try:
             r = result(part)
         except (StatRefusal, KeyError, TypeError) as x:
-            ok = False
+            ok = False  # clause: unworkable
             out("  part %s: its figures could not be worked: %s" % (part.get("name"), x))
             continue
         why = holds(part, r)
@@ -189,7 +192,7 @@ def judge(parts, parts_wanted=("full",), out=print):
             out("  THE REPORTED MODEL, named before the run: the reset learner's set at g = %d: found %d of %d, %.5f; "
                 "d %.6f in the colour" % (e["g"], e["found"], part["n"], x["measured"], x["d"]))
         except LearnRefusal as err:
-            ok = False
+            ok = False  # clause: report-refused
             out("  THE REPORTED MODEL: refused, %s" % err)
         for reason in why:
             out("  the verdict's condition not met: %s" % reason)
@@ -303,10 +306,70 @@ def named_coefficients_moved(part):
     return part
 
 
-# Each clause of the verdict, the case that fails it alone, and the one line by which the judge says so. The moves:
-# reset g=0 250 up is +5.71 se of its own figure; the whitened filter 500 down is -6.45 se of its own (2026-12-07
-# 10:24); each within its pairs' counts. The two refusals cannot be reached by a stated part (its sizes are fixed), so each case
-# stands the statistics in for one call.
+def entry_missing(mod, part, monkeypatch):
+    """The part as the judge's own lookup sees it with one entry gone: `find`, as the judge calls it, answers None for
+    the reset learner at g = 0 and finds every other entry as the tree's does. A part that carried no such entry would
+    also be NOT AS STATED (`not_as_stated` names its entries), so the case stands in for the judge's lookup alone; the
+    plan, the statistics and `D.report` see the whole part."""
+    real = D.find                                   # bound now: the stand-in replaces this file's own D too
+
+    def find(p, model, g=None):
+        return None if (model, g) == (D.MODEL, 0) else real(p, model, g)
+    monkeypatch.setattr(mod, "D", shimmed(D, find=find))
+    return part
+
+
+def zero_set(mod, part, monkeypatch):
+    """The reset learner's set at g = 0 with every coefficient zero, carried with its own blob hash. Nothing is stood
+    in: the part is still the stated experiment, since the judge holds a set's coefficients to their own hash and not
+    to the learner, and the statistics refuse its figure, ZERO_SET."""
+    e = D.find(part, D.MODEL, 0)
+    e["coefficients"] = [0] * len(e["coefficients"])
+    e["blob_sha256"] = D.weights.unpack(D.weights.pack(D.PROFILE, [{0: tuple(e["coefficients"])}], (1,),
+                                                       D.C.RECTIFIERS["pass"], 1, 0))["sha256"]
+    assert D.not_as_stated([part], ("short",)) == [], "the part with the zero set is still the stated experiment"
+    assert D.instruments(part) == [], "and its instruments hold"
+    return part
+
+
+def report_other(mod, part, monkeypatch):
+    """`D.report`, as the judge calls it, asked for the reset learner at g = 0 and not the named g = 8: `D.report`'s own
+    refusal, NOT_THE_NAMED_MODEL. A part that passed the entry check has the named entry, and `D.report` refuses only
+    another model or a missing entry, so no part reaches this path; the case stands in for the judge's call alone."""
+    real, model_name = D.report, D.MODEL           # bound now: the stand-in replaces this file's own D too
+
+    def report(p, model=model_name, g=None):
+        return real(p, model, 0)
+    monkeypatch.setattr(mod, "D", shimmed(D, report=report))
+    return part
+
+
+PATHS = ("missing-entry", "report-refused", "unworkable")     # the judge's paths for a part it cannot read
+
+
+def paths_taken(mod, part):
+    """Which of the three paths the judge `mod` would take for this part: each path's condition as the judge writes
+    it, the entries found by its lookup, its figures worked, and its reported model given by `D.report`."""
+    taken = set()
+    wanted = [("frozen", None), ("whitened", None)] + [(D.MODEL, g) for g in range(len(D.JUDGED))]
+    if any(mod.D.find(part, model, g) is None for model, g in wanted):
+        taken.add("missing-entry")
+    try:
+        mod.result(part)
+    except (StatRefusal, KeyError, TypeError):
+        taken.add("unworkable")
+    try:
+        mod.D.report(part)
+    except LearnRefusal:
+        taken.add("report-refused")
+    return taken
+
+
+# Each clause of the verdict and each of the three paths, the case that fails it alone, and the one line by which the
+# judge says so. The moves: reset g=0 250 up is +5.71 se of its own figure; the whitened filter 500 down is -6.45 se of
+# its own (2026-12-07 10:24); each within its pairs' counts. The two refusals cannot be reached by a stated part (its
+# sizes are fixed), so each case stands the statistics in for one call. Of the three paths, the zero set is a stated
+# part; the missing entry and the reported model refused stand in for one call of the judge's each.
 CASES = {
     "instruments": (lambda mod, part, mp: flagged(part),
                     "  the verdict's condition not met: a record carries flags 1"),
@@ -323,35 +386,60 @@ CASES = {
                          "check_whitened, -"),
     "as-stated": (lambda mod, part, mp: named_coefficients_moved(part),
                   "  the parts against the experiment as stated: NOT AS STATED"),
+    "missing-entry": (entry_missing,
+                      "  part short: not every model and set has one entry; nothing of it is read"),
+    "unworkable": (zero_set,
+                   "  part short: its figures could not be worked: ZERO_SET: every coefficient is zero"),
+    "report-refused": (report_other,
+                       "  THE REPORTED MODEL: refused, NOT_THE_NAMED_MODEL: reset at g = 0 was asked for; the model "
+                       "named before the run is {'reset': 8}"),
 }
 TAKEN_OUT = {"instruments": "reasons = []", "as-stated": "reasons = []"}      # the others' lines become "pass"
 
 
 def failing(lines):
-    """The judge's lines that fail the verdict: each unmet condition, and the parts not as stated."""
-    return [x for x in lines if "condition not met" in x or x.endswith(": NOT AS STATED")]
+    """The judge's lines that fail the verdict: each unmet condition, the parts not as stated, and each of the three
+    paths for a part it cannot read."""
+    return [x for x in lines if "condition not met" in x or x.endswith(": NOT AS STATED")
+            or x.endswith(": not every model and set has one entry; nothing of it is read")
+            or ": its figures could not be worked: " in x or x.startswith("  THE REPORTED MODEL: refused")]
 
 
-def without(clause):
-    """This file's judge with one clause taken out: the line that carries its mark replaced by a statement that drops
-    it, the rest as it is, run as a module of its own."""
+def without(clause, folder):
+    """A copy of this file in `folder` with one clause taken out: the line that carries its mark replaced by a
+    statement that drops it, the rest as it is, loaded as a module of its own (STW's cba8628). A mark not found
+    exactly once is refused, PLANT-DOES-NOT-APPLY: the copy would not be the fault named. The copy's own lines put
+    its folder on the import path; the path is put back as it was once the copy is loaded."""
     mark = "  # clause: " + clause
     with open(os.path.abspath(__file__), encoding="utf-8") as fh:
         lines = fh.read().split("\n")
     at = [i for i, x in enumerate(lines) if x.endswith(mark)]
-    assert len(at) == 1, (clause, at)
+    if len(at) != 1:
+        pytest.fail("PLANT-DOES-NOT-APPLY: the mark %r ends %d line(s) of tests/test_e2k_judge.py, not one"
+                    % (mark.strip(), len(at)))
     text = lines[at[0]]
     lines[at[0]] = text[:len(text) - len(text.lstrip())] + TAKEN_OUT.get(clause, "pass")
-    mod = types.ModuleType("e2k_judge_without_" + clause.replace("-", "_"))
-    mod.__file__ = os.path.abspath(__file__)
-    exec(compile("\n".join(lines), mod.__file__, "exec"), mod.__dict__)
+    name = "e2k_judge_without_" + clause.replace("-", "_")
+    path = os.path.join(str(folder), name + ".py")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(lines))
+    saved = list(sys.path)
+    try:
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+    finally:
+        sys.path[:] = saved
     return mod
 
 
-def run_case(mod, case, monkeypatch):
+def run_case(mod, case, monkeypatch, before=None):
     make, _want = CASES[case]
+    part = make(mod, short_part(), monkeypatch)
+    if before is not None:
+        before(mod, part)
     lines = []
-    code = mod.judge([make(mod, short_part(), monkeypatch)], ("short",), out=lines.append)
+    code = mod.judge([part], ("short",), out=lines.append)
     monkeypatch.undo()
     return code, lines
 
@@ -362,11 +450,24 @@ def test_e2k_judge_every_clause_has_a_case_and_a_mark():
     marks = sorted(x.rsplit("# clause: ", 1)[1] for x in text.split("\n") if x.rstrip().endswith(tuple(
         "  # clause: " + c for c in CASES)))
     assert marks == sorted(CASES)
+    assert set(PATHS) < set(CASES)
+
+
+def test_e2k_judge_control_a_mark_not_found_once_is_plant_does_not_apply(tmp_path):
+    with pytest.raises(pytest.fail.Exception, match="PLANT-DOES-NOT-APPLY"):
+        without("no-such-clause", tmp_path)
+    assert os.listdir(str(tmp_path)) == [], "no copy is written"
 
 
 @pytest.mark.parametrize("clause", sorted(CASES))
 def test_e2k_judge_control_each_clause_alone_fails_the_verdict_by_its_own_line(clause, monkeypatch):
-    code, lines = run_case(sys.modules[__name__], clause, monkeypatch)
+    """Before the judge runs, the part as it will see it takes none of the three paths for a part it cannot read but
+    the case's own; then the verdict FAILs by the case's line and no other."""
+    def before(mod, part):
+        taken = paths_taken(mod, part)
+        print("E2K judge, the case %s: the paths its part takes before the judge runs: %s" % (clause, sorted(taken)))
+        assert taken == set(PATHS) & {clause}, taken
+    code, lines = run_case(sys.modules[__name__], clause, monkeypatch, before)
     got = failing(lines)
     print("E2K judge, the clause %s alone: %s | %s" % (clause, got, lines[-1]))
     assert code == 1 and lines[-1] == "== E2K SOFTWARE VERDICT: FAIL"
@@ -375,14 +476,16 @@ def test_e2k_judge_control_each_clause_alone_fails_the_verdict_by_its_own_line(c
 
 @pytest.mark.parametrize("clause", sorted(CASES))
 def test_e2k_judge_control_with_one_clause_taken_out_its_case_passes_unseen_and_every_other_is_caught(clause,
-                                                                                                    monkeypatch):
-    mod = without(clause)
+                                                                                                    monkeypatch,
+                                                                                                    tmp_path):
+    mod = without(clause, tmp_path)
     seen = {}
     for case in sorted(CASES):
         code, lines = run_case(mod, case, monkeypatch)
         seen[case] = (code, failing(lines))
     print("E2K judge without the clause %s: %s" % (clause, dict((k, v[0]) for k, v in seen.items())))
-    assert seen[clause] == (0, []), "its own case passes unseen: the fault the clause is there for"
+    printed = [CASES[clause][1]] if clause in PATHS else []    # a path's line is still printed, and decides nothing
+    assert seen[clause] == (0, printed), "its own case passes: the fault the clause is there for"
     for case in sorted(CASES):
         if case != clause:
             assert seen[case][0] == 1 and len(seen[case][1]) == 1 and seen[case][1][0].startswith(CASES[case][1])
