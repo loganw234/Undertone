@@ -911,6 +911,7 @@ def test_control_comparison_rules__e2k_the_plan_sees_parts_that_are_not_the_stat
         "an entry missing": lambda ps: ps["entries"].pop(),
         "a replay called the core's own": lambda ps: entry(ps, MODEL, 7).update(in_stream=True),
         "another named model": lambda ps: ps.__setitem__("named", {"reset": 7}),
+        "rule 4: a rate below the floor called counted": lambda ps: ps.__setitem__("pfa", 0.0005),
         "another probe stretch": lambda ps: ps.__setitem__("probe_stretch", [p["probe"][0], p["probe"][1] - 64]),
     }
     for what, change in changes.items():
