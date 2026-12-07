@@ -1,0 +1,17 @@
+{
+  "about": "Parcel S24B (round 9, 2026-12-07): where each file of vectors/s24b/ comes from, and the SHA-256 of that source as read that day. tests/test_s24b_manifest.py holds that every file here is named.",
+  "files": {
+    "package_kernel-d64af03.tcl": {
+      "source": "git show d64af03:hw/package_kernel.tcl, the packaging Tcl before round 9's change, whole",
+      "source_sha256": "4da74ac45f3154b2a4cfbde0a2240a2be2d82c206f5b24b8ca237e2fd4f638c7"
+    },
+    "package-l-r8a-112-136.log": {
+      "source": "<repos>/AOTPU/Data/runs/2026-12-02-r8/box/box-back-r8/l-r8a/out/package.log, lines 112 to 136, cut: round 8's image's packaging (BUILD_COMMIT 174246a8e2be0f0e2e92477385e252b427c45c6e), its echo of the HDLPARAM print at 119 and 120 and its eleven HDLPARAM lines at 122 to 132 (here 11 to 21)",
+      "source_sha256": "df8fa314e1f04011d32cc7b0bc744c1eda3d6c63bd27aa5f606451692301abf3"
+    },
+    "instance-form-l-r8a.sv": {
+      "source": "written by hand, in the form of <repos>/AOTPU/Data/runs/2026-12-02-r8/box/box-back-r8/l-r8a/out/_x_hw/link/vivado/vpl/prj/prj.gen/my_rm/bd/ulp/ip/ulp_undertone_krnl_1_0/synth/ulp_undertone_krnl_1_0.sv, lines 235 to 251; nothing of that generated file is copied",
+      "source_sha256": "0769958a328e0de34f491b5fd6b9d7f0bf1fcff46be7cf50a24940633b9fc6cf"
+    }
+  }
+}

@@ -295,6 +295,13 @@ The body still uses the package. Each number is held to the definition twice:
 
 `tests/test_krnl_packaging.py`, in the gate's first size, holds every number and name in the three files and the top's header to the definition, and is shown to report fourteen planted faults. **Whether Vivado now packages the top, and v++ links it, is not known here**: that is the lead's next run, in BUILD. *Restated by the lead on 2026-11-25:* it is known now. Vivado packages the top and v++ links it, as the paragraphs on the links above say.
 
+*Added by parcel S24B in round 9* ([s24b.md](s24b.md)). **The packaging takes a profile's values as a third argument.** `hw/package_kernel.tcl` still removes every user parameter. Given `NAME=V` pairs, it then sets each named HDL parameter's value on the IP, before the `HDLPARAM:` print and the xgui, and reads each back. It stops `PACKAGE-PROFILE`, with no `.xo`, unless each pair names exactly one parameter and its value reads back. With two arguments it does what it did, byte for byte, and `hw/build.sh` gives a third for `--profile s24x3` alone. The lead's probe on the box on 2026-12-07 showed three things (s24b.md, section 5, S1 to S3):
+- with `SAMPLE_BITS=24,CHANNELS=3`, Vivado 2022.2 prints 24 and 3 and writes them into the xgui, `component.xml` and the `.xo`;
+- with two arguments, its lines and xgui are round 8's;
+- a name that is no parameter stops it.
+
+The top, its ports and `hw/kernel.xml` are unchanged. Whether the kernel under s24x3 places and closes is its link's record.
+
 ## 8. What the card day can run
 
 - **2^17 samples of stage E0's stream are certain.** Its at most 1,024 truth records all go into the injector before the start (the round's plan, L36).
