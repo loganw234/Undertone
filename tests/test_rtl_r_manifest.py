@@ -124,7 +124,10 @@ def test_rtl_r_every_mutant_on_the_two_files_applies():
     occurs exactly once in this tree when its turn comes."""
     texts = {KERNEL: read(KERNEL), SMALL: read(SMALL)}
     earlier = [b["name"] for b in manifest() if KERNEL in b["sources"] and b["name"] not in ROWS]
-    assert len(earlier) == 11, earlier
+    # 11 until round 9; 14 with S24C's s24c-learn-s24x3, s24c-rich-s24x3 and s24c-learn-replay-s16x1, whose top is the
+    # packaged kernel (the lead's ruling to S24C, 2026-12-07 08:48: a new row on the kernel's sources is noticed here,
+    # and the count kept exact; 13 at S24C's first commit, 14 with its replay row)
+    assert len(earlier) == 14, earlier
     count = 0
     for b in manifest():
         for m in b.get("mutant", []):
@@ -132,7 +135,10 @@ def test_rtl_r_every_mutant_on_the_two_files_applies():
                 bad = applies(texts[m["file"]], m["edits"])
                 assert bad is None, "%s / %s: %r does not occur exactly once" % (b["name"], m["name"], bad[:80])
                 count += 1
-    assert count == 31 + 21, count
+    # 31 + 21 until round 9; + 2 with S24C's learner-line-is-the-sources and replay-slot-without-its-frame, each on
+    # rtl/krnl/undertone_krnl.sv (row s24c-learn-replay-s16x1; the lead's word to S24C, 2026-12-07 10:20: a new mutant
+    # on these two files is a conscious step, and the count kept exact)
+    assert count == 31 + 21 + 2, count
 
 
 def test_rtl_r_the_apply_check_sees_a_mutant_that_no_longer_applies():
