@@ -11,13 +11,15 @@ D0's stage E2 asks what happens when, "mid-run, the pulse shape or the noise col
 - The colour's optimum over the core's 64-tap window is the whitened filter, the window's C^-1 e0.
 - The learner's set is a difference of the two labels' mean windows. It estimates the pulse, not the noise's covariance, so it is not predicted to whiten (the prediction below, committed before any full run).
 
-Four things are here now:
+Six things are here:
 1. **The generator** (`model/colour.py`) and its tests (`tests/test_e2k_colour.py`): the model's white noise, then the ruled law from a named frame, in integers.
 2. **The experiment** (`tests/test_e2k_drift.py`): a short form the gate runs, and a full form the lead runs. Each part's noise is written as recordings and read back through the model's own replay, so the files the card replays are the frames the model ran on.
 3. **The prediction**, with numbers, committed here before the full run, in software or on the card (the lead's ruling, 07:48).
 4. **The card's side** (`hw/e2k/`, `tests/test_e2k_cut.py`, `tests/test_e2k_card.py`): the cut into replay pieces, the cases, the model's expectations, the stand-in, the box's script and the judge. Its section is below.
+5. **The judge** (`tests/test_e2k_judge.py`): the verdict and the try's findings, with each figure from parcel STW's `stats/coloured.py`. The card's judge prints it on the card's part, byte for byte against its software output.
+6. **The seam test** (`tests/test_e2k_seam.py`): the model's coloured stream against STW's figure for the whitened filter, under the gate `statistics-coloured`.
 
-One more comes later in this parcel, added to this page with its commit: **the judge** (`tests/test_e2k_judge.py`) and **the seam test** (`tests/test_e2k_seam.py`). Both read parcel STW's coloured figures (`stats/coloured.py`). They stay out of this parcel's commits until STW is merged into the round's branch and that branch into this one (the lead's ruling, 07:51). The card's judge then prints the experiment's judge on the card's part as well, byte for byte against its software output.
+The judge and the seam test came after STW was merged into the round's branch (r9 at dc0c10f), and that branch into this one (the lead's rulings of 07:51 and 10:15).
 
 **What a pass here is evidence of.** Sensitivity, by D8's authority, in software, for the learner the fabric holds: one colour, one pulse, one noise level, `s16x1`. **It is not evidence that the fabric is correct.** The card's result will be bit identity against this run, and adds nothing about sensitivity to it. **Only the short form has been run.** Every figure here about the full run is COMPUTED or an ESTIMATE, and says so.
 
@@ -35,9 +37,11 @@ One more comes later in this parcel, added to this page with its commit: **the j
 | `hw/e2k/box_e2k.sh` | the box's day, on E3C's pattern with E2C's learner arguments | runs `hw/e0c/run_piece.py`, `hw/e3c/keep.py`, `hw/manifest.py` |
 | `hw/e2k/errors.py` | the card side's refusals | the standard library and `spec/` |
 | `tests/test_e2k_cut.py` | the stated cut of both forms, each of the cut's refusals, the box's script read | the above; 13 tests |
-| `tests/test_e2k_card.py` | both forms through every step on a small plan, the stand-in the card; the judge's controls | the above; 11 tests |
+| `tests/test_e2k_card.py` | both forms through every step on a small plan, the stand-in the card; the judge's controls; the JUDGE line's two clauses, each alone and each taken out | the above; 14 tests |
+| `tests/test_e2k_judge.py` | the judge: the verdict and T1 to T4 on a part; each clause of the verdict alone, and each taken out; `--judge`, `--judge-short` | the experiment, `stats/coloured.py` for every figure, `stats.tolerance`, E2's paired error; 15 tests |
+| `tests/test_e2k_seam.py` | the seam: the model's coloured stream, the whitened set counted, judged by `check_whitened`; the named colour and every figure two codes' | the model (`colour`, `inject`, `source`, the core), `stats/coloured.py`, `stats.matched`, `stats.recovery`, `stats.tolerance`; 4 tests |
 
-Nothing of `spec/`, `rtl/`, `host/`, `stats/` or `learn/` changed, nothing of `model/` but the new `model/colour.py` (the lead's ruling, 07:48), and nothing of another parcel's `hw/` folder. The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (the same ruling).
+Nothing of `spec/`, `rtl/`, `host/`, `stats/` or `learn/` changed, nothing of `model/` but the new `model/colour.py` (the lead's ruling, 07:48), and nothing of another parcel's `hw/` folder. The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (the same ruling). The seam test claims `statistics-coloured`, whose row is STW's.
 
 ## The colour
 
@@ -157,7 +161,7 @@ Each entry's threshold comes from H's signal-free reads under its own weights. T
 
 ## The verdict, and the try's findings
 
-The two are kept apart (the lead's ruling, 07:48). The judge (`tests/test_e2k_judge.py`) comes with STW's merge.
+The two are kept apart (the lead's ruling, 07:48). The judge is `tests/test_e2k_judge.py`: `python tests/test_e2k_judge.py --judge <part>` for the full run, `--judge-short` for the short form.
 
 **The verdict, PASS or FAIL, is the instruments' alone.** It needs all of these:
 - the part is the stated experiment (`not_as_stated`), and no record carries a flag;
@@ -165,8 +169,21 @@ The two are kept apart (the lead's ruling, 07:48). The judge (`tests/test_e2k_ju
 - the probe's rank is 64, and its set is the named set;
 - the named model's reads are the statistics' filter of its frames, and the core is each replay's on its first 256 test trials;
 - e0 was added at every trial and nothing elsewhere, and every recording replayed is the committed one;
-- **every entry is INSIDE its own coloured figure** (STW's `deflection` of its own coefficients);
-- **the whitened filter is INSIDE its figure through STW's `check_whitened`,** the frozen model's d its rival.
+- **every entry but the whitened filter is INSIDE its own coloured figure,** and not refused: `stats.tolerance.check_efficiency` at STW's `deflection` of its own coefficients, at pfa_effective with m;
+- **the whitened filter is INSIDE its own figure through STW's `check_whitened`,** and not refused, the frozen model's d its rival. That is the same check at the same figure, with the refusal added, so the whitened filter is judged there alone.
+
+**Each clause has a case that fails it alone, and a control that takes it out.** The judge has six clauses: the instruments; an entry's own figure refused; an entry's own figure OUTSIDE; the whitened filter refused by `check_whitened`; the whitened filter OUTSIDE through it; and the parts not as stated. Each case fails the verdict by that clause's line and no other:
+
+| clause | the case | the line it printed (10:24) |
+|---|---|---|
+| the instruments | a flag on a record | `a record carries flags 1` |
+| an entry's own figure refused | the statistics refuse the frozen model's own figure (stood in for one call) | `frozen g=None: its own figure REFUSED by the statistics, TOLERANCE_UNDEFINED` |
+| an entry's own figure OUTSIDE | reset g = 0 found 250 more, its pairs' counts moved with it | `reset g=0: OUTSIDE its own figure, +5.71 se` |
+| the whitened filter refused | `check_whitened` refuses (stood in for one call) | `the whitened filter: check_whitened REFUSED, TOLERANCE_UNDEFINED` |
+| the whitened filter OUTSIDE | the whitened filter found 500 fewer, its pairs' counts moved with it | `the whitened filter: OUTSIDE its figure through check_whitened, -6.45 se` |
+| the parts not as stated | the named set's coefficients each moved by one | `the parts against the experiment as stated: NOT AS STATED` |
+
+The control takes each clause out of the judge's own text in turn: the line that carries its mark becomes `pass`, or for the instruments and the plan `reasons = []`. It runs every case against the result. In each of the six, the clause's own case PASSED unseen and the other five FAILED by their own lines. This is STW's pattern (cba8628). The two refusals cannot be reached by a stated part, whose sizes are fixed, so each case stands in for one call of the statistics.
 
 **The try's findings,** each printed HELD or NOT HELD with its z. None of them fails the verdict.
 
@@ -274,8 +291,18 @@ Every set the learner made after the second reset, from coloured windows alone, 
 
 **Whose result this is.** It is sensitivity in software: the counts are the experiment's on the model's records, judged by the statistics' tolerance. The same counts came through the stand-in's path in the stated short form (09:23 to 09:29), whose records were the model's, bit for bit. Nothing of the card is claimed until the card's day.
 
+**The judge on the short form** (`tests/test_e2k_judge.py`, 2026-12-07 10:24, its figures STW's). It printed `== E2K SOFTWARE VERDICT: PASS`: the part as stated, the instruments held, every entry INSIDE its own figure, and the whitened filter INSIDE through `check_whitened`, at +1.88 se. For `check_whitened` the rival was 0.1542, the gap 0.2218 and the catch margin 0.1200. Each d from STW's `deflection` is this page's table's to six places. The findings:
+
+| | printed | its figures |
+|---|---|---|
+| T1 | HELD | the whitened filter's gain over the frozen model +0.26075, paired se 0.01596, z +16.34 |
+| T2 | HELD | the named model 0.10200 against the whitened filter's figure 0.37601, -18.27 se |
+| T3 | HELD | the named model's gain over the frozen model -0.04150, paired se 0.00841, z -4.93 |
+| T4 | NOT HELD | the named model's 0.10200, outside the draws' P10 to P90, 0.1085 to 0.1730; the prediction 0.135 |
+
+**T3 holds because the gain is not above +4 paired se.** It is 4.93 paired se below zero: in this draw the named set found significantly fewer than the frozen model, on the same injections. The sets after the second reset, g = 5 to 8, are each below the frozen model by 4.93 to 6.88 paired se. The sets before it, g = 0 to 4, are within 1.65. Each g's gain is printed by the judge.
+
 **Read with its limits.** This is one draw under one seed.
-- **Each paired gain with its standard error, and the verdict's figures, are the judge's,** worked from STW's module after its merge. No paired gain is worked here.
 - **Every entry found less than its first-order figure, the frozen model by 0.0100.** The entries share H's noise and injections (e2l.md, limit 3), so their deviations are not independent figures.
 - **The named set's 0.1020 is below the draws' P10 of its figure,** 0.1085. A found fraction at n 4,000 carries a binomial and a threshold error that the draws' spread of figures does not. T4 reports the two side by side; this page draws nothing from it.
 
@@ -318,6 +345,32 @@ Besides the rules' controls above. Each control is built inside its test; each l
 The first command writes the 217 recordings and holds them to `vectors/e2k/recordings.json`. The second runs the part from them, 13,078,528 frames under seed 2026120700. The third is the judge, which comes with STW's merge.
 
 **Its time is an ESTIMATE of 8 to 14 minutes of one core** for the first two. The recordings took 126.6 s. The short form's file of 23 tests, the short form's run among them, took 81.43 s for a tenth of the frames.
+
+## The seam: the model's colour against the statistics' figure
+
+`tests/test_e2k_seam.py` claims the gate `statistics-coloured`, whose row is parcel STW's. Its two authorities meet there and nowhere else: `model/colour.py` makes the colour in integers, as the card replays it, and `stats/coloured.py` says from a textbook's formula what a set finds in it. Neither imports the other. **The whitened filter's figures are STW's,** never the model's.
+
+**The figures, two codes each** (2026-12-07 10:19):
+- **The ideal whitened filter's d squared,** s' C^-1 s, worked exactly by each code: E2K's from the window's precision by Yule-Walker, STW's `whitened_d2` from its closed form. The two Fractions are equal.
+- **The set the model runs, the whitened filter in 18 bits:** d 2.007275214622 by STW's `deflection` and by E2K's covariance, to 1e-12. The ideal is 2.007275214648.
+- **The frozen set:** d 1.304838275663 by both. The pulse itself gives 1.304838208359 by both. Its 18 bits move the frozen set's d by +5.16e-08 of it, upward: the pulse is the optimum only in white noise. No set exceeds the whitened filter's ideal.
+- **The named colour:** STW's `NAMED` is this parcel's law, white sigma, amplitude, pulse, taps, Pfa and profile.
+
+**The stream.** The model's own: white for 64 frames, then the ruled law from the ruled start. Then 12,000 signal-free windows, one every 64 frames, and 2,000 injections of e0 by the model's injector, one every 128 frames. Seed 2026120720.
+- **Scoring.** Each set is scored by the statistics' exact filter at every read, and held to the model's core on the 64 reads either side of the change from noise to injections. Its threshold is measured from the signal-free reads.
+
+| set | found of 2,000 | its figure, STW's | | |
+|---|---|---|---|---|
+| the whitened filter, through `check_whitened` | 766, 0.38300 | 0.37601 | +0.42 se | INSIDE; the rival 0.15424, the gap 0.22177, the catch margin 0.13471 |
+| the frozen set, its own | 272, 0.13600 | 0.15424 | -1.60 se | INSIDE |
+
+The core agreed with the statistics' filter at every read held, for both sets.
+
+**Its controls:**
+- **The white stream**, the colour left out, seed 2026120721. The whitened filter found 500, 0.25000, against the coloured figure 0.37601: -7.48 se, OUTSIDE.
+- **The frozen set's count claimed as the whitened filter's:** 272 against 0.37601, -14.25 se, OUTSIDE.
+
+**What it cannot see.** A colour near the named one: STW's sweep passes periods 22 to 28 at radius 0.95, and radii 0.93 to 0.98. Nor anything of the learner, or of the card.
 
 ## The card's side
 
@@ -380,6 +433,7 @@ Before any run, the script refuses a /data with fewer bytes free than `cases.jso
 - **`== E2K READS <model>`**: every read against the statistics' read of the continuous stream: index, epoch, flags and score.
 - **`== E2K CONTROL s-changed`**: the short form only.
 - **`== E2K PART`**: `test_e2k_drift.evaluate`, unchanged, run on the card's records. The learner's records before H and each model's reads are the card's. The continuous stream and the learner's run of [0, H), whose sets the curve replays, are the model's. Every entry's counts, the part's checks and the instruments' verdict must be the software part's. It runs only when every line above passed.
+- **`== E2K JUDGE`**: the experiment's judge, `tests/test_e2k_judge.py`, run on the card's part and on the software part. Its output must be the same byte for byte, and its exit code the same. These are two clauses, each with a case alone and a control that takes it out. The judge's lines follow, indented. The card passes when the judge prints what it printed in software, whatever the experiment's own verdict: that is bit identity, not sensitivity. On the small plan the judge's own verdict is FAIL on both parts, since the small plan is not the stated experiment.
 - **`== E2K VERDICT <form>: PASS`**, or FAIL.
 
 ### The s-changed control
@@ -410,6 +464,7 @@ Each form's judge printed PASS. Each control was seen. **Where a control's fault
 | one read of s-frozen's expectation moved by one | `PIECE_READS: frozen: ... the first at odds is stream index 9087`, the premise |
 | the changed sample with its hash left | `REPLAY_HASH: the payload's SHA-256 is not the header's`, the model; `REPLAY_HASH: recording 0: the payload's SHA-256 is not the header's`, the library |
 | an unaligned replay buffer at the stand-in's start | REPLAY_ALIGN latched, krn_status refused; krn_reset clears the five replay rows |
+| the named set's update index moved by one in the card's part alone, a field the PART line does not compare | the PART line passed; `== E2K JUDGE: NOT the software's: the experiment's judge on the card's part: its output differs from its software output from line 15: '    g 8, made at 8193: ...'`; the code the software's |
 
 ### The stated short form through every step, on the stand-in
 
@@ -484,7 +539,7 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K21 | The recordings: 33 in 17.1 s and 217 in 126.6 s; the full run's 26,157,056 payload bytes | MEASURED | `make_recordings.py` (scratch), 2026-12-07 08:18:49 to 08:21:26, recorded in the round's ledger at 08:23 | a rerun; the times move with the desktop's load |
 | K22 | The short form: the frozen model 574 of 4,000, the whitened filter 1,617, the curve 568, 546, 526, 570, 555, 312, 388, 385, the named model 408; each entry's threshold as in the table; the instruments as listed | MEASURED | `test_gate_comparison_rules__e2k_the_short_form_is_the_stated_experiment_and_its_instruments_hold`, the lines "E2K short form", 2026-12-07 08:21 and 08:27, the same both times | a rerun, which gives the same counts: the stream is the model's and the rule exact |
 | K23 | Every control's output in the tables above | MEASURED | the parcel's tests, the lines "CONTROL E2K", 2026-12-07 08:27; the plan's 25 changes, with rule 4's added, at 08:37 | a rerun |
-| K24 | The seeds: 62 in the tree with this parcel's, the closest two 20,640,666,476,960,412 words apart | MEASURED | the setup test's line "E2K seeds" | a seed added nearer |
+| K24 | The seeds: 66 in the tree with this parcel's (the seam's two among them, after r9's merge), the closest two 20,640,666,476,960,412 words apart | MEASURED | the setup test's line "E2K seeds", 2026-12-07 10:28 (62 at 08:21) | a seed added nearer |
 | K25 | The full run's two commands take 8 to 14 minutes of one core | ESTIMATE | the recordings' 126.6 s (K21) and the short form's file, 81.43 s for a tenth of the frames | the lead's run |
 | K26 | The full run's size, m1 100,000 and n 50,000; NOISE_SIGMA reused; the verdict the instruments' and T1 to T4 printed apart; no row in `tests/gates.toml`; the s-changed control on the card | DECISION | the lead's ruling, 07:48 | the lead deciding otherwise |
 | K27 | The two blocks' independence in the draws makes no visible difference to the prediction | ESTIMATE | this parcel's, stated at the lead's word of 08:03 | the software run |
@@ -500,4 +555,9 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K37 | The stated short form through every step on the stand-in printed `== E2K VERDICT short: PASS`, every line as in its table; the 34 operations taken; the end counts 4,512 | MEASURED | `python hw/e2k/e2k.py short <folder>` on 59cb23e, 2026-12-07 09:23:02 to 09:29:36, under the lead's booking B0748 | a rerun |
 | K38 | The changed sample reads -1,039 in the form's file and -1,038 in the changed one, by the model and by the host library | MEASURED | a scratch read of the run's two files, 2026-12-07 09:30 | a rerun |
 | K39 | The full form's `expect` takes about 17 minutes of one core on this desktop: the short form's 117 s by the frames' ratio, 8.84 | ESTIMATE | the short form's step from 09:23:55 to 09:25:52, its files' times, beside two gates | the lead's run |
-| K40 | Each short-form count against its own figure in the colour, at pfa_effective 121/12,001: the d, the figure and the deviation in se_total of the table; every entry INSIDE; the named set 408 against the frozen model's 574 and the whitened filter's 1,617 | COMPUTED | `test_e2k_drift_each_short_count_against_its_own_figure_is_the_pages_table`, 2026-12-07 09:33 | the judge's figures from STW's module, at its merge |
+| K40 | Each short-form count against its own figure in the colour, at pfa_effective 121/12,001: the d, the figure and the deviation in se_total of the table; every entry INSIDE; the named set 408 against the frozen model's 574 and the whitened filter's 1,617 | COMPUTED | `test_e2k_drift_each_short_count_against_its_own_figure_is_the_pages_table`, 2026-12-07 09:33; the judge's d from STW's `deflection` the same to six places, 10:24 | the judge's figures from STW's module |
+| K41 | The judge on the short form: PASS; the whitened filter +1.88 se through `check_whitened`, the rival 0.1542, the gap 0.2218, the catch margin 0.1200; T1 HELD (+16.34), T2 HELD (-18.27 se), T3 HELD (-4.93), T4 NOT HELD (0.10200); each g's paired gain over the frozen model | MEASURED | `test_e2k_judge_the_short_form_is_judged_and_every_finding_printed`, 2026-12-07 10:24 | a rerun |
+| K42 | Each of the judge's six clauses fails its case alone by its own line; with each taken out its own case passes unseen and the other five fail by theirs; the moves +5.71 and -6.45 se | MEASURED | `test_e2k_judge_control_each_clause_alone_fails_the_verdict_by_its_own_line` and `test_e2k_judge_control_with_one_clause_taken_out_its_case_passes_unseen_and_every_other_is_caught`, 2026-12-07 10:24, and 10:32 under these names (the file 15 passed in 55.43 s) | a rerun |
+| K43 | The seam's figures: the ideal whitened d squared equal by two codes; the whitened set 2.007275214622 and the frozen set 1.304838275663 by two codes to 1e-12; the pulse 1.304838208359; the frozen set's 18 bits +5.16e-08 | MEASURED | `test_gate_statistics_coloured__e2k_the_named_colour_is_the_models_law_and_its_figures_e2ks`, 2026-12-07 10:19 | a rerun |
+| K44 | The seam's stream: the whitened filter 766 of 2,000, +0.42 se INSIDE through `check_whitened`; the frozen set 272, -1.60 se INSIDE its own; the core the statistics' at every read held; the white stream 500, -7.48 se OUTSIDE; the frozen count as the whitened's -14.25 se OUTSIDE | MEASURED | `tests/test_e2k_seam.py`, 2026-12-07 10:19 to 10:20, 4 passed in 14.06 s | a rerun |
+| K45 | The JUDGE line's two clauses each alone, each taken out; the judge's output on the card's part, the named set's update index moved, differing from line 15 | MEASURED | `tests/test_e2k_card.py`, 2026-12-07 10:26 to 10:27, 14 passed in 31.79 s | a rerun |

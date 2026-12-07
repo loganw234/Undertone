@@ -71,6 +71,7 @@ from stats.errors import StatRefusal  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 
 import test_e2k_drift as D  # noqa: E402  the experiment as E2K states it
+import test_e2k_judge as J  # noqa: E402  the experiment's own judge, its figures STW's (stats/coloured.py)
 import test_e2f_drift as F  # noqa: E402  E2F's script, windows and probe, which D runs unchanged
 
 from hw.e0c import pieces as P0  # noqa: E402
@@ -996,8 +997,49 @@ def judge_lines(folder, lay, data, card):
         return [line], line
     found = ", ".join("%s%s %d" % (e["model"], "" if e["g"] is None else " g=%d" % e["g"], e["found"])
                       for e in part["entries"])
-    return ["== E2K PART: the experiment's part on the card's reads is the software part's, entry by entry and check "
-            "by check; the instruments' verdict %s, the software's; found of %d: %s" % (verdict, part["n"], found)], None
+    lines = ["== E2K PART: the experiment's part on the card's reads is the software part's, entry by entry and check "
+             "by check; the instruments' verdict %s, the software's; found of %d: %s" % (verdict, part["n"], found)]
+    mine, code = judge_output([part], lay["form"])
+    theirs, want = judge_output([software], lay["form"])
+    why = judge_differs(mine, code, theirs, want)
+    if why:
+        line = "== E2K JUDGE: NOT the software's: the experiment's judge on the card's part: %s" % "; ".join(why)
+        return lines + [line], line
+    lines.append("== E2K JUDGE: the experiment's judge (tests/test_e2k_judge.py) on the card's part printed its output "
+                 "on the software part byte for byte, %d lines, and returned %d, as it did there:" % (
+                     len(mine.rstrip("\n").split("\n")), code))
+    lines.extend("   " + x for x in mine.rstrip("\n").split("\n"))
+    return lines, None
+
+
+def judge_output(parts, form):
+    """The experiment's own judge on `parts`, the form's alone: (what it printed, as text, and its exit code)."""
+    printed = []
+    code = J.judge(parts, (form,), out=printed.append)
+    return "".join(x + "\n" for x in printed), code
+
+
+def judge_differs(card, code, software, want):
+    """Why the experiment's judge on the card's part is not what it was on the software part, one clause each: its
+    output, byte for byte; its exit code. A list, empty when both are the software's."""
+    why = []
+    diff = against_output(card, software)
+    if diff is not None:
+        why.append("its output differs from its software output from line %d: %r against %r" % (diff["line"], diff["card"], diff["software"]))  # clause: judge-output
+    if code != want:
+        why.append("it returned %d where on the software part it returned %d" % (code, want))  # clause: judge-code
+    return why
+
+
+def against_output(card, software):
+    """None when the two outputs are equal byte for byte, else the first line in which they differ (E3C's rule)."""
+    if card.encode("utf-8") == software.encode("utf-8"):
+        return None
+    mine, theirs = card.split("\n"), software.split("\n")
+    for i, (x, y) in enumerate(zip(mine, theirs)):
+        if x != y:
+            return {"line": i + 1, "card": x, "software": y}
+    return {"line": min(len(mine), len(theirs)) + 1, "card": None, "software": None}
 
 
 def card_of(lay, by_model, learn_report, learn_data, flags, read_back):

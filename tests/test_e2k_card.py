@@ -16,6 +16,7 @@ import contextlib
 import io
 import os
 import shutil
+import types
 
 import pytest
 
@@ -125,6 +126,7 @@ def test_e2k_card_the_short_form_on_the_stand_in_is_every_line_the_models(short_
            "s-whitened's to record 3600, and different there" in seen, seen
     assert line(lines, "== E2K PART:").startswith("== E2K PART: the experiment's part on the card's reads is the "
                                                   "software part's, entry by entry and check by check")
+    judge_said(lines)
     kept = sorted(os.listdir(os.path.join(runs, "s-frozen")))
     assert kept == ["hashes.json", "head.bin", "reads.bin", "records.bin", "records.sha256", "report.json",
                     "trace.json"], "the short form keeps every file"
@@ -147,7 +149,84 @@ def test_e2k_card_the_full_form_on_the_stand_in_is_every_line_the_models_and_the
         assert ": 112 reads, each the continuous stream's" in line(lines, "== E2K READS %s:" % model)
     assert line(lines, "== E2K PART:").startswith("== E2K PART: the experiment's part on the card's reads is the "
                                                   "software part's")
+    judge_said(lines)
     assert not [x for x in lines if "CONTROL" in x], "the full form has no s-changed"
+
+
+def judge_said(lines):
+    """The JUDGE line of a PASS: the experiment's judge printed its software output byte for byte. On the small plan
+    the judge's own verdict is FAIL, the same on both parts: the small plan is not the stated experiment, and its 8
+    injections are below every tolerance."""
+    said = line(lines, "== E2K JUDGE:")
+    print("E2K card, the experiment's judge: %s" % said)
+    assert said.startswith("== E2K JUDGE: the experiment's judge (tests/test_e2k_judge.py) on the card's part printed "
+                           "its output on the software part byte for byte, ") and said.endswith("and returned 1, as it "
+                                                                                                "did there:")
+    at = lines.index(said)
+    assert lines[at + 1].startswith("   E2K in software, the fabric's reset learner in the colour:")
+    assert "   == E2K SOFTWARE VERDICT: FAIL" in lines[at + 1:]
+    assert "   " + "  the parts against the experiment as stated: NOT AS STATED" in lines[at + 1:]
+
+
+# ------------------------------------------------------------------ the JUDGE line's two clauses
+
+JUDGE_CASES = {
+    "judge-output": (("a\nb\n", 1, "a\nc\n", 1),
+                     "its output differs from its software output from line 2: 'b' against 'c'"),
+    "judge-code": (("a\nb\n", 0, "a\nb\n", 1), "it returned 0 where on the software part it returned 1"),
+}
+
+
+def e2k_without(clause):
+    """hw/e2k/e2k.py with one clause of the JUDGE line taken out (its marked line made `pass`), run as a module of its
+    own: STW's cba8628 is the pattern."""
+    mark = "  # clause: " + clause
+    with open(e2k.__file__, encoding="utf-8") as fh:
+        lines = fh.read().split("\n")
+    at = [i for i, x in enumerate(lines) if x.endswith(mark)]
+    assert len(at) == 1, (clause, at)
+    text = lines[at[0]]
+    lines[at[0]] = text[:len(text) - len(text.lstrip())] + "pass"
+    mod = types.ModuleType("e2k_without_" + clause.replace("-", "_"))
+    mod.__file__ = e2k.__file__
+    exec(compile("\n".join(lines), mod.__file__, "exec"), mod.__dict__)
+    return mod
+
+
+@pytest.mark.parametrize("clause", sorted(JUDGE_CASES))
+def test_e2k_card_control_the_judge_lines_each_clause_alone_and_taken_out(clause):
+    args, want = JUDGE_CASES[clause]
+    alone = e2k.judge_differs(*args)
+    print("E2K card, the JUDGE clause %s alone: %s" % (clause, alone))
+    assert alone == [want]
+    assert e2k.judge_differs("a\nb\n", 1, "a\nb\n", 1) == []
+    mod = e2k_without(clause)
+    seen = dict((c, mod.judge_differs(*JUDGE_CASES[c][0])) for c in sorted(JUDGE_CASES))
+    print("E2K card, the JUDGE line without the clause %s: %s" % (clause, seen))
+    assert seen[clause] == [], "its own case passes unseen: the fault the clause is there for"
+    assert all(seen[c] == [JUDGE_CASES[c][1]] for c in JUDGE_CASES if c != clause)
+
+
+def test_e2k_card_control_the_judges_output_on_the_cards_part_not_the_softwares_fails_the_day(copy, monkeypatch):
+    """A field of the card's part that the PART line does not compare, but the judge prints: the named set's update
+    index moved by one. The PART line passes; the JUDGE line names the first line of the judge's output that differs."""
+    cases, data, runs = copy
+    real = e2k.card_part
+
+    def moved(*args):
+        part = real(*args)
+        e = D.find(part, D.MODEL, D.NAMED[D.MODEL])
+        e["u"] += 1
+        return part
+    monkeypatch.setattr(e2k, "card_part", moved)
+    code, lines = judged(cases, runs, "short", data)
+    said = line(lines, "== E2K JUDGE:")
+    print("E2K card, the named set's update index moved in the card's part: %s" % said)
+    assert line(lines, "== E2K PART:").startswith("== E2K PART: the experiment's part on the card's reads is the ")
+    assert code == 1 and lines[-1] == "== E2K VERDICT short: FAIL"
+    assert said.startswith("== E2K JUDGE: NOT the software's: the experiment's judge on the card's part: its output "
+                           "differs from its software output from line ") and "g 8, made at " in said, said
+    assert "it returned" not in said, "the judge's code is the software's: only its output differs"
 
 
 # ------------------------------------------------------------------ the expectations against the model's own run
