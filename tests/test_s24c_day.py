@@ -4,7 +4,8 @@ card's place, and the judge's controls. Round 9, parcel S24C; docs/host/s24c.md,
 THE DAY (`hw/s24c/s24c.py`'s `day`): the cases at the short scale, every expectation the model's, the order sealed with
 each run's want-hash; then shapes over ShapesCard, and each run of the order through hw/e0c/run_piece.py and
 host.run_case, unchanged, the card the stand-in of its kind (hw/s24c/standin.py): first light's six, the replay and
-its control, LRN-C's four. The judge must say PASS, each control SEEN.
+its control, LRN-C's four. The judge must say PASS, each control SEEN. And what the box script's refusals read, the
+order's wants and cases.json's three fields, is as seal and the case maker write it.
 
 THE CONTROLS (the doc's section 7, C1 to C10), each a fault planted in a copy of the runs, or in a stand-in's subclass
 here, never in shipped code; each reported at the run, record and field its fault predicts, the verdict FAIL:
@@ -26,6 +27,7 @@ card's scale but its arithmetic (tests/test_s24c_cases.py).
 """
 import json
 import os
+import re
 import shutil
 import tarfile
 
@@ -157,6 +159,36 @@ def test_s24c_the_box_gets_every_input_and_no_expectation_each_by_its_sha256(mad
     with tarfile.open(tar) as t:
         names = sorted(n.split("/", 1)[1] for n in t.getnames())
     assert names == sorted(list(listed) + ["box.sha256"])
+
+
+def test_s24c_what_the_box_scripts_refusals_read_is_as_seal_and_cases_write_it(made):
+    """The fields the box script's refusals read, as the case maker writes them (tests/test_s24c_box.py holds the
+    conditions' text): every line of the sealed order is three fields, its want 64 lower-case hex digits, the test of
+    the script's want refusal, `^[0-9a-f]{64}$`, taken from the script's own line (an empty want is refused there, the
+    lead's ruling of 09:58, point 3); and cases.json's spec_sha256 is the definition's, box_needs_bytes and
+    record_bytes whole numbers, each printed by the script's `field` as it reads them."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    with open(os.path.join(root, "hw", "s24c", "box_s24c.sh"), encoding="utf-8") as f:
+        script = f.read()
+    tests = [line for line in script.split("\n") if '[[ "$want" =~ ' in line]
+    assert len(tests) == 1
+    pattern = tests[0].split("=~ ", 1)[1].split(" ]]", 1)[0]
+    assert pattern == "^[0-9a-f]{64}$"
+    with open(os.path.join(made["cases"], "order.txt"), encoding="utf-8", newline="") as f:
+        raw = f.read()
+    assert "\r" not in raw and raw.endswith("\n")
+    lines = [line for line in raw.split("\n") if line]
+    assert len(lines) == len(s24c.DAY)
+    for line in lines:
+        fields = line.split(" ")
+        assert len(fields) == 3 and re.search(pattern, fields[2]), line
+    for empty in ("", "abc", "A" * 64, "0" * 63):
+        assert not re.search(pattern, empty), empty
+    with open(os.path.join(made["cases"], "cases.json"), encoding="utf-8") as f:
+        info = json.load(f)
+    assert info["spec_sha256"] == C.SPEC_SHA256
+    assert type(info["box_needs_bytes"]) is int and info["box_needs_bytes"] == s24c.BOX_NEEDS_BYTES
+    assert type(info["record_bytes"]) is int and info["record_bytes"] == RB
 
 
 def test_s24c_each_channel_of_the_recordings_takes_every_value_of_its_top_byte(made):

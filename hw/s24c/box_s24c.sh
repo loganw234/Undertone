@@ -13,9 +13,14 @@
 #   profile (S24B's, the lead's ruling to S24C of 2026-12-07 07:39, item 7).
 # Refused before any run, each by a line "REFUSED: ..." and exit 1: no order file; the run folder there already; the
 # image missing or not the SHA-256 given; the tree's definition not the cases'; a run named that is not in the order; a
-# file of the cases not its SHA-256 in box.sha256; /data with fewer bytes free than cases.json's box_needs_bytes (the
-# lead's floor of 12 x 2^30 and 2 x 10^9 for the day's files: trap 25); the manifest's check (with the profile and the
-# build commit) or its control not passing.
+# line of the order whose third field is not a SHA-256 of 64 hex digits (an empty one among them, which would otherwise
+# equal a missing records.sha256); a file of the cases not its SHA-256 in box.sha256; /data with fewer bytes free than
+# cases.json's box_needs_bytes (the lead's floor of 12 x 2^30 and 2 x 10^9 for the day's files: trap 25); the run folder
+# not entered; the manifest's check (with the profile and the build commit) or its control not passing. Twelve in all.
+# The SHA-256 line names the image, the manifest, the shim, the caps file, this script, the order, cases.json,
+# box.sha256, and each Python file the script starts or that run_piece's run reaches by name: run_piece.py, shapes.py,
+# hw/manifest.py, host/run_case.py, host/library.py and host/backend_xrt.py. What those import (host/, model/, spec/)
+# is the host tree's snapshot and is not hashed file by file.
 # THE SHAPES FIRST: hw/s24c/shapes.py, under timeout 900 with its stdin closed. Its last line must be "PASS
 # s24c.shapes": else no run starts. Then each run is one process (hw/e0c/run_piece.py: host.run_case with Python's
 # cyclic collector off), under timeout 900 with its stdin closed, its arguments the case's argv.txt with @C@ the cases'
@@ -55,6 +60,10 @@ CSPEC=$(field "$CASES/cases.json" spec_sha256)
 for name in "$@"; do
     grep -q "^$name " "$ORDER" || refuse "no run $name in $ORDER"
 done
+while read -r name case want; do
+    [ -n "$name" ] || continue
+    [[ "$want" =~ ^[0-9a-f]{64}$ ]] || refuse "run $name in $ORDER has no SHA-256 of 64 hex digits for its records"
+done < "$ORDER"
 (cd "$CASES" && sha256sum -c --quiet box.sha256) || refuse "the files in $CASES are not each their SHA-256 in box.sha256"
 NEED=$(field "$CASES/cases.json" box_needs_bytes)
 FREE=$(df -B1 --output=avail /data | tail -1 | tr -d ' ')
@@ -71,7 +80,8 @@ CONTROL=$?; cat "$R/manifest-control.txt"
 [ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED" "$R/manifest-control.txt" || refuse "the manifest's control did not pass (exit $CONTROL)"
 echo "/data: $FREE bytes free; the day needs $NEED; a record is $RB bytes"
 sha256sum "$(readlink -f "$IMG")" "$MAN" "$LIB" "$H/hw/e0c/run_piece.py" "$H/host/run_case.py" "$H/host/library.py" \
-    "$H/hw/s24c/shapes.py" "$CAPS" "$H/hw/s24c/box_s24c.sh" "$ORDER" "$CASES/cases.json" "$CASES/box.sha256"
+    "$H/host/backend_xrt.py" "$H/hw/s24c/shapes.py" "$H/hw/manifest.py" "$CAPS" "$H/hw/s24c/box_s24c.sh" "$ORDER" \
+    "$CASES/cases.json" "$CASES/box.sha256"
 echo "the image's clocks (trap 20: the kernel's is DATA_CLK):"
 xclbinutil --info --input "$IMG" 2>&1 | grep -iE "DATA_CLK|KERNEL_CLK|Frequency" | head -8
 
@@ -106,7 +116,7 @@ one() {   # name case want: 1 when the run's records are not the order's SHA-256
     (cd "$R/$name" 2>/dev/null && sha256sum records.bin > records.sha256)
     got=$(cut -d' ' -f1 "$R/$name/records.sha256" 2>/dev/null)
     size=$(stat -c %s "$R/$name/records.bin" 2>/dev/null || echo 0)
-    if [ "$got" = "$want" ]; then
+    if [ -n "$want" ] && [ "$got" = "$want" ]; then
         echo "$name records the order's SHA-256, $size bytes of records of $RB"
         return 0
     fi

@@ -6,19 +6,35 @@ sys, nothing else of Python, and what they reach imports nothing from tests/, le
 needs no more than the standard library (E0C's own import check, imported); every flag it hands run_piece itself is
 one host.run_case declares (the case's own flags, from argv.txt, are held by tests/test_s24c_day.py); the shapes and
 each run sit under `timeout 900` with their stdin closed; no run starts without the shapes' PASS line, and the first
-run whose records are not the order's SHA-256 stops the day; nothing is removed; its refusals, the manifest's check
-with the profile and the build commit and its control among them (the lead's ruling to S24C, 2026-12-07 07:39, item 7),
-are each before any run; it reads the order file's three fields as `seal` writes them; and SHA256SUMS covers every
-file the run folder keeps.
+run whose records are not the order's SHA-256, or an empty want, stops the day; nothing is removed; its twelve
+refusals, the manifest's check with the profile and the build commit and its control among them (the lead's ruling to
+S24C, 2026-12-07 07:39, item 7), are each before any run; it reads the order file's three fields as `seal` writes
+them; the SHA-256 line names every Python file it starts and the host's three that run_piece reaches by name; and
+SHA256SUMS covers every file the run folder keeps.
+
+THE REFUSALS ARE HELD BY THEIR CONDITIONS (the lead's ruling of 09:58, point 5, after VS24C). The script's paths are
+the box's own (/data, /opt/xilinx, the card's BDF), so it cannot run against a stand-in without changing those lines,
+and it is never run by the parcel. So each refusal's condition is held by its exact text (`REFUSALS`): the lines that
+work its operands and the line that tests them, contiguous, in the script's order, each before the shapes; `refuse`
+and `field` themselves; and the script refusing on as many lines as `REFUSALS` holds, twelve. What the conditions read is held where it is
+made: the definition's line in spec/constants.py here, cases.json's fields and the sealed order's wants by
+tests/test_s24c_day.py.
 
 C12 (the doc's section 7): copies of the script's text with the timeout, the stop rule or the manifest's check taken
-out, each found by the reading functions here. S24B's new check (`--profile`) is on its branch: this file reads the
-script's call of it and never runs it, and nothing here imports or calls S24B's code.
+out, each found by the reading functions here. C13: a copy written into tmp_path with one clause of one refusal taken
+out, the comparison of the definition refusal among them, for each of the twelve: the holder names that refusal and no
+other. S24B's new check (`--profile`) is on its branch: this file reads the script's call of it and never runs it, and
+nothing here imports or calls S24B's code.
 
-WHAT IT CANNOT SEE: what the box makes of the script. A change of its behaviour that keeps the lines read here passes.
+WHAT IT CANNOT SEE: what the box makes of the script. A change of its behaviour that keeps the lines read here passes;
+so does a fault in a line held here exactly as written, which only a reading of the line finds.
 """
 import os
 import re
+
+import pytest
+
+from spec import constants as C
 
 import test_e0c_compare as T0
 import test_lrn_c_box as LB
@@ -69,7 +85,7 @@ def stops(lines):
     if not gate < loop or lines[loop + 5] != '        one "$name" "$case" "$want" || break' or \
             lines[loop + 6] != '    done < "$ORDER"':
         wrong.append("the loop does not stop at the first run not its want")
-    want = [i for i, line in enumerate(lines) if line.strip() == 'if [ "$got" = "$want" ]; then']
+    want = [i for i, line in enumerate(lines) if line.strip() == 'if [ -n "$want" ] && [ "$got" = "$want" ]; then']
     if len(want) != 1 or lines[want[0] + 2].strip() != "return 0" or \
             lines[want[0] + 5:want[0] + 7] != ['    STOPPED="$name: its records not the order\'s SHA-256"',
                                                "    return 1"]:
@@ -97,6 +113,99 @@ def checked(lines):
     if check and control and first and not max(check[0], control[0]) < first[0]:
         wrong.append("the manifest's check after a run")
     return wrong
+
+
+# The twelve refusals, in the script's order: each the exact code lines that work its operands and test them.
+REFUSALS = (
+    ("no order file", ('test -f "$ORDER" || refuse "no order file $ORDER"',)),
+    ("the run folder there already", ('test ! -e "$R" || refuse "$R exists"',)),
+    ("the image missing", ('test -f "$IMG" || refuse "no image at $IMG"',)),
+    ("the image not the SHA-256 given", (
+        '''GOT=$(sha256sum "$(readlink -f "$IMG")" | cut -d' ' -f1)''',
+        '[ "$GOT" = "$WANT" ] || refuse "the image is $GOT, not $WANT"')),
+    ("the tree's definition not the cases'", (
+        '''TREE=$(grep -E '^SPEC_SHA256 = ' "$H/spec/constants.py" | cut -d'"' -f2)''',
+        'CSPEC=$(field "$CASES/cases.json" spec_sha256)',
+        '''[ -n "$TREE" ] && [ "$TREE" = "$CSPEC" ] || refuse "the tree's definition is ${TREE:-none}, the cases' '''
+        '''${CSPEC:-none}"''')),
+    ("a run named that is not in the order", (
+        'for name in "$@"; do',
+        '    grep -q "^$name " "$ORDER" || refuse "no run $name in $ORDER"',
+        'done')),
+    ("a line of the order without a SHA-256 of 64 hex digits", (
+        'while read -r name case want; do',
+        '    [ -n "$name" ] || continue',
+        '    [[ "$want" =~ ^[0-9a-f]{64}$ ]] || refuse "run $name in $ORDER has no SHA-256 of 64 hex digits for its '
+        'records"',
+        'done < "$ORDER"')),
+    ("a file of the cases not its SHA-256", (
+        '(cd "$CASES" && sha256sum -c --quiet box.sha256) || refuse "the files in $CASES are not each their SHA-256 '
+        'in box.sha256"',)),
+    ("/data with fewer bytes free than the day needs", (
+        'NEED=$(field "$CASES/cases.json" box_needs_bytes)',
+        "FREE=$(df -B1 --output=avail /data | tail -1 | tr -d ' ')",
+        '[ "$FREE" -ge "$NEED" ] || refuse "/data has $FREE bytes free; the day needs $NEED"')),
+    ("the run folder not entered", ('mkdir -p "$R"; cd "$R" || refuse "cannot enter $R"',)),
+    ("the manifest's check not passing", (
+        '(cd "$H" && python3 hw/manifest.py check --xclbin "$IMG" --manifest "$MAN" --profile "$PROFILE" --commit '
+        '"$COMMIT") > "$R/manifest-check.txt" 2>&1',
+        'CHECK=$?; cat "$R/manifest-check.txt"',
+        '[ "$CHECK" -eq 0 ] && grep -q "^OK manifest" "$R/manifest-check.txt" || refuse "the manifest\'s check of $IMG '
+        'against $MAN for $PROFILE at $COMMIT did not pass (exit $CHECK)"')),
+    ("the manifest's control not passing", (
+        '(cd "$H" && python3 hw/manifest.py control --xclbin "$IMG" --manifest "$MAN" --scratch '
+        '"$R/manifest-control") > "$R/manifest-control.txt" 2>&1',
+        'CONTROL=$?; cat "$R/manifest-control.txt"',
+        '[ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED" "$R/manifest-control.txt" || refuse "the manifest\'s '
+        'control did not pass (exit $CONTROL)"')),
+)
+# What every refusal rests on: the refusal itself, and the reader of cases.json's fields.
+HELPERS = (
+    ("refuse() itself", ("refuse() {", '    echo "REFUSED: $*"; exit 1', "}")),
+    ("field() itself", ("field() {  # file key",
+                        '    python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$1" "$2"',
+                        "}")),
+)
+
+
+def block_at(lines, block):
+    """Where `block` stands in `lines` as a contiguous run, every place it does."""
+    n = len(block)
+    return [i for i in range(len(lines) - n + 1) if lines[i:i + n] == list(block)]
+
+
+def refusal_findings(lines):
+    """[] when each refusal's lines stand once, contiguous, in REFUSALS' order and before the shapes, `refuse` and
+    `field` are as HELPERS has them, and the script refuses on as many lines as REFUSALS holds; else the names of what
+    is not."""
+    wrong, at = [], -1
+    shapes = [i for i, line in enumerate(lines) if "python3 hw/s24c/shapes.py" in line]
+    end = shapes[0] if len(shapes) == 1 else -1
+    for name, block in HELPERS:
+        if len(block_at(lines, block)) != 1:
+            wrong.append(name)
+    for name, block in REFUSALS:
+        found = block_at(lines, block)
+        if len(found) != 1 or found[0] <= at or found[0] + len(block) > end:
+            wrong.append(name)
+            continue
+        at = found[0]
+    if sum(1 for line in lines if "refuse " in line and "refuse()" not in line) != len(REFUSALS):
+        wrong.append("a refusal REFUSALS does not hold")
+    return wrong
+
+
+def hashed(lines):
+    """The host tree's files the SHA-256 line names, as paths from the tree's root."""
+    at = [i for i, line in enumerate(lines) if line.startswith('sha256sum "$(readlink -f "$IMG")"')]
+    assert len(at) == 1, at
+    words, i = [], at[0]
+    while True:
+        words += lines[i].replace("\\", " ").split()
+        if not lines[i].rstrip().endswith("\\"):
+            break
+        i += 1
+    return set(w.strip('"')[len("$H/"):] for w in words if w.startswith('"$H/'))
 
 
 def test_s24c_nothing_the_box_runs_imports_from_tests_learn_stats_or_other_hw_folders():
@@ -137,18 +246,36 @@ def test_s24c_the_box_script_bounds_the_shapes_and_each_run_and_stops_at_the_fir
 
 
 def test_s24c_the_box_scripts_refusals_are_each_before_any_run_the_manifests_check_and_control_among_them():
+    """Each of the twelve by its condition's exact lines (REFUSALS), in order, each before the shapes; and what the
+    definition refusal reads of the host tree, spec/constants.py's one SPEC_SHA256 line, gives the definition's hash
+    to the script's own `grep -E '^SPEC_SHA256 = ' | cut -d'"' -f2`, worked here on the file's lines."""
     lines = code()
     assert checked(lines) == []
+    assert refusal_findings(lines) == []
     first = [i for i, line in enumerate(lines) if "python3 hw/s24c/shapes.py" in line][0]
     refusals = [i for i, line in enumerate(lines) if "refuse " in line and "refuse()" not in line]
-    assert len(refusals) == 11 and max(refusals) < first
-    said = " ".join(lines[i] for i in refusals)
-    for what in ("no order file", "exists", "no image at", "the image is", "the tree's definition", "no run $name in",
-                 "are not each their SHA-256 in box.sha256", "bytes free; the day needs", "cannot enter",
-                 "the manifest's check of", "the manifest's control did not pass"):
-        assert what in said, what
-    assert any('(cd "$CASES" && sha256sum -c --quiet box.sha256)' in line for line in lines)
-    assert any('NEED=$(field "$CASES/cases.json" box_needs_bytes)' in line for line in lines)
+    assert len(refusals) == len(REFUSALS) == 12 and max(refusals) < first
+    with open(os.path.join(ROOT, "spec", "constants.py"), encoding="utf-8") as f:
+        spec = [line for line in f.read().split("\n") if re.match(r"^SPEC_SHA256 = ", line)]
+    assert len(spec) == 1 and spec[0].split('"')[1] == C.SPEC_SHA256
+    assert re.fullmatch(r"[0-9a-f]{64}", C.SPEC_SHA256)
+
+
+def test_s24c_the_box_scripts_sha256_line_names_every_python_file_it_starts():
+    """The image, the manifest, the shim, the caps file, the script, the order, cases.json and box.sha256; and of the
+    host tree every Python file a `python3` of the script starts, with host/run_case.py, host/library.py and
+    host/backend_xrt.py, which run_piece's run reaches by name (VS24C's point, the lead's ruling of 09:58, point 2)."""
+    lines = code()
+    started = set(line.split("python3", 1)[1].split()[0] for line in lines if "python3" in line) - {"-c"}
+    assert started == {"hw/e0c/run_piece.py", "hw/manifest.py", "hw/s24c/shapes.py"}
+    assert hashed(lines) == started | {"host/run_case.py", "host/library.py", "host/backend_xrt.py",
+                                       "hw/s24c/box_s24c.sh"}
+    at = [i for i, line in enumerate(lines) if line.startswith('sha256sum "$(readlink -f "$IMG")"')][0]
+    named = " ".join(lines[at:at + 3])
+    for what in ('"$MAN"', '"$LIB"', '"$CAPS"', '"$ORDER"', '"$CASES/cases.json"', '"$CASES/box.sha256"'):
+        assert what in named, what
+    tree, _other = T0.reached([os.path.join(ROOT, "hw", "e0c", "run_piece.py")])
+    assert "host.backend_xrt" in tree and "host.run_case" in tree and "host.library" in tree
 
 
 def test_s24c_the_box_script_reads_the_order_files_three_fields_and_is_started_detached():
@@ -182,3 +309,40 @@ def test_s24c_control_c12_a_copy_without_the_timeout_the_stop_rule_or_the_manife
         assert t.count(old) == 1, what
         assert reader(code(t)) == [], what
         assert reader(code(t.replace(old, new))) != [], what
+
+
+# C13: one clause of each refusal taken out, or weakened to pass what it is there to refuse.
+CLAUSES = {
+    "no order file": ('test -f "$ORDER" || refuse', 'true || refuse'),
+    "the run folder there already": ('test ! -e "$R" || refuse', 'true || refuse'),
+    "the image missing": ('test -f "$IMG" || refuse', 'true || refuse'),
+    "the image not the SHA-256 given": ('[ "$GOT" = "$WANT" ] || refuse', '[ -n "$GOT" ] || refuse'),
+    "the tree's definition not the cases'": (' && [ "$TREE" = "$CSPEC" ]', ''),
+    "a run named that is not in the order": ('grep -q "^$name " "$ORDER"', 'grep -q "$name" "$ORDER"'),
+    "a line of the order without a SHA-256 of 64 hex digits": ('=~ ^[0-9a-f]{64}$ ]]', '=~ ^[0-9a-f]*$ ]]'),
+    "a file of the cases not its SHA-256": ('sha256sum -c --quiet box.sha256)', 'sha256sum -c --quiet --ignore-missing '
+                                                                              'box.sha256)'),
+    "/data with fewer bytes free than the day needs": ('[ "$FREE" -ge "$NEED" ] || refuse', '[ -n "$FREE" ] || refuse'),
+    "the run folder not entered": ('cd "$R" || refuse', 'cd "$R"; true || refuse'),
+    "the manifest's check not passing": ('[ "$CHECK" -eq 0 ] && grep -q "^OK manifest"', 'grep -q "^OK manifest"'),
+    "the manifest's control not passing": ('[ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED"',
+                                           'grep -q "^CONTROL-DETECTED"'),
+}
+
+
+@pytest.mark.parametrize("name", [n for n, _block in REFUSALS])
+def test_s24c_control_c13_a_copy_with_one_refusals_clause_taken_out_is_named_and_no_other(tmp_path, name):
+    """The script copied into tmp_path with one clause of one refusal taken out or weakened (`CLAUSES`); the copy
+    read back from there. The holder of the refusals names that refusal and no other; the tree's script it names
+    none. A clause not found exactly once is PLANT-DOES-NOT-APPLY."""
+    t = text()
+    old, new = CLAUSES[name]
+    if t.count(old) != 1:
+        pytest.fail("PLANT-DOES-NOT-APPLY: %r is in hw/s24c/box_s24c.sh %d time(s)" % (old, t.count(old)))
+    copy = tmp_path / "box_s24c.sh"
+    with open(str(copy), "w", encoding="utf-8", newline="\n") as f:
+        f.write(t.replace(old, new))
+    with open(str(copy), encoding="utf-8") as f:
+        planted = f.read()
+    assert refusal_findings(code(t)) == []
+    assert refusal_findings(code(planted)) == [name]

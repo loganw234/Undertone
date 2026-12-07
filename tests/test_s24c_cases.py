@@ -8,8 +8,11 @@ one memory segment, first light's truth fits the injector before the start, and 
 byte of a beat; the fabric's pulses never overlap the pulses written into the recordings; the flip changes one bit of
 one coefficient and nothing else; under s16x1, the case maker's stream, swap account and flip are hw/card/card.py's,
 byte for byte (the copy held to its original); the hidden case's blob is at the build's maxima and taken by its caps;
-and the case maker's refusals: TOP_BYTE (recordings too short for every top byte), CAPS (a caps file of another
-profile, a build with too few rows, a blob the build would refuse) and CASES_EXIST.
+and the case maker's refusals, each clause alone: TOP_BYTE (recordings too short for every top byte); CAPS (a caps
+file of another profile, a blob the build would refuse, and the hidden case's three clauses, too few rows, a pool under
+3, no hidden unit); SEGMENT (first light's frames past a segment, its truth past the injector's 1,024 pending records,
+and a replay past what a segment holds beside it); NOT_SEALED (an expectation not made, so seal writes nothing; no
+order.txt); and CASES_EXIST. The clauses VS24C found no test fired are among them (the lead's ruling of 09:58, point 4).
 
 WHAT IT CANNOT SEE: whether the card takes these cases (tests/test_s24c_day.py runs them through the stand-ins; the card
 day is the lead's); the model's own rounding, which the expectation uses and this file does not.
@@ -157,9 +160,64 @@ def test_s24c_the_hidden_case_is_at_the_builds_maxima_and_its_caps_take_it():
     with pytest.raises(S24CRefusal) as e:
         s24c.fits(blob, dict(c, cap_taps=64), "the hidden case")
     assert e.value.name == "CAPS"
+
+
+@pytest.mark.parametrize("clause", ["rows", "pool", "hidden"])
+def test_s24c_each_clause_of_the_hidden_cases_caps_refusal_alone(clause):
+    """hidden_parts' CAPS refusal by each of its three clauses alone, the other two held by the caps file: a build with
+    fewer rows than filters, a pool under 3, no hidden unit (the pool and hidden-unit clauses after VS24C, the lead's
+    ruling of 09:58, point 4)."""
+    c = caps()
+    assert c["cap_filters"] <= c["cap_rows"] and c["cap_pool"] >= s24c.POOL_HIDDEN == 3 and c["cap_hidden"] >= 1
+    s24c.hidden_parts(random.Random(1), c)
+    change = {"rows": {"cap_rows": c["cap_filters"] - 1}, "pool": {"cap_pool": s24c.POOL_HIDDEN - 1},
+              "hidden": {"cap_hidden": 0}}[clause]
     with pytest.raises(S24CRefusal) as e:
-        s24c.hidden_parts(random.Random(1), dict(c, cap_rows=3))
-    assert e.value.name == "CAPS"
+        s24c.hidden_parts(random.Random(1), dict(c, **change))
+    assert e.value.name == "CAPS" and "the hidden case wants" in e.value.detail
+
+
+def test_s24c_first_light_past_a_segment_or_past_the_injectors_pending_records_is_refused_segment(tmp_path):
+    """first_cases' SEGMENT by each clause alone, before anything is written: the short case's frames past one segment
+    (first light's own 16,384 frames, 127 truth records, under the pending bound); and first light's truth past the
+    1,024 records the injector holds before the start, at 131,328 frames, which fit a segment. The card's 2^17 frames
+    give 1,023 records, and 131,200 would give 1,024."""
+    assert len(s24c.cycle_schedule(1 << 17)) == 1023 and len(s24c.cycle_schedule(131200)) == C.MAX_INJECT_PENDING == 1024
+    assert len(s24c.cycle_schedule(131328)) == 1025 and 131328 <= s24c.MOST_FRAMES
+    assert len(s24c.cycle_schedule(1 << 14)) == 127
+    for scale, said in (({"first": 1 << 14, "earlier": s24c.MOST_FRAMES + 1}, "frames; one segment holds"),
+                        ({"first": 131328, "earlier": 1 << 14}, "truth records are each written before the start")):
+        with pytest.raises(S24CRefusal) as e:
+            s24c.first_cases(str(tmp_path), scale, caps())
+        assert e.value.name == "SEGMENT" and said in e.value.detail, e.value.detail
+        assert os.listdir(str(tmp_path)) == []
+
+
+def test_s24c_a_replay_past_what_a_segment_holds_beside_it_is_refused_segment(tmp_path):
+    """replay_cases' SEGMENT alone: one frame more than a segment holds beside its replay (6,547,009 frames, S7),
+    refused before any recording is made or folder written."""
+    each = s24c.MOST_BESIDE_REPLAY // 2 + 1
+    assert s24c.MOST_BESIDE_REPLAY == 6547009 and 2 * each == s24c.MOST_BESIDE_REPLAY + 1
+    with pytest.raises(S24CRefusal) as e:
+        s24c.replay_cases(str(tmp_path), {"recordings": 2, "each": each}, caps())
+    assert e.value.name == "SEGMENT" and "beside its replay one segment holds 6547009" in e.value.detail
+    assert os.listdir(str(tmp_path)) == []
+
+
+def test_s24c_a_folder_not_sealed_is_refused_by_seal_and_by_the_orders_reader(tmp_path):
+    """NOT_SEALED from each of its two places: an expectation not yet made (want_of, for a first-light run and an
+    LRN-C run, and so seal, which writes nothing); and a folder with no order.txt (read_order)."""
+    folder = str(tmp_path)
+    for rel in ("first/e0", "lrnc/flow"):
+        with pytest.raises(S24CRefusal) as e:
+            s24c.want_of(folder, rel)
+        assert e.value.name == "NOT_SEALED" and "%s has no expectation yet" % rel in e.value.detail
+    with pytest.raises(S24CRefusal) as e:
+        s24c.seal(folder)
+    assert e.value.name == "NOT_SEALED" and os.listdir(folder) == []
+    with pytest.raises(S24CRefusal) as e:
+        s24c.read_order(folder)
+    assert e.value.name == "NOT_SEALED" and "has no order.txt" in e.value.detail
 
 
 def test_s24c_a_caps_file_of_another_profile_is_refused(tmp_path):
