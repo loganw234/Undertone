@@ -242,8 +242,35 @@ The short form was run once before this page, 2026-12-07 08:21:39 to 08:23:12, a
 - e0 was added at all 6,048 trials and nothing elsewhere, and the 33 recordings replayed were the committed ones;
 - the script's run was the plan's: its operations, updates, resets and epochs.
 
+**Each count against its own figure.** Each set's figure is the probability of detection that its own coefficients give in the colour, at the part's measured threshold: k = 120 of m = 12,000 signal-free reads, so pfa_effective = 121/12,001.
+- **d** is this parcel's code: (h . s) / sqrt(h' C h), with C the law's window covariance (`test_e2k_drift.covariance`) and s the pulse as added. It is the formula STW's `deflection` states.
+- **The tolerance** is the statistics': `stats.tolerance.check_efficiency(found, 4000, 121/12001, d, 12000)`. Its se_total holds the binomial error and the threshold's.
+- **The verdict's figures are the judge's,** from STW's module after its merge. These come from the same formula, and the seam test holds the two equal on the frozen and the whitened sets.
+
+| set | made from | found of 4,000 | fraction | d in the colour | its figure at 121/12,001 | deviation | in se_total |
+|---|---|---|---|---|---|---|---|
+| the frozen model | the white pulse, before the run | 574 | 0.1435 | 1.304838 | 0.15424 | -0.01074 | -1.09, INSIDE |
+| the whitened filter | the law, before the run | 1,617 | 0.4043 | 2.007275 | 0.37601 | +0.02824 | +1.88, INSIDE |
+| reset g = 0 | blocks 4 to 7, white | 568 | 0.1420 | 1.283078 | 0.14913 | -0.00713 | -0.74, INSIDE |
+| reset g = 1 | blocks 4 to 8: 4 white, 1 coloured | 546 | 0.1365 | 1.218635 | 0.13466 | +0.00184 | +0.20, INSIDE |
+| reset g = 2 | blocks 4 to 9: 4 white, 2 coloured | 526 | 0.1315 | 1.205210 | 0.13177 | -0.00027 | -0.03, INSIDE |
+| reset g = 3 | blocks 4 to 10: 4 white, 3 coloured | 570 | 0.1425 | 1.229099 | 0.13694 | +0.00556 | +0.60, INSIDE |
+| reset g = 4 | blocks 4 to 11: 4 white, 4 coloured | 555 | 0.1388 | 1.224517 | 0.13594 | +0.00281 | +0.31, INSIDE |
+| reset g = 5 | block 12, coloured, after the second reset | 312 | 0.0780 | 0.869031 | 0.07294 | +0.00506 | +0.81, INSIDE |
+| reset g = 6 | blocks 12 to 13, coloured | 388 | 0.0970 | 1.007480 | 0.09412 | +0.00288 | +0.39, INSIDE |
+| reset g = 7 | blocks 12 to 14, coloured | 385 | 0.0963 | 1.029170 | 0.09782 | -0.00157 | -0.21, INSIDE |
+| **reset g = 8, named** | **blocks 12 to 15, coloured** | **408** | **0.1020** | **1.045067** | **0.10059** | **+0.00141** | **+0.18, INSIDE** |
+
+**What it found.** The named set found 408 of 4,000, 0.1020.
+- That is 166 fewer than the frozen model, which found 574.
+- It is 1,209 fewer than the whitened filter, which found 1,617.
+
+Every set the learner made after the second reset, from coloured windows alone, found fewer than the frozen model: 312 to 408. Each count is what its own coefficients give in the colour, within 0.81 se_total, and each figure, 0.0729 to 0.1006, is below the frozen model's 0.1542. **In this colour, the fabric's reset learner, as cast, made sets that find fewer injections than the frozen model,** and far fewer than the whitened filter. The sets made before the colour or across the change, g = 0 to 4, found 526 to 570, near the frozen model. The first-order prediction (above) put the named set at 0.1347, below the frozen model's 0.1535.
+
+**Whose result this is.** It is sensitivity in software: the counts are the experiment's on the model's records, judged by the statistics' tolerance. The same counts came through the stand-in's path in the stated short form (09:23 to 09:29), whose records were the model's, bit for bit. Nothing of the card is claimed until the card's day.
+
 **Read with its limits.** This is one draw under one seed.
-- **Each entry's figure in the colour, INSIDE or OUTSIDE, and each paired gain with its standard error, are the judge's,** worked from STW's module after its merge. None is worked here.
+- **Each paired gain with its standard error, and the verdict's figures, are the judge's,** worked from STW's module after its merge. No paired gain is worked here.
 - **Every entry found less than its first-order figure, the frozen model by 0.0100.** The entries share H's noise and injections (e2l.md, limit 3), so their deviations are not independent figures.
 - **The named set's 0.1020 is below the draws' P10 of its figure,** 0.1085. A found fraction at n 4,000 carries a binomial and a threshold error that the draws' spread of figures does not. T4 reports the two side by side; this page draws nothing from it.
 
@@ -379,7 +406,22 @@ Each form's judge printed PASS. Each control was seen. **Where a control's fault
 | the changed sample with its hash left | `REPLAY_HASH: the payload's SHA-256 is not the header's`, the model; `REPLAY_HASH: recording 0: the payload's SHA-256 is not the header's`, the library |
 | an unaligned replay buffer at the stand-in's start | REPLAY_ALIGN latched, krn_status refused; krn_reset clears the five replay rows |
 
-**The stated short form through every step** is the lead's to allow. It is booked, and has not been run.
+### The stated short form through every step, on the stand-in
+
+The lead allowed it at 09:05 and booked it (B0748). `python hw/e2k/e2k.py short <folder>` ran on 59cb23e, one process under `timeout 1500`, from 09:23:02 to 09:29:36 by `date`, and exited 0. **No timing is claimed from it:** two gates of the round ran beside it. Its verdict is the stand-in's, so it is bit identity between the model and the stand-in, and the card's day remains the card's.
+
+| step | what it printed or left |
+|---|---|
+| recordings | no line: the 33 written are the committed listing, or the step refuses, CASE_SET; each replayed as listed |
+| the software part | no line: the page's short form, count for count, frozen 574, whitened 1,617, the named set 408 of 4,000; flags 0, the probe rank 64 and the named set |
+| cases | no line: cases.json, the order file and recordings.sha256 |
+| expect | the four runs' records, 1,302,528 and three of 1,024,000, flags 0; the premise EQUAL, 16,000 reads a model; s-changed differing from s-whitened first at record 100,017, score -191,358,038 where it is -191,312,776 |
+| the stand-in | four runs, each `run_case exit 0, keep exit 0` |
+| compare | each run IDENTICAL; the probe's set the named set at all 64 taps; each model's 16,000 reads the continuous stream's; s-changed SEEN, as predicted; the PART the software's, count for count; `== E2K VERDICT short: PASS` |
+
+**The learner's 34 operations,** 16 updates, 16 commits and 2 resets, were each taken where the model's was, each inside its window, with 6,876 frames or more left. Its 20 registers at the end were the model's. Its counts were 4,512 each: 512 labelled pairs from the last reset to the training's end, then the 4,000 held-out trials, as the layout gives. It made 16 sets and refused nothing.
+
+**The changed sample** is frame 36,017 of `e2k-short-018.rec`, stream index 378,545. The model (`source.Replay`) and the host library (`host.library.check_recording`) each read -1,039 in the form's file and -1,038 in the changed one, whose own header hash was made again.
 
 ## Limits
 
@@ -450,3 +492,7 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K34 | The s-changed sample at the held piece's local frame 100,017, stream index 378,545, predicted to differ first at record 100,017 in the score | COMPUTED | `layout`'s `changed_at`, held by the short stated-cut test | that test |
 | K35 | On the small plan both forms' judges printed PASS, and every control the line in its table, each predicted record the model's before the run | MEASURED | `python -m pytest -q -s -p no:cacheprovider tests/test_e2k_card.py tests/test_e2k_cut.py`, 2026-12-07 09:02 to 09:04 (24 passed); the controls of a predicted record 09:07 to 09:10 | a rerun |
 | K36 | The small plan: H 8,704, B 14,848, L 15,872, 31 recordings, 112 reads a model, the probe's records 8,576 to 8,703 | COMPUTED | `test_e2k_card_the_short_form_on_the_stand_in_is_every_line_the_models` | that test |
+| K37 | The stated short form through every step on the stand-in printed `== E2K VERDICT short: PASS`, every line as in its table; the 34 operations taken; the end counts 4,512 | MEASURED | `python hw/e2k/e2k.py short <folder>` on 59cb23e, 2026-12-07 09:23:02 to 09:29:36, under the lead's booking B0748 | a rerun |
+| K38 | The changed sample reads -1,039 in the form's file and -1,038 in the changed one, by the model and by the host library | MEASURED | a scratch read of the run's two files, 2026-12-07 09:30 | a rerun |
+| K39 | The full form's `expect` takes about 17 minutes of one core on this desktop: the short form's 117 s by the frames' ratio, 8.84 | ESTIMATE | the short form's step from 09:23:55 to 09:25:52, its files' times, beside two gates | the lead's run |
+| K40 | Each short-form count against its own figure in the colour, at pfa_effective 121/12,001: the d, the figure and the deviation in se_total of the table; every entry INSIDE; the named set 408 against the frozen model's 574 and the whitened filter's 1,617 | COMPUTED | `test_e2k_drift_each_short_count_against_its_own_figure_is_the_pages_table`, 2026-12-07 09:33 | the judge's figures from STW's module, at its merge |

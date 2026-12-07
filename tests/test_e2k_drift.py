@@ -84,7 +84,7 @@ from model import colour, inject, records, source, weights  # noqa: E402
 from model import run as model_run  # noqa: E402
 from model.refusal import Refusal  # noqa: E402
 from stats import matched as stat_matched  # noqa: E402
-from stats import theory  # noqa: E402
+from stats import theory, tolerance  # noqa: E402
 from learn import handover  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 import test_lrn_a_e1 as E1  # noqa: E402
@@ -859,6 +859,52 @@ def test_gate_comparison_rules__e2k_the_short_form_is_the_stated_experiment_and_
     assert reasons == [] and broken == []
     assert part["held_out_epochs"] == [BLOCKS] and part["added"]["e0"] == 2048 + p["n"]
     assert [e["payload_sha256"] for e in _short["written"]] == [e["payload_sha256"] for e in part["recordings"]]
+
+
+# The page's table "Each count against its own figure" (docs/model/e2k.md): each entry of the short form's part, its
+# count, its d in the colour, its figure at pfa_effective 121/12,001 and its deviation in se_total.
+OWN_FIGURES = (
+    ("frozen", None, 574, 1.304838, 0.15424, -1.09),
+    ("whitened", None, 1617, 2.007275, 0.37601, 1.88),
+    (MODEL, 0, 568, 1.283078, 0.14913, -0.74),
+    (MODEL, 1, 546, 1.218635, 0.13466, 0.20),
+    (MODEL, 2, 526, 1.205210, 0.13177, -0.03),
+    (MODEL, 3, 570, 1.229099, 0.13694, 0.60),
+    (MODEL, 4, 555, 1.224517, 0.13594, 0.31),
+    (MODEL, 5, 312, 0.869031, 0.07294, 0.81),
+    (MODEL, 6, 388, 1.007480, 0.09412, 0.39),
+    (MODEL, 7, 385, 1.029170, 0.09782, -0.21),
+    (MODEL, 8, 408, 1.045067, 0.10059, 0.18),
+)
+
+
+def own_figure(e, n, m, cm=None):
+    """An entry against its own figure in the colour: (d, the statistics' check). d is this parcel's h.s / sqrt(h' C h),
+    C the law's window covariance and s the pulse as added; the check is `stats.tolerance.check_efficiency` at the
+    entry's pfa_effective, (k + 1) / (m + 1), with m given. The verdict's figures are the judge's, from STW's module."""
+    cm = covariance(LAW, TAPS) if cm is None else cm
+    s = np.array(facts()["injected"], dtype=float)
+    h = np.array(e["coefficients"], dtype=float)
+    d = float(h @ s) / math.sqrt(float(h @ cm @ h))
+    return d, tolerance.check_efficiency(e["found"], n, (e["k"] + 1) / (e["m"] + 1), d, m)
+
+
+def near(x, want, places):
+    return abs(x - want) <= 0.5 * 10 ** -places + 1e-12
+
+
+def test_e2k_drift_each_short_count_against_its_own_figure_is_the_pages_table():
+    _got, part = short()
+    cm = covariance(LAW, TAPS)
+    for model, g, found, d, pd, z in OWN_FIGURES:
+        e = find(part, model, g)
+        got_d, c = own_figure(e, part["n"], part["m"], cm)
+        print("E2K short form against its own figure: %-9s g=%-4s found %4d (%.5f), d %.6f, P_D %.5f at %d/%d, "
+              "deviation %+.5f, se_total %.5f, %+.2f se, %s" % (
+                  model, g, e["found"], c["measured"], got_d, c["expected"], e["k"] + 1, e["m"] + 1, c["deviation"],
+                  c["se_total"], c["z_score"], "INSIDE" if c["inside"] else "OUTSIDE"))
+        assert (e["k"], e["m"], part["n"], part["m"]) == (120, 12000, 4000, 12000)
+        assert e["found"] == found and near(got_d, d, 6) and near(c["expected"], pd, 5) and near(c["z_score"], z, 2)
 
 
 def test_control_comparison_rules__e2k_the_instruments_see_each_fault_alone():
