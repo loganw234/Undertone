@@ -23,6 +23,14 @@ at M from `lrnc.case`, its profile and sigma set, LRN-C's two blobs made for the
 hi held to be the same run, as `lrnc.expect` holds them. It imports neither cocotb nor a bench helper, so the desktop
 can work it (the parcel's predictions of its mutants were worked so).
 
+THE MODEL'S SIDE for the replay row (`replay_info`, `replay_expectation`; the lead's ruling of 07:55, the replay row):
+four recordings of 350 frames whose every sample differs from every other (rtlr_plan.distinct_frames), made by
+model.source.recording; the frames are those model.source.parse_recording reads back from them, the run is
+model.run.learning on those frames with the schedule and the script (REPLAY_SCRIPT: a reset named at 400, an update
+at 900, its commit at 1,250), the windows by `windows.rule` for the update and the commit and [by order, r] for the
+reset, and the run at every window's edges held to be the same run. The case requires every outcome taken and the
+update made. It imports rtlr_plan, RTL-R's plan, which imports only spec: the desktop works this side too.
+
 WHAT IT CANNOT SEE: the clock an operation lands at inside its window; XRT, the shim, the card's timing.
 """
 import hashlib
@@ -119,6 +127,85 @@ def lrnc_expectation(info, learner_class=ML.Learner, check=True):
             "sha256": hashlib.sha256(b"".join(w.to_bytes(21, "little") for w in words)).hexdigest()}
 
 
+# The replay row's case (bench_s24c_replay.py; the lead's ruling to S24C of 2026-12-07 07:55): four recordings of 350
+# frames whose every sample differs from every other, replayed as one run of 1,400 frames; e0's matched filter at 64
+# taps to start; five truth records, two of them before the reset; the reset named at 400, an update at 900 made at
+# its finish, 1,156, and its commit at 1,250, each inside the replayed stretch. Under s16x1 a beat holds 16 frames, so
+# beat 32 holds frames 512 to 527: the bench holds that beat back until frame 512's slot has passed, and frame 512,
+# between the reset and the update, is the run's one late frame.
+REPLAY_BLOCKS = (350, 350, 350, 350)
+REPLAY_SALT = 11
+REPLAY_TRUTH = ((150, 3), (300, -5), (450, 7), (600, -2), (750, 5))      # (index, amplitude in halves) of e0
+REPLAY_SCRIPT = ({"op": "reset", "arg": 400, "after": 200},
+                 {"op": "update", "arg": 900, "after": 820},
+                 {"op": "commit", "arg": 1250, "after": 1180})
+REPLAY_LATE_FRAME = 512
+
+
+def replay_info(profile="s16x1"):
+    """The replay row's case: its info in `drive`'s form, its recordings' bytes (model.source.recording's, header and
+    payload), and the frames model.source.parse_recording reads back from them, in order."""
+    import rtlr_plan as plan
+    from model import source
+    n = sum(REPLAY_BLOCKS)
+    made = plan.distinct_frames(profile, n, bits=14, salt=REPLAY_SALT)
+    recordings, at = [], 0
+    for k in REPLAY_BLOCKS:
+        recordings.append(source.recording(profile, made[at:at + k]))
+        at += k
+    frames = []
+    for rec in recordings:
+        frames += [tuple(f) for f in source.parse_recording(profile, rec)]
+    info = {"name": "replay", "profile": profile, "seed": 20261207, "sigma": list(SIGMA[profile]), "epoch": 0,
+            "count_bits": C.LEARN_COUNT_BITS, "update_frames": C.LEARN_UPDATE_FRAMES, "frames": n,
+            "schedule": [{"index": j, "pulse_id": C.PULSE_IDS["e0"], "amplitude_num": a, "amplitude_den": 2}
+                         for j, a in REPLAY_TRUTH],
+            "script": [dict(op) for op in REPLAY_SCRIPT], "blob": "matched.blob",
+            "blobs": {"matched.blob": weights.matched_filter(profile, C.PULSES["e0"], GAINS[profile])}}
+    return info, recordings, tuple(frames)
+
+
+def _script_at(script, placed):
+    out = {}
+    for op, at in zip(script, placed):
+        out.setdefault(at, []).append((op["op"], op["arg"]))
+    return out
+
+
+def _replay_run(info, frames, placed):
+    from model import records as MR, run as R
+    records, _truth, outcomes, learner = R.learning(frames, info["schedule"], len(frames), info["blobs"][info["blob"]],
+                                                    _script_at(info["script"], placed), info["update_frames"],
+                                                    info["count_bits"], info["epoch"])
+    words = [record_word(MR.pack("score", r)) for r in records]
+    return words, [o[3] for o in outcomes], learner, W.end_registers(learner, [], info["update_frames"],
+                                                                      info["count_bits"])
+
+
+def replay_expectation(info, frames):
+    """The model's run of the replay row's case, `model.run.learning` on the replay's frames (the lead's ruling of
+    07:55, item 4): {"words", "outcomes", "end", "windows", "updates"}. Refused unless every operation is taken and the
+    update made (so the fabric's latch holds nothing between operations, and learning's outcomes are the library's),
+    each operation's canonical place is inside its window, and the runs with every operation at its window's lo and at
+    its hi are this run. The windows of the update and the commit are `windows.rule`'s; the reset's is [by order, r]:
+    a reset named at any next index up to r is made when frame r is taken (model/learner.py, `reset`)."""
+    canonical = [op["after"] for op in info["script"]]
+    words, outcomes, learner, end = _replay_run(info, frames, canonical)
+    if outcomes != [None] * len(info["script"]) or [u["outcome"] for u in learner.updates] != ["made"]:
+        raise AssertionError("the replay case's operations %r and updates %r are not all taken and made"
+                             % (outcomes, learner.updates))
+    rest = [op for op in info["script"] if op["op"] != "reset"]
+    ruled = iter(W.rule(rest, [None] * len(rest), learner.updates, info["frames"], info["update_frames"]))
+    wins = [(None, op["arg"]) if op["op"] == "reset" else next(ruled) for op in info["script"]]
+    W.check_canonical(info["script"], wins, info["frames"])
+    for edge in W.edge_placements(info["script"], wins, info["frames"]):
+        other = _replay_run(info, frames, edge)
+        if other[0] != words or other[1] != outcomes or other[3] != end:
+            raise AssertionError("the replay case's run with every operation at %r is not the canonical run" % (edge,))
+    updates = [(u["u"], u["counts"][0], u["counts"][1], u["outcome"]) for u in learner.updates]
+    return {"words": words, "outcomes": outcomes, "end": end, "windows": wins, "updates": updates}
+
+
 def first_difference(a, b):
     """The first position at which two lists differ, or None."""
     for i, (x, y) in enumerate(zip(a, b)):
@@ -142,17 +229,20 @@ async def call(lib, name, *args):
     return await run_by_coroutines(getattr(lib.library, name)(*args), lib.backend, lib.trace, name)
 
 
-async def drive(lib, sim, info, period, replay=None, before_start=None):
+async def drive(lib, sim, info, period, replay=None, before_start=None, before_replay=None):
     """run_case's order and learner loop over the simulated kernel (see the module). `info` holds the case's seed,
     sigma, frames, schedule, epoch, count_bits, update_frames, script, blobs and blob; `replay` is the recordings'
-    bytes, armed by the library's replay call before the start; `before_start(lib)` is awaited just before it.
-    Returns {"caps", "made", "report", "end", "records", "armed", "back"}."""
+    bytes, armed by the library's replay call before the start; `before_replay(lib)` is awaited just before that call,
+    and `before_start(lib)` just before the start. Returns {"caps", "made", "report", "end", "records", "armed",
+    "back"}."""
     from host.ops import Pause
     from model import source
     out = {"caps": await call(lib, "lrn_open", info["count_bits"], info["update_frames"])}
     await lib.reset()
     await lib.load(info["blobs"][info["blob"]], epoch=info["epoch"])
     if replay is not None:
+        if before_replay is not None:
+            await before_replay(lib)
         out["armed"] = await call(lib, "replay", replay, None)
     if before_start is not None:
         await before_start(lib)

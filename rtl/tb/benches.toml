@@ -2904,7 +2904,8 @@ limit = 240
 # flow at M = 1,024, every record, outcome and end register held against the model's run (parcel S24C,
 # docs/host/s24c.md, section 8; the lead's rulings of 2026-12-07, 07:39 item 3 and 08:33: rich is a row of its own,
 # s24c-rich-s24x3, below). s24x3 only: s16x1's library calls are held by three card days. Its limit is about twice
-# its loaded time: about 370 s on 2026-12-07, four runs side by side beside other work (the lead's ruling of 09:19).
+# its loaded time: about 370 s on 2026-12-07, four runs side by side beside other work (the lead's message of 09:19,
+# ledgered at 09:57).
 [[bench]]
 name = "s24c-learn-s24x3"
 toplevel = "undertone_krnl"
@@ -2943,4 +2944,40 @@ name = "count0-reads-count1"
 file = "rtl/learn/learn.sv"
 edits = [["reg_rdata <= cnt0;", "reg_rdata <= cnt1;"]]
 must_fail = ["rich_through_the_library"]
+kind = "WORD"
+
+# The learner on replayed frames through the host library under s16x1: four recordings replayed from the kernel's
+# read master as one run of 1,400 frames, with a reset named at 400, an update at 900 and its commit at 1,250, and
+# frame 512 late, its beat held back; every record, outcome and end register held against model.run.learning on the
+# frames model.source.parse_recording reads (parcel S24C, docs/host/s24c.md, section 8; the lead's ruling of
+# 2026-12-07 07:55: a row of its own, s16x1 only, limit 300 s).
+[[bench]]
+name = "s24c-learn-replay-s16x1"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_s24c_replay"
+profiles = ["s16x1"]
+identity = ["learned_on_a_replay_through_the_library"]
+limit = 300
+
+# The learner's frame is the source's, not the injector's. In a replay run the source never starts and holds the 0
+# krn_reset left, so the learner's line is all zero. Predicted by the model: the update unmade, QUANTISE_INPUT latched
+# at its finish, and the commit refused by the library with nothing written; the records the model's to 1,249, and
+# record 1,250 epoch 0 with score 938,034,860, where the model's is epoch 1 with -977,867,369.
+[[bench.mutant]]
+name = "learner-line-is-the-sources"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [[".in_frame(core_frame),\n        .core_running(v_running),", ".in_frame(src_frame),\n        .core_running(v_running),"]]
+must_fail = ["learned_on_a_replay_through_the_library"]
+kind = "WORD"
+
+# The replay offers a frame at each slot whether it has made one or not: at frame 512's slot, with beat 32 held back, it
+# offers 511's again, and again at each slot until 512 is made. No run of noise can show it: the replay is idle there.
+# Predicted by the model, for any count of repeats from 1 to 40: the records the model's to 512, and record 513's score
+# 4,178,627,236, where the model's is 4,175,893,486.
+[[bench.mutant]]
+name = "replay-slot-without-its-frame"
+file = "rtl/krnl/undertone_krnl.sv"
+edits = [["if (on && (sent != n_frames) && hold_v && (since == PERIOD)) begin", "if (on && (sent != n_frames) && (since == PERIOD)) begin"]]
+must_fail = ["learned_on_a_replay_through_the_library"]
 kind = "WORD"
