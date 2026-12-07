@@ -111,7 +111,7 @@ sigma_w^2 C_T^-1 e0 is integers over 160,000:
 `stats.quantise` gives one 18-bit set from the floats and from the integer form.
 - **Its peak is 131,071**, its L1 3,180,738, its smallest tap 3,367, and no tap is zero.
 - **The largest filter value it can make in s16x1** is 3,180,738 x 32,768 = 2^36.60.
-- **Its d is lower by 1.26e-11**, relative. In the gate the real and 18-bit sets disagreed on 0 of 100,000 injections.
+- **Its d is lower by 1.26e-11**, relative, and its Pd by 9.6e-12 (`test_stw_the_integer_form_and_the_18_bit_set`). In the gate the real and 18-bit sets disagreed on 0 of 100,000 injections.
 
 Coarser sets cost what is predicted:
 
@@ -168,7 +168,7 @@ At the named figure the gap between the whitened filter and the frozen model is 
 | 25,000 | 25,000 | 0.0100396 | 0.03781 | 0.07562 | 23.44 |
 | 25,000 | known | 0.01 | 0.01225 | 0.02449 | 72.29 |
 
-At the short form the gap at pfa_effective is 0.221768. Taken at pfa 0.01 and divided by the same se it is 14.76, E2K's 14.7584.
+Every row is held by `test_stw_the_tolerance_table`. At the short form the gap at pfa_effective is 0.221768. The gap taken at pfa 0.01, over the same se, is 14.7585. E2K's 14.7584 is the same figure, worked from the rounded 0.221328 / 0.014997.
 
 **`check_whitened` checks from n = 307 with a known threshold, from 390 at m = 12,000, and from 412 at m = 10,000.** Below those it refuses: at n 306, 389 and 411 respectively, the catch margin exceeds the gap (`test_control_statistics_coloured__check_whitened_refuses_where_a_pass_cannot_tell_claim_from_rival`).
 
@@ -181,11 +181,11 @@ At the short form the gap at pfa_effective is 0.221768. Taken at pfa 0.01 and di
   - channel 1 is one pole at -3/5, sigma_w 5527.65 x 4/5;
   - channel 2 is one pole at 4/5, sigma_w 5527.65 x 3/5;
   - each marginal is within 0.02 of 5527.65. There are 25,000 injections 128 apart, so m = 25,000.
-  - Here the whitened figure is 0.44472 and the frozen model's 0.17991.
+  - Here the whitened figure is 0.44472 and the frozen model's 0.17991 (`test_stw_the_setups_are_at_the_stated_operating_point`).
 
 The streams hold their law. Each channel's variance and its correlations at lags 1 and 2 are within 5 se of the law's, the se read from the spread of the pieces. Each piece's first 8 frames are within half the marginal of it.
 
-**The gate's tests, as run on 2026-12-07 at 08:20** (`python -m pytest -s tests/test_stw_gate_coloured.py`, 33 passed in 17.3 s):
+**The gate's tests, as run on 2026-12-07 at 08:41** (`python -m pytest -s tests/test_stw_gate_coloured.py tests/test_stw_coloured.py`, 91 passed in 21.38 s, the gate's file 33 of them; every figure below as at 08:20, when the gate's file alone passed 33 in 17.3 s):
 
 | test | found of n | efficiency | figure | deviation |
 |---|---|---|---|---|
@@ -219,18 +219,24 @@ Noise alone crossed each known threshold at the stated rate: 1,008 and 984 of 10
 | the same against the stream's figure | 0.38638 | 0.37324 | -8.5 se | OUTSIDE |
 | 3-bit set, paired against the real set | cost 0.03037 | cost 0.03001 | paired se 0.00094 | found; and OUTSIDE as the whitened filter |
 
-**One control was changed from the design.** STW's 07:56 entry named a tolerance worked for 10,000 injections (0.01936) for the trap. At 100,000 the fault's own se is 0.00152. Its predicted shortfall, 0.01688, is then only 1.6 se inside 0.01936, so the trap would fail on about one seed in twenty. Worked for 5,000 injections the tolerance is 0.02738, 6.9 se clear. The test also states the 10,000 figure.
+**One control was changed from the design, and the lead ruled it as changed (08:35).** The trap shows the same thing at either size: a tolerance worked for fewer injections than were made passes a real fault. Only its reliability differs.
+- STW's 07:56 entry named a tolerance worked for 10,000 injections (0.01936). At 100,000 the fault's own se is 0.00152. Its predicted shortfall, 0.01688, is then only 1.6 se inside 0.01936, so the trap's verdict would hang on the seed, failing on about one in twenty.
+- Worked for 5,000 injections the tolerance is 0.02738, 6.9 se clear of the shortfall.
+- The test also asserts the 10,000 figure.
 
 ## The stated limits, as ruled
 
 The lead ruled at 07:59 that these are stated, not cured:
-- **Colours near the named one pass as it.** At 100,000 injections with a known threshold, the filters whitened for periods 22 to 28 at r 0.95 are within 2.1 se of the named figure, and those for r 0.93 to 0.98 at its period within 1.7 se. The filter for (315/169, -12/13) is 0.2 se away.
-- **At the short form,** nothing between periods 20 and 30 or radii 0.90 and 0.98 is told apart from the named colour.
-- **The stream's band form cut to 64 taps** is 0.00105 below the window's optimum, 0.69 se at 100,000: INSIDE.
+- **Colours near the named one pass as it** (`test_stw_the_near_colours_pass_as_the_named_one`), at 100,000 injections with a known threshold:
+  - the filters whitened for r 0.95 at periods 22 to 28, tried every quarter frame, are within 2.1 se of the named figure, the farthest 2.06 se at period 28;
+  - those for radii 0.93 to 0.98 at the named period, tried every 0.005, are within 1.7 se, the farthest 1.67 se at 0.98;
+  - the filter for (315/169, -12/13) is 0.18 se away (`test_stw_the_near_colour_is_a_fifth_of_a_standard_error_away`).
+- **At the short form,** nothing between periods 20 and 30 or radii 0.90 and 0.98 is told apart from the named colour. Tried every half frame and every 0.01, the farthest are 0.90 and 1.15 se, inside the tolerance's 4 se (the same test). The sweep can see: period 18 and radius 0.85 are more than 50 and 30 se away at 100,000.
+- **The stream's band form cut to 64 taps** is 0.00105 below the window's optimum, 0.69 se at 100,000: INSIDE (`test_stw_the_stream_band_cut_to_the_window`).
 - **The frozen model's scores correlate by +0.0417 at 64 frames.** The effect on a count is above.
 - **The s24x3 case is a statistics control on numpy streams,** not a card claim.
 
-The period and radius sweeps, the near colour's 0.2 se and the cut band's 0.69 se come from STW's scratch scripts of 07:52 and 07:54, not from a test in the tree (register, F25). The near colour's predicted 0.374557 is held by its control.
+The design of 07:56 worked these from scripts outside the tree, at the few points it tried. The lead asked at 08:35 that each be held in the tree, and the tests named above hold them on the grids stated.
 
 ## What this cannot see
 
@@ -270,19 +276,19 @@ The period and radius sweeps, the near colour's 0.2 se and the cut band's 0.69 s
 | F9 | A scale per row lowers d by more than a thousandth for the s24x3 colours; one common scale gives the optimum | COMPUTED | `test_stw_one_scale_for_the_whole_set` | the test |
 | F10 | One scale for the set, as worded above, is the contract | DECISION | the lead, 2026-12-07 08:03, on STW's message of 08:03 | a later ruling |
 | F11 | The integer form over 160,000: its interior and corner coefficients, peak 2,062,988 at tap 35, taps 0 to 3 and 60 to 63 as stated | COMPUTED | `test_stw_the_integer_form_and_the_18_bit_set` | the test |
-| F12 | The 18-bit set has peak 131,071, L1 3,180,738, smallest tap 3,367 and no zero; its largest value in s16x1 is 2^36.60, below 2^37; its d is lower by 1.26e-11 relative, held between 0 and 2e-11 | COMPUTED | `test_stw_the_integer_form_and_the_18_bit_set`; `test_stw_quantising_to_18_bits_costs_nothing_that_can_be_measured`; the 1.26e-11 from STW's scratch `ar2_ruled.py`, 07:52 | the tests |
+| F12 | The 18-bit set has peak 131,071, L1 3,180,738, smallest tap 3,367 and no zero; its largest value in s16x1 is 2^36.60, below 2^37; its d is lower by 1.26e-11 relative, its Pd by 9.6e-12 | COMPUTED | `test_stw_the_integer_form_and_the_18_bit_set`; `test_stw_quantising_to_18_bits_costs_nothing_that_can_be_measured` | the tests |
 | F13 | Coarser sets cost 0.03037 (3 bits), 0.00895, 0.00045 and 0.00017 (6 bits) | COMPUTED | `test_stw_the_integer_form_and_the_18_bit_set` | the test |
 | F14 | Rounding each output sample once costs 2.8e-8 of d; the state rounded each step, at most 4.4e-6 | COMPUTED | `test_stw_the_rounding_bounds` | the test |
 | F15 | E2K's start from two white samples: variance 4.1947 to 16.7708 of the marginal's from K to K+4, 15.209 at K+5; settled to 1e-7 after 187 frames; 1.1e-7 chance of leaving s16x1's range | COMPUTED | `test_stw_the_start_at_k` | the test |
 | F16 | The cure: sigma' = 19,497/50, peak variance 1.0000047, settled after 39 frames; the exact root 389.939532 | COMPUTED | `test_stw_the_start_at_k` | the test |
 | F17 | The cure goes into E2K's generator | DECISION | the lead, 2026-12-07 07:59 | a later ruling |
 | F18 | A window starting 64 frames after K moves the whitened Pd by 1.7e-10 and the frozen model's by 3.9e-6; from 256 frames, under 1e-14 | COMPUTED | `test_stw_the_start_does_not_reach_the_judged_windows` | the test |
-| F19 | Score correlations: the frozen model's +0.0417 at 64 and -9.42e-4 at 128; the whitened set's under 3e-6 and 1e-8 | COMPUTED | `test_stw_the_score_correlations` | the test |
+| F19 | Score correlations: the frozen model's +0.0417 at 64 and -9.42e-4 at 128; the whitened set's +2.6e-6 and -4.2e-9 | COMPUTED | `test_stw_the_score_correlations` | the test |
 | F20 | Indicator correlations to first order: noise crossings 64 apart 3.0e-3; the frozen model's hits 128 apart -4.1e-4 | COMPUTED | phi(z)^2 rho / (p (1 - p)), worked above from F19 | the arithmetic |
-| F21 | The tolerance table, with pfa_effective where m is given | COMPUTED | `stats.tolerance.tolerance` and `catch_margin` at the rows' sizes; STW's scratch `table_eff.py`, 2026-12-07 08:05, not in the tree; the short form's row by `test_gate_statistics_coloured__at_e2ks_short_form_sizes_the_whitened_filter_is_inside` | the same calls at those sizes |
+| F21 | The tolerance table, with pfa_effective where m is given; at the short form the gap 0.221768, and 14.7585 with the gap at 0.01 | COMPUTED | `test_stw_the_tolerance_table`, every row; the short form's row also by `test_gate_statistics_coloured__at_e2ks_short_form_sizes_the_whitened_filter_is_inside` | the tests |
 | F22 | `check_whitened` checks from n = 307 (known), 390 (m 12,000) and 412 (m 10,000), and refuses one below each | COMPUTED | `test_control_statistics_coloured__check_whitened_refuses_where_a_pass_cannot_tell_claim_from_rival` | the test |
-| F23 | The gate's tests and controls found what the two tables above give | MEASURED | `python -m pytest -s tests/test_stw_gate_coloured.py`, 2026-12-07 08:20, 33 passed | a rerun; the gate runs it |
+| F23 | The gate's tests and controls found what the two tables above give | MEASURED | `python -m pytest -s tests/test_stw_gate_coloured.py tests/test_stw_coloured.py`, 2026-12-07 08:41, 91 passed (33 the gate's file), every figure as at 08:20 | a rerun; the gate runs it |
 | F24 | The control predictions: 0.35796 (tap 17), 0.25264, 0.28004, 0.14710 (wrong colours), 0.374557 (the near colour), 0.38314 (s24x3 channel 2), 0.37365 and 0.38638 (the window) | COMPUTED | `stats.coloured.deflection`, held in each control's test | the tests |
-| F25 | The near colours pass: periods 22 to 28 at r 0.95 within 2.1 se, r 0.93 to 0.98 within 1.7 se; at the short form nothing between periods 20 and 30 or radii 0.90 and 0.98 is told apart; the cut band 0.69 se below | COMPUTED | STW's scratch `ar2_ruled.py` and `ar2_ruled2.py`, 2026-12-07 07:52 and 07:54, not in the tree; STW's ledger, 07:56 | the same sweep repeated |
+| F25 | The near colours pass: periods 22 to 28 at r 0.95 within 2.1 se (2.06 at 28), r 0.93 to 0.98 within 1.7 se (1.67 at 0.98); at the short form periods 20 to 30 and radii 0.90 to 0.98 within 0.90 and 1.15 se, under 4; the near colour 0.18 se; the cut band 0.00105 below, 0.69 se | COMPUTED | `test_stw_the_near_colours_pass_as_the_named_one`, `test_stw_the_near_colour_is_a_fifth_of_a_standard_error_away`, `test_stw_the_stream_band_cut_to_the_window` | the tests; a finer grid finding a larger value inside the stated ranges |
 | F26 | The stated limits are stated, not cured; the s24x3 control is a statistics control, not a card claim | DECISION | the lead, 2026-12-07 07:59, items 4 and 5 | a later ruling |
-| F27 | The trap's tolerance is worked for 5,000 injections, not the design's 10,000, which would pass the fault at only 1.6 of its se | DECISION | STW, 2026-12-07, building; reported to the lead with READY | the lead's ruling |
+| F27 | The trap's tolerance is worked for 5,000 injections, not the design's 10,000, which would pass the fault at only 1.6 of its se | DECISION | STW, 2026-12-07, building; ruled as changed by the lead, 08:35 | a later ruling |

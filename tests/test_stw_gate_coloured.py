@@ -62,7 +62,7 @@ SETUPS = {
 # The figures each setup is built to give (COMPUTED; docs/model/stw.md). The s16x1 pair is held to
 # the closed form in tests/test_stw_coloured.py.
 FIGURES = {"s16x1": {"pd_w": 0.374836, "pd_m": 0.153507, "places": 6},
-           "s24x3": {"pd_w": 0.4447, "pd_m": 0.1799, "places": 4}}
+           "s24x3": {"pd_w": 0.44472, "pd_m": 0.17991, "places": 5}}
 
 
 class Data:
@@ -346,10 +346,11 @@ def test_control_statistics_coloured__a_tolerance_for_the_wrong_trial_count_woul
     """The trap, on the detector itself: the tap-17 fault, judged with a tolerance worked for 5,000
     injections when 100,000 were run, is INSIDE. The right count puts it outside.
 
-    The design of 07:56 named 10,000 injections (0.01936). The fault's own spread at 100,000 is 0.00152,
-    so its measured shortfall passes 0.01936 on about one seed in twenty: a control that fails that
-    often shows little. At 5,000 the tolerance is 0.02738, 6.9 of the fault's standard errors above
-    its predicted shortfall.
+    The trap shows the same thing at either size: a tolerance worked for fewer injections than were made
+    passes a real fault. The design of 07:56 named 10,000 injections (0.01936). The fault's own spread at
+    100,000 is 0.00152, so its measured shortfall passes 0.01936 on about one seed in twenty, and the
+    control's verdict would hang on the seed. At 5,000 the tolerance is 0.02738, 6.9 of the fault's
+    standard errors above its predicted shortfall. Ruled as changed by the lead, 2026-12-07 08:35.
     """
     c = as_whitened(data16, data16.evaluate("tap 17 flipped", tap_17_flipped(data16))["known"])
     assert tolerance.tolerance(PFA, data16.d_w, 10_000)["tolerance"] == pytest.approx(0.01936, abs=5e-6)
@@ -426,7 +427,7 @@ NEAR = coloured.Colour((F(315, 169), F(-12, 13)), F(1))
 
 def test_control_statistics_coloured__a_near_colour_is_inside_and_check_whitened_refuses_to_call_it(data16):
     """A STATED LIMIT, shown. The filter whitened for (315/169, -12/13), r 0.961 at period 25.2, predicts
-    0.374557: 0.00028 below the named figure, 0.2 se at 100,000. It is INSIDE, and it would be at any
+    0.374557: 0.00028 below the named figure, 0.18 se at 100,000. It is INSIDE, and it would be at any
     size the gate uses. Named as the rival, check_whitened refuses: its catch margin, 0.01225, is
     larger than the gap."""
     near = coloured.whitened_coefficients(data16.rows, NEAR)
@@ -452,7 +453,7 @@ def test_control_statistics_coloured__one_channel_whitened_for_another_channels_
     r = data24.evaluate("channel 2 for channel 0's colour", wrong)["known"]
     c = as_whitened(data24, r)
     show("CONTROL s24x3 channel 2 whitened for channel 0's colour", c, "; its own prediction %.5f" % predicted)
-    assert predicted == pytest.approx(0.3831, abs=5e-5)
+    assert predicted == pytest.approx(0.38314, abs=5e-6)
     assert (c["expected"] - predicted) / c["se_total"] == pytest.approx(19.6, abs=0.05)
     assert not c["inside"]
     assert c["deviation"] < -c["tolerance"]

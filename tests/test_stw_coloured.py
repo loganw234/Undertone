@@ -18,7 +18,7 @@ import numpy as np
 import pytest
 
 from spec import constants as C
-from stats import coloured, quantise, recovery, theory
+from stats import coloured, quantise, recovery, theory, tolerance
 from stats.errors import StatRefusal
 
 E0 = list(C.PULSES["e0"])
@@ -88,6 +88,7 @@ def test_stw_the_named_law_is_the_ruled_one():
     assert float(1477 ** 2 - g[0]) == pytest.approx(10.555754, abs=1e-6)   # not 1477^2: never "held at 1477"
     assert math.sqrt(g[0]) == pytest.approx(1476.996427, abs=1e-6)
     assert g[1] / g[0] == F(734, 761) == coloured.correlations(LAW, 2)[1]
+    assert float(g[2] / g[0]) == pytest.approx(0.86739, abs=5e-6) and float(F(734, 761)) == pytest.approx(0.964520, abs=5e-7)
     assert -A2 == F(19, 20) ** 2                                          # r = 19/20 exactly
     assert 2 * math.pi / math.acos(float(A1) / (2 * 0.95)) == pytest.approx(23.9518, abs=1e-4)
 
@@ -241,6 +242,7 @@ def test_gate_statistics_coloured__the_named_efficiencies():
     assert fig["gap"] == pytest.approx(0.221329, abs=5e-7)
     # e0 in white noise at E2's sigma, for scale (D8)
     assert theory.pd_matched(PFA, math.sqrt(autocorrelation(E0, 0)) / 1477) == pytest.approx(0.500206, abs=5e-7)
+    assert math.sqrt(autocorrelation(E0, 0)) / 1477 == pytest.approx(2.326864, abs=5e-7)
     # the whitened set, were it to meet white noise of the marginal's variance
     h = coloured.whitened_coefficients(E0, LAW)
     d_white = theory.deflection(h, E0, math.sqrt(float(g[0])))
@@ -311,6 +313,9 @@ def test_stw_the_integer_form_and_the_18_bit_set():
     assert form[60:] == [398_136, 745_683, 452_854, -712_400]
     for k in range(2, 62):    # the interior, written out here
         assert form[k] == 829_077 * E0[k] - 558_574 * (E0[k - 1] + E0[k + 1]) + 144_400 * (E0[k - 2] + E0[k + 2])
+    # the corners x 160,000, and the two taps the stream's form would add at k = -1 and 64
+    assert (160_000 * (1 + A1 * A1), 160_000 * -A1) == (698_756, -293_600)
+    assert (160_000 * -A2 * E0[1], 160_000 * -A2 * E0[62]) == (144_400, -288_800)
     floats = coloured.whitened_coefficients(E0, LAW)
     assert floats.dtype == np.float64 and floats.shape == (64,)
     q18 = quantise.quantise(floats)
@@ -318,9 +323,13 @@ def test_stw_the_integer_form_and_the_18_bit_set():
     assert int(np.abs(q18).max()) == C.COEFF_MAX == 131_071
     assert int(np.abs(q18).sum()) == 3_180_738 and int(np.abs(q18[q18 != 0]).min()) == 3_367 and (q18 != 0).all()
     assert int(np.abs(q18).sum()) * 32_768 < 2 ** 37        # the largest filter value in s16x1: 2^36.60
+    assert math.log2(int(np.abs(q18).sum()) * 32_768) == pytest.approx(36.60, abs=0.005)
     d_real = coloured.deflection(floats, E0, LAW)
     d_q = coloured.deflection(q18, E0, LAW)
     assert 0 < 1 - d_q / d_real < 1e-10
+    # the 18-bit set's cost, as docs/model/stw.md states it: d lower by 1.26e-11, Pd by 9.6e-12
+    assert 1 - d_q / d_real == pytest.approx(1.26e-11, abs=5e-14)
+    assert theory.pd_matched(PFA, d_real) - theory.pd_matched(PFA, d_q) == pytest.approx(9.6e-12, abs=5e-14)
     costs = {bits: theory.pd_matched(PFA, d_real) - theory.pd_matched(PFA, coloured.deflection(quantise.quantise(floats, bits=bits), E0, LAW))
              for bits in (3, 4, 5, 6)}
     assert costs[3] == pytest.approx(0.03037, abs=5e-6) and costs[4] == pytest.approx(0.00895, abs=5e-6)
@@ -339,6 +348,117 @@ def test_stw_one_scale_for_the_whole_set():
     assert coloured.deflection([[float(v) for v in r] for r in h], rows, laws) == pytest.approx(optimum, rel=1e-12)
     own = [[v * laws[c].sigma_w ** 2 / laws[0].sigma_w ** 2 for v in h[c]] for c in range(3)]
     assert coloured.deflection([[float(v) for v in r] for r in own], rows, laws) < optimum * (1 - 1e-3)
+
+
+# --------------------------------------------------------------------- the stated limits, and the tolerance, held
+
+SHORT_PFA = 121 / 12_001          # pfa_effective of a threshold from 12,000 scores at 0.01: k = 120
+
+
+def named():
+    fig = coloured.figure(PFA, E0, LAW)
+    return fig["d_whitened"], fig["d_matched"]
+
+
+def shortfall_in_se(h):
+    """How far below the named figure a set's predicted efficiency is, in standard errors: (at 100,000 injections
+    with a known threshold, at E2K's short form, 4,000 injections and m = 12,000 at pfa_effective)."""
+    dw, _ = named()
+    d = coloured.deflection(h, E0, LAW)
+    long = (theory.pd_matched(PFA, dw) - theory.pd_matched(PFA, d)) / tolerance.tolerance(PFA, dw, 100_000)["se_total"]
+    short = ((theory.pd_matched(SHORT_PFA, dw) - theory.pd_matched(SHORT_PFA, d))
+             / tolerance.tolerance(SHORT_PFA, dw, 4_000, 12_000)["se_total"])
+    return long, short
+
+
+THETA = math.acos(float(A1) / (2 * 0.95))      # the named law's pole angle; r = 0.95
+
+
+def whitened_at_period(period):
+    """The filter whitened for r 0.95 at another period (a2 the named law's)."""
+    return coloured.whitened_coefficients(E0, coloured.Colour((2 * 0.95 * math.cos(2 * math.pi / period), A2), 1))
+
+
+def whitened_at_radius(r):
+    """The filter whitened for the named period at another radius."""
+    return coloured.whitened_coefficients(E0, coloured.Colour((2 * r * math.cos(THETA), -r * r), 1))
+
+
+def test_stw_the_near_colours_pass_as_the_named_one():
+    """THE STATED LIMIT (the lead, 07:59), on grids.
+
+    At 100,000 injections with a known threshold:
+    - filters whitened for r 0.95 at periods 22 to 28, every quarter frame, are within 2.1 se of the named
+      figure, the farthest 2.06 at period 28;
+    - for radii 0.93 to 0.98 at the named period, every 0.005, within 1.7 se, the farthest 1.67 at 0.98.
+    At E2K's short form, periods 20 to 30 (every half frame) and radii 0.90 to 0.98 (every 0.01) are within
+    0.90 and 1.15 se, inside the tolerance's 4: none is told apart from the named colour.
+    And the sweep can see: period 18, and radius 0.85, are far outside at 100,000.
+    """
+    by_period = [shortfall_in_se(whitened_at_period(22 + 0.25 * i))[0] for i in range(25)]
+    by_radius = [shortfall_in_se(whitened_at_radius(0.93 + 0.005 * i))[0] for i in range(11)]
+    print("\nperiods 22 to 28: largest %.3f se; radii 0.93 to 0.98: largest %.3f se" % (max(by_period), max(by_radius)))
+    assert max(by_period) <= 2.1 and max(by_period) == pytest.approx(2.06, abs=0.005) == by_period[-1]
+    assert max(by_radius) <= 1.7 and max(by_radius) == pytest.approx(1.67, abs=0.005) == by_radius[-1]
+    assert min(by_period + by_radius) >= 0                     # the named filter is the optimum
+    short_period = [shortfall_in_se(whitened_at_period(20 + 0.5 * i))[1] for i in range(21)]
+    short_radius = [shortfall_in_se(whitened_at_radius(0.90 + 0.01 * i))[1] for i in range(9)]
+    print("short form: periods 20 to 30 largest %.3f se; radii 0.90 to 0.98 largest %.3f se"
+          % (max(short_period), max(short_radius)))
+    assert max(short_period) == pytest.approx(0.90, abs=0.005) and max(short_radius) == pytest.approx(1.15, abs=0.005)
+    assert max(short_period + short_radius) < tolerance.Z_GATE
+    assert shortfall_in_se(whitened_at_period(18))[0] > 50 and shortfall_in_se(whitened_at_radius(0.85))[0] > 30
+
+
+def test_stw_the_near_colour_is_a_fifth_of_a_standard_error_away():
+    """The filter whitened for (315/169, -12/13), r 0.961 at period 25.2: Pd 0.374557, 0.00028 below the
+    named figure, 0.18 se at 100,000 with a known threshold. The gate's control shows it INSIDE."""
+    near = coloured.whitened_coefficients(E0, coloured.Colour((F(315, 169), F(-12, 13)), F(1)))
+    assert theory.pd_matched(PFA, coloured.deflection(near, E0, LAW)) == pytest.approx(0.374557, abs=5e-7)
+    assert shortfall_in_se(near)[0] == pytest.approx(0.18, abs=0.005)
+
+
+def test_stw_the_stream_band_cut_to_the_window():
+    """The stream's band form (the interior rule at every tap, the pulse taken as zero outside the window), cut to
+    the core's 64 taps, is 0.00105 below the window's optimum: 0.69 se at 100,000 with a known threshold. INSIDE."""
+    d0, d1, d2 = 1 + A1 * A1 + A2 * A2, A1 * A2 - A1, -A2
+
+    def at(i):
+        return E0[i] if 0 <= i < 64 else 0
+    band = [float(d0 * E0[i] + d1 * (at(i - 1) + at(i + 1)) + d2 * (at(i - 2) + at(i + 2))) for i in range(64)]
+    dw, _ = named()
+    below = theory.pd_matched(PFA, dw) - theory.pd_matched(PFA, coloured.deflection(band, E0, LAW))
+    assert below == pytest.approx(0.00105, abs=5e-6)
+    assert shortfall_in_se(band)[0] == pytest.approx(0.69, abs=0.005)
+
+
+@pytest.mark.parametrize("n, m, pfa, width, catch, gap_se", [
+    (100_000, None, 0.01, 0.00612, 0.01225, 144.58),
+    (100_000, 100_000, 0.0100099, 0.01892, 0.03784, 46.81),
+    (100_000, 300_000, 0.0100033, 0.01201, 0.02403, 73.70),
+    (50_000, 150_000, 0.0100066, 0.01699, 0.03398, 52.12),
+    (4_000, 12_000, 0.0100825, 0.05999, 0.11997, 14.79),
+    (4_000, None, 0.01, 0.03062, 0.06123, 28.92),
+    (25_000, 25_000, 0.0100396, 0.03781, 0.07562, 23.44),
+    (25_000, None, 0.01, 0.01225, 0.02449, 72.29),
+])
+def test_stw_the_tolerance_table(n, m, pfa, width, catch, gap_se):
+    """docs/model/stw.md's table: with m given, at pfa_effective = (k + 1)/(m + 1), k = floor(0.01 m), as
+    threshold_from_scores hands it (the lead, 08:03); with a known threshold at 0.01. The gap is taken at the
+    row's own pfa."""
+    p = PFA if m is None else (int(F(PFA) * m) + 1) / (m + 1)
+    assert p == pytest.approx(pfa, abs=5e-8)
+    dw, dm = named()
+    t = tolerance.tolerance(p, dw, n, m)
+    gap = theory.pd_matched(p, dw) - theory.pd_matched(p, dm)
+    assert t["tolerance"] == pytest.approx(width, abs=5e-6)
+    assert tolerance.catch_margin(p, dw, n, m) == pytest.approx(catch, abs=5e-6)
+    assert gap / t["se_total"] == pytest.approx(gap_se, abs=0.005)
+    if (n, m) == (4_000, 12_000):
+        # the gap at this pfa; and the gap at 0.01 over the same se, 14.7585, which is E2K's 14.7584
+        # worked from the rounded 0.221328 / 0.014997
+        assert gap == pytest.approx(0.221768, abs=5e-7)
+        assert (theory.pd_matched(PFA, dw) - theory.pd_matched(PFA, dm)) / t["se_total"] == pytest.approx(14.7585, abs=5e-5)
 
 
 # --------------------------------------------------------------------- refusals, each by name
@@ -393,6 +513,7 @@ def test_stw_the_score_correlations():
     assert corr(s, 64) == pytest.approx(0.0417, abs=5e-5)
     assert corr(s, 128) == pytest.approx(-9.42e-4, abs=5e-6)
     assert abs(corr(h, 64)) < 3e-6 and abs(corr(h, 128)) < 1e-8
+    assert corr(h, 64) == pytest.approx(2.6e-6, abs=5e-8) and corr(h, 128) == pytest.approx(-4.2e-9, abs=5e-11)
 
 
 def start_propagation(p0, frames, a1, a2, sw2):
