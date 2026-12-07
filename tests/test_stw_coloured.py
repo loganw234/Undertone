@@ -11,7 +11,9 @@ tests work the same figures other ways, in this file:
 
 A float from `stats/` is compared with a tolerance, never at full repr (CLAUDE.md, trap 32).
 """
+import importlib.util
 import math
+import os
 from fractions import Fraction as F
 
 import numpy as np
@@ -506,16 +508,62 @@ def test_stw_each_refusal_by_name():
     assert coloured.correlations(LAW, 1) == [1]
 
 
-@pytest.mark.parametrize("coeffs, injected", [
-    ([1, 2, 3, 4], [[1, 2, 3, 4]]),                                   # one row against a sequence of one row
-    ([[1, 2, 3, 4]] * 2, [[1, 2, 3, 4]] * 3),                         # two rows against three
-    ([1, 2, 3, 4], [1, 2, 3, 4, 5]),                                  # four taps against five
-], ids=["one-against-rows", "row-count", "width"])
-def test_stw_deflection_refuses_each_difference_of_shape(coeffs, injected):
+# Each case differs from its coefficients in one way only, so one clause of deflection's shape check
+# refuses it; and what that clause's removal would silently work instead, by the tree's own module.
+SHAPE_CASES = {
+    "one-against-rows": ([1, 2, 3, 4], [[1, 2, 3, 4]], ([1, 2, 3, 4], [1, 2, 3, 4])),
+    "row-count": ([[1, 2, 3, 4]] * 2, [[1, 2, 3, 4]] * 3, ([[1, 2, 3, 4]] * 2, [[1, 2, 3, 4]] * 2)),
+    "width": ([1, 2, 3, 4], [1, 2, 3, 4, 5], ([1, 2, 3, 4], [1, 2, 3, 4])),
+}
+SHAPE_LINE = "if one_h != one_s or len(h) != len(s) or len(h[0]) != len(s[0]):"
+SHAPE_CLAUSES = {"one-against-rows": "one_h != one_s or ", "row-count": "or len(h) != len(s) ",
+                 "width": " or len(h[0]) != len(s[0])"}
+
+
+@pytest.mark.parametrize("name", sorted(SHAPE_CASES))
+def test_stw_deflection_refuses_each_difference_of_shape(name):
     """Each clause of deflection's shape check, alone: in each case the other two clauses hold, and
     one colour serves any number of rows, so nothing else refuses it."""
+    coeffs, injected, _ = SHAPE_CASES[name]
     two = coloured.Colour((F(1, 2), F(-1, 4)), F(1))
     refused("SHAPE", coloured.deflection, coeffs, injected, two)
+
+
+def copy_of_coloured(where, label):
+    """stats/coloured.py's text with one clause taken out of deflection's shape check, loaded under a name of
+    its own. A clause not found exactly once is refused, PLANT-DOES-NOT-APPLY."""
+    with open(coloured.__file__, encoding="utf-8") as f:
+        text = f.read()
+    clause = SHAPE_CLAUSES[label]
+    if text.count(SHAPE_LINE) != 1 or SHAPE_LINE.count(clause) != 1:
+        pytest.fail("PLANT-DOES-NOT-APPLY: the shape line is in stats/coloured.py %d time(s), and %r in it %d"
+                    % (text.count(SHAPE_LINE), clause, SHAPE_LINE.count(clause)))
+    text = text.replace(SHAPE_LINE, SHAPE_LINE.replace(clause, ""))
+    name = "coloured_stw_without_%s" % label.replace("-", "_")
+    path = os.path.join(str(where), name + ".py")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text)
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+@pytest.mark.parametrize("label", sorted(SHAPE_CLAUSES))
+def test_stw_control__deflection_with_one_shape_clause_taken_out_is_caught(tmp_path, label):
+    """With one clause taken out of a copy, exactly that clause's case passes unrefused, and gives what the
+    tree's module gives for the inputs cut to agree: the copy works the case silently. The other two cases
+    are still refused SHAPE. With the width clause out, test_stw_each_refusal_by_name's width line fails
+    as well (STW's run of 09:42); that test also holds the clause."""
+    copy = copy_of_coloured(tmp_path, label)
+    two_copy = copy.Colour((F(1, 2), F(-1, 4)), F(1))
+    two = coloured.Colour((F(1, 2), F(-1, 4)), F(1))
+    for name, (coeffs, injected, (cut_h, cut_s)) in SHAPE_CASES.items():
+        if name == label:
+            assert copy.deflection(coeffs, injected, two_copy) == pytest.approx(
+                coloured.deflection(cut_h, cut_s, two), rel=1e-12)
+        else:
+            refused("SHAPE", copy.deflection, coeffs, injected, two_copy)
 
 
 # --------------------------------------------------------------------- what the doc states
