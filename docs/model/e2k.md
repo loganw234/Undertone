@@ -149,7 +149,7 @@ Each entry's threshold comes from H's signal-free reads under its own weights. T
 **What a run is predicted to show:**
 - **The named set:** 0.0188 below the frozen model at first order, and 0.0139 below on the draws' mean.
 - **Its sign against the frozen model is a draw:** above it in 31% of trainings. Its gain over the frozen model passes +4 paired standard errors in 2.3% of trainings at the short form's size and **21% at the full run's**. It falls below -4 in 27% at the short form's size.
-- **The whitened filter** leads the frozen model by 0.221328 and the named set by about 0.24.
+- **The whitened filter** leads the frozen model by 0.221329 at pfa 0.01, and the named set by about 0.24.
 
 **The prediction judges nothing.** The verdict is the instruments' (below), and T4 prints the named set's found fraction beside the draws' P10 to P90. Two stated limits of the prediction, in the lead's words of 08:03:
 - **"the prediction's burn-in, which assumed a stationary start, as the cure now makes it":** the draws drew each coloured block as a stationary stretch after a burn-in of 2,048 frames. The stream now starts within 4.7e-6 of stationary, so the start the prediction assumed is the stream's.
@@ -179,12 +179,17 @@ The two are kept apart (the lead's ruling, 07:48). The judge (`tests/test_e2k_ju
 
 ## The sizes
 
-These are the tolerances at the whitened filter's figure, from `stats.tolerance.tolerance` at z = 4. A threshold measured from m scores hands the tolerance its effective false-alarm probability, (k + 1)/(m + 1) (`stats/tolerance.py`'s docstring; the lead's correction of 08:03). "Gap" is the whitened filter's figure less the frozen model's, 0.221328.
+These are the tolerances at the whitened filter's figure, from `stats.tolerance.tolerance` at z = 4. A threshold measured from m scores hands the tolerance its effective false-alarm probability, (k + 1)/(m + 1) (`stats/tolerance.py`'s docstring; the lead's correction of 08:03). "Gap" is the whitened filter's figure less the frozen model's, both at the form's pfa_effective, as `check_whitened` works it. It is 0.221768 for the short form and 0.221364 for the full; at pfa 0.01 it is 0.221329 for both.
 
-| form | n | m | pfa_effective | se, binomial | se, threshold | se, total | tolerance | catch margin, twice it | gap, in se |
-|---|---|---|---|---|---|---|---|---|---|
-| short | 4,000 | 12,000 | 121/12,001 | 0.007659 | 0.012894 | 0.014997 | 0.0600 | 0.1200 | **14.76** |
-| full | 50,000 | 150,000 | 1,501/150,001 | 0.002165 | 0.003654 | 0.004247 | 0.0170 | 0.0340 | **52.11** |
+| form | n | m | pfa_effective | se, binomial | se, threshold | se, total | tolerance | catch margin, twice it | gap | gap, in se |
+|---|---|---|---|---|---|---|---|---|---|---|
+| short | 4,000 | 12,000 | 121/12,001 | 0.007659 | 0.012894 | 0.014997 | 0.0600 | 0.1200 | 0.221768 | **14.79** |
+| full | 50,000 | 150,000 | 1,501/150,001 | 0.002165 | 0.003654 | 0.004247 | 0.0170 | 0.0340 | 0.221364 | **52.12** |
+
+**Which figure the table gives, and a correction (the lead's of 09:37).**
+- **The table gives 14.79:** the gap at pfa_effective, 0.221768, over se_total 0.014997. That is the figure `check_whitened` works. For the full form it is 52.12, from 0.221364 over 0.004247.
+- **The gap at pfa 0.01, 0.221329, over the same se gives 14.7585.** This table gave that figure, as 14.76 (and 52.11 for the full form), until 09:38, and 14.76 was ruled at 08:04 as the instrument's figure. It is not.
+- No verdict moves: each figure is far above the catch margin of 8 se.
 
 So **both forms can see whitening:** in each, the catch margin is well under the gap. Neither can resolve the named set against the frozen model by size alone; a training draw decides it (the prediction).
 
@@ -468,12 +473,12 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K10a | The third table has 3,571 entries and was built in 0.011 s | MEASURED | `start_check.py` (scratch), 2026-12-07 08:01, recorded in the round's ledger | a rerun; the time moves with the desktop's load |
 | K11 | 160,000 sigma_w^2 d^2 = 18,182,669,317; d^2 = 454,566,732,925 / 112,819,404,996, d = 2.0072752146; the integer taps' peak 2,062,988 at tap 35 and taps 0 to 3 and 60 to 63 as written | COMPUTED | `test_e2k_drift_the_whitened_model_is_the_windows_inverse_worked_two_ways` | that test |
 | K12 | The same d^2 and taps are STW's | READ | the round's ledger, STW.md, 07:56 | STW's figures changed |
-| K13 | The frozen model's d 1.304838, P_D 0.153507; the whitened filter's d 2.007275, P_D 0.374836; the gap 0.221328 | COMPUTED | `test_e2k_drift_the_whitened_model_is_the_windows_inverse_worked_two_ways`, the line "E2K figures from the law"; the lead's own check, 07:48 | that test |
+| K13 | The frozen model's d 1.304838, P_D 0.153507; the whitened filter's d 2.007275, P_D 0.374836; the gap at pfa 0.01, 0.221329 (0.221328 until 09:38, one off in its last place) | COMPUTED | `test_e2k_drift_the_whitened_model_is_the_windows_inverse_worked_two_ways`, the line "E2K figures from the law"; the lead's own check, 07:48 | that test |
 | K14 | The first-order prediction 0.1513, 0.1488, 0.1479, 0.1477, 0.1478, 0.0999, 0.1204, 0.1295, 0.1347 for g = 0 to 8 | COMPUTED | `prediction` in `tests/test_e2k_drift.py`, held by `test_e2k_drift_the_prediction_is_the_ledgers` to the ledger's 07:44 | the formula worked again |
 | K15 | The draws' means, P10 to P90 and fractions above the frozen model of the prediction's table; a record of the colour worth 1/9.657 of a white one | COMPUTED | `two_colours.py` (scratch), its output `two_colours.out`, 2026-12-07 07:37 to 07:43 | the simulation run again with another seed, within its own spread |
 | K16 | The named gain over the frozen model passes +4 paired standard errors in 2.3% of trainings at the short form's size and 21% at the full run's, and falls below -4 in 27% at the short form's | COMPUTED | `named_odds.py` (scratch), 2026-12-07, before the design of 07:44; recorded in the round's ledger at 07:44 and 07:46 | the simulation run again |
 | K17 | The prediction: the named set 0.135 against the frozen 0.1535 and the whitened 0.375; a single training draw decides the sign; a gain over +4 paired standard errors in 21% of trainings at the full size | DECISION | the lead's ruling, 07:48: the prediction to be committed in this page before the full run | the lead deciding otherwise |
-| K18 | The tolerances at the whitened filter's figure: short 0.0600, se 0.014997, gap 14.76 se; full 0.0170, se 0.004247, gap 52.11 se; at pfa_effective 121/12,001 and 1,501/150,001 | COMPUTED | `sizes.py` (scratch), 2026-12-07 08:31, through `stats.tolerance.tolerance`; the 14.76 confirmed by the lead at 08:03 | the function called again |
+| K18 | The tolerances at the whitened filter's figure: short 0.0600, se 0.014997, the gap 0.221768, 14.79 se; full 0.0170, se 0.004247, the gap 0.221364, 52.12 se; each at pfa_effective, 121/12,001 and 1,501/150,001, as `check_whitened` works it | COMPUTED | `sizes.py` (scratch), 2026-12-07 08:31, through `stats.tolerance.tolerance`; the gaps at pfa_effective through `stats.theory.pd_matched`, 09:38. The lead's correction of 09:37: 14.76 and 52.11 took the gap at pfa 0.01 | the function called again |
 | K19 | E = 262,144; H = 278,528; the probe 270,336 to 278,527; B and L of both forms, 790,528 and 1,302,528, 6,678,528 and 13,078,528; m 12,000 and 150,000; 33 and 217 recordings; 6,048 and 52,048 truth records | COMPUTED | `test_e2k_drift_the_setup_is_the_one_stated` asserts each from `plan` | that test |
 | K20 | The injection sets' digests, 0add1895... (short, 6,048 records) and 19975e1d... (full, 52,048), written in the round's ledger at 08:07 before any run | READ | the round's ledger, E2K.md, 08:07; `vectors/e2k/injection_sets.json`; `test_gate_comparison_rules__e2k_rule_1_every_injection_set_is_the_committed_one_by_two_implementations` | a digest that differs |
 | K21 | The recordings: 33 in 17.1 s and 217 in 126.6 s; the full run's 26,157,056 payload bytes | MEASURED | `make_recordings.py` (scratch), 2026-12-07 08:18:49 to 08:21:26, recorded in the round's ledger at 08:23 | a rerun; the times move with the desktop's load |
