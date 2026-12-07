@@ -580,7 +580,7 @@ def write_manifest(a, info=None):
         round6_fields(a, out, os.getcwd(), put, info or "", image)
     if getattr(a, "profile", None) is not None:
         profile_fields(a, out, put)
-    name ="undertone_%s.%smanifest.txt" % (a.target, "place." if getattr(a, "mode", None) == "place-only" else "")
+    name = "undertone_%s.%smanifest.txt" % (a.target, "place." if getattr(a, "mode", None) == "place-only" else "")
     with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

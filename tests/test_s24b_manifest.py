@@ -390,6 +390,46 @@ COPIES = [
 ]
 
 
+def parse_params_faults(m):
+    """What m's parse_params gets wrong, by the cases its docstring names: None for unread, disagree, a missing
+    field, a malformed item (no `=`, an empty name, an empty value) and a name given twice; a well-formed value read
+    name for name. An empty list when it is right."""
+    refused = [("a missing field (None)", None), ("a missing field (empty)", ""), ("unread", "unread"),
+               ("disagree", "disagree"), ("an item with no =", "SAMPLE_BITS=24 CHANNELS"),
+               ("an empty name", "SAMPLE_BITS=24 =3"), ("an empty value", "SAMPLE_BITS=24 CHANNELS="),
+               ("a name given twice", "SAMPLE_BITS=24 CHANNELS=3 SAMPLE_BITS=16")]
+    faults = ["%s read as %r" % (what, m.parse_params(v)) for what, v in refused if m.parse_params(v) is not None]
+    for v, want in (("SAMPLE_BITS=24 CHANNELS=3", {"SAMPLE_BITS": "24", "CHANNELS": "3"}), (R8_TEXT, dict(R8))):
+        if m.parse_params(v) != want:
+            faults.append("%r read as %r" % (v, m.parse_params(v)))
+    return faults
+
+
+def test_s24b_manifest_parse_params_refuses_each_case_its_docstring_names_and_reads_a_well_formed_value():
+    assert parse_params_faults(manifest) == []
+
+
+PARSE_PLANTS = [
+    ("twice-allowed", ("        if not sep or not name or not v or name in out:\n",
+                       "        if not sep or not name or not v:\n"),
+     ["a name given twice read as {'SAMPLE_BITS': '16', 'CHANNELS': '3'}"]),
+    ("empty-name-allowed", ("        if not sep or not name or not v or name in out:\n",
+                            "        if not sep or not v or name in out:\n"),
+     ["an empty name read as {'SAMPLE_BITS': '24', '': '3'}"]),
+    ("empty-value-allowed", ("        if not sep or not name or not v or name in out:\n",
+                             "        if not sep or not name or name in out:\n"),
+     ["an empty value read as {'SAMPLE_BITS': '24', 'CHANNELS': ''}"]),
+]
+
+
+@pytest.mark.parametrize("label, change, said", PARSE_PLANTS, ids=[p[0] for p in PARSE_PLANTS])
+def test_s24b_manifest_control__parse_params_with_one_refusal_taken_out_is_caught(tmp_path, label, change, said):
+    """The refusal of a name given twice (VS24B's fourth plant, `or name in out` dropped), and of an empty name and
+    an empty value, each taken out of a copy alone: the test above then names exactly that case, and no other."""
+    m = copy_of_manifest(tmp_path, label, [change])
+    assert parse_params_faults(m) == said
+
+
 @pytest.mark.parametrize("label, changes, catches", COPIES, ids=[c[0] for c in COPIES])
 def test_s24b_manifest_control__a_copy_broken_one_way_is_caught_by_the_functions_named(tmp_path, label, changes,
                                                                                          catches):
@@ -401,12 +441,23 @@ def test_s24b_manifest_control__a_copy_broken_one_way_is_caught_by_the_functions
 
 
 def test_s24b_manifest_the_vectors_are_named_and_their_sums_held():
-    """Every file of vectors/s24b/ is named in sources.json, and each that is not written by hand is its source's
-    lines as named (the excerpt's echo of the print and its eleven lines at 8, 9 and 11 to 21)."""
+    """Every file of vectors/s24b/ is named in sources.json; every file of it but SHA256SUMS is named in SHA256SUMS,
+    once, and its SHA-256 (CR LF folded to LF, as tools/gen_sums.py folds it) is the one there; and each that is not
+    written by hand is its source's lines as named (the excerpt's echo of the print and its eleven lines at 8, 9 and
+    11 to 21). The gate's `generated` stage holds the same sums for every folder of vectors/, by gen_sums' own rule;
+    this reads them by this file's own code."""
     with open(os.path.join(S24B, "sources.json"), encoding="utf-8") as f:
         named = set(json.load(f)["files"])
     here = set(os.listdir(S24B)) - {"sources.json", "SHA256SUMS"}
     assert here == named, (here, named)
+    with open(os.path.join(S24B, "SHA256SUMS"), encoding="utf-8") as f:
+        rows = [line.split("  ", 1) for line in f.read().splitlines()]
+    assert all(len(r) == 2 and len(r[0]) == 64 for r in rows), rows
+    listed = [name for _digest, name in rows]
+    assert sorted(listed) == sorted(here | {"sources.json"}) and len(set(listed)) == len(listed), listed
+    for digest, name in rows:
+        with open(os.path.join(S24B, name), "rb") as f:
+            assert hashlib.sha256(f.read().replace(b"\r\n", b"\n")).hexdigest() == digest, name
     lines = S16_LOG.splitlines()
     assert len(lines) == 25
     assert lines[7].startswith("# foreach hp [ipx::get_hdl_parameters") and lines[8].startswith('#   puts "HDLPARAM: ')

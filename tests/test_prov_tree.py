@@ -25,7 +25,9 @@ test by name, PROV-NO-HISTORY: the gate's verdict line counts it, and --require-
 WHAT IT CANNOT SEE. The image: the commit is held against the tree the build hashed, never against the bitstream,
 which carries no commit (l-r1's "User Added Key Value Pairs" are empty). A build that ran on the right tree and then
 wrote into it shows as not its commit, as f437835's did: the record's fault, not the commit's. A manifest written by
-hand whose commit and tree hash agree with each other is not seen. Profiles: a manifest names none.
+hand whose commit and tree hash agree with each other is not seen. Profiles: a manifest of round 8 or earlier, as each
+recorded here is, names none; from round 9 hw/build.sh has the writer name one (docs/rtl/s24b.md), which this file
+does not read.
 """
 import functools
 import hashlib
