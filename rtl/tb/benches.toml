@@ -2899,3 +2899,48 @@ module = "bench_rtlr_host"
 profiles = ["s16x1", "s24x3"]
 identity = ["replay_through_the_library"]
 limit = 240
+
+# The host library's learner calls over the packaged top under s24x3, in host/run_case.py's order and loop: LRN-C's
+# flow at M = 1,024, every record, outcome and end register held against the model's run (parcel S24C,
+# docs/host/s24c.md, section 8; the lead's rulings of 2026-12-07, 07:39 item 3 and 08:33: rich is a row of its own,
+# s24c-rich-s24x3, below). s24x3 only: s16x1's library calls are held by three card days. Its limit is about twice
+# its loaded time: about 370 s on 2026-12-07, four runs side by side beside other work (the lead's ruling of 09:19).
+[[bench]]
+name = "s24c-learn-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_s24c_learn"
+profiles = ["s24x3"]
+identity = ["flow_through_the_library"]
+limit = 800
+
+# The learner's delay line takes each frame's three channels as (1, 2, 0). Predicted, by the model with its line so
+# rotated: flow's records are the model's to record 2,047, and record 2,048, the commit's, differs in its score
+# (4,399,297,051 where the model's is 4,399,275,616). Under s16x1 there is one channel and nothing to rotate.
+[[bench.mutant]]
+name = "learner-line-rotated"
+file = "rtl/learn/learn.sv"
+edits = [["dbuf[bw] <= in_frame;", "dbuf[bw] <= {in_frame[S-1:0], in_frame[CHANNELS*S-1:S]};"]]
+must_fail = ["flow_through_the_library"]
+kind = "WORD"
+
+# LRN-C's rich at M = 1,024 through the library under s24x3, its refusals among its operations (parcel S24C,
+# docs/host/s24c.md, section 8; the lead's ruling of 2026-12-07 08:33: a row of its own). Its limit is about twice its
+# time alone: 421.59 s of simulation in a stage of 512 s on 2026-12-07, beside other work, so twice 500 s.
+[[bench]]
+name = "s24c-rich-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_s24c_rich"
+profiles = ["s24x3"]
+identity = ["rich_through_the_library"]
+limit = 1000
+
+# The read of lrn_count0 answers lrn_count1. Predicted: rich's end registers differ at lrn_count0, 42 where the
+# model's is 39 (flow's two counts are equal, 32, and do not show it).
+[[bench.mutant]]
+name = "count0-reads-count1"
+file = "rtl/learn/learn.sv"
+edits = [["reg_rdata <= cnt0;", "reg_rdata <= cnt1;"]]
+must_fail = ["rich_through_the_library"]
+kind = "WORD"

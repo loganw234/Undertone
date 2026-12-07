@@ -1,0 +1,43 @@
+{
+ "profile": "s24x3",
+ "source": "the lead's ruling to S24C, 2026-12-07 07:39, from S24B's ruled design: SAMPLE_BITS 24 and CHANNELS 3, round 8's other nine HDL parameters unchanged",
+ "hdl": {
+  "SAMPLE_BITS": 24,
+  "CHANNELS": 3,
+  "B_FILTERS": 4,
+  "B_TAPS": 128,
+  "B_ROWS": 4,
+  "B_POOL": 65536,
+  "B_SCORE_SHIFT": 31,
+  "B_HIDDEN": 12,
+  "B_HIDDEN_SHIFT": 31,
+  "RECORD_QUEUE": 512,
+  "REPLAY_QUEUE": 64
+ },
+ "caps": {
+  "cap_sample_bits": 24,
+  "cap_channels": 3,
+  "cap_filters": 4,
+  "cap_taps": 128,
+  "cap_rows": 4,
+  "cap_pool": 65536,
+  "cap_score_shift": 31,
+  "cap_hidden": 12,
+  "cap_hidden_shift": 31,
+  "cap_record_queue": 512,
+  "cap_noise_table": 32767,
+  "cap_coeff_bits": 18,
+  "cap_inject_pending": 1024,
+  "cap_rectifiers": 3,
+  "cap_blob_versions": 6,
+  "lrn_cap_count_bits": 32,
+  "lrn_cap_update_frames": 256
+ },
+ "notes": {
+  "hdl_to_caps": "each of the first ten caps is the HDL parameter of its name: SAMPLE_BITS, CHANNELS, B_FILTERS, B_TAPS, B_ROWS, B_POOL, B_SCORE_SHIFT, B_HIDDEN, B_HIDDEN_SHIFT, RECORD_QUEUE",
+  "cap_noise_table": "not an HDL parameter: the definition's max_noise_table (spec/constants.py MAX_NOISE_TABLE), which rtl/source/source.sv advertises as the smaller of it and the profile's largest sample",
+  "definition": "cap_coeff_bits, cap_inject_pending, cap_rectifiers, cap_blob_versions and the two learner caps are the definition's, as round 5's card read them under s16x1 (docs/studies/learn-card/runs/flow/report.json)",
+  "REPLAY_QUEUE": "no capability register reads it; it is the build's parameter alone",
+  "held": "hw/s24c/shapes.py reads every one of the 17 caps from the image and stops the day on any that differs"
+ }
+}

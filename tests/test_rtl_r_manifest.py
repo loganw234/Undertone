@@ -124,7 +124,9 @@ def test_rtl_r_every_mutant_on_the_two_files_applies():
     occurs exactly once in this tree when its turn comes."""
     texts = {KERNEL: read(KERNEL), SMALL: read(SMALL)}
     earlier = [b["name"] for b in manifest() if KERNEL in b["sources"] and b["name"] not in ROWS]
-    assert len(earlier) == 11, earlier
+    # 11 until round 9; 13 with S24C's s24c-learn-s24x3 and s24c-rich-s24x3, whose top is the packaged kernel (the
+    # lead's ruling to S24C, 2026-12-07 08:48: a new row on the kernel's sources is noticed here, and the count kept exact)
+    assert len(earlier) == 13, earlier
     count = 0
     for b in manifest():
         for m in b.get("mutant", []):
