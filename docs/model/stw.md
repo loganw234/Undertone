@@ -15,7 +15,7 @@ Written by parcel STW in round 9, 2026-12-07. Labels are those of [the design](.
 | `Colour(ar, sigma_w)` | one channel's law: `ar` is `(a1,)` or `(a1, a2)` for v[n] = a1 v[n-1] + a2 v[n-2] + w[n], and `sigma_w` the innovation's standard deviation |
 | `NAMED` | the ruled colour (below), with `white_sigma` 1477, `pulse` "e0", `amplitude` 1, `taps` 64, `pfa` 0.01, `profile` "s16x1" |
 | `whitened_coefficients(pulse_rows, colours, exact=False)` | the window's optimum, row c = sigma_ref^2 C_c^-1 s_c, in the correlation form; floats, or Fractions with `exact=True` |
-| `deflection(coeffs, injected, colours)` | d of any set, worked exactly and rounded once |
+| `deflection(coeffs, injected, colours)` | d of any set: d^2 worked exactly and rounded once, d its IEEE square root |
 | `threshold_known(pfa, coeffs, colours)` | Q^-1(pfa) sqrt(sum of h_c^T C_c h_c), the stationary noise's threshold |
 | `check_whitened(found, n, pfa, d_claim, d_rival, m=None, z=4.0)` | `stats.tolerance.check_efficiency`, refused when it cannot tell the claim from its rival |
 | `marginal_variance`, `correlations`, `covariance`, `precision` | the law's own figures, as Fractions when the law is rational |
@@ -24,7 +24,10 @@ Written by parcel STW in round 9, 2026-12-07. Labels are those of [the design](.
 
 The first six are the contract that E2K's seam test calls, ruled by the lead on 2026-12-07 at 07:59. A change to them goes through the lead. The rest may change. Each function's docstring gives its arguments, what it returns and what it refuses. No refusal name is new: a law outside the stationary triangle is SIGMA, and a tolerance that cannot tell a claim from its rival is TOLERANCE_UNDEFINED (the lead, 07:35).
 
-**Exact arithmetic.** Every input is taken at its exact value as a Fraction, a float as the binary fraction it holds. Every figure is worked exactly and rounded to a float once. So a figure of a rational law and an integer pulse is the same float on every platform, whatever numpy's summation order.
+**Exact arithmetic, and where it ends.** Every input is taken at its exact value as a Fraction, a float as the binary fraction it holds.
+- Every sum, quadratic form and ratio is worked exactly. Where a float is needed it is rounded once, to the exact rational's nearest float: each coefficient, each d^2, and the h^T C h under a threshold.
+- d is the IEEE square root of the rounded d^2. So d is the same float on every platform, whatever numpy's summation order. It is two roundings from the exact root, not one, and can differ in its last place from the nearest float to the exact root.
+- A threshold is the square root of the rounded h^T C h times `q_inv(pfa)`, and a Pd is `stats.theory`'s Q of a float. Both are floating point, not exact.
 
 ## The named colour
 
@@ -44,7 +47,7 @@ The lead ruled the colour at 07:48, on E2K's law: two poles, at r = 19/20 and a 
 
 ## The figures
 
-Pfa 0.01, e0 at amplitude 1, 64 taps, the named colour. Each d is exact before its one rounding.
+Pfa 0.01, e0 at amplitude 1, 64 taps, the named colour. Each d^2 is exact before its one rounding, and each d is its IEEE square root.
 
 | case | d | Pd |
 |---|---|---|
@@ -80,7 +83,7 @@ where S is the stationary pair's covariance, gamma0 [[1, rho1], [rho1, 1]]. Sinc
 - the window's is 79/8 - 1/16 = 157/16.
 
 For one pole at 1/2 and sigma_w = 1:
-- the pulse (1, 2, 3) gives 19/2 over the stream and 19/2 - 1/4 - 9/4 = 37/4 in its own window;
+- the pulse (1, 2, 3) gives 19/2 over the stream. Its window in the test is [1, 2, 3, 0], since a window has at least 4 taps. The start's end term is (a1 s[0])^2 = 1/4. At the far end s[3] = 0, so there is no end term there. The window's figure is 19/2 - 1/4 = 37/4;
 - a delta mid-window gives 5/4. At unit marginal variance, sigma_w^2 = 3/4, this is Example 14.2's 5/3 (source, M1).
 
 ## Several channels: one scale for the set
@@ -93,12 +96,17 @@ With the channels' noises independent, d^2 sums over channels and the optimal se
 
 - **A row** is a sequence of `taps` numbers, oldest sample first. A set is one row or a sequence of rows, one per channel, as `stats.theory.deflection` takes them. A number is an int, a Fraction or a float, never a bool.
 - **`whitened_coefficients(pulse_rows, colours, exact=False)`** returns the set above. With `exact=False` it is a float64 array of the set's shape; with `exact=True` it is nested lists of Fractions, and every input must be an int or a Fraction. It refuses SHAPE, VALUE_TYPE, NOT_FINITE, SIGMA, ZERO_SET and INEXACT_INPUT.
-- **`deflection(coeffs, injected, colours)`** returns (sum of h_c . s_c) / sqrt(sum of h_c^T C_c h_c), signed. Its refusals are those of `whitened_coefficients`, and SHAPE when `coeffs` and `injected` differ in shape.
+- **`deflection(coeffs, injected, colours)`** returns (sum of h_c . s_c) / sqrt(sum of h_c^T C_c h_c), signed. Its refusals are those of `whitened_coefficients`, and SHAPE when `coeffs` and `injected` differ in shape: one row against a sequence of rows, a different number of rows, or a different width. Each clause is held alone by `test_stw_deflection_refuses_each_difference_of_shape`.
 - **`threshold_known(pfa, coeffs, colours)`** returns Q^-1(pfa) sqrt(sum of h_c^T C_c h_c). This is in the units of the score sum h . x, before any shift the model applies to its score. It refuses PROBABILITY_RANGE as well.
 - **`check_whitened(found, n, pfa, d_claim, d_rival, m=None, z=4.0)`** returns `check_efficiency`'s dict, plus `rival` (the rival's predicted efficiency), `gap` and `catch_margin`.
   - With `m` given, `pfa` is the `pfa_effective` that `stats.recovery.threshold_from_scores` returned.
-  - **It refuses TOLERANCE_UNDEFINED first, when the catch margin, (z + 4) se, exceeds the gap between the two predicted efficiencies.** A pass would then say nothing about which of the two ran.
-  - After that it refuses whatever `check_efficiency` refuses.
+  - **It refuses TOLERANCE_UNDEFINED when the catch margin, (z + 4) se, exceeds the gap between the two predicted efficiencies.** A pass would then say nothing about which of the two ran.
+  - **Its refusals come in this order, as the code runs:**
+    1. `pd_matched` refuses a bad `pfa`, `d_claim` or `d_rival`: PROBABILITY_RANGE, VALUE_TYPE, NOT_FINITE.
+    2. `stats.tolerance.catch_margin` refuses a bad `n`, `m` or `z`: COUNT_RANGE, TOO_FEW_NOISE_SCORES, VALUE_TYPE, NOT_FINITE. It also refuses TOLERANCE_UNDEFINED when n Pd (1 - Pd) is below 25.
+    3. The rule above refuses TOLERANCE_UNDEFINED.
+    4. `check_efficiency` runs last. Only `found` is still unchecked there: COUNT_RANGE.
+  - So a bad `found` at sizes the rule refuses gives TOLERANCE_UNDEFINED, not COUNT_RANGE. An `m` of 9,999, too few scores at pfa 0.01, gives TOO_FEW_NOISE_SCORES at those sizes (`test_stw_each_refusal_by_name`).
 
 ## The integer form, and 18 bits
 
@@ -168,7 +176,11 @@ At the named figure the gap between the whitened filter and the frozen model is 
 | 25,000 | 25,000 | 0.0100396 | 0.03781 | 0.07562 | 23.44 |
 | 25,000 | known | 0.01 | 0.01225 | 0.02449 | 72.29 |
 
-Every row is held by `test_stw_the_tolerance_table`. At the short form the gap at pfa_effective is 0.221768. The gap taken at pfa 0.01, over the same se, is 14.7585. E2K's 14.7584 is the same figure, worked from the rounded 0.221328 / 0.014997.
+Every row is held by `test_stw_the_tolerance_table`. At E2K's short form two figures stand near each other, and the test asserts both:
+- **14.79 is the gap at pfa_effective over se, 0.221768 / 0.014997.** It is the table's row, and it is the gap `check_whitened` works: it takes both efficiencies at the `pfa` it is passed, which with m given is pfa_effective.
+- **14.7585 is the gap at pfa 0.01, 0.221329, over the same se.** It is the figure the lead ruled for E2K at 08:04. E2K's 14.7584 is the same figure, worked from the rounded 0.221328 / 0.014997. `check_whitened` does not work it.
+
+Both are far above the catch margin's 8 se, so neither moves a verdict.
 
 **`check_whitened` checks from n = 307 with a known threshold, from 390 at m = 12,000, and from 412 at m = 10,000.** Below those it refuses: at n 306, 389 and 411 respectively, the catch margin exceeds the gap (`test_control_statistics_coloured__check_whitened_refuses_where_a_pass_cannot_tell_claim_from_rival`).
 
@@ -285,7 +297,7 @@ The design of 07:56 worked these from scripts outside the tree, at the few point
 | F18 | A window starting 64 frames after K moves the whitened Pd by 1.7e-10 and the frozen model's by 3.9e-6; from 256 frames, under 1e-14 | COMPUTED | `test_stw_the_start_does_not_reach_the_judged_windows` | the test |
 | F19 | Score correlations: the frozen model's +0.0417 at 64 and -9.42e-4 at 128; the whitened set's +2.6e-6 and -4.2e-9 | COMPUTED | `test_stw_the_score_correlations` | the test |
 | F20 | Indicator correlations to first order: noise crossings 64 apart 3.0e-3; the frozen model's hits 128 apart -4.1e-4 | COMPUTED | phi(z)^2 rho / (p (1 - p)), worked above from F19 | the arithmetic |
-| F21 | The tolerance table, with pfa_effective where m is given; at the short form the gap 0.221768, and 14.7585 with the gap at 0.01 | COMPUTED | `test_stw_the_tolerance_table`, every row; the short form's row also by `test_gate_statistics_coloured__at_e2ks_short_form_sizes_the_whitened_filter_is_inside` | the tests |
+| F21 | The tolerance table, with pfa_effective where m is given. At the short form, se 0.014997. The gap at pfa_effective is 0.221768, 14.79 se, which `check_whitened` works. The gap at 0.01 over the same se is 14.7585, the figure ruled for E2K at 08:04 | COMPUTED | `test_stw_the_tolerance_table`, every row; the short form's row also by `test_gate_statistics_coloured__at_e2ks_short_form_sizes_the_whitened_filter_is_inside` | the tests |
 | F22 | `check_whitened` checks from n = 307 (known), 390 (m 12,000) and 412 (m 10,000), and refuses one below each | COMPUTED | `test_control_statistics_coloured__check_whitened_refuses_where_a_pass_cannot_tell_claim_from_rival` | the test |
 | F23 | The gate's tests and controls found what the two tables above give | MEASURED | `python -m pytest -s tests/test_stw_gate_coloured.py tests/test_stw_coloured.py`, 2026-12-07 08:41, 91 passed (33 the gate's file), every figure as at 08:20 | a rerun; the gate runs it |
 | F24 | The control predictions: 0.35796 (tap 17), 0.25264, 0.28004, 0.14710 (wrong colours), 0.374557 (the near colour), 0.38314 (s24x3 channel 2), 0.37365 and 0.38638 (the window) | COMPUTED | `stats.coloured.deflection`, held in each control's test | the tests |

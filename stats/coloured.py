@@ -25,10 +25,15 @@ ends differ, the same at each end by persymmetry: (0,0) = 1, (1,1) = 1 + a1^2, (
 With a2 = 0 it is the one-pole tridiagonal. Derived in docs/model/stw.md; the tests hold
 C times it equal to the identity exactly, in rationals.
 
-EXACT ARITHMETIC. Every value is taken at its exact value, as a `fractions.Fraction`: an int or
-a Fraction as itself, a float as the binary fraction it holds. Each figure is worked exactly
-and rounded to a float once, at the end. So a figure of a rational law and an integer pulse is
-the exact rational's nearest float on every platform, whatever numpy's summation order.
+EXACT ARITHMETIC, AND WHERE IT ENDS. Every value is taken at its exact value, as a
+`fractions.Fraction`: an int or a Fraction as itself, a float as the binary fraction it holds.
+Every sum, quadratic form and ratio is worked exactly. Where a float is needed it is rounded
+once, to the exact rational's nearest float: a coefficient of `whitened_coefficients`, d^2
+(num^2 / quad in `deflection`, `whitened_d2` in `figure`), and h^T C h in `threshold_known`.
+d is the IEEE square root of the rounded d^2, so it is the same float on every platform,
+whatever numpy's summation order. That is two roundings, not one: d can differ in its last
+place from the nearest float to the exact root. A threshold is sqrt(float(h^T C h)) times
+`q_inv(pfa)`, and a Pd is `stats.theory`'s Q of a float. Those are floating point, not exact.
 
 THE WINDOW IS NOT THE STREAM. The chapter's optimum acts on the whole stream (its 14.45b) and
 reaches two samples beyond the pulse at each end. A pulse whose two end samples at each end
@@ -172,7 +177,12 @@ def marginal_variance(colour):
 
 
 def correlations(colour, count):
-    """rho[0..count-1] as Fractions: rho[0] = 1, rho[1] = a1 / (1 - a2), rho[k] = a1 rho[k-1] + a2 rho[k-2]."""
+    """rho[0..count-1] as Fractions: rho[0] = 1, rho[1] = a1 / (1 - a2), rho[k] = a1 rho[k-1] + a2 rho[k-2].
+
+    Refused: SHAPE for a `count` that is not an int of at least 1; the law's own refusals.
+    """
+    if type(count) is not int or count < 1:
+        raise StatRefusal("SHAPE", "count is %r, not an int of at least 1" % (count,))
     a1, a2, _ = _law(colour)
     return _rho(a1, a2, count)
 
@@ -202,7 +212,7 @@ def _qprime_times(a1, a2, x):
         return x[i] if 0 <= i < t else 0
     out = [d0 * x[i] + d1 * (at(i - 1) + at(i + 1)) + d2 * (at(i - 2) + at(i + 2)) for i in range(t)]
     # The two ends: (0,0) = 1, (0,1) = (1,0) = -a1, (1,1) = 1 + a1^2, and the same mirrored.
-    for first, second, inner in ((0, 1, 1), (t - 1, t - 2, -1)):
+    for first, second in ((0, 1), (t - 1, t - 2)):
         out[first] += (1 - d0) * x[first] + (-a1 - d1) * x[second]
         out[second] += (-a1 - d1) * x[first] + (1 + a1 * a1 - d0) * x[second]
     return out
@@ -270,9 +280,13 @@ def deflection(coeffs, injected, colours):
 
     `coeffs`: any coefficient set, real or quantised. `injected`: the samples actually added,
     the same shape. C_c is colour c's stationary window covariance; channels are independent.
-    Worked exactly and rounded once. It can be negative, as `stats.theory.deflection`.
+    The ratio d^2 = num^2 / quad is worked exactly and rounded once; d is its IEEE square root,
+    the same float on every platform, which can differ in its last place from the nearest float
+    to the exact root. It can be negative, as `stats.theory.deflection`.
 
     Refused: SHAPE, VALUE_TYPE, NOT_FINITE, SIGMA, ZERO_SET (coeffs all zero), INEXACT_INPUT.
+    SHAPE when `coeffs` and `injected` differ in shape: one row against a sequence of rows, a
+    different number of rows, or a different width.
     """
     h, one_h = _rows(coeffs, "coeffs", False)
     s, one_s = _rows(injected, "injected", False)
@@ -290,7 +304,9 @@ def deflection(coeffs, injected, colours):
 def threshold_known(pfa, coeffs, colours):
     """Q^-1(pfa) sqrt(sum h_c^T C_c h_c): the level the stationary noise's score exceeds with probability pfa.
 
-    In the units of the score sum h . x, before any shift the model applies to its score.
+    In the units of the score sum h . x, before any shift the model applies to its score. The
+    quadratic form is worked exactly and rounded once; its IEEE square root is then multiplied by
+    `q_inv(pfa)`, a float worked in floating point, so the threshold is not exact.
     Refused: PROBABILITY_RANGE, VALUE_TYPE, NOT_FINITE, SHAPE, SIGMA, ZERO_SET, INEXACT_INPUT.
     """
     pfa = _probability(pfa, "pfa")
@@ -312,9 +328,13 @@ def check_whitened(found, n, pfa, d_claim, d_rival, m=None, z=tolerance.Z_GATE):
     nothing about which of the two ran, and the check is refused TOLERANCE_UNDEFINED.
 
     Returns check_efficiency's dict plus `rival` (the rival's predicted efficiency), `gap` and
-    `catch_margin`. Refused, first, TOLERANCE_UNDEFINED by the rule; then whatever check_efficiency
-    refuses: TOLERANCE_UNDEFINED, TOO_FEW_NOISE_SCORES, COUNT_RANGE, PROBABILITY_RANGE, VALUE_TYPE,
-    NOT_FINITE.
+    `catch_margin`. Refused in this order, as the code runs:
+      1. `pd_matched`, of `pfa`, `d_claim` and `d_rival`: PROBABILITY_RANGE, VALUE_TYPE, NOT_FINITE;
+      2. `tolerance.catch_margin`, of `n`, `m` and `z`: COUNT_RANGE, TOO_FEW_NOISE_SCORES,
+         VALUE_TYPE, NOT_FINITE, and TOLERANCE_UNDEFINED when n Pd (1 - Pd) is below 25;
+      3. the rule: TOLERANCE_UNDEFINED;
+      4. `check_efficiency`, where only `found` is still unchecked: COUNT_RANGE.
+    So a bad `found` at sizes the rule refuses is refused TOLERANCE_UNDEFINED, not COUNT_RANGE.
     """
     expected = pd_matched(pfa, d_claim)
     rival = pd_matched(pfa, d_rival)
@@ -347,6 +367,9 @@ def figure(pfa, injected, colours):
     """The two figures: the matched filter of the injected samples (the frozen model's set) and the whitened filter.
 
     Returns d_matched, pd_matched, d_whitened, pd_whitened and gap (pd_whitened - pd_matched).
+    d_whitened is the IEEE square root of the exact d^2 rounded once, and d_matched is `deflection`'s:
+    each the same float on every platform, and each can differ in its last place from the nearest
+    float to the exact root. The Pd are `stats.theory`'s, in floating point.
     """
     pfa = _probability(pfa, "pfa")
     d_w = math.sqrt(float(whitened_d2(injected, colours)))

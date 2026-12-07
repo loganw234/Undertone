@@ -455,9 +455,11 @@ def test_stw_the_tolerance_table(n, m, pfa, width, catch, gap_se):
     assert tolerance.catch_margin(p, dw, n, m) == pytest.approx(catch, abs=5e-6)
     assert gap / t["se_total"] == pytest.approx(gap_se, abs=0.005)
     if (n, m) == (4_000, 12_000):
-        # the gap at this pfa; and the gap at 0.01 over the same se, 14.7585, which is E2K's 14.7584
-        # worked from the rounded 0.221328 / 0.014997
+        # the gap at this pfa over se, 0.221768 / 0.014997 = 14.79 (above), the gap check_whitened works;
+        # and the gap at 0.01 over the same se, 14.7585, the figure ruled for E2K at 08:04, which is
+        # E2K's 14.7584 worked from the rounded 0.221328 / 0.014997
         assert gap == pytest.approx(0.221768, abs=5e-7)
+        assert t["se_total"] == pytest.approx(0.014997, abs=5e-7)
         assert (theory.pd_matched(PFA, dw) - theory.pd_matched(PFA, dm)) / t["se_total"] == pytest.approx(14.7585, abs=5e-5)
 
 
@@ -496,6 +498,24 @@ def test_stw_each_refusal_by_name():
     assert coloured.check_whitened(100, 307, PFA, dw, dm)["catch_margin"] < 0.221329
     refused("TOO_FEW_NOISE_SCORES", coloured.check_whitened, 1500, 4000, PFA, dw, dm, 9_999)
     refused("COUNT_RANGE", coloured.check_whitened, 4001, 4000, PFA, dw, dm)
+    # the order: catch_margin's refusals before the rule, the rule before a bad found
+    refused("TOO_FEW_NOISE_SCORES", coloured.check_whitened, 100, 306, PFA, dw, dm, 9_999)
+    refused("TOLERANCE_UNDEFINED", coloured.check_whitened, 307, 306, PFA, dw, dm)        # found > n, the rule first
+    for count in (0, -1, 2.0, True, "3"):
+        refused("SHAPE", coloured.correlations, LAW, count)
+    assert coloured.correlations(LAW, 1) == [1]
+
+
+@pytest.mark.parametrize("coeffs, injected", [
+    ([1, 2, 3, 4], [[1, 2, 3, 4]]),                                   # one row against a sequence of one row
+    ([[1, 2, 3, 4]] * 2, [[1, 2, 3, 4]] * 3),                         # two rows against three
+    ([1, 2, 3, 4], [1, 2, 3, 4, 5]),                                  # four taps against five
+], ids=["one-against-rows", "row-count", "width"])
+def test_stw_deflection_refuses_each_difference_of_shape(coeffs, injected):
+    """Each clause of deflection's shape check, alone: in each case the other two clauses hold, and
+    one colour serves any number of rows, so nothing else refuses it."""
+    two = coloured.Colour((F(1, 2), F(-1, 4)), F(1))
+    refused("SHAPE", coloured.deflection, coeffs, injected, two)
 
 
 # --------------------------------------------------------------------- what the doc states
