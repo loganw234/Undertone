@@ -1,6 +1,6 @@
 # Round 9: v1.0's two tries, s24x3 and noise-colour drift, and the card records made again
 
-Drafted by the lead on 2026-12-07. On 2026-12-04 the lead asked when to draft round 9's plan, and Logan answered: "That will begin next week on Monday at 6". This morning he wrote: "go ahead and start prepping for todays work beginning at 6, will we likely be able to release a v1 this week?" **This is the second draft.** The first went past a verifier pass on Sonnet, VR9P. What it found, and how each point is answered, are near the end. This draft goes past a narrow pass on those answers before it goes to him with its questions.
+Drafted by the lead on 2026-12-07. On 2026-12-04 the lead asked when to draft round 9's plan, and Logan answered: "That will begin next week on Monday at 6". This morning he wrote: "go ahead and start prepping for todays work beginning at 6, will we likely be able to release a v1 this week?" **This is the third draft.** The first went past a verifier pass on Sonnet, VR9P; the second, which answered it, past a narrow pass, VR9N. What each found, and how each point is answered, are near the end. This draft goes to him with its questions.
 
 ## What binds it
 
@@ -59,8 +59,8 @@ Drafted by the lead on 2026-12-07. On 2026-12-04 the lead asked when to draft ro
   4. its cases, expectations and judge for the card, the stream replayed by round 8's image.
   - **The colour needs a covariance known in closed form,** so that `stats/` can work the whitened filter without the model, and a whitened filter that the core's taps can hold. A noise of one autoregressive pole is one candidate: its inverse covariance is banded (BELIEVED, textbook). The colour is the parcel's design, ruled by the lead.
 - **The colour form on the card is larger than E3's.** At E2F's size it replays 77,078,528 frames, in at least ten pieces (T4). A shorter full form would do for a try; its size is the parcel's design.
-- **The records made again are about 46 minutes of card runs** (T2), with up to 7.9 GB of records a day (L11) against a /data that is tight (L14). So they run a card day at a time, each copied back, checked by SHA-256 and removed from the box before the next. The scripts are in the tree and each passed on its own day. On round 8's image the box's first run of the older scripts may find faults, as round 8 learned.
-  - **E1's day alone does not fit as /data stood.** It wrote 6.76 GB on the box (trap 25). From 12G free that leaves about 5 GB, at the floor under which another project's card driver stops (L14). So room is made before it: round 3 to 6's folders on the box removed, each first checked as copied back (question 2), or E1's runs split, each part copied back and removed before the next. Wave 0's `df` says how much room there is.
+- **The records made again are about 46 minutes of card runs** (T2), with up to 7.9 GB a day on the box, E1's run folder, of which 6.76 GB are records (L11), against a /data that is tight (L14). So they run a card day at a time, each copied back, checked by SHA-256 and removed from the box before the next. The scripts are in the tree and each passed on its own day. On round 8's image the box's first run of the older scripts may find faults, as round 8 learned.
+  - **E1's day alone does not fit as /data stood.** Its run folder on the box was 7,871,590,876 bytes, 6,761,760,768 of them records (`docs/studies/CARD-e1.md`, CF14). From 12G free, 12 x 2^30 bytes as `df -h` counts, that leaves about 5.0 x 10^9 bytes, at the floor under which another project's card driver stops (L14). So room is made before it: round 3 to 6's folders on the box removed, each first checked as copied back (question 2), or E1's runs split, each part copied back and removed before the next. Wave 0's `df` says how much room there is.
 - **His question this morning, a v1 this week:** possible, not likely. A close on Friday 2026-12-11 is the earliest (T5), and it needs question 1 answered as recommended and the s24x3 link to give an image at its first try. Early the week after is the likelier date.
 
 ## What round 9 could be
@@ -69,7 +69,7 @@ Drafted by the lead on 2026-12-07. On 2026-12-04 the lead asked when to draft ro
 - **Its design first, ruled by the lead:** a profile for the build, `--profile s16x1|s24x3`, s16x1 by default, or a top of its own;
   - the kernel's name and ports unchanged, so the host opens either image the same way;
   - the manifest naming the profile, and `check --commit` refusing a manifest whose profile is not the build's;
-  - the s16x1 build's sources and HDL parameters unchanged: held by a test of S24B's design in the gate, and on the box by the lead, who compares the `HDLPARAM` lines an s16x1 packaging prints with those of a packaging of `174246a`. Round 8's folder keeps no packaging log of its own to compare with.
+  - the s16x1 build's sources and HDL parameters unchanged: held by a test of S24B's design in the gate, and on the box by the lead, who compares the `HDLPARAM` lines an s16x1 packaging prints with those of a packaging of `174246a`. Round 8's folder keeps no packaging log to compare with: the lead's `grep -rl HDLPARAM` of it on 2026-12-07 finds only copies of `hw/build.sh`, `hw/package_kernel.tcl` and `docs/rtl/krnl.md` (READ).
 - **Its out-of-context runs, placement and link are the lead's,** on the box (track F).
 
 **B. s24x3's cases for the card.** A parcel, S24C, in `hw/s24c/`, `docs/host/` and `tests/`:
@@ -166,7 +166,7 @@ As round 8, with what it taught:
 ## Questions for Logan
 
 1. **The definition this round.** *(Recommended)* Held unchanged: no parcel changes `spec/undertone.toml`, and a design that needs a change comes back to the lead, and from the lead to him. Then the nine card records are made again on round 8's image early in the round, under what is then v1.0's definition. Or the records last, after both tries, as round 7's reading had it: safer if a change turns up, and about a day later.
-2. **The records made again: which, in what order, and the room for them.** *(Recommended)* Each of the five card days as it was run, on round 8's image: LRN-C's, round 6's, round 7's, E0's, then E1's, the largest. Each is copied back, checked by SHA-256 and removed from the box before the next. Before E1's, room is made: round 3 to 6's folders on the box, `/data/undertone-r3` to `-r6`, are removed for good, after the lead checks that what each round kept is on the desktop. Or the newest record of each kind alone, with the older records' tests retired, which weakens the gate and is not recommended. Or the old folders kept, and E1's runs split into parts, each copied back and removed before the next.
+2. **The records made again: which, in what order, and the room for them.** *(Recommended)* Each of the five card days as it was run, on round 8's image: LRN-C's, round 6's, round 7's, E0's, then E1's, the largest. Each is copied back, checked by SHA-256 and removed from the box before the next. Before E1's, room is made: round 3 to 6's folders on the box, `/data/undertone-r3` to `-r6`, are removed for good. Whether they are still needed has not been read (the ROADMAP, open item 6), and anything in them not copied back has no other copy. So each is removed only after the lead has checked, by SHA-256, that what its round kept is on the desktop; anything not on the desktop is copied back first, and the size freed is read by `du` and written in the ledger. Their size is not known today; a link's build folder is 1.3 to 1.8 GB (trap 25). Or the newest record of each kind alone, with the older records' tests retired, which weakens the gate and is not recommended. Or the old folders kept, and E1's runs split into parts, each copied back and removed before the next.
 3. **The colour try, given its prediction.** *(Recommended)* Run with the fabric's learner as it is, the prediction stated before the run, and recorded whatever it finds. Or a learner that whitens designed first. That is new design, outside v1.0 by the lead's reading.
 4. **If the s24x3 link closes below 100 MHz, or gives no image.** *(Recommended)* A lower clock is taken: the try runs at its image's own clock, as round 5's learner ran at 93.9 MHz. With no image, one more link with the fix its reports point to. If that fails too, the try is recorded as made, with its reports, and v1.0 does not wait. Or v1.0 waits for s24x3 on the card.
 5. **v1.0's release.** *(Recommended)* At the round's close: `--require-all` passing on both sizes, the README's claim restated, `main` pushed, then a tag `v1.0` and a GitHub release. Each step is asked. Or the release in a round of its own.
@@ -182,9 +182,19 @@ As round 8, with what it taught:
 | T1 and its prose took the learner with its reset under s16x1 as 19,070 + 9,722 = 28,792, a sum of two bases; rtle.md's E43 measured it at 29,390 | L2, the evidence and T1 use the two measured totals: SLR1 about 170,973 LUTs, 39.6% |
 | D8's limit on coloured noise is its third, not its fourth | restated |
 | the core's DSP slices under s24x3 are not wholly unknown: the head alone is 816 there (SYN-head.md) | L2 and the evidence give the head's 816 as a floor |
-| E1's day wrote 6.76 GB on the box; from 12G free that is at the floor another project's driver needs | the evidence says so; question 2 asks to remove round 3 to 6's folders on the box first, or to split E1's day; wave 0 reads `df` |
+| E1's day wrote 6.76 GB of records on the box; from 12G free that is at the floor another project's driver needs | the evidence says so; question 2 asks to remove round 3 to 6's folders on the box first, or to split E1's day; wave 0 reads `df` |
 | L8's 35 replay runs are in e3c.md's E33, not in CARD-r8.md's text | L8 cites E33 |
 | the plan answered his question of this morning only through T5 | a bullet of the evidence answers it: possible, not likely; Friday the earliest |
 | "gains nothing" may read as "loses nothing"; W4's "beyond chance" is the claim | the evidence says "beyond chance" too |
 
 **Found by the lead in the same pass:** the first draft held the s16x1 build "by a test on the `HDLPARAM` lines", which the gate cannot run, since Vivado prints them on the box. Track A now holds the s16x1 build by a test of S24B's design, and on the box by the lead's comparison with a packaging of `174246a`.
+
+**VR9N, on Sonnet,** read the second draft's changes on a sealed clone with two faults the lead planted, and found one. It missed a row's two figures swapped, L2's head under the two profiles, though it checked that row against its source. Its other points, each answered in this draft:
+
+| its point | the answer |
+|---|---|
+| "7.9 GB of records a day" and "6.76 GB on the box" mixed two figures: the run folder on the box was 7,871,590,876 bytes, its records 6,761,760,768 (CARD-e1.md, CF14). With the whole folder on the box, the room left is below the floor | the evidence gives both, and works the room from the folder: about 5.0 x 10^9 bytes, at the floor |
+| question 2 did not say that the folders' need is unread, that the box may hold the only copy, or how much would be freed | question 2 says each, and that the size is not known until `du` in wave 0 |
+| "round 8's folder keeps no packaging log" had no source | track A cites the lead's `grep -rl HDLPARAM` of the folder, READ |
+
+This third draft went past no verifier.
