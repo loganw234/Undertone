@@ -15,7 +15,7 @@ Six things are here:
 1. **The generator** (`model/colour.py`) and its tests (`tests/test_e2k_colour.py`): the model's white noise, then the ruled law from a named frame, in integers.
 2. **The experiment** (`tests/test_e2k_drift.py`): a short form the gate runs, and a full form the lead runs. Each part's noise is written as recordings and read back through the model's own replay, so the files the card replays are the frames the model ran on.
 3. **The prediction**, with numbers, committed here before the full run, in software or on the card (the lead's ruling, 07:48).
-4. **The card's side** (`hw/e2k/`, `tests/test_e2k_cut.py`, `tests/test_e2k_card.py`): the cut into replay pieces, the cases, the model's expectations, the stand-in, the box's script and the judge. Its section is below.
+4. **The card's side** (`hw/e2k/`, `tests/test_e2k_cut.py`, `tests/test_e2k_card.py`, `tests/test_e2k_refusals.py`): the cut into replay pieces, the cases, the model's expectations, the stand-in, the box's script and the judge, and every refusal of `hw/e2k/e2k.py` with each clause taken out. Its section is below.
 5. **The judge** (`tests/test_e2k_judge.py`): the verdict and the try's findings, with each figure from parcel STW's `stats/coloured.py`. The card's judge prints it on the card's part, byte for byte against its software output.
 6. **The seam test** (`tests/test_e2k_seam.py`): the model's coloured stream against STW's figure for the whitened filter, under the gate `statistics-coloured`.
 
@@ -29,7 +29,7 @@ The judge and the seam test came after STW was merged into the round's branch (r
 |---|---|---|
 | `model/colour.py` | the generator: `Drift`, white then coloured from a frame K; `recurse` and `begin`, the recursion alone over given innovations; `check_law` | the model alone (`source`, `stream`, `refusal`); its rounding, half to even, is its own |
 | `tests/test_e2k_colour.py` | the generator's known answers, its fixed-point bound, its frames against their rules, its start and its second moments, its recordings, its refusals; 22 tests | the model, numpy, `fractions`; its reference rounds by `weights.round_half_even`, not by the module's own division |
-| `tests/test_e2k_drift.py` | the plan, the recordings, the run, the whitened model, the prediction, the part, the instruments; rules 1, 2, 3 and 5; `--record`, `--full`, `--predict` | the model, the statistics' exact filter, `learn/`, E1's, E2's and E2F's scripts |
+| `tests/test_e2k_drift.py` | the plan, the recordings, the run, the whitened model, the prediction, the part, the instruments; rules 1, 2, 3 and 5; one clause taken out of the instruments and one of the plan; `--record`, `--full`, `--predict` | the model, the statistics' exact filter, `learn/`, E1's, E2's and E2F's scripts |
 | `vectors/e2k/injection_sets.json` | each form's injection set, hashed before any run | written by code that imports nothing of the project |
 | `vectors/e2k/recordings.json` | each form's recordings: file, first frame, frames, payload SHA-256 | written by the experiment's own writer |
 | `hw/e2k/e2k.py` | the card's side on the desktop: `cases`, `expect`, `compare`, `short` | the model, the statistics' exact filter, `learn/`'s refusals, the experiment, E0C's, E1C's, E2C's and E3C's card code |
@@ -38,6 +38,7 @@ The judge and the seam test came after STW was merged into the round's branch (r
 | `hw/e2k/errors.py` | the card side's refusals | the standard library and `spec/` |
 | `tests/test_e2k_cut.py` | the stated cut of both forms, each of the cut's refusals, the box's script read | the above; 13 tests |
 | `tests/test_e2k_card.py` | both forms through every step on a small plan, the stand-in the card; the judge's controls; the JUDGE line's two clauses, each alone and each taken out | the above; 14 tests |
+| `tests/test_e2k_refusals.py` | each of the 32 places where `hw/e2k/e2k.py` refuses, by its detail; each term of each place's condition taken out of a copy of the file | the above, `ast`; 45 tests |
 | `tests/test_e2k_judge.py` | the judge: the verdict and T1 to T4 on a part; each clause of the verdict alone, and each taken out; `--judge`, `--judge-short` | the experiment, `stats/coloured.py` for every figure, `stats.tolerance`, E2's paired error; 15 tests |
 | `tests/test_e2k_seam.py` | the seam: the model's coloured stream, the whitened set counted, judged by `check_whitened`; the named colour and every figure two codes' | the model (`colour`, `inject`, `source`, the core), `stats/coloured.py`, `stats.matched`, `stats.recovery`, `stats.tolerance`; 4 tests |
 
@@ -466,6 +467,75 @@ Each form's judge printed PASS. Each control was seen. **Where a control's fault
 | an unaligned replay buffer at the stand-in's start | REPLAY_ALIGN latched, krn_status refused; krn_reset clears the five replay rows |
 | the named set's update index moved by one in the card's part alone, a field the PART line does not compare | the PART line passed; `== E2K JUDGE: NOT the software's: the experiment's judge on the card's part: its output differs from its software output from line 15: '    g 8, made at 8193: ...'`; the code the software's |
 
+### Every refusal of the card's side, each alone and each clause taken out
+
+`hw/e2k/e2k.py` refuses at 32 places under nine names, so a name alone does not say which place refused (the lead's ruling of 10:40). `tests/test_e2k_refusals.py` holds each place by the detail it prints.
+
+**The table is checked against the file.** A test reads e2k.py's own syntax tree, and holds that:
+- every `raise E2KRefusal` ends the body of an `if`;
+- every place is one key's, and every key one place's;
+- each place carries the name the table gives it;
+- there is one row for each term of each place's condition. That is 44 rows: 22 places of one term, 9 of two (an `or`, or for SCRIPT_WINDOW's "never reached" an `and`), and one of four.
+
+The 32 places by name:
+
+| name | places |
+|---|---|
+| CASE_SET | 10 |
+| PIECE_SET | 6 |
+| PIECE_CUT | 5 |
+| NAMED_SET | 3 |
+| PIECE_READS | 3 |
+| SCRIPT_WINDOW | 2 |
+| PIECE_LENGTH | 1 |
+| RUN_LENGTH | 1 |
+| RECORD_ORDER | 1 |
+
+Before this, 13 of the 32 had a test that reached each alone, and none had a clause taken out.
+
+**Each row has a case** on the small short form, through `cases` and `expect`. The tree's e2k.py refuses it with its place's name, and the detail holds the text the row works from the case.
+
+**Each term taken out.** For each row, e2k.py is copied into tmp_path with that one term made False. The copy differs from the tree's in that one line, and is run as a module of its own on the same case. It never refuses the case at that place. What it does instead is asserted, row by row:
+
+| what the copy does | rows | what it says of the clause |
+|---|---|---|
+| returns | 36 | it is the only thing between the fault and a result |
+| raises another exception | 6 | it turns a crash into a refusal by name |
+| refused at another place | 1 | the fault has a second guard further on |
+| the other way round | 1 | it is a scope, not a fault |
+
+The six that raise:
+
+| row | the copy raises |
+|---|---|
+| no bound | IndexError |
+| a stranger in the replay list | TypeError |
+| no named entry | TypeError |
+| a form the folder does not hold | KeyError |
+| s-changed the same as s-whitened | TypeError |
+| `short`'s listing | `Reached`: the copy has passed the place, to `software_part` |
+
+The one refused at another place: a learn run sharing its case with a load run, without its clause, runs the learner and is refused at RUN_LENGTH, "case short/learner: 0 records of 15872 frames".
+
+The one the other way round: SCRIPT_WINDOW's term `stop is None` is the scope of its place, since `remake` stops a run early. Its case is a stopped run. The tree returns, and the copy, the term made True, refuses it.
+
+**Three places are reached by a shim,** since no input of the experiment's makes their fault:
+- RUN_LENGTH: the model's injector one frame short. It refuses a short stream itself, STREAM_LENGTH.
+- PIECE_SET's "replayed": the replay dropping the last hash it saw. It refuses another hash itself, REPLAY_HASH.
+- PIECE_READS's "not exact": the statistics' exactness answering no.
+
+`expect`'s six places are given the fixture's learner run, so that none runs the learner again.
+
+**What this cannot see:**
+- a refusal raised another way;
+- a fault that meets no place;
+- a term taken out by another edit than False;
+- whether each case is the only input its place refuses.
+
+**The judge's other refusals.** The drift test's `instruments` and `not_as_stated` each had every fault alone (10 and 25), but no clause taken out. Each now has one clause taken out of a copy of `tests/test_e2k_drift.py`, the same way, not every fault:
+- **The instruments' flags clause:** the copy does not see a flag of 2, and sees the probe made inexact as the tree's does.
+- **The plan's recordings clause:** the copy does not see a recording of another listing, and sees another seed as the tree's does.
+
 ### The stated short form through every step, on the stand-in
 
 The lead allowed it at 09:05 and booked it (B0748). `python hw/e2k/e2k.py short <folder>` ran on 59cb23e, one process under `timeout 1500`, from 09:23:02 to 09:29:36 by `date`, and exited 0. **No timing is claimed from it:** two gates of the round ran beside it. Its verdict is the stand-in's, so it is bit identity between the model and the stand-in, and the card's day remains the card's.
@@ -561,3 +631,5 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K43 | The seam's figures: the ideal whitened d squared equal by two codes; the whitened set 2.007275214622 and the frozen set 1.304838275663 by two codes to 1e-12; the pulse 1.304838208359; the frozen set's 18 bits +5.16e-08 | MEASURED | `test_gate_statistics_coloured__e2k_the_named_colour_is_the_models_law_and_its_figures_e2ks`, 2026-12-07 10:19 | a rerun |
 | K44 | The seam's stream: the whitened filter 766 of 2,000, +0.42 se INSIDE through `check_whitened`; the frozen set 272, -1.60 se INSIDE its own; the core the statistics' at every read held; the white stream 500, -7.48 se OUTSIDE; the frozen count as the whitened's -14.25 se OUTSIDE | MEASURED | `tests/test_e2k_seam.py`, 2026-12-07 10:19 to 10:20, 4 passed in 14.06 s | a rerun |
 | K45 | The JUDGE line's two clauses each alone, each taken out; the judge's output on the card's part, the named set's update index moved, differing from line 15 | MEASURED | `tests/test_e2k_card.py`, 2026-12-07 10:26 to 10:27, 14 passed in 31.79 s | a rerun |
+| K46 | `hw/e2k/e2k.py` refuses at 32 places under nine names, 22 of one term, 9 of two and 1 of four: 44 rows; each place's case refused by its own name and detail; each term taken out of a copy: 36 return, 6 raise another exception, 1 refused at RUN_LENGTH, 1 the other way round | MEASURED | `tests/test_e2k_refusals.py`, 2026-12-07 10:51:57 to 10:52:24, 45 passed in 24.28 s, one process | a rerun |
+| K47 | One clause taken out of the drift test's `instruments` (flags) and one of `not_as_stated` (recordings): each copy misses its own fault and sees another as the tree's does | MEASURED | `tests/test_e2k_drift.py`, 2026-12-07 10:52:30 to 10:53:20, 26 passed in 46.76 s, one process | a rerun |

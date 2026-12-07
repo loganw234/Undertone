@@ -61,12 +61,14 @@ WHAT THIS DOES NOT SHOW: anything about the fabric's clocks, or on the card; any
 noise level or profile. It is evidence about sensitivity, by the statistics' authority, in software, for the learner
 the fabric holds, and bit identity of nothing. Its limits are docs/model/e2k.md's.
 """
+import ast
 import hashlib
 import json
 import math
 import os
 import sys
 import tempfile
+import types
 from array import array
 from fractions import Fraction
 
@@ -933,6 +935,50 @@ def test_control_comparison_rules__e2k_the_instruments_see_each_fault_alone():
     print("CONTROL E2K instruments: %d faults, each alone, each seen" % len(changes))
 
 
+def drift_without(function, fragment, folder):
+    """This file copied into `folder` with one clause of `function` taken out: the condition of the `if` whose own body
+    appends a reason holding `fragment`, made False. The copy is run as a module of its own, its `__file__` this file's
+    and its caches this module's, so that it works nothing again (STW's cba8628 the pattern; the lead's ruling of 10:40).
+    Returns (the module, the one line by which the copy differs from this file, both as `ast.unparse` writes them)."""
+    with open(__file__, encoding="utf-8") as fh:
+        text = fh.read()
+    tree = ast.parse(text)
+    fn = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == function][0]
+    hits = [node for node in ast.walk(fn) if isinstance(node, ast.If) and any(
+        not isinstance(st, (ast.If, ast.For)) and any(isinstance(c, ast.Constant) and isinstance(c.value, str) and
+                                                     fragment in c.value for c in ast.walk(st)) for st in node.body)]
+    assert len(hits) == 1, (function, fragment, len(hits))
+    hits[0].test = ast.Constant(False)
+    ast.fix_missing_locations(tree)
+    new, old = ast.unparse(tree).split("\n"), ast.unparse(ast.parse(text)).split("\n")
+    differ = [(a, b) for a, b in zip(old, new) if a != b]
+    assert len(new) == len(old) and len(differ) == 1, differ
+    path = os.path.join(folder, "test_e2k_drift_without.py")
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n".join(new) + "\n")
+    mod = types.ModuleType("test_e2k_drift_without")
+    mod.__file__ = __file__
+    with open(path, encoding="utf-8") as fh:
+        exec(compile(fh.read(), path, "exec"), mod.__dict__)
+    for name in ("_committed", "_facts", "_recordings", "_short", "_small"):
+        setattr(mod, name, globals()[name])
+    return mod, differ[0]
+
+
+def test_e2k_drift_control_the_instruments_with_one_clause_taken_out_miss_its_fault_and_see_the_others(tmp_path):
+    """The instruments' flags clause taken out of a copy of this file: the copy does not see a flag, and sees the
+    probe made inexact as this file does."""
+    _got, part = short()
+    flag, probe = json.loads(json.dumps(part)), json.loads(json.dumps(part))
+    flag["flags"] = 2
+    probe["probe"]["exact"] = False
+    mod, (old, new) = drift_without("instruments", "a record carries flags", str(tmp_path))
+    print("CONTROL E2K instruments, the flags clause taken out (%s -> %s): a flag %r, the probe inexact %r"
+          % (old.strip(), new.strip(), mod.instruments(flag), mod.instruments(probe)))
+    assert instruments(flag) == ["a record carries flags 2"] and mod.instruments(flag) == []
+    assert mod.instruments(probe) == instruments(probe) != [] and mod.instruments(part) == []
+
+
 def test_control_comparison_rules__e2k_the_plan_sees_parts_that_are_not_the_stated_experiment():
     _got, part = short()
     p = plan("short")
@@ -973,6 +1019,23 @@ def test_control_comparison_rules__e2k_the_plan_sees_parts_that_are_not_the_stat
         assert not_as_stated([ps], ("short",)), what
     assert not_as_stated([part], ("short",)) == [] and not_as_stated([part]) != []
     print("CONTROL E2K the plan: %d changes to the short form's part, each not as stated" % len(changes))
+
+
+def test_e2k_drift_control_the_plan_with_one_clause_taken_out_misses_its_fault_and_sees_the_others(tmp_path):
+    """The plan's recordings clause taken out of a copy of this file: the copy does not see a recording of another
+    listing, and sees another seed as this file does."""
+    _got, part = short()
+    other, seed = json.loads(json.dumps(part)), json.loads(json.dumps(part))
+    other["recordings"][3]["payload_sha256"] = "1" * 64
+    seed["seed"] = FULL_SEED
+    mod, (old, new) = drift_without("not_as_stated", "its recordings are not the", str(tmp_path))
+    got = mod.not_as_stated([other], ("short",))
+    print("CONTROL E2K the plan, the recordings clause taken out (%s -> %s): a recording of another listing %r"
+          % (old.strip(), new.strip(), got))
+    assert not_as_stated([other], ("short",)) == ["part short: its recordings are not the %d committed ones"
+                                                  % len(committed_recordings("short"))] and got == []
+    assert mod.not_as_stated([seed], ("short",)) == not_as_stated([seed], ("short",)) != []
+    assert mod.not_as_stated([part], ("short",)) == []
 
 
 # ------------------------------------------------------------ rule 2
