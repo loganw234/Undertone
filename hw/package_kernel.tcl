@@ -1,6 +1,6 @@
 # Package the kernel's RTL into a Vitis kernel object (.xo). Parcel KRNL, round 3; docs/rtl/krnl.md.
 #
-#   vivado -mode batch -source hw/package_kernel.tcl -tclargs <part> <build_dir>
+#   vivado -mode batch -source hw/package_kernel.tcl -tclargs <part> <build_dir> [<NAME=V,NAME=V>]
 #
 # Adapted from the sibling project's <repos>/cft-fp256/hw/package_kernel.tcl, which
 # follows the Vitis_Accel_Examples RTL kernel packaging sequence; read there and
@@ -17,6 +17,14 @@
 #     a queue of 512. Every user parameter is removed, as the sibling's script
 #     does, so the IP carries the defaults; every HDL parameter it carries is
 #     printed as an HDLPARAM: line, which is what a build's manifest should copy.
+#     Round 9 (parcel S24B; docs/rtl/s24b.md): that is the default, s16x1, and
+#     with two arguments the script does what it did. A third argument,
+#     NAME=V pairs joined by commas (hw/build.sh gives it for --profile s24x3
+#     alone: SAMPLE_BITS=24,CHANNELS=3, read from spec/constants.py), sets each
+#     named HDL parameter's value on the IP after the removal, before the print
+#     and the xgui, and reads it back. It stops by name, PACKAGE-PROFILE, unless
+#     each pair names exactly one HDL parameter and the value reads back. Still
+#     no generic is left in the IP: it carries values, as it carries defaults.
 #   - ONE MASTER, m_axi_gmem, and the slave s_axi_control; the control protocol
 #     is user-managed, carried by hw/kernel.xml.
 #
@@ -31,6 +39,8 @@ set part      "xcu50-fsvh2104-2-e"
 set build_dir "build"
 if {$argc >= 1} { set part      [lindex $argv 0] }
 if {$argc >= 2} { set build_dir [lindex $argv 1] }
+set generics  ""
+if {$argc >= 3} { set generics  [lindex $argv 2] }
 
 set hw_dir   [file dirname [file normalize [info script]]]
 set root_dir [file normalize "$hw_dir/.."]
@@ -72,6 +82,29 @@ set_property core_revision 1 $core
 
 foreach up [ipx::get_user_parameters] {
   ipx::remove_user_parameter [get_property NAME $up] $core
+}
+# Round 9 (S24B): a profile's values, set on the HDL parameters the IP carries, before the print and the xgui.
+if {$generics ne ""} {
+  foreach kv [split $generics ","] {
+    set pair [split $kv "="]
+    if {[llength $pair] != 2} {
+      error "PACKAGE-PROFILE: '$kv' is not NAME=VALUE"
+    }
+    set gname  [lindex $pair 0]
+    set gvalue [lindex $pair 1]
+    set found  {}
+    foreach hp [ipx::get_hdl_parameters -of_objects $core] {
+      if {[get_property NAME $hp] eq $gname} { lappend found $hp }
+    }
+    if {[llength $found] != 1} {
+      error "PACKAGE-PROFILE: [llength $found] HDL parameters of the core are named $gname, not one"
+    }
+    set_property value $gvalue [lindex $found 0]
+    if {[get_property value [lindex $found 0]] ne $gvalue} {
+      error "PACKAGE-PROFILE: $gname reads [get_property value [lindex $found 0]] after it was set to $gvalue"
+    }
+    puts "PACKAGE-GENERIC: $gname = $gvalue"
+  }
 }
 # What the .xo carries, by name, after the removal: the line a manifest should trust.
 foreach hp [ipx::get_hdl_parameters -of_objects $core] {

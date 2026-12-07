@@ -2,8 +2,8 @@
 """Write a built image's manifest from the tools' own reports, and check an image against its manifest.
 
     python3 hw/manifest.py write --out DIR --target hw|hw_emu --mhz N --commit C --started T --platform P --part P
-                                 [the build's options, each recorded] [--no-image]
-    python3 hw/manifest.py check --xclbin FILE --manifest FILE [--commit C]
+                                 [the build's options, each recorded] [--no-image] [--profile P]
+    python3 hw/manifest.py check --xclbin FILE --manifest FILE [--commit C] [--profile P]
     python3 hw/manifest.py control --xclbin FILE --manifest FILE --scratch DIR
     python3 hw/manifest.py ooc --util FILE --timing FILE
 
@@ -48,6 +48,19 @@ commit: the comparison's control is tests/test_prov_manifest.py's, a copy of thi
 file, the provenance gate's, also runs `write`, `check`, `control` and the command line in the gate, under a
 stand-in for xclbinutil, on two real images' text, so the reader is held there on those two as well.
 
+ROUND 9 (parcel S24B, on the lead's ruling of 2026-12-07 07:35; docs/rtl/s24b.md): `write --profile P`, which
+hw/build.sh always gives, appends after every other field `profile`, `hdl_params` (the packaging log's lines that
+begin "HDLPARAM: ", as NAME=value), `instance_files` and `instance_params` (what the link's IP instance wrapper,
+ulp_undertone_krnl_1_0.sv, hands the top; unread when none is found, disagree when two differ). `check` then runs
+`profile_check` after the hash, the clock and the commit: a manifest that names a profile is refused,
+MANIFEST-PROFILE, unless the packaging's SAMPLE_BITS and CHANNELS are the definition's for that profile and the
+instance's parameters are the packaging's, name for name; `check --profile P` also refuses a manifest of another
+profile or of none. A manifest that names no profile (every one before round 9) is checked as before, and its OK
+line and its control's lines are what they were. `control` plants two more faults in a manifest that names a
+profile: the profile changed, and the packaging's values changed, each to the definition's other profile's.
+The definition is spec/constants.py beside hw/; neither reading is the image's, which carries no HDL parameter (its
+`cap_sample_bits` and `cap_channels`, read by the host at open, are the image's own word on its profile).
+
 What it cannot see (stated limits): the commit, the tree's hash, the slack and the utilisation are the build
 script's word and the reports' text, and nothing here checks them against the image; the image's identity
 block carries the definition's hash, which the card day reads, and not the commit. A report's format is
@@ -62,6 +75,10 @@ Round 6's fields concede more: the HBM clock asked for is read nowhere (no optio
 is not in the image's info); the judge's lines are hw/judge_place.py's reading of the run's log after the link, not
 the watcher's live verdict, which watch_event and judge.txt keep; the options are the build script's word; and
 incremental_lines counts lines that name incremental implementation, which is evidence and no verdict.
+Round 9's concede more: `hdl_params` and `instance_params` are the build's reading of its own logs and generated
+files, never of the image; a manifest written by hand whose profile and two readings agree is accepted, as one
+with a commit written by hand is; the wrapper's name and place are v++ 2022.2's as round 8's link left them, and
+under another version `instance_params` may say unread, which the check refuses.
 """
 import argparse
 import hashlib
@@ -369,6 +386,156 @@ def info_of(xclbin):
     return r.stdout + r.stderr
 
 
+# ---- Round 9 (parcel S24B; docs/rtl/s24b.md): the profile, and two readings of the parameters the build used ----
+# The IP instance v++ makes of hw/link.cfg's compute unit undertone_krnl_1, in the block design `ulp`: its wrapper
+# hands the top every parameter by value (round 8's l-r8a, prj.gen/my_rm/bd/ulp/ip/ulp_undertone_krnl_1_0/, its
+# synth/ and sim/ copies, lines 238 to 250 of each, read on 2026-12-07).
+INSTANCE_FILE = "ulp_undertone_krnl_1_0.sv"
+HDLPARAM = "HDLPARAM: "
+PARAM_LINE = re.compile(r"^([A-Z][A-Z0-9_]*) = (\S+)$")
+INSTANCE = re.compile(r"undertone_krnl\s*#\s*\((.*?)\)\s*inst\s*\(", re.S)
+INSTANCE_PARAM = re.compile(r"^\s*\.([A-Z][A-Z0-9_]*)\s*\(\s*([^()\s]+)\s*\)\s*$")
+# The definition's profiles: spec/constants.py of the tree this file is in, read when a check needs them.
+SPEC_CONSTANTS = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "spec", "constants.py")
+
+
+def hdl_params(text):
+    """The packaging log's HDLPARAM lines, [(NAME, value)] in order; None when there is none, or one not of the form
+    `HDLPARAM: NAME = value`. A line is one only when it BEGINS `HDLPARAM: `: Vivado's echo of the script's own puts
+    begins with `#` (round 8's package.log, line 120) and is never read."""
+    out = []
+    for line in text.splitlines():
+        if line.startswith(HDLPARAM):
+            m = PARAM_LINE.match(line[len(HDLPARAM):])
+            if m is None:
+                return None
+            out.append((m.group(1), m.group(2)))
+    return out or None
+
+
+def instance_params(text):
+    """What an IP instance's wrapper hands the top, between `undertone_krnl #(` and `) inst (`: [(NAME, value)] in
+    order; None unless there is exactly one such instance and each item of its list is `.NAME(value)`."""
+    found = INSTANCE.findall(text)
+    if len(found) != 1:
+        return None
+    out = []
+    for item in found[0].split(","):
+        if not item.strip():
+            return None
+        m = INSTANCE_PARAM.match(item)
+        if m is None:
+            return None
+        out.append((m.group(1), m.group(2)))
+    return out
+
+
+def params_text(pairs):
+    return " ".join("%s=%s" % p for p in pairs)
+
+
+def parse_params(value):
+    """A manifest's `NAME=value NAME=value` back into a dict; None for unread, disagree, a missing field, a malformed
+    item or a name given twice."""
+    if not value or value in ("unread", "disagree"):
+        return None
+    out = {}
+    for item in value.split(" "):
+        name, sep, v = item.partition("=")
+        if not sep or not name or not v or name in out:
+            return None
+        out[name] = v
+    return out
+
+
+def instance_files(out, target):
+    """Every file named INSTANCE_FILE under the link's generated project, sorted."""
+    gen = os.path.join(out, "_x_%s" % target, "link", "vivado", "vpl", "prj", "prj.gen")
+    found = []
+    for base, _dirs, files in os.walk(gen):
+        found += [os.path.join(base, n) for n in files if n == INSTANCE_FILE]
+    return sorted(found)
+
+
+def profile_fields(a, out, put):
+    """Round 9's fields, after every other: the profile the build was asked for; the packaging's HDLPARAM lines; the
+    instance's files read, and the parameters they hand the top (unread, or disagree when two files differ)."""
+    put("profile", a.profile)
+    log = os.path.join(out, "package.log")
+    hp = hdl_params(read(log)) if os.path.isfile(log) else None
+    put("hdl_params", params_text(hp) if hp else "unread")
+    files = instance_files(out, a.target)
+    put("instance_files", " ".join(os.path.relpath(f, out).replace(os.sep, "/") for f in files) or "none")
+    readings = [instance_params(read(f)) for f in files]
+    if not readings or any(r is None for r in readings):
+        put("instance_params", "unread")
+    elif any(r != readings[0] for r in readings):
+        put("instance_params", "disagree")
+    else:
+        put("instance_params", params_text(readings[0]))
+
+
+def definition_profiles():
+    """The definition's PROFILES, from SPEC_CONSTANTS, run here without writing bytecode; None when it is not there."""
+    if not os.path.isfile(SPEC_CONSTANTS):
+        return None
+    names = {}
+    exec(compile(read(SPEC_CONSTANTS), SPEC_CONSTANTS, "exec"), names)
+    return names.get("PROFILES")
+
+
+def profile_check(manifest, asked=None):
+    """Round 9: None when the manifest's profile is the packaging's and the link's (and the one asked for, if one
+    is), else the refusal's text, MANIFEST-PROFILE. A manifest that names no profile, with none asked, is one of before
+    round 9 and is checked as it was: None."""
+    m = read_manifest(manifest)
+    named = m.get("profile")
+    if named is None and asked is None:
+        return None
+    if named is None:
+        return "MANIFEST-PROFILE: the manifest names no profile; the profile asked for is %s" % asked
+    if asked is not None and named != asked:
+        return "MANIFEST-PROFILE: the manifest names the profile %s; the profile asked for is %s" % (named, asked)
+    profiles = definition_profiles()
+    if profiles is None:
+        return "MANIFEST-PROFILE: no definition at %s to read the profile %s from" % (SPEC_CONSTANTS, named)
+    if named not in profiles:
+        return "MANIFEST-PROFILE: %s is no profile of the definition (%s)" % (named, ", ".join(sorted(profiles)))
+    want = (str(profiles[named]["sample_bits"]), str(profiles[named]["channels"]))
+    hdl = parse_params(m.get("hdl_params"))
+    if hdl is None:
+        return "MANIFEST-PROFILE: the packaging's parameters are %s" % m.get("hdl_params")
+    got = (hdl.get("SAMPLE_BITS"), hdl.get("CHANNELS"))
+    if got != want:
+        return "MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=%s CHANNELS=%s, not %s's %s and %s" % (
+            got + (named,) + want)
+    inst = parse_params(m.get("instance_params"))
+    if inst is None:
+        return "MANIFEST-PROFILE: the link's instance parameters are %s" % m.get("instance_params")
+    if inst != hdl:
+        return "MANIFEST-PROFILE: the link handed the top %s; the packaging carries %s" % (
+            m.get("instance_params"), m.get("hdl_params"))
+    return None
+
+
+def profile_plants(named):
+    """The control's plants for a manifest naming a profile: the profile changed to another of the definition's, and
+    the packaging's SAMPLE_BITS and CHANNELS changed to that other's. Each must be refused MANIFEST-PROFILE."""
+    profiles = definition_profiles() or {}
+    others = [p for p in sorted(profiles) if p != named]
+    if not others:
+        return []
+    o = profiles[others[0]]
+
+    def other_values(v):
+        pairs = [x.partition("=") for x in v.split(" ")]
+        swap = {"SAMPLE_BITS": str(o["sample_bits"]), "CHANNELS": str(o["channels"])}
+        return " ".join("%s=%s" % (k, swap.get(k, x)) for k, _s, x in pairs)
+
+    return [("profile", "profile", lambda v: others[0], "MANIFEST-PROFILE"),
+            ("hdl_params", "hdl_params", other_values, "MANIFEST-PROFILE")]
+
+
 def write_manifest(a, info=None):
     """`info` is `xclbinutil --info`'s text for the image; read from the image when not given (a test gives it)."""
     out = os.path.abspath(a.out)
@@ -411,6 +578,8 @@ def write_manifest(a, info=None):
                 put("kernel_util", row)
     if getattr(a, "mode", None) is not None:
         round6_fields(a, out, os.getcwd(), put, info or "", image)
+    if getattr(a, "profile", None) is not None:
+        profile_fields(a, out, put)
     name = "undertone_%s.%smanifest.txt" % (a.target, "place." if getattr(a, "mode", None) == "place-only" else "")
     with open(os.path.join(out, name), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(lines) + "\n")
@@ -449,14 +618,22 @@ def check(xclbin, manifest, info=None, commit=None):
 
 
 def control(xclbin, manifest, scratch):
-    """The right manifest accepted; one with its hash changed and one with its clock changed, each refused."""
+    """The right manifest accepted; one with its hash changed and one with its clock changed, each refused. Round 9:
+    for a manifest that names a profile, also one with its profile changed and one with the packaging's values
+    changed, each refused MANIFEST-PROFILE; for one that names none, what it was."""
     os.makedirs(scratch, exist_ok=True)
     info = info_of(xclbin)
-    ok = check(xclbin, manifest, info) is None
+    ok = (check(xclbin, manifest, info) or profile_check(manifest)) is None
     print("control: the image with its own manifest: %s" % ("accepted" if ok else "REFUSED, and it must not be"))
     text = read(manifest)
-    for name, key, change in (("hash", "sha256", lambda v: ("0" if v[0] != "0" else "1") + v[1:]),
-                              ("clock", "kernel_clock_mhz", lambda v: str(int(v) + 1) if v.isdigit() else "1")):
+    plants = [("hash", "sha256", lambda v: ("0" if v[0] != "0" else "1") + v[1:], "MANIFEST-HASH"),
+              ("clock", "kernel_clock_mhz", lambda v: str(int(v) + 1) if v.isdigit() else "1", "MANIFEST-CLOCK")]
+    named = read_manifest(manifest).get("profile")
+    if named is not None:
+        more = profile_plants(named)
+        ok = ok and len(more) == 2
+        plants += more
+    for name, key, change, refusal in plants:
         planted = []
         for line in text.splitlines():
             k, _sep, v = line.partition(": ")
@@ -465,12 +642,12 @@ def control(xclbin, manifest, scratch):
         shutil.copyfile(manifest, p)
         with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(planted) + "\n")
-        said = check(xclbin, p, info)
-        good = said is not None and said.startswith("MANIFEST-%s:" % name.upper())
+        said = check(xclbin, p, info) or profile_check(p)
+        good = said is not None and said.startswith(refusal + ":")
         print("control: the manifest with its %s changed: %s" % (name, said or "accepted"))
         ok = ok and good
-    print("CONTROL-DETECTED both planted manifests refused by name, and the right one accepted" if ok
-          else "CONTROL-FAILED")
+    print("CONTROL-DETECTED %s planted manifests refused by name, and the right one accepted" % (
+        "both" if len(plants) == 2 else "all %d" % len(plants)) if ok else "CONTROL-FAILED")
     return 0 if ok else 1
 
 
@@ -485,6 +662,7 @@ def main():
               "--floor-mib", "--end-after-min", "--past-refusal", "--threshold", "--from-step", "--vpp-exit"):
         w.add_argument(k, default=None)
     w.add_argument("--no-image", action="store_true")
+    w.add_argument("--profile", default=None)   # round 9 (S24B): given by hw/build.sh always, after the rest
     o = sub.add_parser("ooc")
     o.add_argument("--util", required=True)
     o.add_argument("--timing", required=True)
@@ -492,6 +670,7 @@ def main():
     c.add_argument("--xclbin", required=True)
     c.add_argument("--manifest", required=True)
     c.add_argument("--commit", default=None)    # round 8 (PROV): the build the day wants, the whole commit
+    c.add_argument("--profile", default=None)   # round 9 (S24B): the profile the day wants
     k = sub.add_parser("control")
     k.add_argument("--xclbin", required=True)
     k.add_argument("--manifest", required=True)
@@ -507,9 +686,14 @@ def main():
         return ooc(a)
     if a.what == "check":
         said = check(a.xclbin, a.manifest, commit=a.commit)
+        if said is None:
+            said = profile_check(a.manifest, a.profile)
         ok = "OK manifest: the image's SHA-256 and kernel clock are the manifest's"
         if a.commit is not None:
             ok += ", and it names the commit asked for, %s" % a.commit
+        named = read_manifest(a.manifest).get("profile")
+        if named is not None:
+            ok += ", and its profile, %s, is the packaging's and the link's" % named
         print(ok if said is None else "REFUSED %s" % said)
         return 0 if said is None else 1
     return control(a.xclbin, a.manifest, a.scratch)

@@ -34,6 +34,13 @@
 #   --end-after-min M             with --watch: a build the guard paused that stays under the floor M minutes is ended
 #   --past-refusal                with --watch: a refusal is written and the link goes on, for the record; with
 #                                 --from-step: a refused placement may be carried on
+#   --profile s16x1|s24x3         the sample format the kernel is packaged at (round 9, parcel S24B; docs/rtl/s24b.md).
+#                                 s16x1, the default, hands every tool what it did before the option: the packaging
+#                                 is given no third argument, and the IP carries the top's defaults. s24x3 hands
+#                                 the packaging SAMPLE_BITS=24,CHANNELS=3, read from spec/constants.py, never retyped;
+#                                 the build is refused PACKAGE-PROFILE, before v++, unless the packaging's HDLPARAM:
+#                                 lines carry each, and impl_options gain " profile=s24x3". The manifest names the
+#                                 profile either way, its last argument but --no-image's
 #
 # What it cannot see: whether the exported tree is the commit it names (the export writes both; nothing here
 # checks the one against the other); whether the build's reports are complete; anything about the card.
@@ -54,14 +61,15 @@ case "$F" in ''|*[!0-9]*) echo "REFUSED: '$F' is not a whole number of MHz" >&2;
 refuse() { echo "REFUSED: $1" >&2; exit 2; }
 whole() { case "$2" in ''|*[!0-9]*) refuse "OPTION-VALUE: $1 takes a whole number, not '$2'";; esac; }
 FLOORPLAN=split; STRATEGY=; REFERENCE=; MODE=full; FROM_STEP=; WATCH=; FLOOR=; THRESHOLD=; END_AFTER=; PAST=
-SYNTH_JOBS=; GIVEN=
+SYNTH_JOBS=; GIVEN=; PROFILE=s16x1
 while [ $# -gt 0 ]; do
   GIVEN="$GIVEN $1"
   case "$1" in
-    --floorplan|--strategy|--reference|--from-step|--mem-floor-mib|--threshold|--end-after-min|--synth-jobs)
+    --floorplan|--strategy|--reference|--from-step|--mem-floor-mib|--threshold|--end-after-min|--synth-jobs|--profile)
       [ $# -ge 2 ] || refuse "OPTION-VALUE: $1 takes a value"
       case "$1" in
         --floorplan) FLOORPLAN=$2;;
+        --profile) PROFILE=$2;;
         --strategy) STRATEGY=$2;;
         --reference) REFERENCE=$2;;
         --from-step) FROM_STEP=$2; [ "$MODE" = full ] || refuse "OPTION-VALUE: one of --place-only and --from-step"; MODE=from-step;;
@@ -79,6 +87,7 @@ while [ $# -gt 0 ]; do
 done
 if [ -n "$GIVEN" ] && [ "$T" != hw ]; then refuse "OPTION-HW-ONLY:$GIVEN: the options are for -t hw alone"; fi
 case "$FLOORPLAN" in learn|split|none) ;; *) refuse "OPTION-VALUE: --floorplan takes learn, split or none, not '$FLOORPLAN'";; esac
+case "$PROFILE" in s16x1|s24x3) ;; *) refuse "OPTION-VALUE: --profile takes s16x1 or s24x3, not '$PROFILE'";; esac
 case "$STRATEGY" in *,*) refuse "STRATEGY-ONE: one strategy, not the list '$STRATEGY'";; *[!A-Za-z0-9_]*) refuse "OPTION-VALUE: '$STRATEGY' is not a strategy's name";; esac
 if [ -n "$REFERENCE" ]; then
   [ -f "$REFERENCE" ] || refuse "OPTION-VALUE: no reference checkpoint '$REFERENCE'"
@@ -97,6 +106,15 @@ if [ -n "$END_AFTER" ] && [ "$END_AFTER" -lt 1 ]; then refuse "OPTION-VALUE: --e
 if [ -n "$SYNTH_JOBS" ] && [ "$SYNTH_JOBS" -lt 1 ]; then refuse "OPTION-VALUE: --synth-jobs is at least 1"; fi
 # What the implementation is made with: a --from-step run must be given the same as the placement it carries on.
 IMPL_OPTS="clock=$F floorplan=$FLOORPLAN strategy=${STRATEGY:-default} reference=${REFERENCE:-none} synth_jobs=${SYNTH_JOBS:-default}"
+# Round 9 (S24B): a profile but the default's is part of what the implementation is made with; the default's adds
+# nothing, so that a default build's impl_options are what they were.
+if [ "$PROFILE" != s16x1 ]; then IMPL_OPTS="$IMPL_OPTS profile=$PROFILE"; fi
+GENERICS=
+if [ "$PROFILE" != s16x1 ] && [ "$MODE" != from-step ]; then
+  GENERICS=$(python3 -c 'import sys; sys.path.insert(0, "spec"); import constants as c; p = c.PROFILES.get(sys.argv[1]); p or sys.exit(3); print("SAMPLE_BITS=%d,CHANNELS=%d" % (p["sample_bits"], p["channels"]))' "$PROFILE") \
+    || refuse "PROFILE-UNREAD: spec/constants.py gives no SAMPLE_BITS and CHANNELS for '$PROFILE'"
+  case "$GENERICS" in SAMPLE_BITS=[0-9]*,CHANNELS=[0-9]*) ;; *) refuse "PROFILE-UNREAD: '$GENERICS' is not SAMPLE_BITS=N,CHANNELS=N";; esac
+fi
 
 mkdir -p "$OUT"; OUT=$(cd "$OUT" && pwd)
 COMMIT=$(cat BUILD_COMMIT)
@@ -146,14 +164,25 @@ if [ "$MODE" = from-step ]; then
   echo "== $(date '+%H:%M:%S') from $FROM_STEP, on the placement of $PM"
 else
 echo "== $(date '+%H:%M:%S') package (KRNL's script)"
-vivado -mode batch -nolog -nojournal -source hw/package_kernel.tcl -tclargs "$PART" "$OUT" > "$OUT/package.log" 2>&1 || true
+# Round 9 (S24B): the default's packaging is given its two arguments and nothing more; another profile's, a third.
+PKG=("$PART" "$OUT")
+if [ -n "$GENERICS" ]; then PKG+=("$GENERICS"); fi
+vivado -mode batch -nolog -nojournal -source hw/package_kernel.tcl -tclargs "${PKG[@]}" > "$OUT/package.log" 2>&1 || true
 if grep -qE "^ERROR" "$OUT/package.log" || [ ! -f "$OUT/undertone_krnl.xo" ]; then
   echo "REFUSED: PACKAGE-FAILED: Vivado's packaging printed errors or wrote no undertone_krnl.xo:" >&2
-  grep -E "^ERROR|^CRITICAL WARNING" "$OUT/package.log" | head -20 >&2
+  grep -E "^ERROR|^CRITICAL WARNING|^[^#]*PACKAGE-PROFILE" "$OUT/package.log" | head -20 >&2
   exit 1
 fi
 XO="$OUT/undertone_krnl.xo"
 grep -E "^HDLPARAM" "$OUT/package.log" || true
+# Round 9 (S24B): another profile's values must each be one whole HDLPARAM: line of the packaging's, before v++.
+for kv in ${GENERICS//,/ }; do
+  n=$(grep -cxF "HDLPARAM: ${kv%%=*} = ${kv#*=}" "$OUT/package.log" || true)
+  if [ "$n" != 1 ]; then
+    echo "REFUSED: PACKAGE-PROFILE: the packaging's HDLPARAM: lines carry '${kv%%=*} = ${kv#*=}' $n times, not once; $PROFILE is not packaged" >&2
+    exit 1
+  fi
+done
 fi
 
 VPP=(v++ -l -t "$T" --platform "$PLATFORM" --config hw/link.cfg --kernel_frequency "$F" "${HOOK[@]}" "${EXTRA[@]}" \
@@ -182,7 +211,7 @@ MANIFEST=(python3 hw/manifest.py write --out "$OUT" --target "$T" --mhz "$F" --c
     --floorplan "$FLOORPLAN" --strategy "${STRATEGY:-default}" --reference "${REFERENCE:-none}" \
     --synth-jobs "${SYNTH_JOBS:-default}" --watch "${WATCH:-off}" --floor-mib "${FLOOR:-none}" \
     --end-after-min "${END_AFTER:-none}" --past-refusal "${PAST:-no}" --threshold "${THRESHOLD:-ruled}" \
-    --from-step "${FROM_STEP:-none}" --vpp-exit "$WRC")
+    --from-step "${FROM_STEP:-none}" --vpp-exit "$WRC" --profile "$PROFILE")
 if [ "$MODE" = place-only ]; then
   echo "== $(date '+%H:%M:%S') manifest of the placement (no image)"
   "${MANIFEST[@]}" --no-image
