@@ -1,5 +1,5 @@
 """E2K: every refusal of hw/e2k/e2k.py, each place alone, and each clause of its condition taken out (the lead's
-ruling of 10:40; STW's cba8628 and S24C's C13 the pattern).
+message after 10:36, ledgered at 10:38; STW's cba8628 and S24C's C13 the pattern).
 
 THE PLACES. hw/e2k/e2k.py raises E2KRefusal at 32 places under nine names, so a name alone does not say which place
 refused. PLACES keys each place by a piece of the text of the detail it prints. A test reads e2k.py's own syntax tree

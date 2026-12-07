@@ -13,11 +13,20 @@ form's. Each refusal of the cut alone, on a small plan.
 
 THE BOX'S SCRIPT (hw/e2k/box_e2k.sh), read, never run: no test may start that shell (CLAUDE.md, trap 13). It runs
 hw/e0c/run_piece.py, hw/e3c/keep.py, hw/manifest.py and Python's -c with json and sys, nothing else of Python; every
-flag it hands run_piece is one host.run_case declares; each run is under `timeout 900` with its stdin closed; its
-refusals are each before any run; the first run keep does not find IDENTICAL stops the day; records.bin is removed only
-after keep's exit 0, only in the full form and only for a host-loaded run; it reads the order file's six fields as
-hw/e2k/e2k.py writes them.
-WHAT IT CANNOT SEE: what the box makes of the script; a change of its behaviour that keeps the lines read here passes.
+flag it hands run_piece is one host.run_case declares; each run is under `timeout 900` with its stdin closed; the
+first run keep does not find IDENTICAL stops the day; records.bin is removed only after keep's exit 0, only in the full
+form and only for a host-loaded run; it reads the order file's six fields as hw/e2k/e2k.py writes them.
+THE REFUSALS ARE HELD BY THEIR CONDITIONS (the lead's ruling of 11:10, after VE2K; S24C's 64ef4a2 the pattern). The
+script's paths are the box's own (/data, /opt/xilinx, the card's BDF), and it is never run here. So each of its eleven
+refusals is held by its condition's exact text (`REFUSALS`): the lines that work its operands and the line that tests
+them, contiguous, in the script's order, each before the one line that starts a run; `refuse`, `field` and
+`formfield` themselves (`HELPERS`); and the script refusing on as many lines as REFUSALS holds. What the definition
+refusal reads of the host tree, spec/constants.py's SPEC_SHA256 line, is held here too. The control: a copy written
+into tmp_path with one clause of one refusal taken out (each clause on its own where a condition has two: the
+definition, the manifest's check and its control), or one helper weakened, for each; the holder names that one and
+no other.
+WHAT IT CANNOT SEE: what the box makes of the script. A change of its behaviour that keeps the lines read here passes;
+so does a fault in a line held here exactly as written, which only a reading of the line finds.
 """
 import os
 import re
@@ -31,6 +40,7 @@ import test_lrn_c_box as LB
 from hw.e2k import e2k
 from hw.e2k.errors import E2KRefusal, NAMES
 from hw.e3c import cut as E3CUT
+from spec import constants as C
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCRIPT = os.path.join(ROOT, "hw", "e2k", "box_e2k.sh")
@@ -154,8 +164,9 @@ def text():
         return f.read()
 
 
-def code():
-    return [line for line in text().split("\n") if line.strip() and not line.lstrip().startswith("#")]
+def code(t=None):
+    t = text() if t is None else t
+    return [line for line in t.split("\n") if line.strip() and not line.lstrip().startswith("#")]
 
 
 def test_e2k_box_nothing_the_box_runs_imports_from_tests_learn_stats_or_needs_numpy():
@@ -217,19 +228,151 @@ def test_e2k_box_records_are_removed_only_after_keeps_exit_0_in_the_full_form_an
         assert what in sums, what
 
 
+# The eleven refusals, in the script's order: each the exact code lines that work its operands and the line that tests
+# them (the lead's ruling of 11:10, after VE2K; S24C's 64ef4a2 the pattern).
+REFUSALS = (
+    ("no order file", ('test -f "$ORDER" || refuse "no order file $ORDER"',)),
+    ("the run folder there already", ('test ! -e "$R" || refuse "$R exists"',)),
+    ("the image missing", ('test -f "$IMG" || refuse "no image at $IMG"',)),
+    ("the image not the SHA-256 given", (
+        '''GOT=$(sha256sum "$(readlink -f "$IMG")" | cut -d' ' -f1)''',
+        '[ "$GOT" = "$WANT" ] || refuse "the image is $GOT, not $WANT"')),
+    ("the tree's definition not the cases'", (
+        '''TREE=$(grep -E '^SPEC_SHA256 = ' "$H/spec/constants.py" | cut -d'"' -f2)''',
+        'CSPEC=$(field "$CASES/cases.json" spec_sha256)',
+        '''[ -n "$TREE" ] && [ "$TREE" = "$CSPEC" ] || refuse "the tree's definition is ${TREE:-none}, the cases' '''
+        '''${CSPEC:-none}"''')),
+    ("/data with fewer bytes free than the form needs", (
+        'NEED=$(formfield box_needs_bytes)',
+        "FREE=$(df -B1 --output=avail /data | tail -1 | tr -d ' ')",
+        '[ "$FREE" -ge "$NEED" ] || refuse "/data has $FREE bytes free; the $FORM form needs $NEED"')),
+    ("a run named that is not in the order", (
+        'for name in "$@"; do',
+        '    grep -q "^$name " "$ORDER" || refuse "no run $name in $ORDER"',
+        'done')),
+    ("a recording not its SHA-256", (
+        '(cd "$REC" && sha256sum -c --quiet "$CASES/recordings.sha256") || refuse "the recordings in $REC are not each '
+        'their SHA-256 in $CASES/recordings.sha256"',)),
+    ("the run folder not entered", ('mkdir -p "$R"; cd "$R" || refuse "cannot enter $R"',)),
+    ("the manifest's check not passing", (
+        '(cd "$H" && python3 hw/manifest.py check --commit "$COMMIT" --xclbin "$IMG" --manifest "$MAN") > '
+        '"$R/manifest-check.txt" 2>&1',
+        'CHECK=$?; cat "$R/manifest-check.txt"',
+        '[ "$CHECK" -eq 0 ] && grep -q "^OK manifest" "$R/manifest-check.txt" || refuse "the manifest\'s check of $IMG '
+        'against $MAN at $COMMIT did not pass (exit $CHECK)"')),
+    ("the manifest's control not passing", (
+        '(cd "$H" && python3 hw/manifest.py control --xclbin "$IMG" --manifest "$MAN" --scratch '
+        '"$R/manifest-control") > "$R/manifest-control.txt" 2>&1',
+        'CONTROL=$?; cat "$R/manifest-control.txt"',
+        '[ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED" "$R/manifest-control.txt" || refuse "the manifest\'s '
+        'control did not pass (exit $CONTROL)"')),
+)
+# What every refusal rests on: the refusal itself, and the two readers of cases.json's fields.
+HELPERS = (
+    ("field() itself", ("field() {  # file key",
+                        '    python3 -c "import json,sys; print(json.load(open(sys.argv[1]))[sys.argv[2]])" "$1" "$2"',
+                        "}")),
+    ("formfield() itself", ("formfield() {  # key: a field of this form's entry in cases.json",
+                            '''    python3 -c "import json,sys; print(json.load(open(sys.argv[1]))['forms'][sys.argv[2]]'''
+                            '''[sys.argv[3]])" "$CASES/cases.json" "$FORM" "$1"''',
+                            "}")),
+    ("refuse() itself", ("refuse() {", '    echo "REFUSED: $*"; exit 1', "}")),
+)
+
+
+def block_at(lines, block):
+    """Where `block` stands in `lines` as a contiguous run, every place it does."""
+    n = len(block)
+    return [i for i in range(len(lines) - n + 1) if lines[i:i + n] == list(block)]
+
+
+def refusal_findings(lines):
+    """[] when each refusal's lines stand once, contiguous, in REFUSALS' order and before the one line that starts a
+    run, the helpers are as HELPERS has them, and the script refuses on as many lines as REFUSALS holds; else the names
+    of what is not."""
+    wrong, at = [], -1
+    runs = [i for i, line in enumerate(lines) if "python3 hw/e0c/run_piece.py" in line]
+    end = runs[0] if len(runs) == 1 else -1
+    for name, block in HELPERS:
+        if len(block_at(lines, block)) != 1:
+            wrong.append(name)
+    for name, block in REFUSALS:
+        found = block_at(lines, block)
+        if len(found) != 1 or found[0] <= at or found[0] + len(block) > end:
+            wrong.append(name)
+            continue
+        at = found[0]
+    if sum(1 for line in lines if "refuse " in line and "refuse()" not in line) != len(REFUSALS):
+        wrong.append("a refusal REFUSALS does not hold")
+    return wrong
+
+
 def test_e2k_box_its_refusals_are_each_before_any_run_the_manifests_check_and_control_among_them():
+    """Each of the eleven by its condition's exact lines (REFUSALS), in order, each before the line that starts a run,
+    which is before the loop over the order; the helpers as HELPERS has them; and what the definition refusal reads of
+    the host tree, spec/constants.py's one SPEC_SHA256 line, gives the definition's hash to the script's own
+    `grep -E '^SPEC_SHA256 = ' | cut -d'"' -f2`, worked here on the file's lines."""
     lines = code()
-    first_run = lines.index("while read -r name case blob epoch kind script; do")
+    assert refusal_findings(lines) == []
+    first = [i for i, line in enumerate(lines) if "python3 hw/e0c/run_piece.py" in line][0]
+    loop = lines.index("while read -r name case blob epoch kind script; do")
     refusals = [i for i, line in enumerate(lines) if "refuse " in line and "refuse()" not in line]
-    assert len(refusals) == 11 and max(refusals) < first_run
-    said = " ".join(lines[i] for i in refusals)
-    for what in ("no order file", "exists", "no image at", "the image is", "the tree's definition",
-                 "bytes free; the $FORM form needs", "no run $name in", "are not each their SHA-256",
-                 "cannot enter", "the manifest's check of", "the manifest's control did not pass"):
-        assert what in said, what
-    assert any('check --commit "$COMMIT" --xclbin "$IMG" --manifest "$MAN")' in line for line in lines)
-    assert any('control --xclbin "$IMG" --manifest "$MAN" --scratch "$R/manifest-control")' in line for line in lines)
-    assert any("formfield box_needs_bytes" in line for line in lines)
+    assert len(refusals) == len(REFUSALS) == 11 and max(refusals) < first < loop
+    with open(os.path.join(ROOT, "spec", "constants.py"), encoding="utf-8") as f:
+        spec = [line for line in f.read().split("\n") if re.match(r"^SPEC_SHA256 = ", line)]
+    assert len(spec) == 1 and spec[0].split('"')[1] == C.SPEC_SHA256
+
+
+# One clause of each refusal taken out, each clause of a refusal of two on its own; and each helper weakened.
+CLAUSES = {
+    "no order file": [('test -f "$ORDER" || refuse', 'true || refuse')],
+    "the run folder there already": [('test ! -e "$R" || refuse', 'true || refuse')],
+    "the image missing": [('test -f "$IMG" || refuse', 'true || refuse')],
+    "the image not the SHA-256 given": [('[ "$GOT" = "$WANT" ] || refuse', 'true || refuse')],
+    "the tree's definition not the cases'": [('[ -n "$TREE" ] && [ "$TREE" = "$CSPEC" ] ||', '[ "$TREE" = "$CSPEC" ] ||'),
+                                             ('[ -n "$TREE" ] && [ "$TREE" = "$CSPEC" ] ||', '[ -n "$TREE" ] ||')],
+    "/data with fewer bytes free than the form needs": [('[ "$FREE" -ge "$NEED" ] || refuse', 'true || refuse')],
+    "a run named that is not in the order": [('grep -q "^$name " "$ORDER" || refuse', 'true || refuse')],
+    "a recording not its SHA-256": [('(cd "$REC" && sha256sum -c --quiet "$CASES/recordings.sha256") || refuse',
+                                     'true || refuse')],
+    "the run folder not entered": [('cd "$R" || refuse', 'cd "$R"; true || refuse')],
+    "the manifest's check not passing": [
+        ('[ "$CHECK" -eq 0 ] && grep -q "^OK manifest"', 'grep -q "^OK manifest"'),
+        ('[ "$CHECK" -eq 0 ] && grep -q "^OK manifest" "$R/manifest-check.txt" ||', '[ "$CHECK" -eq 0 ] ||')],
+    "the manifest's control not passing": [
+        ('[ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED"', 'grep -q "^CONTROL-DETECTED"'),
+        ('[ "$CONTROL" -eq 0 ] && grep -q "^CONTROL-DETECTED" "$R/manifest-control.txt" ||', '[ "$CONTROL" -eq 0 ] ||')],
+    "field() itself": [('[sys.argv[2]])" "$1" "$2"', '.get(sys.argv[2], 0))" "$1" "$2"')],
+    "formfield() itself": [("[sys.argv[3]])\"", ".get(sys.argv[3], 0))\"")],
+    "refuse() itself": [('echo "REFUSED: $*"; exit 1', 'echo "REFUSED: $*"; exit 0')],
+}
+PLANTS = [(name, k) for name, _block in REFUSALS + HELPERS for k in range(len(CLAUSES[name]))]
+
+
+def test_e2k_box_every_refusal_and_helper_has_its_clauses_taken_out():
+    assert sorted(CLAUSES) == sorted(name for name, _block in REFUSALS + HELPERS)
+    assert len(PLANTS) == 17 and [n for n, k in PLANTS if k] == ["the tree's definition not the cases'",
+                                                                  "the manifest's check not passing",
+                                                                  "the manifest's control not passing"]
+
+
+@pytest.mark.parametrize("name,k", PLANTS, ids=["%s-%d" % (n, k) for n, k in PLANTS])
+def test_e2k_box_control_a_copy_with_one_refusals_clause_taken_out_is_named_and_no_other(tmp_path, name, k):
+    """The script copied into tmp_path with one clause of one refusal taken out, or one helper weakened (`CLAUSES`);
+    the copy read back from there, and never started. The holder of the refusals names that refusal and no other; the
+    tree's script it names none. A clause not found exactly once is PLANT-DOES-NOT-APPLY."""
+    t = text()
+    old, new = CLAUSES[name][k]
+    if t.count(old) != 1:
+        pytest.fail("PLANT-DOES-NOT-APPLY: %r is in hw/e2k/box_e2k.sh %d time(s)" % (old, t.count(old)))
+    copy = tmp_path / "box_e2k.sh"
+    with open(str(copy), "w", encoding="utf-8", newline="\n") as f:
+        f.write(t.replace(old, new))
+    with open(str(copy), encoding="utf-8") as f:
+        planted = f.read()
+    print("E2K box, %s, clause %d taken out (%r -> %r): %s" % (name, k, old, new, refusal_findings(code(planted))))
+    assert refusal_findings(code(t)) == []
+    assert refusal_findings(code(planted)) == [name]
 
 
 def test_e2k_box_it_reads_the_order_files_six_fields_and_is_started_detached_under_round_9s_folder():

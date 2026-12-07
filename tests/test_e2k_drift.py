@@ -7,7 +7,7 @@ noise. E2K holds the pulse at e0 and drifts the NOISE: white at sigma 1477 befor
 (model/colour.py). The frozen model, e0's matched filter, is the white noise's best and the colour's poor one; the
 colour's best is the whitened filter, C^-1 e0 over the core's 64-tap window. So E2K asks: what does the fabric's
 learner make of the colour? Its set is a mean difference of windows, so it learns the pulse and not the noise's
-colour: it is not predicted to whiten (docs/model/e2k.md, its prediction, committed before any run).
+colour: it is not predicted to whiten (docs/model/e2k.md, its prediction, committed before the full run).
 
 THE EXPERIMENT, fixed before any run (the round's ledger, 2026-12-07: E2K's design of 07:44 with its corrections of
 07:46, the lead's rulings of 07:48 and 07:59; the injection sets hashed at 08:07 before any run):
@@ -44,7 +44,8 @@ on its first 256 test trials; every sample added is e0 at a trial; every recordi
 part holds counts, thresholds, pair counts and coefficients; the figures the judge reads them against, each model's
 deflection in the colour, are worked by the judge from the coefficients (tests/test_e2k_judge.py).
 
-THE PREDICTION, committed before any run (docs/model/e2k.md): `prediction` and PREDICTED, the first order from the
+THE PREDICTION, committed before the full run (docs/model/e2k.md; the short form ran at 08:21 and 08:27, before the
+page's commit at 08:38): `prediction` and PREDICTED, the first order from the
 law's integers. The named set near 0.135 against the frozen 0.1535 and the whitened 0.375: one training draw decides
 its sign against the frozen model.
 
@@ -938,7 +939,8 @@ def test_control_comparison_rules__e2k_the_instruments_see_each_fault_alone():
 def drift_without(function, fragment, folder):
     """This file copied into `folder` with one clause of `function` taken out: the condition of the `if` whose own body
     appends a reason holding `fragment`, made False. The copy is run as a module of its own, its `__file__` this file's
-    and its caches this module's, so that it works nothing again (STW's cba8628 the pattern; the lead's ruling of 10:40).
+    and its caches this module's, so that it works nothing again (STW's cba8628 the pattern; the lead's message after
+    10:36, ledgered at 10:38).
     Returns (the module, the one line by which the copy differs from this file, both as `ast.unparse` writes them)."""
     with open(__file__, encoding="utf-8") as fh:
         text = fh.read()

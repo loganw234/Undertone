@@ -36,7 +36,7 @@ The judge and the seam test came after STW was merged into the round's branch (r
 | `hw/e2k/standin.py` | the first size's card: E2C's reset card taught round 8's replay, and E3C's replay card | the model, the host, E2C's and E3C's stand-ins |
 | `hw/e2k/box_e2k.sh` | the box's day, on E3C's pattern with E2C's learner arguments | runs `hw/e0c/run_piece.py`, `hw/e3c/keep.py`, `hw/manifest.py` |
 | `hw/e2k/errors.py` | the card side's refusals | the standard library and `spec/` |
-| `tests/test_e2k_cut.py` | the stated cut of both forms, each of the cut's refusals, the box's script read | the above; 13 tests |
+| `tests/test_e2k_cut.py` | the stated cut of both forms, each of the cut's refusals, the box's script read; each of its eleven refusals held by its condition's exact lines, with a clause taken out of a copy for each | the above; 31 tests |
 | `tests/test_e2k_card.py` | both forms through every step on a small plan, the stand-in the card; the judge's controls; the JUDGE line's two clauses, each alone and each taken out | the above; 14 tests |
 | `tests/test_e2k_refusals.py` | each of the 32 places where `hw/e2k/e2k.py` refuses, by its detail; each term of each place's condition taken out of a copy of the file | the above, `ast`; 45 tests |
 | `tests/test_e2k_judge.py` | the judge: the verdict and T1 to T4 on a part; each clause of the verdict alone, and each taken out; `--judge`, `--judge-short` | the experiment, `stats/coloured.py` for every figure, `stats.tolerance`, E2's paired error; 15 tests |
@@ -52,7 +52,7 @@ Nothing of `spec/`, `rtl/`, `host/`, `stats/` or `learn/` changed, nothing of `m
 
 w is the model's own white discrete Gaussian at sigma_w = 167,943/1,000, its own table (`source.gaussian_table`). In the code a law is five integers, (p1, p2, q, sigma_num, sigma_den) = (734, -361, 400, 167943, 1000).
 - **Its poles** are at radius 19/20 exactly (a2 = -(19/20)^2), at a period of 23.952 frames.
-- **Its marginal variance** is sigma_w^2 x 24,352,000 / 314,847 = 2,181,518.444. **The marginal sigma is COMPUTED from the law, 1476.9964:** its variance is 4.839e-6 below 1477^2. It is not held at 1477 (the lead's ruling, 07:48).
+- **Its marginal variance** is sigma_w^2 x 24,352,000 / 314,847 = 2,181,518.444. **The marginal sigma is COMPUTED from the law, 1476.9964:** its variance is 10.556 below 1477^2 = 2,181,529, a relative difference of 4.839e-6. It is not held at 1477 (the lead's ruling, 07:48).
 - **Its lag-1 correlation** is a1 / (1 - a2) = 734/761 = 0.96452.
 
 **In integers, in fixed point, each sample rounded once.** The state V[n] is the process times 2^32, an int:
@@ -156,9 +156,9 @@ Each entry's threshold comes from H's signal-free reads under its own weights. T
 - **Its sign against the frozen model is a draw:** above it in 31% of trainings. Its gain over the frozen model passes +4 paired standard errors in 2.3% of trainings at the short form's size and **21% at the full run's**. It falls below -4 in 27% at the short form's size.
 - **The whitened filter** leads the frozen model by 0.221329 at pfa 0.01, and the named set by about 0.24.
 
-**The prediction judges nothing.** The verdict is the instruments' (below), and T4 prints the named set's found fraction beside the draws' P10 to P90. Two stated limits of the prediction, in the lead's words of 08:03:
-- **"the prediction's burn-in, which assumed a stationary start, as the cure now makes it":** the draws drew each coloured block as a stationary stretch after a burn-in of 2,048 frames. The stream now starts within 4.7e-6 of stationary, so the start the prediction assumed is the stream's.
-- **"the blocks drawn independently where the stream is one process":** the draws made each coloured block alone, where blocks 8 to 15 are one process, correlated across each seam for some tens of frames. **That is an ESTIMATE of no visible effect, and the software run is what settles it.**
+**The prediction judges nothing.** The verdict is the instruments' (below), and T4 prints the named set's found fraction beside the draws' P10 to P90. The lead's message of 08:03 named two limits of the prediction for this page. What follows is this parcel's paraphrase, not the message's words, which are not kept here:
+- **The prediction's burn-in assumed a stationary start, as the cure now makes it.** The draws drew each coloured block as a stationary stretch after a burn-in of 2,048 frames. The stream now starts within 4.7e-6 of stationary, so the start the prediction assumed is the stream's.
+- **The blocks were drawn independently, where the stream is one process.** The draws made each coloured block alone, where blocks 8 to 15 are one process, correlated across each seam for some tens of frames. **That is an ESTIMATE of no visible effect, and the software run is what settles it.**
 
 ## The verdict, and the try's findings
 
@@ -172,6 +172,13 @@ The two are kept apart (the lead's ruling, 07:48). The judge is `tests/test_e2k_
 - e0 was added at every trial and nothing elsewhere, and every recording replayed is the committed one;
 - **every entry but the whitened filter is INSIDE its own coloured figure,** and not refused: `stats.tolerance.check_efficiency` at STW's `deflection` of its own coefficients, at pfa_effective with m;
 - **the whitened filter is INSIDE its own figure through STW's `check_whitened`,** and not refused, the frozen model's d its rival. That is the same check at the same figure, with the refusal added, so the whitened filter is judged there alone.
+
+**Three more paths print FAIL,** before or beside those clauses. Each is a part the judge cannot read, not a clause about a figure:
+- **A part without one entry for every model and set:** the frozen model, the whitened filter and the reset learner at each g. The judge prints "not every model and set has one entry; nothing of it is read", and reads nothing more of that part.
+- **Figures that cannot be worked:** `result` raises StatRefusal, KeyError or TypeError. The judge prints "its figures could not be worked" with the error, and reads nothing more of that part.
+- **The reported model refused by `D.report`** (rule 5): the judge prints "THE REPORTED MODEL: refused" with the refusal.
+
+A part missing an entry is also not as stated: `not_as_stated` names its entries against the experiment's. Rule 5's test holds `report`'s refusal (`test_control_comparison_rules__e2k_rule_5_any_other_model_is_refused`). **None of the three has a case of its own in the judge's file, or a control that takes it out.**
 
 **Each clause has a case that fails it alone, and a control that takes it out.** The judge has six clauses: the instruments; an entry's own figure refused; an entry's own figure OUTSIDE; the whitened filter refused by `check_whitened`; the whitened filter OUTSIDE through it; and the parts not as stated. Each case fails the verdict by that clause's line and no other:
 
@@ -343,7 +350,7 @@ Besides the rules' controls above. Each control is built inside its test; each l
     python tests/test_e2k_drift.py --full <folder> --out e2k-part.json
     python tests/test_e2k_judge.py --judge e2k-part.json
 
-The first command writes the 217 recordings and holds them to `vectors/e2k/recordings.json`. The second runs the part from them, 13,078,528 frames under seed 2026120700. The third is the judge, which comes with STW's merge.
+The first command writes the 217 recordings and holds them to `vectors/e2k/recordings.json`. The second runs the part from them, 13,078,528 frames under seed 2026120700. The third is the judge, `tests/test_e2k_judge.py`, in the tree since 4aaf2ef.
 
 **Its time is an ESTIMATE of 8 to 14 minutes of one core** for the first two. The recordings took 126.6 s. The short form's file of 23 tests, the short form's run among them, took 81.43 s for a tenth of the frames.
 
@@ -469,7 +476,7 @@ Each form's judge printed PASS. Each control was seen. **Where a control's fault
 
 ### Every refusal of the card's side, each alone and each clause taken out
 
-`hw/e2k/e2k.py` refuses at 32 places under nine names, so a name alone does not say which place refused (the lead's ruling of 10:40). `tests/test_e2k_refusals.py` holds each place by the detail it prints.
+`hw/e2k/e2k.py` refuses at 32 places under nine names, so a name alone does not say which place refused (the lead's message after 10:36, ledgered at 10:38). `tests/test_e2k_refusals.py` holds each place by the detail it prints.
 
 **The table is checked against the file.** A test reads e2k.py's own syntax tree, and holds that:
 - every `raise E2KRefusal` ends the body of an `if`;
@@ -558,7 +565,7 @@ The lead allowed it at 09:05 and booked it (B0748). `python hw/e2k/e2k.py short 
 Each is stated by the behaviour it concedes. A fault inside one of these passes the gate.
 
 1. **Sensitivity is software's.** The card adds bit identity only.
-2. **The fabric's learner has never run on replayed frames,** in a bench or on the card. A bench is asked of S24C first (the lead's ruling, 07:48).
+2. **The fabric's learner on replayed frames is not shown on this branch,** in a bench or on the card. A bench of it was ruled in at 07:55, and parcel S24C built it at e55c2df, which is not in this branch. This page claims nothing from it.
 3. **One draw a form.** The named set's figure varies by training, P10 0.1085 to P90 0.1730. T3 is a draw with the stated odds.
 4. **The prediction's burn-in, which assumed a stationary start, as the cure now makes it.**
 5. **The blocks drawn independently where the stream is one process.** That they make no visible difference is an ESTIMATE; the software run settles it.
@@ -577,7 +584,7 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 18. **The box's need for /data takes 15 MB for each run's trace,** E3C's ESTIMATE.
 19. **The full form's card day needs the full run's part first.** `cases` refuses any other part.
 20. **The s-changed control's first difference rests on two facts.** The whitened filter's end taps are not 0, and the injected frame does not saturate at the changed sample. `expect` checks the predicted record before any card run, and refuses otherwise.
-21. **The experiment's own judge on the card's part,** byte for byte against its software output, comes with STW's merge.
+21. **The experiment's own judge on the card's part has run only on the stand-in.** It is in the tree since 4aaf2ef: `compare`'s JUDGE line runs it on the card's part and on the software part, and holds its output byte for byte and its code. On the card it is the card day's, and it adds bit identity, not sensitivity.
 
 ## Register
 
@@ -586,9 +593,9 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | # | claim | basis | source or command | falsified by |
 |---|---|---|---|---|
 | K1 | The law (734, -361, 400, 167943, 1000): a1 = 367/200, a2 = -361/400, sigma_w = 167,943/1,000; white before K | DECISION | the lead's ruling, 07:48, in the round's ledger | the lead or the owner deciding otherwise |
-| K2 | The marginal variance 2,181,518.444, sigma 1476.9964, 4.839e-6 below 1477^2; rho1 734/761 = 0.96452; the poles at 19/20, period 23.952 | COMPUTED | `test_e2k_colour_the_ruled_law_and_its_variance_computed_from_its_rationals`, the line "E2K law" | that test |
+| K2 | The marginal variance 2,181,518.444, sigma 1476.9964; the variance 10.556 below 1477^2 = 2,181,529, a relative 4.839e-6; rho1 734/761 = 0.96452; the poles at 19/20, period 23.952 | COMPUTED | `test_e2k_colour_the_ruled_law_and_its_variance_computed_from_its_rationals`, the line "E2K law" | that test |
 | K3 | The start: v[K] = (734/761) v[K-1] + w', sigma' = 19,497/50 | DECISION | the lead's ruling, 07:59 | the lead deciding otherwise |
-| K4 | From K on, Var / gamma0 is 1.000004669, 1.000004204, 1.000003533, 1.000002788 and no higher; every Cov within 4.839e-6 of gamma1; the start's peak 1.000004669 at K | COMPUTED | `test_e2k_colour_from_the_start_on_the_second_moments_are_the_laws_to_1e_5`, worked exactly from the tables' variances | that test |
+| K4 | From K on, Var / gamma0 is 1.000004669, 1.000004204, 1.000003533, 1.000002788 and no higher; every Cov within a relative 4.839e-6 of gamma1; the start's peak 1.000004669 at K | COMPUTED | `test_e2k_colour_from_the_start_on_the_second_moments_are_the_laws_to_1e_5`, worked exactly from the tables' variances | that test |
 | K5 | The old start's Var / gamma0 at K to K + 5: 4.19, 8.87, 13.30, 16.15, 16.77, 15.21; its peak 16.7708 at K + 4 | COMPUTED | `test_e2k_colour_control_the_start_from_two_white_frames_bursts` | that test |
 | K6 | The start measured over 4,000 starts at K to K + 8: 0.969 to 0.994 of gamma0, within -1.39 standard errors; the old start's 4.13 to 16.26 | MEASURED | the parcel's tests, 2026-12-07 08:27, the lines "E2K the start measured" and its control | a rerun, which gives the same: the seeds are fixed |
 | K7 | The state within 8.700 units of 2^-32 of a 128-bit reference over 20,001 frames; the bound 24.902, from the impulse response's absolute sum 49.803; every sample the reference's rounded once | MEASURED | `test_e2k_colour_the_state_is_the_128_bit_reference_within_the_bound_and_each_sample_is_rounded_once` | that test |
@@ -633,3 +640,4 @@ Each is stated by the behaviour it concedes. A fault inside one of these passes 
 | K45 | The JUDGE line's two clauses each alone, each taken out; the judge's output on the card's part, the named set's update index moved, differing from line 15 | MEASURED | `tests/test_e2k_card.py`, 2026-12-07 10:26 to 10:27, 14 passed in 31.79 s | a rerun |
 | K46 | `hw/e2k/e2k.py` refuses at 32 places under nine names, 22 of one term, 9 of two and 1 of four: 44 rows; each place's case refused by its own name and detail; each term taken out of a copy: 36 return, 6 raise another exception, 1 refused at RUN_LENGTH, 1 the other way round | MEASURED | `tests/test_e2k_refusals.py`, 2026-12-07 10:51:57 to 10:52:24, 45 passed in 24.28 s, one process | a rerun |
 | K47 | One clause taken out of the drift test's `instruments` (flags) and one of `not_as_stated` (recordings): each copy misses its own fault and sees another as the tree's does | MEASURED | `tests/test_e2k_drift.py`, 2026-12-07 10:52:30 to 10:53:20, 26 passed in 46.76 s, one process | a rerun |
+| K48 | The box script's eleven refusals held by their conditions' exact lines, in order, before the one line that starts a run, with `refuse`, `field` and `formfield`, and the count of refusing lines 11; 17 copies in tmp_path, one clause taken out of each refusal (each of two clauses on its own for the definition, the manifest's check and its control) or one helper weakened, each named by the holder and no other | MEASURED | `tests/test_e2k_cut.py`, 2026-12-07 11:26:53 to 11:27:01, 31 passed in 5.39 s, one process; the script never started | a rerun |

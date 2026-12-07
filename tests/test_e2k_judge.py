@@ -14,7 +14,9 @@ THE VERDICT, PASS or FAIL, is the instruments' alone (the lead's ruling, 07:48).
   - the whitened filter INSIDE its own figure through `stats.coloured.check_whitened`, the frozen model's d its
     rival: the same check at the same figure, refused when it cannot tell the claim from the rival.
 Each clause has a case that fails it alone, and a control that takes it out of this file and finds its case passing
-(the tests at the end; STW's cba8628 is the pattern).
+(the tests at the end; STW's cba8628 is the pattern). Three more paths print FAIL, each a part the judge cannot read:
+a part without one entry for every model and set; figures that cannot be worked (StatRefusal, KeyError or TypeError);
+and the reported model refused by `D.report` (rule 5). None of the three has a case or a control in this file.
 THE TRY'S FINDINGS, each printed HELD or NOT HELD with its z, none of them in the verdict (the page's table):
   T1  the colour is there: the whitened filter gains over the frozen model by more than 4 paired standard errors;
   T2  both fall short of the whitened filter: the named model OUTSIDE, below the whitened filter's figure;
