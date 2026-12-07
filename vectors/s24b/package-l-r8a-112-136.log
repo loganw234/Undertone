@@ -1,0 +1,25 @@
+INFO: [IP_Flow 19-1704] No user IP repositories specified
+INFO: [IP_Flow 19-2313] Loaded Vivado IP repository '/data/Xilinx/Vivado/2022.2/data/ip'.
+# set core [ipx::current_core]
+# set_property core_revision 1 $core
+# foreach up [ipx::get_user_parameters] {
+#   ipx::remove_user_parameter [get_property NAME $up] $core
+# }
+# foreach hp [ipx::get_hdl_parameters -of_objects $core] {
+#   puts "HDLPARAM: [get_property NAME $hp] = [get_property value $hp]"
+# }
+HDLPARAM: SAMPLE_BITS = 16
+HDLPARAM: CHANNELS = 1
+HDLPARAM: B_FILTERS = 4
+HDLPARAM: B_TAPS = 128
+HDLPARAM: B_ROWS = 4
+HDLPARAM: B_POOL = 65536
+HDLPARAM: B_SCORE_SHIFT = 31
+HDLPARAM: B_HIDDEN = 12
+HDLPARAM: B_HIDDEN_SHIFT = 31
+HDLPARAM: RECORD_QUEUE = 512
+HDLPARAM: REPLAY_QUEUE = 64
+# set_property sdx_kernel true $core
+# set_property sdx_kernel_type rtl $core
+# set_property supported_families { } $core
+# set_property auto_family_support_level level_2 $core
