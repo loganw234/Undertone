@@ -1334,7 +1334,11 @@ kind = ""
 # part, the host, in simulation: every word the library hands its caller is the model's. One row, both
 # profiles, no RTL mutant: the faults this bench must see are the library's and the backend's, planted as
 # subclasses and wrappers in its control_* tests, each read against the record and field it predicts.
-# The limit is about three times the longer run of the row alone (25 s, docs/host/host.md, row H3).
+# The limit was 80 s, about three times the longer run of the row alone (25 s, docs/host/host.md, row H3).
+# Round 9 raised it to 160 s, about twice its loaded time (the lead's ruling, Logan's word, 2026-12-07). The row
+# simulates the same 595,060 ns under s24x3 as in round 7. Its wall time moves with the desktop's load: 39 to 47 s
+# alone in round 8 (docs/rtl/rtlr.md, RR14), 66 s alone beside other work on 2026-12-07, and stopped at 80 s in r9's
+# second size that day.
 
 [[bench]]
 name = "host-first"
@@ -1343,7 +1347,7 @@ sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/sou
 module = "bench_host"
 profiles = ["s16x1", "s24x3"]
 identity = ["identity_e0", "identity_fed_and_swapped", "refusal_read_back_by_name"]
-limit = 80
+limit = 160
 
 # ---------------------------------------------------------------------- RTL-L (round 5): the learner
 # The learner of phase B beside the detector core (rtl/learn/, docs/rtl/learn.md), held to
@@ -1874,6 +1878,10 @@ edits = [["assign reg_rdata = src_rdata | inj_rdata | core_rdata | learn_rdata;"
 must_fail = ["one_bus_four_blocks"]
 kind = "WORD"
 
+# The limit was 300 s. Round 9 raised it to 600 s, the runner's default and about twice its loaded time (the
+# lead's ruling, Logan's word, 2026-12-07). The row simulates the same 3,178,760 ns as in round 7. Its wall time
+# moves with the desktop's load: 150 and 288 s in round 7's two second sizes of 2026-12-01, 296 s alone beside
+# other work on 2026-12-07, and stopped at 300 s in r9's second size that day.
 [[bench]]
 name = "learn-chain-s24x3"
 toplevel = "learn_chain"
@@ -1881,7 +1889,7 @@ sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/sou
 module = "bench_learn_chain"
 profiles = ["s24x3"]
 identity = ["update_finishes_within_f", "truth_isolation", "a_record_offered_late", "bit_identity_e1_flow", "full_at_thirty_two_bits"]
-limit = 300
+limit = 600
 
 # Finished one frame early at the definition's 128 taps.
 [[bench.mutant]]
