@@ -21,7 +21,7 @@ Six things are here:
 
 The judge and the seam test came after STW was merged into the round's branch (r9 at dc0c10f), and that branch into this one (the lead's rulings of 07:51 and 10:15).
 
-**What a pass here is evidence of.** Sensitivity, by D8's authority, in software, for the learner the fabric holds: one colour, one pulse, one noise level, `s16x1`. **It is not evidence that the fabric is correct.** The card's result will be bit identity against this run, and adds nothing about sensitivity to it. **Only the short form has been run.** Every figure here about the full run is COMPUTED or an ESTIMATE, and says so.
+**What a pass here is evidence of.** Sensitivity, by D8's authority, in software, for the learner the fabric holds: one colour, one pulse, one noise level, `s16x1`. **It is not evidence that the fabric is correct.** The card's result will be bit identity against this run, and adds nothing about sensitivity to it. **Only the short form has been run.** Every figure here about the full run is COMPUTED or an ESTIMATE, and says so. *Restated by the lead on 2026-12-07, after the merge:* the full run was made that day, 11:45 to 11:51, at `d87f2c1`, and its judge printed PASS with T1 to T4 HELD. Its record is [E2K-software.md](../studies/E2K-software.md), held by `tests/test_e2k_full_run.py`. This page's figures about the full run stay as they were written before it.
 
 ## Where it sits
 
@@ -361,6 +361,8 @@ Besides the rules' controls above. Each control is built inside its test; each l
 The first command writes the 217 recordings and holds them to `vectors/e2k/recordings.json`. The second runs the part from them, 13,078,528 frames under seed 2026120700. The third is the judge, `tests/test_e2k_judge.py`, in the tree since 4aaf2ef.
 
 **Its time is an ESTIMATE of 8 to 14 minutes of one core** for the first two. The recordings took 126.6 s. The short form's file of 23 tests, the short form's run among them, took 81.43 s for a tenth of the frames.
+
+*Restated by the lead on 2026-12-07:* the lead's run, from a worktree clean at `d87f2c1`, took 11:45:12 to 11:51:20 for the three commands, beside a gate, so no timing is claimed. Its part and the judge's output are under `docs/studies/e2k/`, and the record is [E2K-software.md](../studies/E2K-software.md).
 
 ## The seam: the model's colour against the statistics' figure
 

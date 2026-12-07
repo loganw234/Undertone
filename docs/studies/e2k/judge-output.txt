@@ -1,0 +1,22 @@
+E2K in software, the fabric's reset learner in the colour: profile s16x1, white sigma 1477/1 before the change, the law a1 367/200, a2 -361/400, sigma_w 167943/1000 from it; Pfa 0.01, amplitude 1/1, pulse e0
+  part full, seed 2026120700: 50000 held-out injections of e0 from 278528, 150000 signal-free reads, k 1500
+  the frozen model    d 1.304838 in the colour; found 7871 of 50000 (0.15742); against its own figure 0.1536 +1.38 se INSIDE
+  the whitened filter d 2.007275 in the colour; found 18808 of 50000 (0.37616); against its own figure 0.3749 +0.29 se INSIDE
+  the whitened filter through check_whitened, the frozen model its rival: 0.3749 +0.29 se INSIDE; the rival 0.1536, the gap 0.2214, the catch margin 0.0340
+  the reset learner's sets, g = labelled windows after the change / 256:
+    g 0, made at 131072: d 1.276718; found 7559 (0.15118), own 0.1470 +1.53 se INSIDE; over the frozen model -0.00624, se 0.00120, z -5.19; against the whitened filter -0.22498, se 0.00443, z -50.77
+    g 1, made at 147456: d 1.242186; found 7178 (0.14356), own 0.1392 +1.65 se INSIDE; over the frozen model -0.01386, se 0.00167, z -8.32; against the whitened filter -0.23260, se 0.00444, z -52.36
+    g 2, made at 163840: d 1.308189; found 7880 (0.15760), own 0.1544 +1.16 se INSIDE; over the frozen model +0.00018, se 0.00134, z +0.13; against the whitened filter -0.21856, se 0.00442, z -49.44
+    g 3, made at 180224: d 1.316580; found 7979 (0.15958), own 0.1564 +1.14 se INSIDE; over the frozen model +0.00216, se 0.00124, z +1.75; against the whitened filter -0.21658, se 0.00442, z -49.04
+    g 4, made at 196608: d 1.353384; found 8490 (0.16980), own 0.1653 +1.53 se INSIDE; over the frozen model +0.01238, se 0.00170, z +7.29; against the whitened filter -0.20636, se 0.00441, z -46.75
+    g 5, made at 212992: d 1.069726; found 5240 (0.10480), own 0.1045 +0.14 se INSIDE; over the frozen model -0.05262, se 0.00286, z -18.43; against the whitened filter -0.27136, se 0.00442, z -61.37
+    g 6, made at 229376: d 1.317388; found 7632 (0.15264), own 0.1566 -1.39 se INSIDE; over the frozen model -0.00478, se 0.00308, z -1.55; against the whitened filter -0.22352, se 0.00444, z -50.33
+    g 7, made at 245760: d 1.355903; found 8272 (0.16544), own 0.1660 -0.18 se INSIDE; over the frozen model +0.00802, se 0.00280, z +2.87; against the whitened filter -0.21072, se 0.00444, z -47.48
+    g 8, made at 262144: d 1.284540; found 7597 (0.15194), own 0.1488 +1.14 se INSIDE; over the frozen model -0.00548, se 0.00262, z -2.09; against the whitened filter -0.22422, se 0.00444, z -50.54
+  THE REPORTED MODEL, named before the run: the reset learner's set at g = 8: found 7597 of 50000, 0.15194; d 1.284540 in the colour
+  T1 HELD: the colour is there: the whitened filter gains over the frozen model by more than 4 paired standard errors (gain +0.21874, se 0.00443, z +49.37)
+  T2 HELD: both fall short of the whitened filter: the named model OUTSIDE, below the whitened filter's figure (0.15194 against 0.37493, -52.50 se)
+  T3 HELD: W4's "gains nothing beyond chance": the named model's gain over the frozen model is not more than 4 paired standard errors above zero (gain -0.00548, se 0.00262, z -2.09)
+  T4 HELD: the named model against its prediction: its found fraction within the draws' P10 to P90, 0.1085 to 0.1730 (0.15194; the prediction 0.135)
+  the parts against the experiment as stated: as stated
+== E2K SOFTWARE VERDICT: PASS
