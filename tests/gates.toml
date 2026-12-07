@@ -161,3 +161,19 @@ control = "ctl-rtl-benches"
 name = "provenance"
 d0 = "provenance"
 kind = "pytest"
+
+# STW, round 9: D0's gate "statistics", in coloured noise (stats/coloured.py; docs/model/stw.md; the source,
+# docs/sources/D8-coloured.md). The whitened filter's detection index in a stationary Gaussian autoregression of
+# order 1 or 2, from the window's inverse covariance in closed form, held exact against independent routes
+# (tests/test_stw_coloured.py); and on numpy test streams of the ruled colour (a1 = 367/200, a2 = -361/400,
+# sigma_w = 167,943/1,000), the whitened filter, real and 18-bit, and the frozen model each inside its own figure,
+# at a known threshold and a measured one (tests/test_stw_gate_coloured.py). Its controls: a tap sign-flipped by a
+# stated margin, the frozen model and filters whitened for the wrong colour judged as the whitened filter, one
+# channel whitened for another's colour, a figure that ignores the window, and check_whitened refusing where a pass
+# cannot tell the claim from its rival. E2K's seam test claims this row too, against the model's coloured stream.
+# What it cannot hold: numpy streams are not the instrument's; colours near the named one (periods 22 to 28 at
+# r 0.95, r 0.93 to 0.98) pass as it; a stream that starts or changes colour is outside until its start has died.
+[[gate]]
+name = "statistics-coloured"
+d0 = "statistics"
+kind = "pytest"
