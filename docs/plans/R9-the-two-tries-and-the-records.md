@@ -69,7 +69,7 @@ Drafted by the lead on 2026-12-07. On 2026-12-04 the lead asked when to draft ro
 - **Its design first, ruled by the lead:** a profile for the build, `--profile s16x1|s24x3`, s16x1 by default, or a top of its own;
   - the kernel's name and ports unchanged, so the host opens either image the same way;
   - the manifest naming the profile, and `check --commit` refusing a manifest whose profile is not the build's;
-  - the s16x1 build's sources and HDL parameters unchanged: held by a test of S24B's design in the gate, and on the box by the lead, who compares the `HDLPARAM` lines an s16x1 packaging prints with those of a packaging of `174246a`. Round 8's folder keeps no packaging log to compare with: the lead's `grep -rl HDLPARAM` of it on 2026-12-07 finds only copies of `hw/build.sh`, `hw/package_kernel.tcl` and `docs/rtl/krnl.md` (READ).
+  - the s16x1 build's sources and HDL parameters unchanged: held by a test of S24B's design in the gate, and on the box by the lead, who compares the `HDLPARAM` lines an s16x1 packaging prints with those of a packaging of `174246a`. ~~Round 8's folder keeps no packaging log to compare with: the lead's `grep -rl HDLPARAM` of it on 2026-12-07 finds only copies of `hw/build.sh`, `hw/package_kernel.tcl` and `docs/rtl/krnl.md` (READ).~~ **False, and corrected after approval:** see "Corrections after approval" at the end.
 - **Its out-of-context runs, placement and link are the lead's,** on the box (track F).
 
 **B. s24x3's cases for the card.** A parcel, S24C, in `hw/s24c/`, `docs/host/` and `tests/`:
@@ -195,7 +195,7 @@ As round 8, with what it taught:
 |---|---|
 | "7.9 GB of records a day" and "6.76 GB on the box" mixed two figures: the run folder on the box was 7,871,590,876 bytes, its records 6,761,760,768 (CARD-e1.md, CF14). With the whole folder on the box, the room left is below the floor | the evidence gives both, and works the room from the folder: about 5.0 x 10^9 bytes, at the floor |
 | question 2 did not say that the folders' need is unread, that the box may hold the only copy, or how much would be freed | question 2 says each, and that the size is not known until `du` in wave 0 |
-| "round 8's folder keeps no packaging log" had no source | track A cites the lead's `grep -rl HDLPARAM` of the folder, READ |
+| "round 8's folder keeps no packaging log" had no source | track A cites the lead's `grep -rl HDLPARAM` of the folder, READ. **The claim was false;** see "Corrections after approval" |
 
 This third draft went past no verifier.
 
@@ -216,3 +216,9 @@ The lead had put the seven questions to him, each with its recommendation, as on
 7. **Card days in weekday daytime windows** booked with cft-fp256's lead, outside their nightly card; links at nice 19 on our own shared bookings in their windows.
 
 The waves run as written above. His word is not leave to push, nor to tag or release.
+
+## Corrections after approval
+
+Each is the lead's, found after his word, and changes no question's answer. The round's ledger has each entry.
+
+- **2026-12-07 07:20: round 8's folder does keep a packaging log.** Track A, and the answer to VR9N's last point, said it keeps none, "READ" by the lead's `grep -rl HDLPARAM`. That command was cut by `| head -3`, and it showed three copies of source files. The lead read those three lines as the whole result. Round 8's image's own packaging log is `Data/runs/2026-12-02-r8/box/box-back-r8/l-r8a/out/package.log`, not in the tree, with `BUILD_COMMIT` 174246a. Its eleven `HDLPARAM:` lines are SAMPLE_BITS 16, CHANNELS 1, B_FILTERS 4, B_TAPS 128, B_ROWS 4, B_POOL 65536, B_SCORE_SHIFT 31, B_HIDDEN 12, B_HIDDEN_SHIFT 31, RECORD_QUEUE 512 and REPLAY_QUEUE 64 (READ). So the box comparison of the s16x1 build has its reference already, and a fresh packaging of `174246a` is optional. Parcel S24B was told before its design.
