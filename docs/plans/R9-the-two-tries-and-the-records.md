@@ -198,3 +198,21 @@ As round 8, with what it taught:
 | "round 8's folder keeps no packaging log" had no source | track A cites the lead's `grep -rl HDLPARAM` of the folder, READ |
 
 This third draft went past no verifier.
+
+## Logan's word (2026-12-07, verbatim)
+
+The lead had put the seven questions to him, each with its recommendation, as one question: "Approve round 9's plan with every recommendation?", with the plan's file sent to him and this morning's answer on the learner's growth under s24x3 corrected in the same message.
+
+> Approve all
+
+*The lead's reading.* Round 9 runs as this plan has it, each question answered as recommended:
+
+1. **The definition is held unchanged.** No parcel changes `spec/undertone.toml`; a design that needs a change comes back to the lead, and from the lead to him. The nine card records are made again on round 8's image early in the round.
+2. **Each of the five card days is made again as it was run,** LRN-C's, round 6's, round 7's, E0's, then E1's, each copied back, checked by SHA-256 and removed from the box before the next. **Round 3 to 6's folders on the box are removed** before E1's, each only after the lead has checked by SHA-256 that what its round kept is on the desktop, anything not there copied back first, and the size freed written in the ledger.
+3. **The colour try runs with the fabric's learner as it is,** its prediction stated before the run, recorded whatever it finds.
+4. **A lower clock is taken; with no image, one more link;** if that fails too, the try is recorded as made, and v1.0 does not wait.
+5. **v1.0's release at the round's close,** each step asked: `--require-all` on both sizes, the README's claim, the push, the tag and the GitHub release.
+6. **Parcels on Opus and verifiers on Sonnet,** named in every dispatch.
+7. **Card days in weekday daytime windows** booked with cft-fp256's lead, outside their nightly card; links at nice 19 on our own shared bookings in their windows.
+
+The waves run as written above. His word is not leave to push, nor to tag or release.
