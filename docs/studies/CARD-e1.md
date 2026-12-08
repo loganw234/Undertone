@@ -1,5 +1,7 @@
 # Stage E1 on the card
 
+*Made again by the lead on 2026-12-08, round 9, on round 8's image, which has the learner, under the tree's definition, every record the model's and E1's judge's output byte for byte ([CARD-r9-records.md](CARD-r9-records.md), D5). This page and its record, [e1-card/](e1-card/), are the first day's and are kept as they were. The record judged by the tree is round 9's.*
+
 Round 5's first card day, the lead's, on 2026-11-26, 08:00 to 08:18, in a booked daytime window. Stage E1's held-out streams ran on the U50 in pieces, every record compared with the reference model's. The six parts were then read from the card's own bytes and judged by stage E1's own judge. Two more runs swap a trained set in mid-stream at the index the host names, and one flips a coefficient. It ran on round 3's image (the kernel of [krnl.md](../rtl/krnl.md), built at 100 MHz from `31aaec1`, the image of [CARD-first-light.md](CARD-first-light.md) and [CARD-e0.md](CARD-e0.md)), driven by the host library through XRT from `amd-arc-box`. The host side is parcel E1C's, [e1c.md](../host/e1c.md). The box ran a snapshot of E1C at `dc33d30` (`host/`, `model/`, `spec/`, `hw/e0c/`, `hw/e1c/`).
 
 **What rests on what.** Two results with two authorities (D0, section 2):

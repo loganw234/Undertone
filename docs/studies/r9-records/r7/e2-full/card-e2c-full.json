@@ -1,0 +1,80 @@
+{
+ "form": "full",
+ "verdict": "PASS",
+ "runs": {
+  "f-learner-p0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "de558e23eb4285bb3c85774dee6bb070da59a803ed4c1048b1649e7897db6485"
+  },
+  "f-learner-p1": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "1af40f251ea0f2d292574e438f6b18681ffbf95fdd79cd8619f2b0ee62edc8f8"
+  },
+  "f-learner-p2": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "c62b11ea3b20277c14b98eab48fc4011a8d377e81c282a66319cb4affed64620"
+  },
+  "f-learner-p3": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "c86b2afacd72f61063f901df5b493df721e3bf5512245d91e3c18f62b28d3e18"
+  },
+  "f-frozen-p0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "5bb8c67659654ae508d740b3e8d6035f1a24fe1fe6fc27b16a3a0d2a1e9b000f"
+  },
+  "f-frozen-p1": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "b4c381176786d1b707116c4c6764b68aa1a8d1f9da408dab43a4d1e50383a22a"
+  },
+  "f-frozen-p2": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "350e7d825ea9ad372081dad9e3809c3277866299e3433f7acf06cbd203cd94e0"
+  },
+  "f-frozen-p3": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "c0676e78fa11383f78e450eecc81dab95575c076480fc92c2cf6ec8896ffd295"
+  },
+  "f-e1-p0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "cce2aed7ea3dcda49320dcabeda156c1f8ac0d08aac62053e9e442568b67143d"
+  },
+  "f-e1-p1": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "d9376081d320408d00e2b72dd782ef34cd58bdc4913ff98ed6c8b7f9683bb496"
+  },
+  "f-e1-p2": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "04b38493c4da4b5468a130e85d7f94d4a82054f3cf5333690692214d691690f6"
+  },
+  "f-e1-p3": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "049df4e3fee3bd29cc3cf950bb4080a9248450699d0db8c3690f3bb641933c2d"
+  }
+ },
+ "failed": [],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

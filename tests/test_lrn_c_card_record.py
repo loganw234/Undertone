@@ -1,12 +1,17 @@
-"""The learner's card day, its committed record, held: the committed files are still those the day left, the
-tree's LRN-C judge says of the record's reports what it said on the day, and the record says what the day's
-printed output says.
+"""The learner's card days, their committed records, held: the committed files are still those each day left, the
+tree's LRN-C judge says of the reports of the record made under the tree's definition what it said on its day, and
+each record says what its day's printed output says.
 
-The card day was the lead's, on 2026-11-27, 08:00:28 to 08:01:35 on the box's U50, with the image of e67967d
-(parcel POOLRAM's line: the learner in SLR1, the pool in UltraRAM; DATA_CLK 93 MHz) and the host tree of LRN-C at
-39c2061 (docs/studies/CARD-learn.md). The gate cannot run it again: it needs the card, and the runs' 418 MB of
-records, and the model's 330 MB of expected records, are not committed. What a reader has is under
-docs/studies/learn-card/:
+Two records. The first card day was the lead's, on 2026-11-27, 08:00:28 to 08:01:35 on the box's U50, with the image
+of e67967d (parcel POOLRAM's line: the learner in SLR1, the pool in UltraRAM; DATA_CLK 93 MHz) and the host tree of
+LRN-C at 39c2061 (docs/studies/CARD-learn.md). Round 9 made the day again, the lead's, on 2026-12-08, 09:30:18 to
+09:31:25, with round 8's image l-r8a (100 MHz, the split floorplan) and the host tree at 8c074f6, under the tree's
+definition (docs/studies/CARD-r9-records.md): its record is under docs/studies/r9-records/lrnc/, in the first's
+layout, its day log named for its image (day-l-r8a.log). The first record is held by its files' hashes and by the
+agreement of its record and its output; the tree's judge does not judge it under another definition. The gate
+cannot run either day again: it needs the card, and the runs' 418 MB of records, and the model's 330 MB of expected
+records, are not committed. What a reader has is, for each day, under its folder (docs/studies/learn-card/ for the
+first):
   - compare-output.txt: what `hw/lrnc/lrnc.py compare` printed on the desktop, a Windows redirect whose
     committed bytes are the run's with each line end made a line feed;
   - card-lrnc.json: what compare wrote beside it;
@@ -15,17 +20,19 @@ docs/studies/learn-card/:
   - runs/<run>/report.json and runs/<run>.log: each run's report and log, the bytes those sums name;
   - expect/<case>/expected.json and order.txt: the model's expectation of each case (its records' SHA-256, its
     script, windows, outcomes and the learner's registers at the end), from `lrnc.py expect` on the desktop;
-  - day-e67967d.log: the box's log of the day.
+  - day-<image>.log: the box's log of the day.
 
 So this file holds four things:
-  - each file has the SHA-256 it had when it was put in the tree;
-  - the tree's judge, given only the committed reports and expectations, prints each run's lines of the committed
-    output, word for word: the operations (`_ops_lines`) and the registers at the end (`_registers_lines`); and
-    each run's head line is the one its records' SHA-256 against the model's gives. It skips by name,
-    LRN-C-CARD-STALE, once the definition has moved past the record's;
-  - the record and the printed output agree on what the verdict rests on, reading no definition and no judge:
-    the committed reports and logs are the bytes the box's sums name, each run's records hash is the model's,
-    flow again is flow, moved is not, the control is SEEN at moved's commit, and the verdict is PASS;
+  - each file of each record has the SHA-256 it had when it was put in the tree;
+  - the tree's judge, given only round 9's committed reports and expectations, prints each run's lines of the
+    committed output, word for word: the operations (`_ops_lines`) and the registers at the end
+    (`_registers_lines`); and each run's head line is the one its records' SHA-256 against the model's gives. It
+    skips by name, LRN-C-CARD-STALE, once the definition has moved past the record's, until the day is made
+    again. The first record has been an earlier definition's since round 7's `lrn_reset_at`, and this test read it
+    and skipped by that name from then until round 9;
+  - for each record, the record and the printed output agree on what the verdict rests on, reading no definition
+    and no judge: the committed reports and logs are the bytes the box's sums name, each run's records hash is the
+    model's, flow again is flow, moved is not, the control is SEEN at moved's commit, and the verdict is PASS;
   - the control: one comment line of the definition changed makes the second skip by name.
 
 This file is the lead's and is NOT named test_p0_*.
@@ -38,7 +45,8 @@ What it cannot see:
   - the control's first difference: it needs both models' records. The control line is held as printed, and its
     record against moved's commit;
   - whether the model's expectations are the model's: they are held by their hash, as `lrnc.py expect` wrote
-    them (the round's ledger, 2026-11-26 08:49), not made again;
+    them (round 5's ledger, 2026-11-26 08:49, for the first; round 9's, 2026-12-07 07:32, at 8c074f6, for round
+    9's), not made again;
   - whether compare is right: its own gates are LRN-C's, in tests/test_lrn_c_*.py.
 """
 import hashlib
@@ -53,9 +61,11 @@ from spec import constants as C
 from hw.lrnc import lrnc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-FOLDER = os.path.join(ROOT, "docs", "studies", "learn-card")
-# `sha256sum` of the committed files, taken by the lead when they were put in the tree, 2026-11-27.
-SHA256 = {
+FIRST = "learn-card"         # the first card day, 2026-11-27, e67967d's image
+AGAIN = "r9-records/lrnc"    # round 9's, 2026-12-08, round 8's image l-r8a, the tree's definition: the record judged
+# `sha256sum` of the committed files, taken by the lead when each record was put in the tree, 2026-11-27 and
+# 2026-12-08.
+SHA256 = {FIRST: {
     "compare-output.txt": "1eff93400649ac015028dfaa6537f1231dab1e0138815e2e788643ed058c241c",
     "card-lrnc.json": "09612258cd204c7b116dce51a3e45fb0077438a09da4b3d8357f1e4b821823b7",
     "records-sha256.txt": "37fa7fb9c8711dd3957077bf24428ade33377f6aea5b24f9168a8c71dbf1ccf9",
@@ -72,30 +82,57 @@ SHA256 = {
     "runs/moved.log": "2167ec22cb9f2f668f1f7e3bd07fc48eec5c7a73eef266e3d3e41f5ceefd74a8",
     "runs/flow-again/report.json": "94eabdd56c4d95dabea415f0a9cd658b8c21f41ead7b5ae774d3787e7e04282f",
     "runs/flow-again.log": "67906976cf91b326cd4e5cdff3a8eac0d787b85a8993f9221b9231ee6cfefa7c",
-}
+}, AGAIN: {
+    "compare-output.txt": "deb24d17670df07403a1289744bd4ce5deab7d099c312ab8fe5606083212249e",
+    "card-lrnc.json": "3d9a734082fc57d78e3e8a3cdc9282162873a95cc1ab7cdeffa7edae97e2f730",
+    "records-sha256.txt": "ce994021bd0e7a344dc4670fb3dc6af386111b50a0dc4f19ea8e46a5ef92ea78",
+    "day-l-r8a.log": "bc47c98eb8eb5e8d0464f7ef1393c0ca3b8db09b71d04275ed47860591bc562a",
+    "order.txt": "0089a003647c591ba1cf277d473f61affc8ac771db4706f35edd807dad64cb44",
+    "expect/flow/expected.json": "98cbdb64c23d69ad741d6b4562d5da9eb2df7e23e5c0e08b016023e01e77d750",
+    "expect/rich/expected.json": "19974ad991f7e2965981b749f2a5740346bfc17a358b55defecf805eb2744e22",
+    "expect/moved/expected.json": "9fe27c80d58fcef59347b878a5a95db0b08d1c9b936a7c7c30d327a4fcba2cf3",
+    "runs/flow/report.json": "0de3006b07892fb692b07fb51c746e4409f670fb33ed3e4681a6e91db8ecdfb7",
+    "runs/flow.log": "5bdffe136a0ea2f6cfef1779421c531a2e871e649123de5a8db31d77fae8e586",
+    "runs/rich/report.json": "7b7a2ed320b7f209b1be9e4ec0d92a52785e89deb327174def4f4f1f48a2aadb",
+    "runs/rich.log": "da49cbf5959689c006aed7be57c3f9421af18e2a3cf8fb4d7590e7d554a4584c",
+    "runs/moved/report.json": "36a2f83c491534b695a32cd2af418206669fc39bd6833a3942753c73fcfc0b95",
+    "runs/moved.log": "34f68d7aca95ae7ab268c448cfe38a182c7acd402e3ebbc2bb3d4afdb9bb1def",
+    "runs/flow-again/report.json": "98f5d160012024efb759b356d2e93f45348c2f35c4df733745f7a33791e3cbd3",
+    "runs/flow-again.log": "4765cf496f48f23e4ab6e1c5db8b61acf272686072d182513e6a06da27ae972b",
+}}
 ORDER = [("flow", "flow"), ("rich", "rich"), ("moved", "moved"), ("flow-again", "flow")]
-IMAGE = "0af21036a760ba40e1c9f73135c8a6b6cd5e38f1f6c8a07b0f09f56826f5a31b"   # e67967d's undertone_hw.xclbin
+# Each day's image: its undertone_hw.xclbin's SHA-256, its day log's name, and the end of its path in that log.
+IMAGE = {
+    FIRST: ("0af21036a760ba40e1c9f73135c8a6b6cd5e38f1f6c8a07b0f09f56826f5a31b", "day-e67967d.log",
+            "/build-e67967d/out/undertone_hw.xclbin"),     # e67967d's
+    AGAIN: ("cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04", "day-l-r8a.log",
+            "/img-r9/out/undertone_hw.xclbin"),            # l-r8a, the build of 174246a
+}
 VERDICT = "== LRN-C CARD VERDICT: PASS"
 STALE = "LRN-C-CARD-STALE"
 
 
-def data(name):
-    with open(os.path.join(FOLDER, *name.split("/")), "rb") as f:
+def folder(which):
+    return os.path.join(ROOT, "docs", "studies", *which.split("/"))
+
+
+def data(name, which=AGAIN):
+    with open(os.path.join(folder(which), *name.split("/")), "rb") as f:
         return f.read()
 
 
-def lines(name):
-    return data(name).decode("utf-8").rstrip("\n").split("\n")
+def lines(name, which=AGAIN):
+    return data(name, which).decode("utf-8").rstrip("\n").split("\n")
 
 
-def loaded(name):
-    return json.loads(data(name))
+def loaded(name, which=AGAIN):
+    return json.loads(data(name, which))
 
 
-def sums():
+def sums(which=AGAIN):
     """The box's SHA256SUMS as {path: hash}."""
     out = {}
-    for line in lines("records-sha256.txt"):
+    for line in lines("records-sha256.txt", which):
         digest, path = line.split("  ", 1)
         assert path not in out, "%s twice in the box's sums" % path
         out[path] = digest
@@ -110,24 +147,38 @@ def stale_reason(record):
            "under another" % (STALE, str(record.get("spec_sha256"))[:12], C.SPEC_SHA256[:12])
 
 
-def test_lrn_c_card_record_the_files_are_the_ones_the_card_day_left():
-    for name, want in SHA256.items():
-        assert hashlib.sha256(data(name)).hexdigest() == want, "%s is not the file the card day left" % name
+@pytest.mark.parametrize("which", [FIRST, AGAIN])
+def test_lrn_c_card_record_the_files_are_the_ones_each_card_day_left(which):
+    for name, want in SHA256[which].items():
+        assert hashlib.sha256(data(name, which)).hexdigest() == want, "%s is not the file the card day left" % name
     found = []
-    for at, _, files in os.walk(FOLDER):
-        found += [os.path.relpath(os.path.join(at, f), FOLDER).replace(os.sep, "/") for f in files
+    for at, _, files in os.walk(folder(which)):
+        found += [os.path.relpath(os.path.join(at, f), folder(which)).replace(os.sep, "/") for f in files
                   if not f.startswith(".")]
-    assert sorted(found) == sorted(SHA256)
-    for name in SHA256:
-        assert bytes([13]) not in data(name), name
+    assert sorted(found) == sorted(SHA256[which])
+    for name in SHA256[which]:
+        assert bytes([13]) not in data(name, which), name
+
+
+def test_lrn_c_card_record_the_first_record_is_an_earlier_definitions_than_round_9s():
+    """Why the judge's test reads round 9's record and not the first: the first names the definition it was made
+    under, an earlier one than round 9's, and is stale by name under the tree's; and so are its expectations.
+    Reads no judge."""
+    again, first = loaded("card-lrnc.json"), loaded("card-lrnc.json", FIRST)
+    assert len(first["spec_sha256"]) == len(again["spec_sha256"]) == 64
+    assert first["spec_sha256"] != again["spec_sha256"]
+    assert stale_reason(first) is not None
+    for case in ("flow", "rich", "moved"):
+        assert loaded("expect/%s/expected.json" % case, FIRST)["spec_sha256"] == first["spec_sha256"], case
+        assert loaded("expect/%s/expected.json" % case)["spec_sha256"] == again["spec_sha256"], case
 
 
 def test_lrn_c_card_record_the_trees_judge_says_of_the_committed_reports_what_it_printed_on_the_day():
-    """The judge's own checks of each run's operations and of the learner's registers at the end, given the
-    committed report and the model's expectation, print the committed output's lines for that run, word for word,
-    and pass. Each run's head line is the one its records' hash against the model's, its report's record count
-    and its log's PASS line give. Skips by name, LRN-C-CARD-STALE, once the definition has moved past the
-    record's."""
+    """Round 9's record. The judge's own checks of each run's operations and of the learner's registers at the
+    end, given the committed report and the model's expectation, print the committed output's lines for that run,
+    word for word, and pass. Each run's head line is the one its records' hash against the model's, its report's
+    record count and its log's PASS line give. Skips by name, LRN-C-CARD-STALE, once the definition has moved
+    past the record's."""
     record = loaded("card-lrnc.json")
     reason = stale_reason(record)
     if reason is not None:
@@ -155,23 +206,25 @@ def test_lrn_c_card_record_the_trees_judge_says_of_the_committed_reports_what_it
     assert out[len(printed):] == [out[-2], VERDICT] and out[-2].startswith("== LRN-C CONTROL moved: SEEN:")
 
 
-def test_lrn_c_card_record_the_record_and_the_printed_output_agree_on_what_the_verdict_rests_on():
-    """Reads no definition and no judge of the tree. The committed reports and logs are the bytes the box's sums
-    name, and the sums name each run's records, report and log once and nothing else. Each run's records hash is
-    its case's expectation's, so flow again's is flow's and moved's is not. The judge's JSON says the same of
-    every run, with no failure. The day's log names the image and each run IDENTICAL by that hash, the card
-    HEALTHY before and after. The control is SEEN, at moved's commit, in the score. The verdict is PASS."""
-    box = sums()
+@pytest.mark.parametrize("which", [FIRST, AGAIN])
+def test_lrn_c_card_record_the_record_and_the_printed_output_agree_on_what_the_verdict_rests_on(which):
+    """Each record. Reads no definition and no judge of the tree. The committed reports and logs are the bytes the
+    box's sums name, and the sums name each run's records, report and log once and nothing else. Each run's
+    records hash is its case's expectation's, so flow again's is flow's and moved's is not. The judge's JSON says
+    the same of every run, with no failure. The day's log names its image and each run IDENTICAL by that hash, the
+    card HEALTHY before and after. The control is SEEN, at moved's commit, in the score. The verdict is PASS."""
+    box = sums(which)
     names = [run for run, _ in ORDER]
     assert sorted(box) == sorted([r + "/records.bin" for r in names] + [r + "/report.json" for r in names]
                                  + [r + ".log" for r in names])
     for run in names:
-        assert hashlib.sha256(data("runs/%s/report.json" % run)).hexdigest() == box[run + "/report.json"], run
-        assert hashlib.sha256(data("runs/%s.log" % run)).hexdigest() == box[run + ".log"], run
-    want = {case: loaded("expect/%s/expected.json" % case)["sha256"] for case in ("flow", "rich", "moved")}
-    record = loaded("card-lrnc.json")
+        assert hashlib.sha256(data("runs/%s/report.json" % run, which)).hexdigest() == box[run + "/report.json"], run
+        assert hashlib.sha256(data("runs/%s.log" % run, which)).hexdigest() == box[run + ".log"], run
+    want = {case: loaded("expect/%s/expected.json" % case, which)["sha256"] for case in ("flow", "rich", "moved")}
+    record = loaded("card-lrnc.json", which)
     assert record["verdict"] == "PASS" and record["failed"] == []
-    day = lines("day-e67967d.log")
+    image, day_log, path_end = IMAGE[which]
+    day = lines(day_log, which)
     for run, case in ORDER:
         assert box[run + "/records.bin"] == want[case], "%s's records are not its case's expectation's" % run
         got = record["runs"][run]
@@ -179,12 +232,11 @@ def test_lrn_c_card_record_the_record_and_the_printed_output_agree_on_what_the_v
                        "sha256": want[case]}, run
         assert "%s IDENTICAL by its SHA-256 %s" % (run, want[case]) in day, run
     assert box["flow-again/records.bin"] == box["flow/records.bin"] != box["moved/records.bin"]
-    assert any(line.startswith(IMAGE + "  ") and line.endswith("/build-e67967d/out/undertone_hw.xclbin")
-               for line in day)
+    assert any(line.startswith(image + "  ") and line.endswith(path_end) for line in day)
     assert [line.strip() for line in day if "Device Status:" in line] == ["Device Status: HEALTHY"] * 2
-    out = lines("compare-output.txt")
+    out = lines("compare-output.txt", which)
     assert out[-1] == VERDICT
-    commit = [op["arg"] for op in loaded("expect/moved/expected.json")["script"] if op["op"] == "commit"]
+    commit = [op["arg"] for op in loaded("expect/moved/expected.json", which)["script"] if op["op"] == "commit"]
     m = re.match(r"^== LRN-C CONTROL moved: SEEN: its own model run's, and different from flow's first at record "
                  r"(\d+), score, (\d+) where flow's is (\d+), as predicted$", out[-2])
     assert m and commit == [int(m.group(1))] and m.group(2) != m.group(3), out[-2]

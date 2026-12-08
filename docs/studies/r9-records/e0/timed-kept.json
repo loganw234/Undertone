@@ -1,0 +1,417 @@
+{
+ "launched_ns": 1796748886241735817,
+ "started_ns": 1796748886261376555,
+ "python_start_ns": 19640738,
+ "imports_ns": 20758118,
+ "collector": "disabled",
+ "frames": 1280128,
+ "trials": 10000,
+ "seed": 2026112302,
+ "kept_open": true,
+ "parse": "shim",
+ "generations": [
+  {
+   "generation": 0,
+   "blob": "gen0.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130297
+   },
+   "found": 0,
+   "noise_crossings": 104,
+   "records": 1280128,
+   "records_sha256": "745105e90a1f40d00836c3a68a81e2f4eeec5a18f29028b66e894d0c60f6ccab",
+   "kept_ns": 158067016,
+   "parts_ns": {
+    "ready": 26403,
+    "open": 259250076,
+    "identity": 1035406,
+    "reset": 49849,
+    "load": 439566,
+    "start": 97985977,
+    "finish": 256049150,
+    "records": 79386034,
+    "score": 6841522,
+    "close": 0
+   },
+   "sum_ns": 701063983,
+   "trace_ns": {
+    "allocate": 10250696,
+    "fill": 7495733,
+    "run": 256035853,
+    "fetch": 53063305,
+    "status_reads": 9036
+   },
+   "buffer": "allocated",
+   "collector": "disabled"
+  },
+  {
+   "generation": 1,
+   "blob": "gen1.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130590
+   },
+   "found": 0,
+   "noise_crossings": 98,
+   "records": 1280128,
+   "records_sha256": "944822e8ed6edfe070fca82266da320594d7c09b6f59b81b26258b52e786d214",
+   "kept_ns": 146782709,
+   "parts_ns": {
+    "ready": 53493,
+    "open": 0,
+    "identity": 198589,
+    "reset": 528154,
+    "load": 221423,
+    "start": 83952768,
+    "finish": 256047017,
+    "records": 73658600,
+    "score": 6125256,
+    "close": 0
+   },
+   "sum_ns": 420785300,
+   "trace_ns": {
+    "fill": 7350513,
+    "run": 256035930,
+    "fetch": 50180754,
+    "status_reads": 9179
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 2,
+   "blob": "gen2.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130523
+   },
+   "found": 0,
+   "noise_crossings": 94,
+   "records": 1280128,
+   "records_sha256": "b495cf9a352339fad0836330ea121204f0db7c400711c44957709c7cc3f235f6",
+   "kept_ns": 149149697,
+   "parts_ns": {
+    "ready": 51910,
+    "open": 0,
+    "identity": 187953,
+    "reset": 417037,
+    "load": 197165,
+    "start": 78770042,
+    "finish": 256041379,
+    "records": 66041327,
+    "score": 5972320,
+    "close": 0
+   },
+   "sum_ns": 407679133,
+   "trace_ns": {
+    "fill": 7152981,
+    "run": 256034184,
+    "fetch": 49836826,
+    "status_reads": 10010
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 3,
+   "blob": "gen3.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130615
+   },
+   "found": 1,
+   "noise_crossings": 97,
+   "records": 1280128,
+   "records_sha256": "1bb89f32fefbcdcd16ff8df0708556c5d40b8fdae3c567b0e52cfabae639e70a",
+   "kept_ns": 149351078,
+   "parts_ns": {
+    "ready": 52961,
+    "open": 0,
+    "identity": 194520,
+    "reset": 513827,
+    "load": 192151,
+    "start": 79986009,
+    "finish": 256042268,
+    "records": 66416634,
+    "score": 5930178,
+    "close": 0
+   },
+   "sum_ns": 409328548,
+   "trace_ns": {
+    "fill": 7405273,
+    "run": 256034049,
+    "fetch": 50101010,
+    "status_reads": 10067
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 4,
+   "blob": "gen4.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130702
+   },
+   "found": 278,
+   "noise_crossings": 81,
+   "records": 1280128,
+   "records_sha256": "3dbf5c82e53ae2794cd6028e8961b6558116fa90e2839af97f794578248daf67",
+   "kept_ns": 149938790,
+   "parts_ns": {
+    "ready": 51888,
+    "open": 0,
+    "identity": 185663,
+    "reset": 526963,
+    "load": 192700,
+    "start": 79828921,
+    "finish": 256043410,
+    "records": 65889903,
+    "score": 5942456,
+    "close": 0
+   },
+   "sum_ns": 408661904,
+   "trace_ns": {
+    "fill": 7440139,
+    "run": 256036786,
+    "fetch": 49806770,
+    "status_reads": 10248
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 5,
+   "blob": "gen5.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130564
+   },
+   "found": 3529,
+   "noise_crossings": 83,
+   "records": 1280128,
+   "records_sha256": "dd1b101a95a717243ac7eb333cf5db8c63920a55abb7444d1ac5d7cfb84a3094",
+   "kept_ns": 149588982,
+   "parts_ns": {
+    "ready": 46022,
+    "open": 0,
+    "identity": 191329,
+    "reset": 516343,
+    "load": 197060,
+    "start": 79672316,
+    "finish": 256045209,
+    "records": 65849852,
+    "score": 6184003,
+    "close": 0
+   },
+   "sum_ns": 408702134,
+   "trace_ns": {
+    "fill": 7273783,
+    "run": 256037107,
+    "fetch": 49654435,
+    "status_reads": 9972
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 6,
+   "blob": "gen6.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130667
+   },
+   "found": 4739,
+   "noise_crossings": 83,
+   "records": 1280128,
+   "records_sha256": "c514eab7c4102dc85374fc366feff1823edfb602646a4f36e45a6f81b505350b",
+   "kept_ns": 150106157,
+   "parts_ns": {
+    "ready": 50378,
+    "open": 0,
+    "identity": 196846,
+    "reset": 522787,
+    "load": 191991,
+    "start": 79710264,
+    "finish": 256039199,
+    "records": 66240360,
+    "score": 6238244,
+    "close": 0
+   },
+   "sum_ns": 409190069,
+   "trace_ns": {
+    "fill": 7333639,
+    "run": 256035334,
+    "fetch": 50126576,
+    "status_reads": 10287
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 7,
+   "blob": "gen7.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130479
+   },
+   "found": 4954,
+   "noise_crossings": 87,
+   "records": 1280128,
+   "records_sha256": "0aec07ad2650b322d46caac405cef4f12ca60d7680355dbd603f837d146dfe9f",
+   "kept_ns": 144544726,
+   "parts_ns": {
+    "ready": 54445,
+    "open": 0,
+    "identity": 193981,
+    "reset": 613645,
+    "load": 205838,
+    "start": 79592599,
+    "finish": 256046009,
+    "records": 65271220,
+    "score": 6162099,
+    "close": 0
+   },
+   "sum_ns": 408139836,
+   "trace_ns": {
+    "fill": 7360380,
+    "run": 256040541,
+    "fetch": 50196996,
+    "status_reads": 10217
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 8,
+   "blob": "gen8.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130608
+   },
+   "found": 5041,
+   "noise_crossings": 88,
+   "records": 1280128,
+   "records_sha256": "9e6b790fce81446591e030059a01aa1aaff1fc97808fc809ddc540d6fe6b7380",
+   "kept_ns": 145631759,
+   "parts_ns": {
+    "ready": 50323,
+    "open": 0,
+    "identity": 185022,
+    "reset": 435458,
+    "load": 188733,
+    "start": 79486527,
+    "finish": 256040315,
+    "records": 64368138,
+    "score": 6203524,
+    "close": 0
+   },
+   "sum_ns": 406958040,
+   "trace_ns": {
+    "fill": 7284160,
+    "run": 256033988,
+    "fetch": 49204248,
+    "status_reads": 10058
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  },
+  {
+   "generation": 9,
+   "blob": "gen9.blob",
+   "end": "done",
+   "parse": "shim",
+   "run": {
+    "frames": 1280128,
+    "records": 1280128,
+    "queue_peak": 1,
+    "truth_before_start": 1024,
+    "truth_while_running": 8976,
+    "least_slack": 130503
+   },
+   "found": 5061,
+   "noise_crossings": 86,
+   "records": 1280128,
+   "records_sha256": "731ec9771061e265295a8b0ebd10e321f8f04490ba95876d969a8d57379461f5",
+   "kept_ns": 149141568,
+   "parts_ns": {
+    "ready": 53922,
+    "open": 0,
+    "identity": 185164,
+    "reset": 466089,
+    "load": 192758,
+    "start": 79060571,
+    "finish": 256040672,
+    "records": 66246783,
+    "score": 6220982,
+    "close": 22637963
+   },
+   "sum_ns": 431104904,
+   "trace_ns": {
+    "fill": 7234220,
+    "run": 256035208,
+    "fetch": 50100270,
+    "status_reads": 10271
+   },
+   "buffer": "kept",
+   "collector": "disabled"
+  }
+ ],
+ "total_ns": 4411613851,
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

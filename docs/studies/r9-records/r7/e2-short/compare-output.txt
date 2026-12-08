@@ -1,0 +1,145 @@
+== E2C RUN s-learner: IDENTICAL, 1302528 records
+   s-learner op 0 update(16384): taken, the model's taken; bracket [335, 791] inside [0, 16384]; margin left 15593
+   s-learner op 1 commit(24576): taken, the model's taken; bracket [17791, 18117] inside [16640, 24576]; margin left 6459
+   s-learner op 2 update(32768): taken, the model's taken; bracket [25928, 26145] inside [24577, 32768]; margin left 6623
+   s-learner op 3 commit(40960): taken, the model's taken; bracket [34333, 34586] inside [33024, 40960]; margin left 6374
+   s-learner op 4 update(49152): taken, the model's taken; bracket [42198, 42423] inside [40961, 49152]; margin left 6729
+   s-learner op 5 commit(57344): taken, the model's taken; bracket [50495, 50735] inside [49408, 57344]; margin left 6609
+   s-learner op 6 update(65536): taken, the model's taken; bracket [58570, 58775] inside [57345, 65536]; margin left 6761
+   s-learner op 7 reset(65536): taken, the model's taken; bracket [58896, 59122] inside [0, 65536]; margin left 6414
+   s-learner op 8 commit(73728): taken, the model's taken; bracket [66972, 67234] inside [65792, 73728]; margin left 6494
+   s-learner op 9 update(81920): taken, the model's taken; bracket [74896, 75191] inside [73729, 81920]; margin left 6729
+   s-learner op 10 commit(90112): taken, the model's taken; bracket [83444, 83702] inside [82176, 90112]; margin left 6410
+   s-learner op 11 update(98304): taken, the model's taken; bracket [91402, 91616] inside [90113, 98304]; margin left 6688
+   s-learner op 12 commit(106496): taken, the model's taken; bracket [100040, 100299] inside [98560, 106496]; margin left 6197
+   s-learner op 13 update(114688): taken, the model's taken; bracket [107832, 108041] inside [106497, 114688]; margin left 6647
+   s-learner op 14 commit(122880): taken, the model's taken; bracket [116316, 116725] inside [114944, 122880]; margin left 6155
+   s-learner op 15 update(131072): taken, the model's taken; bracket [123978, 124184] inside [122881, 131072]; margin left 6888
+   s-learner op 16 commit(139264): taken, the model's taken; bracket [132502, 132741] inside [131328, 139264]; margin left 6523
+   s-learner op 17 update(147456): taken, the model's taken; bracket [140488, 140702] inside [139265, 147456]; margin left 6754
+   s-learner op 18 commit(155648): taken, the model's taken; bracket [148818, 149073] inside [147712, 155648]; margin left 6575
+   s-learner op 19 update(163840): taken, the model's taken; bracket [157018, 157211] inside [155649, 163840]; margin left 6629
+   s-learner op 20 commit(172032): taken, the model's taken; bracket [165419, 165687] inside [164096, 172032]; margin left 6345
+   s-learner op 21 update(180224): taken, the model's taken; bracket [173323, 173512] inside [172033, 180224]; margin left 6712
+   s-learner op 22 commit(188416): taken, the model's taken; bracket [181592, 181855] inside [180480, 188416]; margin left 6561
+   s-learner op 23 update(196608): taken, the model's taken; bracket [189725, 189943] inside [188417, 196608]; margin left 6665
+   s-learner op 24 reset(196608): taken, the model's taken; bracket [190061, 190257] inside [65537, 196608]; margin left 6351
+   s-learner op 25 commit(204800): taken, the model's taken; bracket [198198, 198458] inside [196864, 204800]; margin left 6342
+   s-learner op 26 update(212992): taken, the model's taken; bracket [206005, 206205] inside [204801, 212992]; margin left 6787
+   s-learner op 27 commit(221184): taken, the model's taken; bracket [214507, 214781] inside [213248, 221184]; margin left 6403
+   s-learner op 28 update(229376): taken, the model's taken; bracket [222280, 222485] inside [221185, 229376]; margin left 6891
+   s-learner op 29 commit(237568): taken, the model's taken; bracket [230914, 231151] inside [229632, 237568]; margin left 6417
+   s-learner op 30 update(245760): taken, the model's taken; bracket [238917, 239105] inside [237569, 245760]; margin left 6655
+   s-learner op 31 commit(253952): taken, the model's taken; bracket [247174, 247434] inside [246016, 253952]; margin left 6518
+   s-learner op 32 update(262144): taken, the model's taken; bracket [255198, 255393] inside [253953, 262144]; margin left 6751
+   s-learner op 33 commit(270336): taken, the model's taken; bracket [263511, 263774] inside [262400, 270336]; margin left 6562
+   s-learner registers at the end: 20 of 20 the model's
+== E2C RUN s-frozen: IDENTICAL, 1024000 records
+== E2C RUN s-e1: IDENTICAL, 1024000 records
+== E2C RUN s-moved: IDENTICAL, 1302528 records
+   s-moved op 0 update(16384): taken, the model's taken; bracket [363, 823] inside [0, 16384]; margin left 15561
+   s-moved op 1 commit(24576): taken, the model's taken; bracket [17870, 18161] inside [16640, 24576]; margin left 6415
+   s-moved op 2 update(32768): taken, the model's taken; bracket [25831, 26050] inside [24577, 32768]; margin left 6718
+   s-moved op 3 commit(40960): taken, the model's taken; bracket [34331, 34584] inside [33024, 40960]; margin left 6376
+   s-moved op 4 update(49152): taken, the model's taken; bracket [42224, 42448] inside [40961, 49152]; margin left 6704
+   s-moved op 5 commit(57344): taken, the model's taken; bracket [50571, 50848] inside [49408, 57344]; margin left 6496
+   s-moved op 6 update(65536): taken, the model's taken; bracket [58455, 58649] inside [57345, 65536]; margin left 6887
+   s-moved op 7 reset(65536): taken, the model's taken; bracket [58773, 58976] inside [0, 65536]; margin left 6560
+   s-moved op 8 commit(73728): taken, the model's taken; bracket [67213, 67460] inside [65792, 73728]; margin left 6268
+   s-moved op 9 update(81920): taken, the model's taken; bracket [74824, 75032] inside [73729, 81920]; margin left 6888
+   s-moved op 10 commit(90112): taken, the model's taken; bracket [83518, 83763] inside [82176, 90112]; margin left 6349
+   s-moved op 11 update(98304): taken, the model's taken; bracket [91461, 91692] inside [90113, 98304]; margin left 6612
+   s-moved op 12 commit(106496): taken, the model's taken; bracket [99781, 100045] inside [98560, 106496]; margin left 6451
+   s-moved op 13 update(114688): taken, the model's taken; bracket [107673, 107884] inside [106497, 114688]; margin left 6804
+   s-moved op 14 commit(122880): taken, the model's taken; bracket [116264, 116516] inside [114944, 122880]; margin left 6364
+   s-moved op 15 update(131072): taken, the model's taken; bracket [124186, 124395] inside [122881, 131072]; margin left 6677
+   s-moved op 16 commit(139264): taken, the model's taken; bracket [132524, 132783] inside [131328, 139264]; margin left 6481
+   s-moved op 17 update(147456): taken, the model's taken; bracket [140526, 140735] inside [139265, 147456]; margin left 6721
+   s-moved op 18 commit(155648): taken, the model's taken; bracket [148828, 149069] inside [147712, 155648]; margin left 6579
+   s-moved op 19 update(163840): taken, the model's taken; bracket [157006, 157219] inside [155649, 163840]; margin left 6621
+   s-moved op 20 commit(172032): taken, the model's taken; bracket [165617, 165887] inside [164096, 172032]; margin left 6145
+   s-moved op 21 update(180224): taken, the model's taken; bracket [173231, 173459] inside [172033, 180224]; margin left 6765
+   s-moved op 22 commit(188416): taken, the model's taken; bracket [181606, 182016] inside [180480, 188416]; margin left 6400
+   s-moved op 23 update(196608): taken, the model's taken; bracket [189707, 189902] inside [188417, 196608]; margin left 6706
+   s-moved op 24 reset(212992): taken, the model's taken; bracket [190039, 190367] inside [65537, 212992]; margin left 22625
+   s-moved op 25 commit(204800): taken, the model's taken; bracket [198166, 198410] inside [196864, 204800]; margin left 6390
+   s-moved op 26 update(212992): taken, the model's taken; bracket [205923, 206135] inside [204801, 212992]; margin left 6857
+   s-moved op 27 commit(221184): taken, the model's taken; bracket [214555, 214804] inside [213248, 221184]; margin left 6380
+   s-moved op 28 update(229376): taken, the model's taken; bracket [222416, 222609] inside [221185, 229376]; margin left 6767
+   s-moved op 29 commit(237568): taken, the model's taken; bracket [230999, 231240] inside [229632, 237568]; margin left 6328
+   s-moved op 30 update(245760): taken, the model's taken; bracket [238846, 239042] inside [237569, 245760]; margin left 6718
+   s-moved op 31 commit(253952): taken, the model's taken; bracket [247396, 247636] inside [246016, 253952]; margin left 6316
+   s-moved op 32 update(262144): taken, the model's taken; bracket [255248, 255461] inside [253953, 262144]; margin left 6683
+   s-moved op 33 commit(270336): taken, the model's taken; bracket [263579, 263837] inside [262400, 270336]; margin left 6499
+   s-moved registers at the end: 20 of 20 the model's
+== E2C PROBE s-learner: records 270336 to 278527: the windows rank 64; the set solved from the card's own score words is the model's named set at all 64 taps; it gives the card's score at all 8192 records
+   tap  0: card -327, model -327
+   tap  1: card -691, model -691
+   tap  2: card 2837, model 2837
+   tap  3: card -4078, model -4078
+   tap  4: card -5808, model -5808
+   tap  5: card 3673, model 3673
+   tap  6: card -9851, model -9851
+   tap  7: card -1552, model -1552
+   tap  8: card -10941, model -10941
+   tap  9: card 3459, model 3459
+   tap 10: card 19223, model 19223
+   tap 11: card -6614, model -6614
+   tap 12: card -9873, model -9873
+   tap 13: card -34921, model -34921
+   tap 14: card -45545, model -45545
+   tap 15: card -23113, model -23113
+   tap 16: card -4163, model -4163
+   tap 17: card 35368, model 35368
+   tap 18: card 70945, model 70945
+   tap 19: card 69789, model 69789
+   tap 20: card 20037, model 20037
+   tap 21: card -8219, model -8219
+   tap 22: card -40631, model -40631
+   tap 23: card -27542, model -27542
+   tap 24: card -11771, model -11771
+   tap 25: card 36591, model 36591
+   tap 26: card 46519, model 46519
+   tap 27: card 22001, model 22001
+   tap 28: card -41583, model -41583
+   tap 29: card -117882, model -117882
+   tap 30: card -119123, model -119123
+   tap 31: card -101077, model -101077
+   tap 32: card -6403, model -6403
+   tap 33: card 92147, model 92147
+   tap 34: card 131071, model 131071
+   tap 35: card 101372, model 101372
+   tap 36: card 64218, model 64218
+   tap 37: card -19287, model -19287
+   tap 38: card -46358, model -46358
+   tap 39: card -30637, model -30637
+   tap 40: card 3741, model 3741
+   tap 41: card 40535, model 40535
+   tap 42: card 36440, model 36440
+   tap 43: card 12466, model 12466
+   tap 44: card -37048, model -37048
+   tap 45: card -59440, model -59440
+   tap 46: card -66695, model -66695
+   tap 47: card -27558, model -27558
+   tap 48: card -3436, model -3436
+   tap 49: card 38909, model 38909
+   tap 50: card 48488, model 48488
+   tap 51: card 48347, model 48347
+   tap 52: card 19764, model 19764
+   tap 53: card 4058, model 4058
+   tap 54: card -7029, model -7029
+   tap 55: card -13216, model -13216
+   tap 56: card 10458, model 10458
+   tap 57: card -1486, model -1486
+   tap 58: card 7212, model 7212
+   tap 59: card -7472, model -7472
+   tap 60: card -7801, model -7801
+   tap 61: card 15400, model 15400
+   tap 62: card -3877, model -3877
+   tap 63: card -8206, model -8206
+== E2C READS named: 16000 reads, each the continuous stream's, epoch 16, flags 0
+== E2C READS frozen: 16000 reads, each the continuous stream's, epoch 0, flags 0
+== E2C READS e1: 16000 reads, each the continuous stream's, epoch 0, flags 0
+== E2C CONTROL s-moved: SEEN: different from s-learner's model first at record 221184, score, 1338451257 where s-learner's is 825553517, as predicted
+== E2C E2F JUDGE: every entry's counts and the part's checks the software part's; E2F's verdict PASS, the software's
+== E2C CARD VERDICT short: PASS

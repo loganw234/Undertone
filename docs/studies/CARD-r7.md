@@ -1,5 +1,7 @@
 # The learner's reset and round 7's image on the card
 
+*Made again by the lead on 2026-12-08, round 9, on round 8's image under the tree's definition, every run the model's ([CARD-r9-records.md](CARD-r9-records.md), D3). This page and its record, [r7-card/](r7-card/), are the first day's and are kept as they were. The record judged by the tree is round 9's.*
+
 Round 7's card day, the lead's, on 2026-12-01, 14:55:07 to 15:07:36 (CR1). It ran on the U50 the afternoon before the window then booked for it, on Logan's word (CR11). The image was round 7's, l-r1: a full link of 9bd2915, which holds the learner's reset with the sums' clear a clock late (R1, [rtle.md](../rtl/rtle.md), section 16), built with the split floorplan, the build's default since round 7, no `--floorplan` given, at DATA_CLK 100 MHz (CR10). The host was r7's at 7e14a59. Four steps ran, one at a time:
 - **C1:** stage E2's short form, 4 runs ([e2c.md](../host/e2c.md));
 - **C2:** E2's full form, 12 runs;

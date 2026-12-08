@@ -1,0 +1,26 @@
+{
+ "form": "full",
+ "piece_samples_sha256": {
+  "0": "ab168ac3f012f450d36e2ca55282a3e5bc326d16842bb0eda8004a5942aeeaba",
+  "1": "c7f4aead10fa5ead5dce3af5803b8693bed164c911a7d593d17e6eeae36f8c45",
+  "2": "2989aa43ec3a41c1fb44c74d534f79d14c8582d3857fa28305e55c8e89b8ee15",
+  "3": "f6d18886b1210a06aae2181eb9b05856725eb7fa89baee9576ac41e0301f61c0"
+ },
+ "stats": {
+  "named": {
+   "count": 400000,
+   "sha256": "e01447e34eb16b78f8aa21cc2f5f59674dc54449ec039a08aeb559789cbf0e65"
+  },
+  "frozen": {
+   "count": 400000,
+   "sha256": "6f93922926fc6de0c2771bb97c29ece09957e371956c1861b4fccda2dfe03e19"
+  },
+  "e1": {
+   "count": 400000,
+   "sha256": "125c8ba9dda7df94c024ce74dc86b33f4f5e5d82385f77babd25262506fbf1b5"
+  }
+ },
+ "train_frames": 278528,
+ "train_sha256": "d52942ae10bce73e4c51b959a4e560cc82316877caed7369f06ef50874038a86",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

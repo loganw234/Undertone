@@ -1,0 +1,23 @@
+{
+ "form": "short",
+ "piece_samples_sha256": {
+  "0": "c8b74c56d4b483435f02485c41d89c6bcd36c37781e150b88cd080d18648ab39"
+ },
+ "stats": {
+  "named": {
+   "count": 16000,
+   "sha256": "3afbcc4c124c7b0102774683808a0971def26c08bdf2f62906147330aa7d5547"
+  },
+  "frozen": {
+   "count": 16000,
+   "sha256": "3ea49c32efda595c34974512c5dfa6de40ae4bcb72b8ac30062b6b7c134c21f7"
+  },
+  "e1": {
+   "count": 16000,
+   "sha256": "aa01ad128bacb3b6b25f4d8c64e5d63ae8fea13b4936f49b26737624b8edc5a4"
+  }
+ },
+ "train_frames": 278528,
+ "train_sha256": "f0896be4ffad24b479efd2387f100c88323dc04a388f32ffc9c23965b30aac2d",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

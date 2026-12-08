@@ -1,0 +1,622 @@
+{
+ "records": 1302528,
+ "sha256": "fa2c2ebc4e3f2938379e51b38a9a1fd3ed1e02c364fecd51bfd54895a367c278",
+ "block": 65536,
+ "blocks": [
+  "8466a06425d160bff56897a57e3982ab94ec4696f81948ea07e4c7291bafa648",
+  "b187c4018eb523399123a7a492b6f0d37f872293c5bda69959ecf18df3f3eac6",
+  "321138c51caa405aaaf4b28d4ddfa5a91480f5610a85598a9680742d7e96d627",
+  "bef5f7377b38fd5932271e66b79690c9a695414286577aa33f364f099f26e17d",
+  "41a864dda7ff858cbe8a1552157db3b65fefae0f0313fe7fb1636ed7766e7172",
+  "a9a54435de3929d83df4293aa3072216595bfaae3f38ad247d70a81b7454b2f5",
+  "e0a274968162b979f6cf0e6ff32eed564cc3cf4a9c3965c7189b0adacfa5b555",
+  "4103f786ca84fad12c4533bb8aa8aa9956ac3971d4afab8da65004be62679a1c",
+  "28a083992fafa2a3f60432dcd3e726e2525ffce17fcf9cd963015665f33586d4",
+  "894cbdf1b97e334f66fef64b36468d77f3844ec6f7403f17fcfa29fcbd1780f3",
+  "d8e07d1c5b4c56f5ccc1c0efe640916eafd1377ab30f869ee3521e553aea8dda",
+  "c986d3d511eb429f902c975c07c91bd8745857948d2f8ab400989df9128c49cf",
+  "a9cd5c0a70c25f5a8f183c06ee0862c5f09878a36e7f211bba91ee0a1c564174",
+  "fd8af3c0fc45f4705e9ae61cfdbb9a687daa8117617dad1f3d04ae129dd212bd",
+  "98d8e5b7833527bd5848a0f4675cecf99e967547927ff9e86c27b9edfc2b2c5b",
+  "545e02f830c066ab60f91e29f0ac1f7cc3a23c2b128b6d54d2891d3c8d9e8aaa",
+  "12ef6a2420fb6ba7c35b6468a9053c6fddb211a2cc2a807943d5c12a5838a40f",
+  "462acc85c9affa00cb3a440705b407b9a001d4cc92448b97a3e66bcfa5167d81",
+  "2745b80c5031f2a8a2f3c8fc62b8ea3250eb651bf0e213829c7b39a86837c84a",
+  "4d3d62e462225e1deb4f7510ee21e034a6c6793d2874a7592d4c34d934e4e5ae"
+ ],
+ "flags": 0,
+ "name": "s-moved",
+ "case": "short/learner",
+ "blob": "frozen.blob",
+ "epoch": 0,
+ "learn": true,
+ "first": 0,
+ "frames": 1302528,
+ "model": null,
+ "script": [
+  {
+   "op": "update",
+   "arg": 16384,
+   "after": 0
+  },
+  {
+   "op": "commit",
+   "arg": 24576,
+   "after": 17664
+  },
+  {
+   "op": "update",
+   "arg": 32768,
+   "after": 25601
+  },
+  {
+   "op": "commit",
+   "arg": 40960,
+   "after": 34048
+  },
+  {
+   "op": "update",
+   "arg": 49152,
+   "after": 41985
+  },
+  {
+   "op": "commit",
+   "arg": 57344,
+   "after": 50432
+  },
+  {
+   "op": "update",
+   "arg": 65536,
+   "after": 58369
+  },
+  {
+   "op": "reset",
+   "arg": 65536,
+   "after": 58369
+  },
+  {
+   "op": "commit",
+   "arg": 73728,
+   "after": 66816
+  },
+  {
+   "op": "update",
+   "arg": 81920,
+   "after": 74753
+  },
+  {
+   "op": "commit",
+   "arg": 90112,
+   "after": 83200
+  },
+  {
+   "op": "update",
+   "arg": 98304,
+   "after": 91137
+  },
+  {
+   "op": "commit",
+   "arg": 106496,
+   "after": 99584
+  },
+  {
+   "op": "update",
+   "arg": 114688,
+   "after": 107521
+  },
+  {
+   "op": "commit",
+   "arg": 122880,
+   "after": 115968
+  },
+  {
+   "op": "update",
+   "arg": 131072,
+   "after": 123905
+  },
+  {
+   "op": "commit",
+   "arg": 139264,
+   "after": 132352
+  },
+  {
+   "op": "update",
+   "arg": 147456,
+   "after": 140289
+  },
+  {
+   "op": "commit",
+   "arg": 155648,
+   "after": 148736
+  },
+  {
+   "op": "update",
+   "arg": 163840,
+   "after": 156673
+  },
+  {
+   "op": "commit",
+   "arg": 172032,
+   "after": 165120
+  },
+  {
+   "op": "update",
+   "arg": 180224,
+   "after": 173057
+  },
+  {
+   "op": "commit",
+   "arg": 188416,
+   "after": 181504
+  },
+  {
+   "op": "update",
+   "arg": 196608,
+   "after": 189441
+  },
+  {
+   "op": "reset",
+   "arg": 212992,
+   "after": 189441
+  },
+  {
+   "op": "commit",
+   "arg": 204800,
+   "after": 197888
+  },
+  {
+   "op": "update",
+   "arg": 212992,
+   "after": 205825
+  },
+  {
+   "op": "commit",
+   "arg": 221184,
+   "after": 214272
+  },
+  {
+   "op": "update",
+   "arg": 229376,
+   "after": 222209
+  },
+  {
+   "op": "commit",
+   "arg": 237568,
+   "after": 230656
+  },
+  {
+   "op": "update",
+   "arg": 245760,
+   "after": 238593
+  },
+  {
+   "op": "commit",
+   "arg": 253952,
+   "after": 247040
+  },
+  {
+   "op": "update",
+   "arg": 262144,
+   "after": 254977
+  },
+  {
+   "op": "commit",
+   "arg": 270336,
+   "after": 263424
+  }
+ ],
+ "windows": [
+  [
+   0,
+   16384
+  ],
+  [
+   16640,
+   24576
+  ],
+  [
+   24577,
+   32768
+  ],
+  [
+   33024,
+   40960
+  ],
+  [
+   40961,
+   49152
+  ],
+  [
+   49408,
+   57344
+  ],
+  [
+   57345,
+   65536
+  ],
+  [
+   0,
+   65536
+  ],
+  [
+   65792,
+   73728
+  ],
+  [
+   73729,
+   81920
+  ],
+  [
+   82176,
+   90112
+  ],
+  [
+   90113,
+   98304
+  ],
+  [
+   98560,
+   106496
+  ],
+  [
+   106497,
+   114688
+  ],
+  [
+   114944,
+   122880
+  ],
+  [
+   122881,
+   131072
+  ],
+  [
+   131328,
+   139264
+  ],
+  [
+   139265,
+   147456
+  ],
+  [
+   147712,
+   155648
+  ],
+  [
+   155649,
+   163840
+  ],
+  [
+   164096,
+   172032
+  ],
+  [
+   172033,
+   180224
+  ],
+  [
+   180480,
+   188416
+  ],
+  [
+   188417,
+   196608
+  ],
+  [
+   65537,
+   212992
+  ],
+  [
+   196864,
+   204800
+  ],
+  [
+   204801,
+   212992
+  ],
+  [
+   213248,
+   221184
+  ],
+  [
+   221185,
+   229376
+  ],
+  [
+   229632,
+   237568
+  ],
+  [
+   237569,
+   245760
+  ],
+  [
+   246016,
+   253952
+  ],
+  [
+   253953,
+   262144
+  ],
+  [
+   262400,
+   270336
+  ]
+ ],
+ "margins": [
+  16384,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  23551,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912,
+  7167,
+  6912
+ ],
+ "edges": {},
+ "kept": 278528,
+ "reads": {
+  "count": 16000,
+  "first_index": 278591,
+  "epochs": [
+   16
+  ],
+  "flags": 0,
+  "sha256": "df48b5dec3d33b7d246f91b0f69c23a2deebf1cd36a0caa572caaa04cf760d3e"
+ },
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "outcomes": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "end": {
+  "lrn_update_at": 0,
+  "lrn_status": {
+   "named": 0,
+   "running": 0,
+   "made": 1,
+   "unmade": 0,
+   "refused": 0,
+   "refused_again": 0,
+   "reset_named": 0
+  },
+  "lrn_refusal": null,
+  "counts": {
+   "lrn_count0": 4384,
+   "lrn_count1": 4384,
+   "lrn_skip_start": 0,
+   "lrn_skip_busy": 0,
+   "lrn_skip_full": 0,
+   "lrn_made": 16,
+   "lrn_unmade": 0,
+   "lrn_early": 0
+  },
+  "caps": {
+   "lrn_cap_count_bits": 32,
+   "lrn_cap_update_frames": 256
+  },
+  "lrn_reset_at": 0
+ },
+ "updates": [
+  {
+   "u": 16384,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "650bca4327f18090bf7f751657e8be4649b2fda04e8d87b79d5b60502ebea47b"
+  },
+  {
+   "u": 32768,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "20ef67375543a653b3f1ab2421a4222ffa647c60ab67c6123df81dfc1f432ed2"
+  },
+  {
+   "u": 49152,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "b5414d0893d7858ec96286352b5348bc111d1115ecb7c08653384acab0b0e2c0"
+  },
+  {
+   "u": 65536,
+   "counts": [
+    512,
+    512
+   ],
+   "outcome": "made",
+   "blob_sha256": "504164ee5dcdedc7704bb5815f929b04b7d31ebd76f50c732491af8a02a2e214"
+  },
+  {
+   "u": 81920,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "c06758502ee4af3147ed84285595da7a9530ac44e45398f8f8605f90ad95362b"
+  },
+  {
+   "u": 98304,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "960128d9d491d1cf97eaab032f13d15bff7a364d872468c6f90438b103e9652b"
+  },
+  {
+   "u": 114688,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "096a364cba1f1fe5b49869581855f049e790b0b552a949ae7ab47920167d3f3a"
+  },
+  {
+   "u": 131072,
+   "counts": [
+    512,
+    512
+   ],
+   "outcome": "made",
+   "blob_sha256": "4f6ad00b35fdcfbf01fd60b3e18637c5374ac0b39fff2143b5dae9013dbfc6b6"
+  },
+  {
+   "u": 147456,
+   "counts": [
+    640,
+    640
+   ],
+   "outcome": "made",
+   "blob_sha256": "77d50424357f84960e22fd0c0563710962c89b65ef8a2ca24126df85092e1d72"
+  },
+  {
+   "u": 163840,
+   "counts": [
+    768,
+    768
+   ],
+   "outcome": "made",
+   "blob_sha256": "21f0d7554ea58f4723163d4d9c74aa7950ede5d78e675cbbb463728612e2d878"
+  },
+  {
+   "u": 180224,
+   "counts": [
+    896,
+    896
+   ],
+   "outcome": "made",
+   "blob_sha256": "a9d952cd73e48be7949856b50597f93e961bdc0f061e17f7376aa1a4341f6fb7"
+  },
+  {
+   "u": 196608,
+   "counts": [
+    1024,
+    1024
+   ],
+   "outcome": "made",
+   "blob_sha256": "18d621fcccbdc05e5c94778464423cdca9aa7b7e8deb9796d044fbb69e302151"
+  },
+  {
+   "u": 212992,
+   "counts": [
+    1152,
+    1152
+   ],
+   "outcome": "made",
+   "blob_sha256": "023c46f45ddf4fdf894302846ca7538138b7a1cb22f4e9d1edc723ac8f3d5b0d"
+  },
+  {
+   "u": 229376,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "3452f1fdbabc9ffda6c1480c95d4115c644cfecdee3c7f0765a8d1723b70a26a"
+  },
+  {
+   "u": 245760,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "15d349580203ca0b1ac7653a8b6d04bca5998e5ffa5210d4ad61842b53194c13"
+  },
+  {
+   "u": 262144,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "d9930ccf0d9fbbe94adbacf2555e42d04c64005abd2f6aa43985613301206ff5"
+  }
+ ],
+ "resets": [
+  {
+   "r": 65536,
+   "made": 65537,
+   "counts": [
+    512,
+    512
+   ]
+  },
+  {
+   "r": 212992,
+   "made": 212993,
+   "counts": [
+    1152,
+    1152
+   ]
+  }
+ ]
+}

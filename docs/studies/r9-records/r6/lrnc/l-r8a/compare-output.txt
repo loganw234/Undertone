@@ -1,0 +1,29 @@
+== LRN-C RUN flow: IDENTICAL, 4194304 records
+   flow op 0 update(1048576): taken, the model's taken; bracket [341, 746] inside [0, 1048576]; margin left 1047830
+   flow op 1 commit(2097152): taken, the model's taken; bracket [1053273, 1053576] inside [1048832, 2097152]; margin left 1043576
+   flow registers at the end: 20 of 20 the model's
+== LRN-C RUN rich: IDENTICAL, 7340032 records
+   rich op 0 update(1048576): taken, the model's taken; bracket [342, 761] inside [0, 1048576]; margin left 1047815
+   rich op 1 clear(): read QUANTISE_INPUT, the model's QUANTISE_INPUT; bracket [1053074, 1053277] inside [1048832, None]
+   rich op 2 update(3145728): taken, the model's taken; bracket [1053399, 1053636] inside [1048832, 3145728]; margin left 2092092
+   rich op 3 commit(4194304): UPDATE_UNFINISHED, the model's UPDATE_UNFINISHED; bracket [1053756, 1054212] inside [None, 3145983]; margin left 2091771
+   rich op 4 write_shadow(blank.blob): UPDATE_UNFINISHED, the model's UPDATE_UNFINISHED; bracket [1054344, 1055450] inside [None, 3145983]; margin left 2090533
+   rich op 5 update(3146240): UPDATE_UNFINISHED, the model's UPDATE_UNFINISHED; bracket [1055590, 1055893] inside [None, 3145983]; margin left 2090090
+   rich op 6 commit(4194304): taken, the model's taken; bracket [3150261, 3150546] inside [3145984, 4194304]; margin left 1043758
+   rich op 7 update(6291456): SWAP_PENDING, the model's SWAP_PENDING; bracket [3150665, 3150931] inside [None, 4194304]; margin left 1043373
+   rich op 8 write_shadow(blank.blob): SWAP_PENDING, the model's SWAP_PENDING; bracket [3151053, 3151988] inside [None, 4194304]; margin left 1042316
+   rich op 9 commit(1): SWAP_INDEX, the model's SWAP_INDEX; bracket [4198640, 4199020] inside [4194305, None]
+   rich op 10 update(1): SWAP_INDEX, the model's SWAP_INDEX; bracket [4199145, 4199415] inside [4194305, None]
+   rich op 11 update(5242880): taken, the model's taken; bracket [4199536, 4199727] inside [4194305, 5242880]; margin left 1043153
+   rich op 12 commit(6291456): taken, the model's taken; bracket [5247382, 5247660] inside [5243136, 6291456]; margin left 1043796
+   rich registers at the end: 20 of 20 the model's
+== LRN-C RUN moved: IDENTICAL, 4194304 records
+   moved op 0 update(1048704): taken, the model's taken; bracket [342, 756] inside [0, 1048704]; margin left 1047948
+   moved op 1 commit(2097152): taken, the model's taken; bracket [1053216, 1053540] inside [1048960, 2097152]; margin left 1043612
+   moved registers at the end: 20 of 20 the model's
+== LRN-C RUN flow-again: IDENTICAL, 4194304 records
+   flow-again op 0 update(1048576): taken, the model's taken; bracket [333, 775] inside [0, 1048576]; margin left 1047801
+   flow-again op 1 commit(2097152): taken, the model's taken; bracket [1053208, 1053512] inside [1048832, 2097152]; margin left 1043640
+   flow-again registers at the end: 20 of 20 the model's
+== LRN-C CONTROL moved: SEEN: its own model run's, and different from flow's first at record 2097152, score, 2238591475 where flow's is 2239318260, as predicted
+== LRN-C CARD VERDICT: PASS

@@ -1,5 +1,7 @@
 # The new host and the round's image on the card
 
+*Made again by the lead on 2026-12-08, round 9, on one image, round 8's, under the tree's definition, every run the model's ([CARD-r9-records.md](CARD-r9-records.md), D2). This page and its record, [r6-card/](r6-card/), are the first day's and are kept as they were. The record judged by the tree is round 9's.*
+
 Round 6's card day, the lead's, on 2026-11-30, 07:50:16 to 07:56:37. It ran on the U50, moved to the morning at Logan's request through cft-fp256's lead. The host was r6's at `e0177a9`: parcel HOSTP's host, which reads a run's records by `packed` with the C++ parse built into the shim ([hostp.md](../host/hostp.md)). It met three images:
 - **F1:** E0's ten timed generations on round 5's learner image (e67967d), twice: with the device opened each generation, as round 4's were, and with it kept open.
 - **F2:** LRN-C's four runs, then the ten timed generations both ways, on the round's 100 MHz image (2ceb1ff0, the split's full link; [build.md](../rtl/build.md), [krnl.md](../rtl/krnl.md) K40).

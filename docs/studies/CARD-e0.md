@@ -1,5 +1,7 @@
 # Stage E0 on the card
 
+*Made again by the lead on 2026-12-08, round 9, on round 8's image under the tree's definition, every record the model's and every amplitude inside D8's tolerance ([CARD-r9-records.md](CARD-r9-records.md), D4). This page and its record, [e0-card/](e0-card/), are the first day's and are kept as they were. The record judged by the tree is round 9's.*
+
 Round 4's card day, the lead's, on 2026-11-25, 14:32 to 14:40, in a booked daytime window. *Restated by the lead after the round's closing verifier:* it began at 14:32:03, a minute before its booking's start at 14:33; the card's holder had released it at 14:30:44, and nothing else was booked on it (the round's ledger, 14:33). It is track A of the plan ([R4-card-e0-and-drift.md](../plans/R4-card-e0-and-drift.md)): round 1's stage E0 stream, run on the U50 in pieces, every record compared with the reference model's, and the counts read from the card's own records judged as round 1's were. It ran on round 3's image (the kernel of [krnl.md](../rtl/krnl.md), built at 100 MHz from `31aaec1`, the image of [CARD-first-light.md](CARD-first-light.md)), driven by the host library through XRT from `amd-arc-box`. The host side is parcel E0C's, [e0c.md](../host/e0c.md); the box ran a snapshot of r4 at `5661550` (`host/`, `model/`, `spec/`, `hw/e0c/`).
 
 **What rests on what.** Two results with two authorities (D0, section 2):

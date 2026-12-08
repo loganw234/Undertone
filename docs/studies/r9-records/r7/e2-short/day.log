@@ -1,0 +1,65 @@
+== 09:35:35 E2 on the card, the short form, at /data/undertone-r7/e2c/run-short-093535; host tree /data/undertone-r9/host-8c074f6; image /data/undertone-r9/img-r9/out/undertone_hw.xclbin; cases /data/undertone-r9/cases-e2-8c074f6; runs: all
+/data: 28590653440 bytes free; the form needs 5122142720; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r9/image-l-r8a/undertone_hw.xclbin
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r9/host-8c074f6/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r9/host-8c074f6/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r9/host-8c074f6/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r9/host-8c074f6/host/library.py
+3047f9612424ad2a8c9be19493e96e4ea834509017c87d316057a7c210c1f45a  /data/undertone-r9/host-8c074f6/hw/e2c/box_e2.sh
+aac029cb0c3e9c523a8179a44a4add8d3b58f85ffc73a935059df6547da3d800  /data/undertone-r9/cases-e2-8c074f6/order-short.txt
+913f54f2a0cb41a58a1bebd59928ca7e5fbf2d74286f3d8b5d31748a890caec6  /data/undertone-r9/cases-e2-8c074f6/cases.json
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 09:35:36 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.332844 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+== 09:35:37 s-learner: short/learner, 1302528 frames, seed 2026113001, blob frozen.blob, epoch 0, --learn /data/undertone-r9/cases-e2-8c074f6/script-short.json --count-bits 32 --update-frames 256
+s-learner run_piece exit 0
+PASS host.run_case: 1302528 records of 1302528 frames written to /data/undertone-r7/e2c/run-short-093535/s-learner; 34 learner operation(s), 0 refused by name
+s-learner IDENTICAL by its SHA-256 44450f0517c34f7e6fab826c236c4535003aee4dda2e3cfa229bd7836da443b9
+s-learner SIZE 27353088 bytes, 1302528 records
+== 09:35:41 s-frozen: short/held-p0, 1024000 frames, seed 14219092165348116457, blob frozen.blob, epoch 0
+s-frozen run_piece exit 0
+PASS host.run_case: 1024000 records of 1024000 frames written to /data/undertone-r7/e2c/run-short-093535/s-frozen
+s-frozen IDENTICAL by its SHA-256 f895b293cece909c16df6063d0e2ac6d0af0121f6cfa0430b62d860e426128b9
+s-frozen SIZE 21504000 bytes, 1024000 records
+s-frozen trace.json removed, 3408556 bytes
+== 09:35:45 s-e1: short/held-p0, 1024000 frames, seed 14219092165348116457, blob e1.blob, epoch 0
+s-e1 run_piece exit 0
+PASS host.run_case: 1024000 records of 1024000 frames written to /data/undertone-r7/e2c/run-short-093535/s-e1
+s-e1 IDENTICAL by its SHA-256 76a566ba9565ebf5e31e70d2189d428a0581829c8dd3f5fe21cb81ebb33ec8e0
+s-e1 SIZE 21504000 bytes, 1024000 records
+s-e1 trace.json removed, 3243325 bytes
+== 09:35:48 s-moved: short/learner, 1302528 frames, seed 2026113001, blob frozen.blob, epoch 0, --learn /data/undertone-r9/cases-e2-8c074f6/script-short-moved.json --count-bits 32 --update-frames 256
+s-moved run_piece exit 0
+PASS host.run_case: 1302528 records of 1302528 frames written to /data/undertone-r7/e2c/run-short-093535/s-moved; 34 learner operation(s), 0 refused by name
+s-moved IDENTICAL by its SHA-256 fa2c2ebc4e3f2938379e51b38a9a1fd3ed1e02c364fecd51bfd54895a367c278
+s-moved SIZE 27353088 bytes, 1302528 records
+== 09:35:52 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.339872 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+processes holding the card's device files:
+SHA256SUMS: 20 files
+the run folder: 105560425 bytes, every file of it to copy back; then remove it, /data/undertone-r9/cases-e2-8c074f6 and /data/undertone-r9/host-8c074f6
+/data after: 28485009408 bytes free
+== 09:35:53 end
