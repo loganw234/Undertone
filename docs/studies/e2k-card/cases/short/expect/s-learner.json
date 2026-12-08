@@ -1,0 +1,612 @@
+{
+ "records": 1302528,
+ "sha256": "b37dcb2cc698b1b3ada700b0b3152e05d1ce87f227fc0e99f31f45d6bf9ac3b3",
+ "block": 65536,
+ "blocks": [
+  "39db965e5500cced2b21339b916f05d1b29ff5dea248511483cda4f2f7f671dc",
+  "d03e198ae966ebf9539d6f4fcd8c6a323af62e6aa1006032b7386bb206814bd6",
+  "56c10683ccc411380605f203efd0e5bfe43dd878e10bef199f2e55003fade67a",
+  "7fd7f26d8f69b0e85b27046accbfda1f9bb1639705aca22112a5c2aa36407e9d",
+  "222ec231503e53d0c8c5fec12ea18d87a0666a491f8fda1347685e896d728b8a",
+  "1de308577b3c2222be24584772b0c8662c191e3aeeb22885495bbae4dd62694d",
+  "80f41bfceaa746be75ef3057bb686eb098e03b90be61f6225a661bf54c727276",
+  "4c8a2ff48ae5c6119a20879ae94b0086b1ccec52dbbdbdbe35dcc4f264c31849",
+  "a2266ac47f0ff3c0cacd2ba191c8ed35637fc5ecd163339aef46752a92b0fa42",
+  "db30d546ee19d5cf9b08271653b26cdc4d7a23b400ef4af75464be0c2f1ead2f",
+  "411a49b8f459830184ed1038d6bd73ee5ee6624338b5a8a54df6f0719ecd2193",
+  "bfafb66b81393b19e9eefe5fbe1ab676fabdfb899b0e44aaddc1fd88bad7c010",
+  "b23ab2e827e411a38176c5a0f1b9f78f9978723f3b63b8f20af1f74a7b3df3f6",
+  "cff699ea0f0183178e09cf56bb459594f3d742c2b78454f442906780d9bf2d0f",
+  "990a7ea1f3d5ab4d0adf0e92723fb38838b6fbe49fff1f5dd71a356424131945",
+  "e5a1c5acd41ee04c63af0df5c8d5a24db9615ee38db321e7d3a9fba346f4eec1",
+  "3bda1913e93330f897f44ce1108fc354eeb4dbb957e8841b74c9b0c02a63757b",
+  "2fafebd90f9082a7d15887da5987ff0566b252c49a6951cdbc1d127871f62c8e",
+  "fc43b40fcbdf9570700540411cbbe651c9ac81ed06ada42d11b72c3499a5a0bb",
+  "f85bee6088165b8702ac6f56750928f2bf6d8ebdef410d17be92ef96f2e13dd6"
+ ],
+ "flags": 0,
+ "reads_sha256": "154bd0173062b956af88ceec43e8b7fd15df66acadfcc5efd2e03dac238da45f",
+ "head_sha256": "1dddac2769b9264a82ded6d6a5a54a2660de042a283017d42f7c29c4d5d64cb2",
+ "name": "s-learner",
+ "case": "short/learner",
+ "blob": "frozen.blob",
+ "epoch": 0,
+ "kind": "learn",
+ "model": "named",
+ "first": 0,
+ "frames": 1302528,
+ "replay_sha256": [
+  "032315b8570a76f6a1703737364969a8f0ab367e3907693e3634606ba452194f",
+  "10fcc8c5984e388352ebba9c2f863da4063ba455a1c169847bb9dac8a9ed36a7",
+  "6fe33e5e4736bc1faf4cbb3c608604b83b59716ecfbaf9ff9cdbc106d0a43286",
+  "9e0e4b3aecd5466fee80456e1eb8bbb4ceef72ded91061f02e029f1949e16a4f",
+  "7f6150e73ec26cdd919007f96417b1f3a11d3feca624eb113092100f6f3936fe",
+  "2999e04e583b3a7c551b2182f871e155b4dc9023008670e42b7b0769b1147b36",
+  "f478fc9dc95d9bba389f5e53dac087db8f9d33708d30a3c0e2430951dfeb374d",
+  "787243e1e74f83692d5c600c9d7208869d1581b65951df0f5a789b29d8230332",
+  "292a9aeb9475f34c3a22386d842918e2551b0b937da4b6a141a33abf5a45c0b0",
+  "0e5adff0eaa8058c5d0c97199634fd52091659add6d524934c4b35ed18739bc0",
+  "c947a909fd62195dccd1ee3d3d3bee00892df4b494d93fdfa0000f25dbc38714",
+  "d9522f6e7b7f6dcbff75e549d2e42434ed98e818b9c9bd94070a16f2247ca0c1",
+  "a2e126bc94dae3c7d86cb76af8a3f1ae008c650ce93a46109450c5200c423546",
+  "2db88bfcff454cb834a63e60d80c1ef3d480a63661860ae1ad82bf8b642c2611",
+  "e2df2474c5e12e6c4ddea5d1cf1fa6caedc6a1681edc08769aa8b49f0d78fabd",
+  "5ede311a06d571c7014c4c1a9a1ef8e51cb80fc92c86951bc1307a5e52804247",
+  "c5edb37f566891e9f88b8b907ec3d84c778f52f5a76790ea3dc7f9cc82cf9be6",
+  "4abf725d24931e6596859b9193777c0edcefab3855418e94eb4ca5d4170d6416",
+  "5741410eea993ad654b49e1f972317233ba4f12f2266e41ad52f6ae49f8e2834",
+  "72268b0fea6407146a771d72cc6081b1fe7ee13eb53b8864a7baf4886cb4af35",
+  "1c825bb96434aa4eb4ce9c49613eafcfdc78a5b27af4f7f826d81447f0349a18",
+  "3c037a9eb9c2fd492f3208fec3668490435f37c61f74372902aaad557c2b1114",
+  "1be376ca6adcb5632912b234c6a13deee1b295c551e4b7f812e7f96b1ecc63d9",
+  "026d9cd5a82083398bebf91b68c2edf61e222ff5342569c78bdf974825381901",
+  "9af8ad7ca82ed30a15cf667a87aad903f8a7694567bddec7b731fa34db4e7e4f",
+  "6bead68be357aa22ac636e2eb4a24fba171d8dd2fad62dd8e272b2a61a7673e0",
+  "90f718905021438a3d2513007b31e477cc089f70633619f94fc112e6bb346ef1",
+  "260dcf9081d026f7ad800947f121119848d5020b1a9f509b165349ad717edd55",
+  "8dbe09d44eb1f760c047dceeb4f4d1b06efe5138989fcf0972b44ca2b5d9b989",
+  "0ff10d948b7cf87b3532e2534ef10442b0031c5a9bab8ad6c03c0b105458b1a1",
+  "74a87ea540cdf79459af2e5749d379a4809343e720ab762497ad14a7ed9f9bae",
+  "e33048617cea81c9821225332eb89aac8e6c1c95294d07469f75fca09dae990f",
+  "2e79803e4ac23d5e1e828a6690cdfed6bcd25a7cfb15fec0580daca7920d4492"
+ ],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "outcomes": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null
+ ],
+ "end": {
+  "lrn_update_at": 0,
+  "lrn_status": {
+   "named": 0,
+   "running": 0,
+   "made": 1,
+   "unmade": 0,
+   "refused": 0,
+   "refused_again": 0,
+   "reset_named": 0
+  },
+  "lrn_refusal": null,
+  "counts": {
+   "lrn_count0": 4512,
+   "lrn_count1": 4512,
+   "lrn_skip_start": 0,
+   "lrn_skip_busy": 0,
+   "lrn_skip_full": 0,
+   "lrn_made": 16,
+   "lrn_unmade": 0,
+   "lrn_early": 0
+  },
+  "caps": {
+   "lrn_cap_count_bits": 32,
+   "lrn_cap_update_frames": 256
+  },
+  "lrn_reset_at": 0
+ },
+ "updates": [
+  {
+   "u": 16384,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "8c9655a5f0bd0bdef084ebf68282a410362a2c77f09a26dc81ca86c0a229da28"
+  },
+  {
+   "u": 32768,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "592b13ad7df26057b082c6cbbf97db638b1c4957691703544a00ec220a7d510c"
+  },
+  {
+   "u": 49152,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "65436e9e96f77414eb97e9568ec6f47e4cc39a37d7e07aa6f57dc84553b57bc6"
+  },
+  {
+   "u": 65536,
+   "counts": [
+    512,
+    512
+   ],
+   "outcome": "made",
+   "blob_sha256": "1d51a74856acd5ae309e48d20f198b3fa80b455fd4132cd3dc228fa401ae79ab"
+  },
+  {
+   "u": 81920,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "28bb8a740c23d9e3a565eaf39d62c90e5b24dbd8cc56e63bc62cc4ba685d2643"
+  },
+  {
+   "u": 98304,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "32d681f087332419d21cb3f08e9c52147fd6e94e7c7d486de60a7ee841b2ac50"
+  },
+  {
+   "u": 114688,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "a563b899bad8c39efff5aaab80b9713c44050917fa046bd6e9f8f209a45f8c61"
+  },
+  {
+   "u": 131072,
+   "counts": [
+    512,
+    512
+   ],
+   "outcome": "made",
+   "blob_sha256": "ea898e7309a3f8b93c3f9411b98332b1c2d7934038943837fc8421d6b9591631"
+  },
+  {
+   "u": 147456,
+   "counts": [
+    640,
+    640
+   ],
+   "outcome": "made",
+   "blob_sha256": "e3392695dcf81917e13b999f5aea753b13e85e8dce9a2f876fcd336560f015d3"
+  },
+  {
+   "u": 163840,
+   "counts": [
+    768,
+    768
+   ],
+   "outcome": "made",
+   "blob_sha256": "4f1135dc9ab0232ccd03bccb96aeffa6bca11c7debf2082e85d108973230a650"
+  },
+  {
+   "u": 180224,
+   "counts": [
+    896,
+    896
+   ],
+   "outcome": "made",
+   "blob_sha256": "4606fe3c57681804a12112ebfc1bb0993a1c7992ec7f83c957aae6a868ebf7f5"
+  },
+  {
+   "u": 196608,
+   "counts": [
+    1024,
+    1024
+   ],
+   "outcome": "made",
+   "blob_sha256": "c0916ea38be26da361c61ecf36de683321469e08b5c1121d16d49fc56edbca8a"
+  },
+  {
+   "u": 212992,
+   "counts": [
+    128,
+    128
+   ],
+   "outcome": "made",
+   "blob_sha256": "d5ccce3ac240c15efc732716076c0301bb23fdb3d1d5be9a5a8eec2ba455e45c"
+  },
+  {
+   "u": 229376,
+   "counts": [
+    256,
+    256
+   ],
+   "outcome": "made",
+   "blob_sha256": "fb3aab5c7b773946c121506ef20b0b03e23b240f06a94806fde0351cebb18dcb"
+  },
+  {
+   "u": 245760,
+   "counts": [
+    384,
+    384
+   ],
+   "outcome": "made",
+   "blob_sha256": "5a8a5ca0ff1d58fccc5335bedf22cd2e9f6ba4c742251067cb5bdcccab80a728"
+  },
+  {
+   "u": 262144,
+   "counts": [
+    512,
+    512
+   ],
+   "outcome": "made",
+   "blob_sha256": "9d00521896a6b0840900343103f25a7d9f74cfd6b906a88d161a2898f07ea205"
+  }
+ ],
+ "resets": [
+  {
+   "r": 65536,
+   "made": 65537,
+   "counts": [
+    512,
+    512
+   ]
+  },
+  {
+   "r": 196608,
+   "made": 196609,
+   "counts": [
+    1024,
+    1024
+   ]
+  }
+ ],
+ "script": [
+  {
+   "op": "update",
+   "arg": 16384,
+   "after": 0
+  },
+  {
+   "op": "commit",
+   "arg": 24576,
+   "after": 17664
+  },
+  {
+   "op": "update",
+   "arg": 32768,
+   "after": 25601
+  },
+  {
+   "op": "commit",
+   "arg": 40960,
+   "after": 34048
+  },
+  {
+   "op": "update",
+   "arg": 49152,
+   "after": 41985
+  },
+  {
+   "op": "commit",
+   "arg": 57344,
+   "after": 50432
+  },
+  {
+   "op": "update",
+   "arg": 65536,
+   "after": 58369
+  },
+  {
+   "op": "reset",
+   "arg": 65536,
+   "after": 58369
+  },
+  {
+   "op": "commit",
+   "arg": 73728,
+   "after": 66816
+  },
+  {
+   "op": "update",
+   "arg": 81920,
+   "after": 74753
+  },
+  {
+   "op": "commit",
+   "arg": 90112,
+   "after": 83200
+  },
+  {
+   "op": "update",
+   "arg": 98304,
+   "after": 91137
+  },
+  {
+   "op": "commit",
+   "arg": 106496,
+   "after": 99584
+  },
+  {
+   "op": "update",
+   "arg": 114688,
+   "after": 107521
+  },
+  {
+   "op": "commit",
+   "arg": 122880,
+   "after": 115968
+  },
+  {
+   "op": "update",
+   "arg": 131072,
+   "after": 123905
+  },
+  {
+   "op": "commit",
+   "arg": 139264,
+   "after": 132352
+  },
+  {
+   "op": "update",
+   "arg": 147456,
+   "after": 140289
+  },
+  {
+   "op": "commit",
+   "arg": 155648,
+   "after": 148736
+  },
+  {
+   "op": "update",
+   "arg": 163840,
+   "after": 156673
+  },
+  {
+   "op": "commit",
+   "arg": 172032,
+   "after": 165120
+  },
+  {
+   "op": "update",
+   "arg": 180224,
+   "after": 173057
+  },
+  {
+   "op": "commit",
+   "arg": 188416,
+   "after": 181504
+  },
+  {
+   "op": "update",
+   "arg": 196608,
+   "after": 189441
+  },
+  {
+   "op": "reset",
+   "arg": 196608,
+   "after": 189441
+  },
+  {
+   "op": "commit",
+   "arg": 204800,
+   "after": 197888
+  },
+  {
+   "op": "update",
+   "arg": 212992,
+   "after": 205825
+  },
+  {
+   "op": "commit",
+   "arg": 221184,
+   "after": 214272
+  },
+  {
+   "op": "update",
+   "arg": 229376,
+   "after": 222209
+  },
+  {
+   "op": "commit",
+   "arg": 237568,
+   "after": 230656
+  },
+  {
+   "op": "update",
+   "arg": 245760,
+   "after": 238593
+  },
+  {
+   "op": "commit",
+   "arg": 253952,
+   "after": 247040
+  },
+  {
+   "op": "update",
+   "arg": 262144,
+   "after": 254977
+  },
+  {
+   "op": "commit",
+   "arg": 270336,
+   "after": 263424
+  }
+ ],
+ "windows": [
+  [
+   0,
+   16384
+  ],
+  [
+   16640,
+   24576
+  ],
+  [
+   24577,
+   32768
+  ],
+  [
+   33024,
+   40960
+  ],
+  [
+   40961,
+   49152
+  ],
+  [
+   49408,
+   57344
+  ],
+  [
+   57345,
+   65536
+  ],
+  [
+   0,
+   65536
+  ],
+  [
+   65792,
+   73728
+  ],
+  [
+   73729,
+   81920
+  ],
+  [
+   82176,
+   90112
+  ],
+  [
+   90113,
+   98304
+  ],
+  [
+   98560,
+   106496
+  ],
+  [
+   106497,
+   114688
+  ],
+  [
+   114944,
+   122880
+  ],
+  [
+   122881,
+   131072
+  ],
+  [
+   131328,
+   139264
+  ],
+  [
+   139265,
+   147456
+  ],
+  [
+   147712,
+   155648
+  ],
+  [
+   155649,
+   163840
+  ],
+  [
+   164096,
+   172032
+  ],
+  [
+   172033,
+   180224
+  ],
+  [
+   180480,
+   188416
+  ],
+  [
+   188417,
+   196608
+  ],
+  [
+   65537,
+   196608
+  ],
+  [
+   196864,
+   204800
+  ],
+  [
+   204801,
+   212992
+  ],
+  [
+   213248,
+   221184
+  ],
+  [
+   221185,
+   229376
+  ],
+  [
+   229632,
+   237568
+  ],
+  [
+   237569,
+   245760
+  ],
+  [
+   246016,
+   253952
+  ],
+  [
+   253953,
+   262144
+  ],
+  [
+   262400,
+   270336
+  ]
+ ]
+}

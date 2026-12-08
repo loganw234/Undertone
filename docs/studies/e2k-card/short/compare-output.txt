@@ -1,0 +1,133 @@
+== E2K RUN s-learner: IDENTICAL, every record the model's; its kept reads and head the model's; its replay read back its list's
+   s-learner op 0 update(16384): taken, the model's taken; bracket [471, 891] inside [0, 16384]; margin left 15493
+   s-learner op 1 commit(24576): taken, the model's taken; bracket [17867, 18170] inside [16640, 24576]; margin left 6406
+   s-learner op 2 update(32768): taken, the model's taken; bracket [25747, 25973] inside [24577, 32768]; margin left 6795
+   s-learner op 3 commit(40960): taken, the model's taken; bracket [34276, 34527] inside [33024, 40960]; margin left 6433
+   s-learner op 4 update(49152): taken, the model's taken; bracket [42107, 42305] inside [40961, 49152]; margin left 6847
+   s-learner op 5 commit(57344): taken, the model's taken; bracket [50650, 50908] inside [49408, 57344]; margin left 6436
+   s-learner op 6 update(65536): taken, the model's taken; bracket [58545, 58733] inside [57345, 65536]; margin left 6803
+   s-learner op 7 reset(65536): taken, the model's taken; bracket [58851, 59045] inside [0, 65536]; margin left 6491
+   s-learner op 8 commit(73728): taken, the model's taken; bracket [67005, 67250] inside [65792, 73728]; margin left 6478
+   s-learner op 9 update(81920): taken, the model's taken; bracket [74965, 75193] inside [73729, 81920]; margin left 6727
+   s-learner op 10 commit(90112): taken, the model's taken; bracket [83393, 83647] inside [82176, 90112]; margin left 6465
+   s-learner op 11 update(98304): taken, the model's taken; bracket [91412, 91609] inside [90113, 98304]; margin left 6695
+   s-learner op 12 commit(106496): taken, the model's taken; bracket [99652, 99919] inside [98560, 106496]; margin left 6577
+   s-learner op 13 update(114688): taken, the model's taken; bracket [107589, 107779] inside [106497, 114688]; margin left 6909
+   s-learner op 14 commit(122880): taken, the model's taken; bracket [116041, 116294] inside [114944, 122880]; margin left 6586
+   s-learner op 15 update(131072): taken, the model's taken; bracket [124098, 124290] inside [122881, 131072]; margin left 6782
+   s-learner op 16 commit(139264): taken, the model's taken; bracket [132630, 132888] inside [131328, 139264]; margin left 6376
+   s-learner op 17 update(147456): taken, the model's taken; bracket [140418, 140655] inside [139265, 147456]; margin left 6801
+   s-learner op 18 commit(155648): taken, the model's taken; bracket [148997, 149233] inside [147712, 155648]; margin left 6415
+   s-learner op 19 update(163840): taken, the model's taken; bracket [156973, 157177] inside [155649, 163840]; margin left 6663
+   s-learner op 20 commit(172032): taken, the model's taken; bracket [165368, 165604] inside [164096, 172032]; margin left 6428
+   s-learner op 21 update(180224): taken, the model's taken; bracket [173318, 173504] inside [172033, 180224]; margin left 6720
+   s-learner op 22 commit(188416): taken, the model's taken; bracket [181676, 182022] inside [180480, 188416]; margin left 6394
+   s-learner op 23 update(196608): taken, the model's taken; bracket [189745, 189937] inside [188417, 196608]; margin left 6671
+   s-learner op 24 reset(196608): taken, the model's taken; bracket [190055, 190299] inside [65537, 196608]; margin left 6309
+   s-learner op 25 commit(204800): taken, the model's taken; bracket [198093, 198335] inside [196864, 204800]; margin left 6465
+   s-learner op 26 update(212992): taken, the model's taken; bracket [206129, 206328] inside [204801, 212992]; margin left 6664
+   s-learner op 27 commit(221184): taken, the model's taken; bracket [214569, 214826] inside [213248, 221184]; margin left 6358
+   s-learner op 28 update(229376): taken, the model's taken; bracket [222517, 222706] inside [221185, 229376]; margin left 6670
+   s-learner op 29 commit(237568): taken, the model's taken; bracket [230935, 231170] inside [229632, 237568]; margin left 6398
+   s-learner op 30 update(245760): taken, the model's taken; bracket [238822, 239039] inside [237569, 245760]; margin left 6721
+   s-learner op 31 commit(253952): taken, the model's taken; bracket [247208, 247444] inside [246016, 253952]; margin left 6508
+   s-learner op 32 update(262144): taken, the model's taken; bracket [255155, 255373] inside [253953, 262144]; margin left 6771
+   s-learner op 33 commit(270336): taken, the model's taken; bracket [263515, 263751] inside [262400, 270336]; margin left 6585
+   s-learner registers at the end: 20 of 20 the model's
+== E2K PROBE s-learner: records 270336 to 278527: the windows rank 64; the set solved from the card's own score words is the model's named set at all 64 taps; it gives the card's score at all 8192 records
+   tap  0: card -28609, model -28609
+   tap  1: card -28466, model -28466
+   tap  2: card -24811, model -24811
+   tap  3: card -15792, model -15792
+   tap  4: card -8311, model -8311
+   tap  5: card 1405, model 1405
+   tap  6: card 10272, model 10272
+   tap  7: card 16077, model 16077
+   tap  8: card 16779, model 16779
+   tap  9: card 10399, model 10399
+   tap 10: card -683, model -683
+   tap 11: card -13051, model -13051
+   tap 12: card -26701, model -26701
+   tap 13: card -33798, model -33798
+   tap 14: card -32495, model -32495
+   tap 15: card -22703, model -22703
+   tap 16: card -3961, model -3961
+   tap 17: card 19187, model 19187
+   tap 18: card 43926, model 43926
+   tap 19: card 64242, model 64242
+   tap 20: card 75349, model 75349
+   tap 21: card 73937, model 73937
+   tap 22: card 56725, model 56725
+   tap 23: card 26539, model 26539
+   tap 24: card -12521, model -12521
+   tap 25: card -52603, model -52603
+   tap 26: card -91145, model -91145
+   tap 27: card -117084, model -117084
+   tap 28: card -126069, model -126069
+   tap 29: card -115183, model -115183
+   tap 30: card -83345, model -83345
+   tap 31: card -38660, model -38660
+   tap 32: card 13033, model 13033
+   tap 33: card 62671, model 62671
+   tap 34: card 103323, model 103323
+   tap 35: card 127174, model 127174
+   tap 36: card 131071, model 131071
+   tap 37: card 114797, model 114797
+   tap 38: card 82035, model 82035
+   tap 39: card 37449, model 37449
+   tap 40: card -11512, model -11512
+   tap 41: card -57124, model -57124
+   tap 42: card -91424, model -91424
+   tap 43: card -110778, model -110778
+   tap 44: card -113811, model -113811
+   tap 45: card -102952, model -102952
+   tap 46: card -80985, model -80985
+   tap 47: card -52091, model -52091
+   tap 48: card -23249, model -23249
+   tap 49: card 2393, model 2393
+   tap 50: card 21120, model 21120
+   tap 51: card 31241, model 31241
+   tap 52: card 35774, model 35774
+   tap 53: card 34865, model 34865
+   tap 54: card 31156, model 31156
+   tap 55: card 27172, model 27172
+   tap 56: card 22628, model 22628
+   tap 57: card 20302, model 20302
+   tap 58: card 19612, model 19612
+   tap 59: card 21054, model 21054
+   tap 60: card 23420, model 23420
+   tap 61: card 24963, model 24963
+   tap 62: card 26748, model 26748
+   tap 63: card 26838, model 26838
+== E2K RUN s-frozen: IDENTICAL, every record the model's; its kept reads and head the model's; its replay read back its list's
+== E2K RUN s-whitened: IDENTICAL, every record the model's; its kept reads and head the model's; its replay read back its list's
+== E2K RUN s-changed: IDENTICAL, every record the model's; its kept reads and head the model's; its replay read back its list's
+== E2K READS named: 16000 reads, each the continuous stream's, epoch 16, flags 0
+== E2K READS frozen: 16000 reads, each the continuous stream's, epoch 0, flags 0
+== E2K READS whitened: 16000 reads, each the continuous stream's, epoch 0, flags 0
+== E2K CONTROL s-changed: SEEN: one sample of e2k-short-018.rec changed (stream index 378545) gives records the same as s-whitened's to record 100016, and different there, score -191358038 where s-whitened's is -191312776, as predicted
+== E2K PART: the experiment's part on the card's reads is the software part's, entry by entry and check by check; the instruments' verdict PASS, the software's; found of 4000: frozen 574, whitened 1617, reset g=0 568, reset g=1 546, reset g=2 526, reset g=3 570, reset g=4 555, reset g=5 312, reset g=6 388, reset g=7 385, reset g=8 408
+== E2K JUDGE: the experiment's judge (tests/test_e2k_judge.py) on the card's part printed its output on the software part byte for byte, 22 lines, and returned 0, as it did there:
+   E2K in software, the fabric's reset learner in the colour: profile s16x1, white sigma 1477/1 before the change, the law a1 367/200, a2 -361/400, sigma_w 167943/1000 from it; Pfa 0.01, amplitude 1/1, pulse e0
+     part short, seed 2026120701: 4000 held-out injections of e0 from 278528, 12000 signal-free reads, k 120
+     the frozen model    d 1.304838 in the colour; found 574 of 4000 (0.14350); against its own figure 0.1542 -1.09 se INSIDE
+     the whitened filter d 2.007275 in the colour; found 1617 of 4000 (0.40425); against its own figure 0.3760 +1.88 se INSIDE
+     the whitened filter through check_whitened, the frozen model its rival: 0.3760 +1.88 se INSIDE; the rival 0.1542, the gap 0.2218, the catch margin 0.1200
+     the reset learner's sets, g = labelled windows after the change / 256:
+       g 0, made at 131072: d 1.283078; found 568 (0.14200), own 0.1491 -0.74 se INSIDE; over the frozen model -0.00150, se 0.00407, z -0.37; against the whitened filter -0.26225, se 0.01591, z -16.49
+       g 1, made at 147456: d 1.218635; found 546 (0.13650), own 0.1347 +0.20 se INSIDE; over the frozen model -0.00700, se 0.00686, z -1.02; against the whitened filter -0.26775, se 0.01577, z -16.98
+       g 2, made at 163840: d 1.205210; found 526 (0.13150), own 0.1318 -0.03 se INSIDE; over the frozen model -0.01200, se 0.00725, z -1.65; against the whitened filter -0.27275, se 0.01573, z -17.34
+       g 3, made at 180224: d 1.229099; found 570 (0.14250), own 0.1369 +0.60 se INSIDE; over the frozen model -0.00100, se 0.00590, z -0.17; against the whitened filter -0.26175, se 0.01588, z -16.48
+       g 4, made at 196608: d 1.224517; found 555 (0.13875), own 0.1359 +0.31 se INSIDE; over the frozen model -0.00475, se 0.00649, z -0.73; against the whitened filter -0.26550, se 0.01579, z -16.82
+       g 5, made at 212992: d 0.869031; found 312 (0.07800), own 0.0729 +0.81 se INSIDE; over the frozen model -0.06550, se 0.00952, z -6.88; against the whitened filter -0.32625, se 0.01555, z -20.98
+       g 6, made at 229376: d 1.007480; found 388 (0.09700), own 0.0941 +0.39 se INSIDE; over the frozen model -0.04650, se 0.00896, z -5.19; against the whitened filter -0.30725, se 0.01551, z -19.81
+       g 7, made at 245760: d 1.029170; found 385 (0.09625), own 0.0978 -0.21 se INSIDE; over the frozen model -0.04725, se 0.00855, z -5.53; against the whitened filter -0.30800, se 0.01554, z -19.82
+       g 8, made at 262144: d 1.045067; found 408 (0.10200), own 0.1006 +0.18 se INSIDE; over the frozen model -0.04150, se 0.00841, z -4.93; against the whitened filter -0.30225, se 0.01557, z -19.41
+     THE REPORTED MODEL, named before the run: the reset learner's set at g = 8: found 408 of 4000, 0.10200; d 1.045067 in the colour
+     T1 HELD: the colour is there: the whitened filter gains over the frozen model by more than 4 paired standard errors (gain +0.26075, se 0.01596, z +16.34)
+     T2 HELD: both fall short of the whitened filter: the named model OUTSIDE, below the whitened filter's figure (0.10200 against 0.37601, -18.27 se)
+     T3 HELD: W4's "gains nothing beyond chance": the named model's gain over the frozen model is not more than 4 paired standard errors above zero (gain -0.04150, se 0.00841, z -4.93)
+     T4 NOT HELD: the named model against its prediction: its found fraction within the draws' P10 to P90, 0.1085 to 0.1730 (0.10200; the prediction 0.135)
+     the parts against the experiment as stated: as stated
+   == E2K SOFTWARE VERDICT: PASS
+== E2K VERDICT short: PASS

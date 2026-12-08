@@ -1,5 +1,7 @@
 # Stage E2 in a coloured noise, for the fabric's learner, in software: the full run
 
+*Run on the card by the lead on 2026-12-08, both forms replayed by round 8's image, every run the model's word for word, and the experiment's part on the card's reads this page's part ([CARD-e2k.md](CARD-e2k.md)). That is bit identity; the figures below stay software's.*
+
 The design D0, section 8, stage E2: "Mid-run, the pulse shape or the noise colour changes ... *Shows:* whether adaptation recovers events the frozen model misses, at an equal false-alarm rate." [E2F-software.md](E2F-software.md) is that stage with the pulse's change, for the learner the fabric holds. **This page is the noise colour's change, round 9's try:** the white noise becomes the two-pole colour the lead ruled at 07:48 on 2026-12-07 (a1 = 367/200, a2 = -361/400, sigma_w = 167,943/1,000), and the same reset learner, with E2F's layout, learns through it. It is the authority that the card's records of this try will be held to word for word. **No fabric is in it, and nothing here is evidence about fabric.**
 
 The colour, the experiment, its sizes, its prediction and its judge are parcel E2K's: `model/colour.py`, `tests/test_e2k_drift.py`, `tests/test_e2k_judge.py`, and [e2k.md](../model/e2k.md). Each was fixed before the run:

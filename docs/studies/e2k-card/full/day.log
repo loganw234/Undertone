@@ -1,0 +1,85 @@
+== 14:01:31 E2K on the card, the full form, at /data/undertone-r9/e2k/run-full-140131; host tree /data/undertone-r9/host-b43d5ea; image /data/undertone-r9/img-r9/out/undertone_hw.xclbin; cases /data/undertone-r9/k9/cases-full; recordings /data/undertone-r9/k9/rec-full; runs: all
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, 174246a8e2be0f0e2e92477385e252b427c45c6e
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04; the manifest says 0d0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+CONTROL-DETECTED both planted manifests refused by name, and the right one accepted
+/data: 28689047552 bytes free; the form needs 5488522870; a record is 21 bytes
+cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04  /data/undertone-r9/image-l-r8a/undertone_hw.xclbin
+5a3dfe3977477a543b6bc506f075f265955cc8455a178d9d0a72ae5d4689e609  /data/undertone-r9/image-l-r8a/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r9/host-b43d5ea/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r9/host-b43d5ea/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r9/host-b43d5ea/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r9/host-b43d5ea/host/library.py
+150917e8000e192c166da5e14ba60615499b816f8761aff5a8d74961e070e510  /data/undertone-r9/host-b43d5ea/hw/e3c/keep.py
+19e210e02a9e1897ec12b0af64c85f8e99806c9641d19f29125158cf6ba92e96  /data/undertone-r9/host-b43d5ea/hw/e2k/box_e2k.sh
+4e6af2436139e12c5d7e052a134fd603b064b7e84e7b4e8e82f64bfc636b7741  /data/undertone-r9/k9/cases-full/order-full.txt
+2910207b82a2d9443a313980c87c877861ad27ea528c21a04b68fdd280739f33  /data/undertone-r9/k9/cases-full/cases.json
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r8/l-r8a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r8/l-r8a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r8/l-r8a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r8/l-r8a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 14:01:33 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.353685 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+== 14:01:34 f-learner-p0: full/learner, 6678528 frames, blob frozen.blob, epoch 0, replay /data/undertone-r9/k9/cases-full/full/learner/replay.json, --learn /data/undertone-r9/k9/cases-full/script-full.json --count-bits 32 --update-frames 256
+f-learner-p0 run_piece exit 0
+PASS host.run_case: 6678528 records of 6678528 frames written to /data/undertone-r9/e2k/run-full-140131/f-learner-p0; 34 learner operation(s), 0 refused by name
+KEEP f-learner-p0: IDENTICAL, 6678528 records, every block the model's; 104352 reads and 64 head records kept
+f-learner-p0 keep exit 0; records.bin 140249088 bytes for 6678528 records of 21
+== 14:01:55 f-named-p1: full/p1, 6400000 frames, blob named-full.blob, epoch 16, replay /data/undertone-r9/k9/cases-full/full/p1/replay.json
+f-named-p1 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r9/e2k/run-full-140131/f-named-p1
+KEEP f-named-p1: IDENTICAL, 6400000 records, every block the model's; 100000 reads and 64 head records kept
+f-named-p1 keep exit 0; records.bin 134400000 bytes for 6400000 records of 21
+f-named-p1 records.bin and trace.json removed, 134400000 and 17727603 bytes
+== 14:02:16 f-frozen-p0: full/p0, 6400000 frames, blob frozen.blob, epoch 0, replay /data/undertone-r9/k9/cases-full/full/p0/replay.json
+f-frozen-p0 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r9/e2k/run-full-140131/f-frozen-p0
+KEEP f-frozen-p0: IDENTICAL, 6400000 records, every block the model's; 100000 reads and 64 head records kept
+f-frozen-p0 keep exit 0; records.bin 134400000 bytes for 6400000 records of 21
+f-frozen-p0 records.bin and trace.json removed, 134400000 and 30729434 bytes
+== 14:02:37 f-frozen-p1: full/p1, 6400000 frames, blob frozen.blob, epoch 0, replay /data/undertone-r9/k9/cases-full/full/p1/replay.json
+f-frozen-p1 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r9/e2k/run-full-140131/f-frozen-p1
+KEEP f-frozen-p1: IDENTICAL, 6400000 records, every block the model's; 100000 reads and 64 head records kept
+f-frozen-p1 keep exit 0; records.bin 134400000 bytes for 6400000 records of 21
+f-frozen-p1 records.bin and trace.json removed, 134400000 and 16946716 bytes
+== 14:02:58 f-whitened-p0: full/p0, 6400000 frames, blob whitened.blob, epoch 0, replay /data/undertone-r9/k9/cases-full/full/p0/replay.json
+f-whitened-p0 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r9/e2k/run-full-140131/f-whitened-p0
+KEEP f-whitened-p0: IDENTICAL, 6400000 records, every block the model's; 100000 reads and 64 head records kept
+f-whitened-p0 keep exit 0; records.bin 134400000 bytes for 6400000 records of 21
+f-whitened-p0 records.bin and trace.json removed, 134400000 and 30975584 bytes
+== 14:03:19 f-whitened-p1: full/p1, 6400000 frames, blob whitened.blob, epoch 0, replay /data/undertone-r9/k9/cases-full/full/p1/replay.json
+f-whitened-p1 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r9/e2k/run-full-140131/f-whitened-p1
+KEEP f-whitened-p1: IDENTICAL, 6400000 records, every block the model's; 100000 reads and 64 head records kept
+f-whitened-p1 keep exit 0; records.bin 134400000 bytes for 6400000 records of 21
+f-whitened-p1 records.bin and trace.json removed, 134400000 and 16609128 bytes
+== 14:03:39 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: A267C36F-9BB0-A846-B781-F0F43010B48C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.375445 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+processes holding the card's device files:
+SHA256SUMS: 46 files
+the run folder: 185034230 bytes, every file of it to copy back; then remove it, /data/undertone-r9/k9/cases-full, /data/undertone-r9/k9/rec-full and /data/undertone-r9/host-b43d5ea
+/data after: 28503855104 bytes free
+== 14:03:40 end
