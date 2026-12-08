@@ -77,9 +77,11 @@ The run came after all of it.
 
 The statistics package: D8, and the tolerance for a count out of 50,000 at a threshold measured from 150,000 signal-free scores. The whitened filter's figure is STW's (`stats/coloured.py`), worked from a textbook's formula and never by the model. The gains are paired comparisons on the same injections, by the derivation LRN-A wrote for stage E1. The scores are the model's. **It is a sensitivity result for the learner the fabric holds. It is not evidence that any fabric is correct.** The card's run of this try will be held to this part's records, and its sensitivity adds nothing to this page.
 
+*Restated by the lead at round 9's close:* it has been held so. On 2026-12-08 the card replayed both forms from HBM on round 8's image, l-r8a, and every run was the model's word for word; the experiment's part on the card's reads was this page's part, and the experiment's judge printed this page's output byte for byte ([CARD-e2k.md](CARD-e2k.md); EK9). That is bit identity on one card, in s16x1, at its image's 100 MHz, and its authority is the model. This page's figures stay software's, and the card adds nothing to them about sensitivity.
+
 ## Limits
 
-1. **Software only.** The card's run of this try is a later card day.
+1. **Software only.** The card's run of this try is a later card day. *Restated by the lead at round 9's close:* that card day was run on 2026-12-08, 14:00:21 to 14:03:40, the short form's 4 runs and the full form's 6, each IDENTICAL to the model's, `== E2K VERDICT short: PASS` and `== E2K VERDICT full: PASS` ([CARD-e2k.md](CARD-e2k.md); EK9). The plan's W5 is MEASURED by it. This page stays software only: the card's counts are this page's, given again, and are not a second measurement.
 2. **One part, one seed.** T3's verdict rests on one training draw of the named model. Its sign against the frozen model is a draw: above it in 31% of trainings, by the prediction.
 3. **One colour, one pulse, one noise level, one profile (s16x1).** Nothing here says what a deeper colour, or s24x3, would give.
 4. **The named model outside the whitened filter's figure is not a failure.** T2 asks for it: that was the prediction before the run.
@@ -101,3 +103,4 @@ The statistics package: D8, and the tolerance for a count out of 50,000 at a thr
 | EK6 | The seed and the injection sets' digests were fixed before any run | READ | the lead's ledger, 08:07; `vectors/e2k/injection_sets.json` | that ledger |
 | EK7 | A gain over +4 paired se is predicted in 21% of trainings at the full run's size, by the draw alone | READ | [e2k.md](../model/e2k.md), "The prediction" and row T3 | that page |
 | EK8 | The named model's prediction: 0.135, with the draws' P10 to P90 0.1085 to 0.1730 | READ | e2k.md, "The prediction"; the judge's T4 line | that page |
+| EK9 | *The lead's, round 9's close.* The card's run of this try, 2026-12-08: the box's logs 14:00:21 to 14:03:40, on l-r8a's image (DATA_CLK 100 MHz in its Scalable Clocks; that the card ran at it is BELIEVED, CK8); the short form's 4 runs and the full form's 6, each IDENTICAL to the model's run; `== E2K VERDICT short: PASS` and `== E2K VERDICT full: PASS`; the full form's part on the card's reads this page's part, and the experiment's judge printing this page's output byte for byte, 22 lines, exit 0; W5 of the round's plan MEASURED | READ | [CARD-e2k.md](CARD-e2k.md), CK1 to CK5 and CK8; the round's ledger, `lead.md`, 2026-12-08 14:01 and 14:05 | that page's record, `docs/studies/e2k-card/` |

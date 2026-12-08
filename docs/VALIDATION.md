@@ -3342,3 +3342,212 @@ Asked "Push round 8 to main?", he answered "Push it" (2026-12-04). Before the pu
 - This section and the ROADMAP's lines on the push go into one more commit on `r8`: documents only, past the four document stages and no verifier.
 
 Then `main` moves to `r8`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened.
+
+## 2026-12-07 and 08 - round 9: v1.0's two tries and the card records made again; the build's profile, s24x3's cases for the card, the whitened filter's statistics in coloured noise, the colour try in software and on the card; the s24x3 try, two links and no image; five card days made again, every record the model's
+
+Round 9's plan, [plans/R9-the-two-tries-and-the-records.md](plans/R9-the-two-tries-and-the-records.md), was approved by Logan on 2026-12-07, before 06:48:27 ("Approve all"). It had three drafts, past two verifier passes on Sonnet (VR9P and VR9N). Its tracks:
+- A: the s24x3 build, a profile for `hw/build.sh` (parcel S24B);
+- B: s24x3's cases for the card (parcel S24C);
+- C: the whitened filter's statistics (parcel STW);
+- D: E2's noise-colour form, the colour try (parcel E2K);
+- E: the card records made again, the lead's;
+- F: the build and the card, the lead's;
+- G: v1.0's release, at the close, each step on his word.
+
+His later words, each in the ROADMAP:
+- the two bench limits raised ("Yes, raise them", 2026-12-07);
+- the Overseer desk, his arrangement of 2026-12-08, read by the lead at 08:20;
+- the records into the tree ("Go ahead now");
+- the colour try on the card that day, not Thursday or Friday ("Yes, today");
+- its record ("Yes, record it");
+- and the close ("Start the close today").
+
+The round ran on the local branch `r9`, cut from `r9-plan`'s tip (`d64af03`) at its opening on 2026-12-07, 06:49:39. The plan was corrected after approval (`8c074f6`, a false READ claim in track A; the ledger, 07:20). Its last work commit is the colour try's card record, `d7f4f0e`, on 2026-12-08 at 14:46:49; this record follows it. Its folder, `Data/runs/2026-12-07-r9/`, is not committed; its ledger, briefs, reports, box scripts and copied-back logs, the card days' scripts and runs, and E2K's full run are there. The plan's own folder is `Data/runs/2026-12-07-r9-plan/`.
+
+### What ran: four parcels on Opus, verified on Sonnet
+
+Each parcel was designed first, ruled by the lead, built, then verified on a sealed clone with faults the lead planted. Merged into `r9`, each with `--no-ff`:
+- **S24B,** the build's `--profile s16x1|s24x3`, s16x1 by default: s24x3 set at packaging, as a third argument to the packaging Tcl, each HDL parameter read back and the build refused `PACKAGE-PROFILE` otherwise; the manifest's `profile`, `hdl_params` and `instance_params`, and `profile_check` refusing `MANIFEST-PROFILE` ([rtl/s24b.md](rtl/s24b.md); `3fb2ff5`, then `3e67fd2` and `e952a81` answering its verifier; merged `3a35a00`).
+- **STW,** the whitened matched filter's statistics in coloured noise, from a primary source, in `stats/coloured.py`, importing nothing of `model/`, and the gate row `statistics-coloured`, the eighteenth ([model/stw.md](model/stw.md); `a1dd082` and `107473e`, then `b4c9bc7` and `cba8628` answering its verifier; merged `dc0c10f`).
+- **E2K,** the colour try: the coloured stream's generator `model/colour.py`, the experiment cast for the fabric's learner with its prediction committed before the full run, its judge, the seam test with STW's figures, and its cut, expectations and box script for the card ([model/e2k.md](model/e2k.md); `d30a69e` to `2171fd0`, then `fae9055` and `d87f2c1` answering its verifier; merged `a215c32`, whose tree is `d87f2c1`'s).
+- **S24C,** s24x3's thirteen runs for the card with the model's expectations, judge and box script, and three bench rows: the library's learner calls under s24x3 (`s24c-learn-s24x3`, `s24c-rich-s24x3`) and the learner on replayed frames (`s24c-learn-replay-s16x1`) ([host/s24c.md](host/s24c.md); `cae4bc9`, `64ef4a2` answering VS24C, `e55c2df` the replay row, `61ee216` answering VS24C2; merged `f89c328`).
+
+**The lead's own pieces:**
+- wave 0 on the box: round 3 to 6's folders hashed there (20,045, 242, 12,280 and 46 files), every file missing from the desktop copied back first (r3 9,328, r4 35, r5 5,649, r6 15), each folder ALL-HERE, then removed under the plan's answer 2: `/data` free from 10,393,403,392 to 23,206,420,480 bytes (the ledger, 07:10 and 07:17); round 8's image put on the box and checked by SHA-256 (07:20);
+- S24B's packaging probe on round 8's tar, and the packagings, the out-of-context runs, a placement, a route and a full link under s24x3 on the box;
+- E2K's full run in software, committed with its test and study page (`166f3b9`; [studies/E2K-software.md](studies/E2K-software.md));
+- the two bench limits raised on his word (`afcbbd5`);
+- the records' card day, the five records and their tests (`b43d5ea`; [studies/CARD-r9-records.md](studies/CARD-r9-records.md), `docs/studies/r9-records/`, 137 files of 477,312 bytes; two of the five tests edited by helpers on Opus and read by the lead);
+- the colour try's card day, its record and its test (`d7f4f0e`; [studies/CARD-e2k.md](studies/CARD-e2k.md), `docs/studies/e2k-card/`, 72 files of 460,707 bytes; its test, 6 tests, by a helper on Opus, read by the lead);
+- the merges, with no conflict, S24C's checked by parsing as the union of both sides (trap 15).
+
+### Measured: the gate runs of the round
+
+Every run of `verify/run.sh` the round's state folders hold, the lead's and the parcels' (the parcels' in their worktrees, `Data/worktrees/<P>/verify/state/`), with its verdict. "The base's nine" are the card records' skips by name of round 8's close: E0C-CARD-STALE twice, E1C-CARD-STALE, LRN-C-CARD-STALE, R6-CARD-STALE twice and R7-CARD-STALE three times. The plan's three runs, and the two at the opening, are of `--only links,paths,claims,eol`. Every first size below ran its 16 stages to `.ok` with every control CONTROL-DETECTED; every second size its 22, but `f89c328`'s, 21.
+
+| run | whose, on what | verdict |
+|---|---|---|
+| `20261207-060734-45fc5b8` | the lead's, the plan's first draft, before its commit | PASS for the selected stages (links 801 in 77 files, 0 broken; claims 1422 rows) |
+| `20261207-061310-4ac76b6` | the second draft, before its commit | PASS for the selected stages |
+| `20261207-061556-792a2d0` | the third draft, before its commit | PASS for the selected stages |
+| `20261207-064920-f8d5f1a` | the lead's, the opening commit `d64af03`, after FREE at 06:49:18 | PASS for the selected stages |
+| `20261207-072103-d64af03` | the lead's, the plan's correction `8c074f6`, after FREE at 07:20:59 | PASS for the selected stages |
+| `20261207-082621-3fb2ff5` | S24B's first size, 08:26:15 to 09:06:32, beside STW's gate and the lead's expectations | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them), with 0 stage(s) and 9 inner check(s) skipped by name above (--require-all makes a skip a failure)`, the base's nine; `model-tests` 2,155 s, 3,031 tests, 0 failed |
+| `20261207-084831-107473e` | STW's first size, 08:48:26 to 09:24:50 by STW's `date` | the same verdict line, the base's nine; `model-tests` 2,000 s, 3,070 tests, 0 failed |
+| `20261207-092029-cae4bc9` | S24C's first size, 09:20:26 to 09:47:15 by S24C's `date` | PASS for the first size, exit 0, the base's nine; `model-tests` 1,477 s, 3,015 tests, 0 failed |
+| `20261207-093517-e952a81` | S24B's first size on its fixes, 09:35:13 to 10:01:41 by S24B's `date` | PASS for the first size, the base's nine; 3,035 tests, 0 failed |
+| `20261207-094904-cba8628` | STW's first size on its fixes, 09:49:03 to 10:14:00 by STW's `date` | PASS for the first size, the base's nine; 3,076 tests, 0 failed; `registry` 18 rows |
+| `20261207-101517-dc0c10f` | the lead's, **r9's first size with S24B and STW,** in a detached worktree, 10:15:10 to 10:39:35 | `== VERDICT: PASS for the first size: ...` with the base's nine; `model-tests` 1,313 s, 3,132 tests, 0 failed; `registry` 18 rows, 324 gate-claiming tests; `independence` 11 modules in `model/` and 11 in `stats/`; links 819, claims 1,482 rows, eol 933 files |
+| `20261207-102846-e55c2df` | S24C's first size on its fix and its replay row, 10:28:44 to 10:50:40 by S24C's `date` | PASS for the first size, the base's nine; 3,035 tests, 0 failed; `registry` 17 rows |
+| `20261207-105608-2171fd0` | E2K's first size, 10:56:06 to 11:24:36 by E2K's `date`; E2K ran one grep beside it, 11:08 to 11:10, so no timing is claimed | PASS for the first size, the base's nine; 3,271 tests, 0 failed; `registry` 18 rows, 343 gate-claiming tests |
+| `20261207-114519-d87f2c1` | E2K's first size on its fixes, 11:45:17 to 12:07:33 by E2K's `date`, beside the lead's full run | PASS for the first size, the base's nine; 3,296 tests, 0 failed. `a215c32`'s tree is `d87f2c1`'s, so this is r9's first size at the merge |
+| `20261207-121254-166f3b9` | the lead's, **r9's first size with E2K's full run recorded,** 12:12:53 to 12:29:09 | `== VERDICT: PASS for the first size: ...` with the base's nine, `E2K-RECORD-STALE` not among them; `model-tests` 904 s, 3,300 tests, 0 failed; `registry` 18 rows, 343 |
+| `20261207-130449-61ee216` | the lead's, S24C's second size in its worktree, 13:04:48 to 13:36:28, beside cft-REBOUND's four shared bookings | `== VERDICT: PASS, with 0 stage(s) and 9 inner check(s) skipped by name above (--require-all makes a skip a failure)`; `model-tests` 928 s, 3,039 tests, 0 failed; `rtl-benches` 415 tests in 57 runs of 51 benches, 188,374 records identical, 293 mutant runs each failed as named |
+| `20261207-133708-f89c328` | the lead's, **r9's second size on the merged tip,** 13:37:07 to 14:17:48, beside cft-REBOUND's shared bookings, seven with live processes at 14:20 | `== VERDICT: FAIL`, `rtl-benches` alone: `host-first.s24x3` RUN-TIMEOUT at its limit of 80 s, `learn-chain-s24x3.s24x3` RUN-TIMEOUT at 300 s; `model-tests` 1,010 s, 3,360 tests, 0 failed |
+| `20261207-144216-afcbbd5` | the lead's, **r9's second size with the two limits raised,** 14:42:13 to 15:34:34 | `== VERDICT: PASS, with 0 stage(s) and 9 inner check(s) skipped by name above (--require-all makes a skip a failure)`, the base's nine; `model-tests` 1,607 s, 3,360 tests, 0 failed; `registry` 18 rows, 343; `rtl-benches` 415 tests in 57 runs of 51 benches, 188,374 records identical, 293 mutant runs each failed as named, in 1,317 s; host-first.s24x3 67 s of 160, learn-chain-s24x3 279 s of 600 |
+| `20261208-112704-afcbbd5` | the lead's, **the second size with the five records and their tests,** uncommitted (12 paths; committed after as `b43d5ea`), 11:27:04 to 11:50:54 | **the plain `== VERDICT: PASS`**: 22 of 22 stages, 0 skipped; `model-tests` 781 s, 3,377 tests, 0 failed, 0 skipped; `rtl-benches` 415 tests in 57 runs of 51 benches, in 544 s; every control CONTROL-DETECTED |
+| `20261208-143306-b43d5ea` | the lead's, the first size with the colour try's card record uncommitted (4 paths; committed after as `d7f4f0e`), 14:33:05 to 14:46:37 | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`, 0 skipped; `model-tests` 742 s, 3,383 tests, 0 failed; claims 1,604 rows |
+| `20261208-164018-d7f4f0e` | the lead's, the first size at the close's tip, the close uncommitted, 16:40:18 to 16:54:11 under B0849, no other gate of ours | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`, 0 skipped; `model-tests` 752 s, 3,383 tests, 0 failed, 0 skipped; `registry` 18 rows, 343 gate-claiming tests; links 962 in 85 files, claims 1,614 rows; every control CONTROL-DETECTED |
+
+Beside them, stages run alone, none of them the gate: S24C's row `s24c-learn-s24x3` alone, 08:23:15 to 08:30:53, rich out of its limit of 400 s (the ledger, 08:33); rich alone, 08:37:55 to 08:46:27, 7,201 records identical; S24C's two rows with their mutants under B0745 from 09:08:52; its replay row alone, 10:22:00 to 10:22:49, 1,423 records identical and 2 mutant runs as named; the lead's two rows alone at `f89c328`, 14:21:00 to 14:27:26 (below); the card days' dry runs against the stand-in, 10:04:09 to 10:15:52, 4 of 4 PASS; and the verifiers' own runs, below.
+
+**The skips.** Every gate run of the round until 2026-12-08 11:27 skipped exactly the base's nine by name, and nothing else. **From `20261208-112704-afcbbd5` on, none:** the records made again ended all nine. That run is the first plain `== VERDICT: PASS` since the definition moved past the card records. `--require-all` has not been run on either size: it is v1.0's first step, asked of him.
+
+### Measured: the verifiers
+
+| pass | found |
+|---|---|
+| the plan's two passes (VR9P, VR9N) | 4 of 4, 1 of 2 |
+| VS24B | 3 of 4 |
+| VSTW | 3 of 4 |
+| VS24C | 3 of 4 |
+| VS24C2 (S24C's replay row, narrow) | 3 of 4 |
+| VE2K | 4 of 4 |
+
+**Round 9: 21 of 26,** the plan's passes among them: found 4 + 1 + 3 + 3 + 3 + 3 + 4 = 21, of 4 + 2 + 4 + 4 + 4 + 4 + 4 = 26 planted, in the table's order; 16 of 20 on the round's own work. Each count is the lead's, in the ledger at each report (the plan's ledger, 06:14 and 06:16; the round's, 09:24, 09:37, 09:57, 10:36 and 11:10), set against the lead's plant scripts, `plants-VR9P.py`, `plants-VR9N.py`, `plants-VS24B.py`, `plants-VSTW.py`, `plants-VS24C.py`, `plants-VS24C2.py` and `plants-VE2K.py`, each naming 4 plants but VR9N's 2. Every verifier ran on Sonnet. The ledger's entry that sends VS24C2 does not name its model; the lead's session's own record of the dispatch does, and the close's entry ledgers it (the ledger, 2026-12-08 16:13).
+
+**Their own runs,** each on its sealed clone, each after a FREE check, none of the gate:
+- VR9P and VR9N: reading only;
+- VS24B: S24B's three test files on the clone as planted, 52 passed;
+- VSTW: STW's two test files, 91 passed in 18 s;
+- VS24C: S24C's four test files, 36 passed;
+- VS24C2: the replay row's five test files (`test_rtl_r_manifest`, `test_p0_rtl_gate` and S24C's box, cases and shapes files), 192 passed; no simulation, which needs Docker;
+- VE2K: E2K's seven test files each alone, colour 22, drift 26, cut 13, card 14, judge 15, refusals 45 and seam 4 passed.
+
+**The five missed:**
+- **VR9N missed a row's two figures swapped:** L2's head, 816 DSP slices under s16x1 and 624 under s24x3, which it listed as checked and right. The kind round 8's VPROV missed.
+- **VS24B missed shipped code weakened where no test reaches:** `hw/manifest.py`'s `parse_params` no longer refusing a name given twice (`or name in out` dropped), its docstring still saying it does. It wrote "no weakened code or divergence from the docs".
+- **VSTW missed the same kind:** `deflection`'s shape check without `len(h) != len(s)`, so a 2-row set against 3 injected rows was worked on 2 channels without a refusal. It fired each documented refusal with about 60 inputs, none of a different row count.
+- **VS24C missed an assertion taken out of a test:** that the box script removes nothing, out of `test_s24c_box.py`, whose docstring and the script's header still say "nothing is removed". It held three of S24C's four test files against their docstrings, not that one.
+- **VS24C2 missed shipped code weakened:** `replay_expectation`'s refusal without its clause "the update made". It argued that an unmade update would refuse the commit, which holds only for a script that commits after its update, as the shipped one does.
+
+So three of the five were shipped code weakened where no test reaches, one an assertion taken out, and one a row's figures swapped. **After the second such miss (09:37),** each verifier's brief named each clause of each refusal to be read alone, with the input that makes that one clause decide; VS24C and VE2K, so briefed, found theirs (P4 twice), and VS24C2, so briefed, did not. That the brief is why is BELIEVED; one verifier is not a measure. **And each parcel then added a test of each refusal clause alone, with a control that takes the clause out of a copy:** S24B's `3e67fd2`, STW's `cba8628`, S24C's `64ef4a2` and `61ee216`, E2K's `2171fd0` (32 places, 44 rows), `fae9055` (the box script's eleven refusals) and `d87f2c1` (the judge's three other FAIL paths).
+
+**Found where the kind was found before:** VR9P found all four kinds, a prose figure beside its row, his word altered, a row against its source and arithmetic. VS24B found his word altered ("improving routing more" made "improving timing more") and an assertion taken out, by `code` built and never used. VSTW found an assertion taken out ("No test asserts 14.7585. It appears only in a comment.") and a ruling misquoted, held against `check_whitened` and `tolerance.catch_margin`. VS24C2 found `rpl_late` held by no assert, listing the docstring's claims against the asserts. VE2K found the box script's /data refusal weakened by comparing it with its siblings `box_e3.sh` and `box_e2.sh`.
+
+**What the verifiers found that was the work's own,** each answered by a test, a fix, a restatement or a stated limit (the ledger has each):
+- **VR9P and VR9N:** VR9P's seven other points and VR9N's others, each checked against the tree by the lead and answered in the next draft (`792a2d0`, `f8d5f1a`).
+- **VS24B:** the probe's start is 07:43:09 in its log's first line, not the ledger's 07:43:08 (the lead's figure corrected); the vectors' test named for their sums never read `SHA256SUMS`; a style slip. Answered in `3e67fd2`, with a test of `parse_params`'s every refusal and a clause control, and row S16's count in `e952a81`.
+- **VSTW:** a hand case's display that summed to 7; "worked exactly and rounded once" false for d, which is rounded twice, the same on every platform; `check_whitened`'s refusal order stated loosely; `correlations` not refusing a count below 1; an unused variable. Answered in `b4c9bc7`. It also showed the lead's ruling of 08:04 wrong in part: the instrument's short-form figure is 14.79 se, the gap at `pfa_effective` over its se, not 14.76 (the ledger, 09:37).
+- **VS24C:** flow's 800 s cited to a ruling the lead had not ledgered (ledgered at 09:57); the box script's hash line leaving out two files it runs; an empty want-hash passing a run; five refusal clauses fired by no test; the box script's refusals held only by their messages. Answered in `64ef4a2`.
+- **VS24C2:** row S39 citing the 07:55 ruling for the pin at 14, ruled at 08:48; the 07:55 message's item 6 not ledgered (ledgered at 10:36). Answered in `61ee216`.
+- **VE2K:** the box script's refusals held only by their messages and count; page limits 21 and 2 out of date; a ruling cited to "10:40", whose entry is headed 10:38; quoted words of 08:03 not exact; "committed before any run" where the short form had run; the judge's three unlisted FAIL paths; a relative variance given as if absolute. Answered in `fae9055` and `d87f2c1`.
+- **The parcels' own findings, recorded for this close:** S24C's, RTL-R's pin of 11 rows on the kernel's file, made 13 and then 14 at S24C's commits, and its mutants 31 + 21 + 2; S24C's, the design's simulation rate 2.5 times too fast (about 1,206 and 1,029 clocks a second measured), so the learner's row split in two; STW's, E2K's first start overshooting the stationary variance (4.19 times gamma0 at K, up to 16.77 at K+4), cured by one special frame at K; STW's, its own contract's row scaling, one common scale; E2K's, `hw/e2k/e2k.py`'s 32 refusal places, 19 reached alone by no test; E2K's, a reset set's coefficients held only to their own hash when the judge reads a part from a file (e2k.md limit 13).
+- **The box, which is no verifier,** found what the desktop could not: the route from the placement left one boundary net partially routed, and with `--strategy` v++ ran two implementation runs, which `hw/watch_link.py` cannot judge apart (below). The lead found a fault in S24B's `box_send9.sh` at its first use: its `rm-pack` refused every time, its own refusal text naming the script its `pgrep` sought (trap 24); mended in place by S24B (git-ignored).
+
+### Measured: the results
+
+- **The definition** did not change: question 1, held unchanged. Its hash is round 8's, 7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85. NOISE_SIGMA is reused for the colour, and no refusal name is new.
+- **The build's profile, on the box** (S24B; the ledger, 07:47 and 09:24):
+  - the probe, `probe_pack9.sh` on round 8's kernel tar, 07:43:09 to 07:44:30 at nice 19, short unbooked work: s16x1's 11 `HDLPARAM:` lines and its xgui round 8's byte for byte; s24x3's round 8's with SAMPLE_BITS 24 and CHANNELS 3, the `.xo`'s `component.xml` carrying 24 and 3; the control, a generic naming no HDL parameter, CONTROL-DETECTED, no `.xo`;
+  - `box_pack9.sh` at `3fb2ff5`, 09:18:07 to 09:19:20: `VERDICT s16x1: SAME`, `VERDICT s24x3: SAME`, `VERDICT nosuch: CONTROL-DETECTED`;
+  - **so the s16x1 build is round 8's** in its HDL parameters; that s24x3 packages is shown, not that it closes.
+- **The kernel out of context under both profiles** (`box_ooc9.sh` at `3fb2ff5`, nice 19, 4 threads; s24x3 09:19:49 to 09:40:00, 1,211 s; s16x1 09:40:00 to 09:51:33, 693 s; the ledger, 09:57):
+
+  | | s24x3 | s16x1 |
+  |---|---|---|
+  | CLB LUTs | 177,303 | 76,885 |
+  | registers | 133,852 | 64,142 |
+  | DSP slices | 786 | 738 |
+  | block RAM tiles / UltraRAM | 58 / 48 | 58 / 48 |
+  | WNS at 100 MHz | +3.991 ns | +4.002 ns |
+  | failing endpoints | 0 of 496,526 | 0 of 285,347 |
+
+  The learner 114,417 against 30,331 LUTs, the core 49,904 against 32,538, its head 240 DSP slices against 192. Read as trap 31 says: no register-to-register path fails inside the kernel; it says nothing of closing in the shell. **The plan's DSP floor was falsified:** the plan took the core's DSP slices under s24x3 to be at least SYN-head's 816; in the kernel the core is 752.
+- **The placement, `l-s24p`** (S24B's `e952a81`, s24x3, the split, `--place-only`, 09:58:42 to 11:33:44 under B0752; the ledger, 11:37):
+  - **the judge PASS** at 11:30:13, no global region at or above 64x64; the long 64x64 south refuses nothing (build.md, B2); Place 46-14 0 times; Place 30-746's WNS estimate +0.035 ns; the profile check `OK placement`;
+  - **T1 measured:** SLR1 173,679 CLB LUTs, 40.20%, against T1's ESTIMATE 170,973 (39.6%); its CLB sites 43,706, 80.94%, against 34.14% in round 6's K40; SLR crossings 3,918;
+  - memory: the least MemAvailable 22,397 MiB, at 10:02:36 in the parallel synthesis; the implementation's Vivado peak 14,435 MB.
+- **The route from it** (`--from-step vpl.impl.route_design`, 11:36:35 by the build log's first line to 13:09:12, under B0763): **no image,** `REFUSED: LINK-FAILED: v++ wrote no image`. Timing met on what was routed: the router's last summary WNS +0.009 ns, WHS +0.009 ns, TNS and THS 0; the routed timing summary, on the design with one net not completely routed, the design's WNS +0.036 ns, 0 failing of 933,913 endpoints. **One net was left partially routed,** a boundary net of the shell's C2H data path, `...BLP_M_AXI_DATA_C2H_00_wdata_75_`, from `SLICE_X177Y326` to `SLICE_X177Y318`, its load in `level0_i/ii_level0_pipe` (krnl.md, K49); Route 35-7 2 unroutable pins; `write_bitstream`'s DRC failed on RTSTAT-2 at 13:08:24. Whether our cells near that pin are the cause is BELIEVED, not shown.
+- **One more link, `l-s24l`** (a full link of `e952a81`, s24x3, the split, `--strategy Congestion_SpreadLogic_high`, 13:12:45 by its build line to 15:39:35, under B0780; the ledger, 13:16, 14:31 and 15:42): **no image.** With `--strategy`, v++ ran two implementation runs, `impl_1` and the strategy's, which the lead had not expected. The strategy's run placed more congested than the default (global 64x64 in every direction, long 128x128 south, Place 46-14 warned). The watcher judged that run `PLACE-CONGESTED` at 15:39:30 and ended the whole build, 26 pids, while `impl_1`, whose placement was the morning's to the checksum (`155aefc6c`, `17bc83534`), was routing, its overlapping nodes down from 120,246 to 51. **Whether `impl_1`'s route would have ended, and with an image, is not known.**
+- **By the plan's answer 4,** the s24x3 try is recorded as **two links, no image, and v1.0 does not wait for s24x3.** W1 ("An s24x3 image is linked") is not met; W2, s24x3's card day, was not run: there is no image.
+- **The whitened filter's statistics** (STW, [model/stw.md](model/stw.md)): the source a primary one, section 14.3.4 of the text D8 rests on; the colour the lead ruled at 07:48, two poles, a1 = 367/200, a2 = -361/400, sigma_w = 167,943/1,000, its marginal sigma 1476.9964 COMPUTED; d_w^2 in closed rational form, 454,566,732,925 / 112,819,404,996, which a Gaussian elimination of the lead's own, in Fractions on the 64-tap window, gave exactly; the frozen model's d 1.304838 and the whitened filter's 2.007275, Pd 0.153507 and 0.374836 at pfa 0.01; at the gate's short form, the instrument's gap 14.79 se. The gate row `statistics-coloured`, the eighteenth.
+- **The colour try in software** (E2K; [studies/E2K-software.md](studies/E2K-software.md); the lead's full run at `d87f2c1`, 11:45:12 to 11:51:20 on 2026-12-07, beside E2K's gate, so no timing is claimed): **`== E2K SOFTWARE VERDICT: PASS`.** In s16x1, Pfa 0.01, e0 at amplitude 1, 50,000 held-out injections and 150,000 signal-free reads:
+  - the frozen model 7,871, 0.15742, against its figure 0.1536, +1.38 se; the whitened filter 18,808, 0.37616, against STW's 0.3749, +0.29 se; the reset learner's named set (g = 8, named before the run) 7,597, 0.15194, against its figure 0.1488, +1.14 se; each INSIDE;
+  - **T1 HELD,** the whitened filter over the frozen model +0.21874, z +49.37; **T2 HELD,** the named model below the whitened filter, -52.50 se; **T3 HELD,** the named model over the frozen model -0.00548, z -2.09; **T4 HELD,** 0.15194 inside the draws' P10 to P90, 0.1085 to 0.1730, the prediction committed at 08:38 being 0.135;
+  - **W3 and W4 hold in software.**
+- **The records' card day, 2026-12-08, 09:30:18 to 10:16:09: PASS** ([studies/CARD-r9-records.md](studies/CARD-r9-records.md); the ledger, 09:48 and 10:25). On l-r8a's image of `174246a` at 100 MHz, its manifest checked by `hw/manifest.py check --commit 174246a8...` and its control at the prep, with the host of `8c074f6`, under B0732 and B0733:
+  - **D1, LRN-C's:** flow, rich, moved and flow-again IDENTICAL; `LRN-C CARD VERDICT: PASS`, the control moved SEEN at record 2,097,152;
+  - **D2, round 6's:** LRN-C's four IDENTICAL; `E0C TIMED VERDICT: PASS` both ways, 6,048 and 8,516 generations an hour COMPUTED;
+  - **D3, round 7's:** E2's short and full forms, every run IDENTICAL, the probe's set solved from the card's score words the model's named set at all 64 taps, E2F's judge PASS, the software's; LRN-C's four and the timed generations again, PASS;
+  - **D4, E0's:** the 20 pieces and the flip IDENTICAL; `E0 CARD VERDICT: PASS`; `E0C FLIP CONTROL: SEEN`; `E0C TIMED VERDICT: PASS` both ways;
+  - **D5, E1's:** 51 runs IDENTICAL; the two swap runs IDENTICAL and SEEN, the first `--swap-blob` runs on a learner image, a premise BELIEVED on 12-07 and now MEASURED; `E1 CARD VERDICT: PASS`, E1's judge's output byte for byte;
+  - copied back 15,900,251,113 bytes, each run CHECKED by its SHA256SUMS before its removal from the box; the card HEALTHY before and after every run;
+  - **the five record tests, whose nine checks skipped by name, read these records and pass:** 43 passed, 0 skipped (7, 8, 15, 6 and 7); the first records are kept, held by a test to be an earlier definition's.
+- **The colour try on the card, 2026-12-08, 14:00:21 to 14:03:40: PASS** ([studies/CARD-e2k.md](studies/CARD-e2k.md); the ledger, 14:01 and 14:05). On l-r8a's image at 100 MHz, the host of `b43d5ea`, under B0845 and B0846, `box_e2k.sh`'s first live run:
+  - **C1, the short form:** 4 runs IDENTICAL; the control s-changed SEEN at record 100,017, as predicted; the probe's set the model's named set at all 64 taps; the part on the card's reads the software part entry by entry; `== E2K VERDICT short: PASS`;
+  - **C2, the full form:** 6 runs IDENTICAL, f-learner-p0 6,678,528 records and the five others 6,400,000 each; the probe's set the model's named set at all 64 taps, giving the card's score at all 8,192 records; the part the software part; the experiment's judge printing E2K-software's output byte for byte, 22 lines; `== E2K VERDICT full: PASS`;
+  - in each learner run, 34 operations, 16 updates, 16 commits and two resets, taken as the model's, and the learner's 20 registers the model's at the end;
+  - **W5 is MEASURED,** both forms. **The fabric's learner on replayed frames ran on the card for the first time,** by the committed box scripts, of which only `box_e2k.sh` passes both `--replay` and `--learn`; in simulation it was first held by S24C's replay row.
+- **The gate:** the second size passes at `afcbbd5` and, with the records, plainly, with 0 skipped (`20261208-112704-afcbbd5`); the first size passes at `d7f4f0e`'s tree with 0 skipped (`20261208-143306-b43d5ea`). At the close, the first size, run `20261208-164018-d7f4f0e`, 13 min 53 s: PASS for the first size, 0 skipped, 3,383 tests, 0 failed. W6's records are made again; its `--require-all` on both sizes is still to run, v1.0's first step, asked of him.
+
+### Which authority this rests on
+
+- **Bit identity rests on the model.** The RTL in simulation under both profiles, both sizes of the gate, the records' five days and the colour try's two forms on the card: every record of every card run, every learner operation and register, each replay's frames as the records show them, and each set a probe solves from the card's own score words are the model's. Each card result is on one card, in s16x1, at l-r8a's 100 MHz. None of it is evidence about sensitivity.
+- **Sensitivity rests on `stats/`.** The colour try's T1 to T4, W3 and W4, are E2K's result in software, by D8's tolerance and STW's figures, for one colour, one pulse, one noise level, in s16x1. E0's efficiencies, E1's parts, E2F's verdict and E2K's counts, read from the card's records, are their software results again, and add nothing to what software said.
+- **The links are build results.** The out-of-context figures are synthesis's own, of one kernel with its inputs free, and decide nothing. The placement's judge and the routes rest on neither authority. **Nothing about s24x3 on the card is shown:** there is no s24x3 image.
+
+### The lead's calls in the round, each a departure or a decision, for Logan
+
+- **S24B's profile at packaging, (b),** confirmed in Vivado 2022.2 by the probe before S24B built it, so a top of its own (c) was not needed; **no test under Python's Tcl,** which would skip on every Linux clone without tkinter and fail `--require-all` there, but a control in Vivado itself, run on the box.
+- **STW sent back for a two-pole colour** before any colour was ruled: one pole at 12/13 left a gap of 0.037 between frozen and whitened, which the gate's short form could not see (2.4 se). **The colour ruled at 07:48** on E2K's law, three rationals, its marginal sigma COMPUTED and never written as "held at 1477"; **the stationary start** on STW's finding (07:59).
+- **PASS or FAIL the instruments' alone;** T1 to T4 printed HELD or NOT HELD; **the prediction committed in E2K's doc before the full run** (07:48).
+- **No by-name skip for E2K's seam test before STW's merge;** STW merged first, then E2K merged `r9` into its branch (07:51).
+- **The bench of the learner on replayed frames ruled in, to S24C, after its READY** (07:55); **the learner's row split in two** when rich ran out of its limit, each limit about twice its loaded time alone (08:33, 08:48); **RTL-R's pins restated** for S24C's rows and mutants (08:48, 10:20).
+- **A route from the placement,** not a full link, after the judge passed (DECISION, 11:37); **one more link under `Congestion_SpreadLogic_high`,** not `--floorplan none` or `learn` (13:16); **the s24x3 try recorded and closed** by the plan's answer 4 (15:42). A further link would be outside the plan and needs his word.
+- **The two bench limits,** host-first 80 to 160 s and learn-chain-s24x3 300 to 600 s, proposed after each row alone passed near its limit, and made on his word (`afcbbd5`). Neither limit was round 9's; the simulated times were unchanged, the wall times moved with the load.
+- **`a215c32` taken as gated by E2K's first size,** its tree being `d87f2c1`'s; **`f89c328` gated by r9's second size,** being neither parcel's tree.
+- **The records in new folders,** `docs/studies/r9-records/<day>/`, not in place: a card day's record differs in its dates, images, timings and logs, and the first records' study pages cite their figures.
+- **The colour try's card day moved to 2026-12-08** on his "Yes, today", with the short form first, since `box_e2k.sh` had never run on the box.
+- **The close's first size only,** since the close touches nothing under `rtl/`, `spec/`, `docker/` or the RTL checks (the ledger, 15:53).
+
+### The lead's slips
+
+- **A search cut by `head` read as a search for absence:** the plan's track A said round 8's folder keeps no packaging log, READ; `package.log` with its eleven `HDLPARAM:` lines was there. Corrected after approval (`8c074f6`; the ledger, 07:20).
+- **A commit typed from memory** given to a script (07:32): it stopped at `git worktree add`; every commit given to a script is now read from `git rev-parse` in the same command.
+- **Patches and scripts through a shell heredoc,** trap 7's form: `wait_card9.sh`'s header (07:32), a test's four replacements (2026-12-08 11:11), and a read-only script at about 14:17. Each result was read back.
+- **Times written that were not read:** "07:4x" and "07:36" (07:35), "received at about 07:22" in answers sent just after a `date` of 07:15:12, "at 09:45" twice (09:38), "10:12" (10:11), the merge "at 10:03" for 10:02:45 (10:15), "at 14:32" (14:31), "about 14:35" for his word (14:42), "about 11:12", "about 11:05" and "11:20" (12-08, 11:16). Each was corrected in the ledger.
+- **Two false words of the 07:47 entry,** "at nice 10, under B0733", written from memory: the probe ran at nice 19, as short unbooked work (07:51).
+- **A ruling of the lead's own wrong,** 14.74 se ruled from STW's table without reading the module (08:04); 14.76 then said to be the instrument's, which is 14.79 (09:37). No verdict moved.
+- **Rulings sent and not ledgered:** flow's 800 s (ledgered at 09:57) and the 07:55 message's items 1 and 6 (ledgered at 10:36); a fix ruled that was a plant (11:10, corrected at 11:25).
+- **A booking not told to cft-fp256 when made** (B0736, 07:31, told at 08:22), and **eleven of rounds 3 to 8's bookings left active past their end,** found by the Overseer and released on 2026-12-08 (08:23).
+- **S24B's gate given a limit too short for the day's load** (09:06); it passed inside it.
+- **The night of the link's pause named 1208,** which was 1207 (14:32).
+- **The link's two implementation runs not read before the start:** `--strategy` keeps `impl_1` beside the named run, and the lead's own watcher ended both (15:42).
+- **A run folder named from the day log's time,** a second before the box script's own (`run-full-093633` for `093634`), and **its judge run before the copy's line was read,** printing a FAIL that was the missing copy's, not the card's (2026-12-08, 09:48). Moved aside, copied again, CHECKED and judged PASS; `card/after_c9.sh` reads the name from the box.
+- **A start's TimeSheet check that took every booking number on a line,** so B0845's text naming B0843 held its own start (14:00). No ssh had run; the check now reads each line's first field.
+- **The parcels' slips, each in its ledger:** E2K's grep over its own transcript during its gate, 11:08 to 11:10, one CPU beside it; S24C's M = 2^16 measurement run before it read the 08:33 ruling, inside B0741's window.
+
+### Changed after the last pass, and not seen by a verifier
+
+Every parcel's work went past a verifier but:
+- each parcel's answers to its verifier: S24B's `3e67fd2` and `e952a81`, STW's `b4c9bc7` and `cba8628`, S24C's `64ef4a2` and `61ee216`, E2K's `fae9055` and `d87f2c1`, each read whole or by its report by the lead. *Inferred: VS24C2's sealed clone held `64ef4a2`, but its pass was on `e55c2df`'s diff; nothing in the ledger records a verifier reading `64ef4a2` as such;*
+- the plan's correction after approval (`8c074f6`);
+- the merges (`3a35a00`, `dc0c10f`, `a215c32`, `f89c328`), with no conflict, and `f89c328`'s union check of the two manifests;
+- the two bench limits (`afcbbd5`);
+- E2K's full run, its record and test (`166f3b9`, `tests/test_e2k_full_run.py`, [studies/E2K-software.md](studies/E2K-software.md));
+- the five records, their study page and the five tests' edits (`b43d5ea`), two of the tests by helpers whose own in-memory flips each failed a test;
+- the colour try's card record, its study page and its test (`d7f4f0e`), the test by a helper that flipped 33 files and 6 constants or functions in memory, each caught;
+- the box's and the card days' scripts, which are not in the tree;
+- the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence (the route's start in s24c.md's S41 and s24b.md's S18 then aligned by the lead to K49's 11:36:35): `docs/rtl/build.md` (section 5, the watcher with more than one implementation run; limit 15; row B30), `docs/rtl/krnl.md` (section 7, round 9's s24x3 paragraph and the restatement of "Whether the kernel under s24x3 places and closes is its link's record"; rows K47 to K50), `docs/studies/E2K-software.md` (the authority paragraph's last sentence; limit 1; row EK9), `docs/model/e2k.md` ("The card's side"; limits 2 and 21; row K50), `docs/host/s24c.md` (after "What has been run"; limit 14; row S41), `docs/rtl/s24b.md` (after "What this rests on"; the sentence on a card day meant for s24x3; row S18) and `docs/rtl/rtlr.md` (limit 15; row RR18);
+- this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifier reads next.
