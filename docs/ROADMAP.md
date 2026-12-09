@@ -30,7 +30,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
     - a learner that whitens: by the colour try, the reset learner relearns the pulse and gains nothing in a new colour;
     - a clock above 100 MHz;
     - an incremental link's time on a larger change (W9). A link the judge refuses, live, was seen on `l-s24l`, but the refusal ended the run beside it too.
-    `--require-all` on both sizes is the last of v1.0's items, still to run: the release's first step, asked of him.
+    `--require-all` on both sizes is the last of v1.0's items, still to run: the release's first step, asked of him. *Restated that evening:* done on his "Yes, tonight", at `8236baa`, each size 0 skipped, the second the bare `== VERDICT: PASS` (runs `20261208-173306-8236baa` and `20261208-173307-8236baa`); the README's claim written on his next "Yes, tonight" (the [README](../README.md), "v1.0: what it claims"). The push, the tag and the release are still to be asked.
 - **Round 8 (2026-12-02 and 03), recorded noise in the fabric, stage E3 on the card, on the local branch `r8`. Closed on Logan's word of 2026-12-03, "Close round 8". Not pushed: the lead asks him before `main` moves.** *Then* pushed on his word of 2026-12-04, "Push it": `main` is `r8`'s tip. The record is in [VALIDATION.md](VALIDATION.md), round 8's entries, and the plan's close.
   - **Four parcels on Opus, verified on Sonnet:**
     - PROV, the provenance gate's row, and `hw/manifest.py check --commit` ([rtl/prov.md](rtl/prov.md));
@@ -146,7 +146,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
 Round 9 ran on the branch `r9`. What the round leaves for him:
 
 1. **The push.** Not asked yet. The lead asks him before `main` moves, once the closing verifier and its narrow pass are answered.
-2. **v1.0's release, step by step,** each asked of him and none taken yet (the plan's answer 5, track G): `--require-all` on both sizes at the round's tip; the README's claim; the push; the tag; the release.
+2. **v1.0's release, step by step,** each asked of him and none taken yet (the plan's answer 5, track G): `--require-all` on both sizes at the round's tip; the README's claim; the push; the tag; the release. *Restated that evening:* the first two done on his "Yes, tonight", each; the push, the tag and the release still to be asked.
 3. **The lead's decisions in the round, each his to overturn.** The whole list is in VALIDATION.md under round 9's "The lead's calls". Among them:
    - the colour ruled at 2026-12-07 07:48: two poles, a1 = 367/200, a2 = -361/400, sigma_w = 167,943/1,000, white before a named frame, with a stationary start, where STW had proposed one pole at 12/13, whose gap between the frozen and the whitened filter was 0.037 against 0.221;
    - the profile set at packaging, held by a control in Vivado on the box, not by a test under Python's Tcl, which would skip on every Linux clone without tkinter;
@@ -160,7 +160,7 @@ Round 9 ran on the branch `r9`. What the round leaves for him:
    - **Stages E0 to E2 on the card, E1 and E2 with the fabric's own learner:** each has run, every record the model's. E0's day, round 5's E1 day and round 7's E2 day were made again on 2026-12-08 under the tree's definition; round 8's E1 with the fabric's learner was already under it.
    - **All sixteen of D0's gates:** each has a row in the registry; 18 rows, STW's `statistics-coloured` the last.
    - **Every card record under the tree's definition:** done, 2026-12-08 ([studies/CARD-r9-records.md](studies/CARD-r9-records.md)); the gate skips nothing by name.
-   - **`--require-all` on both sizes:** still to run, the release's first step (item 2).
+   - **`--require-all` on both sizes:** still to run, the release's first step (item 2). *Restated that evening:* done, at `8236baa`, each size 0 skipped.
    - "Trying" is a run made and recorded whatever it finds, not a pass required. 200 MHz and "any given input" stay outside v1.0.
 5. **Branches left unmerged:** none of round 9's. `r9-plan`, `parcel/S24B`, `parcel/S24C`, `parcel/STW` and `parcel/E2K` are each in `r9`. From earlier rounds, as round 8's close left them: `lead/krnl-l-nohook`, `lead/krnl-l-split`, `lead/w6-incr`, `seam-final`, `seam-verify` and `trial-e1c`.
 6. **What round 10 is.** Nothing is drafted. Among the routes:
@@ -908,6 +908,18 @@ The lead answered: no hard reason; a tight afternoon; the short form first, then
 > Go ahead with the narrow pass tonight too, aiming to push more work through tonight
 
 *The lead's reading:* the narrow pass runs that evening, and the round's close goes on as far as it can; "push more work through" is getting work done, not leave to push. The push, the tag, the release and `--require-all` are each asked. *Then:* VNARROW9 ran at 17:29 and found both of its plants.
+
+**2026-12-08, after 17:29:13, before 17:31:12** (the round's ledger, 17:32). The lead asked: "Once the narrow pass (VNARROW9) is answered, should I run v1.0's first step tonight: the gate with --require-all on both sizes, about 40 minutes on the desktop, which is free until 21:00? The push, tag and release would still each be asked separately." He chose:
+
+> Yes, tonight (Recommended)
+
+*Then:* both sizes ran side by side from 17:33 and passed, each 0 skipped.
+
+**2026-12-08, after 18:11:51, before 18:12:57** (the round's ledger, 18:11 and after). The lead asked: "Shall I restate the README's claim for v1.0 tonight, as the next step?"
+
+> Yes, tonight
+
+*The lead's reading:* the README gains v1.0's claim and its limits, as the plan's track G has it, gated and committed on `r9` that evening; not leave to push, tag or release.
 
 ## Standing rules
 

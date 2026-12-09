@@ -3623,3 +3623,40 @@ Every parcel's work went past a verifier but:
 |---|---|
 | The closing verifier's section gives its clock, 17:05:02 to 17:10:56, without its own caveat that it believed the work took longer than that gap | Added to that section, in its words' sense: VCLOSE9 wrote that it believed the elapsed work longer than the gap between its clock reads |
 | The sentence on what VCLOSE9's brief put first rests on `briefs/VCLOSE9.md`, which its own brief did not allow it to read | It is the brief's text: its "What to check" puts the record tests' assertions first and names a figure in prose and his words. Nothing changed |
+
+## 2026-12-08 - v1.0's first two steps: `--require-all` on both sizes, and the README's claim
+
+### What ran
+
+**v1.0's first step,** on Logan's "Yes, tonight (Recommended)" to the lead's question of that evening. The step was the gate with `--require-all` on both sizes at round 9's closed tip, `8236baa`, the tree clean.
+- **How it ran:** the two sizes side by side, two gates of ours and no more (trap 33), under B0861 (desktop shared, 17:33 to 18:45, released 18:11:15). The image was `undertone-sim:fa8df81e62d66711`.
+- **Beside cft-fp256:** the runs overlapped the start of its booking B0853 (desktop shared from 17:45). The lead told the Overseer before the runs and offered to pause them. cft-fp256 answered through the Overseer: no pause needed, and its timed work would wait until both runs had ended. It was told when they had.
+
+| run | what | clock | verdict |
+|---|---|---|---|
+| `20261208-173306-8236baa` | the second size, `--with rtl --require-all` | 17:33:06 to 18:11:06 (38 min 0 s) | **`== VERDICT: PASS`**, the bare line: passed 22, failed 0, skipped 0, not selected 0 of 22. `model-tests` 3383 tests, 0 skipped, 993 s; `rtl-benches` 1,091 s, 415 tests in 57 runs of 51 benches, 188,374 records identical to the model's, 293 mutant runs each failed as named, 350 build logs read; eleven controls, each CONTROL-DETECTED, `rtl-spec`'s with all 1,247 of its faults and `rtl-benches`' with all 23 |
+| `20261208-173307-8236baa` | the first size, `--require-all` | 17:33:07 to 17:53:21 (20 min 14 s) | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`: passed 16, failed 0, skipped 0. `model-tests` 3383 tests, 0 skipped, 1,032 s; eight controls, each CONTROL-DETECTED |
+
+**v1.0's second step,** on his "Yes, tonight" to the lead's next question. The README gains the section "v1.0: what it claims", the plan's track G's "the README's claim restated". It says:
+- **two claims,** each on its authority: bit identity with the model, in simulation and on one card, in s16x1, at its image's clock, every card record the gate holds under v1.0's definition, made on `l-r8a` at 100 MHz; and sensitivity results in software, stages E1, E2, E3 and the colour try, each with its own figure;
+- **that the card adds nothing to sensitivity;**
+- **the gate,** the two runs above;
+- **what v1.0 does not claim:** s24x3 on the card; E3 with a set the fabric learned; a learner that whitens; a clock above 100 MHz, 200 MHz or "any given input"; any card but the one U50, or live data; the gate on macOS.
+
+"Where it stands" lost its "Not yet shown" list and its paragraph on the two authorities, both now in the new section, and says the gate passed, and that the push, the tag and the release are still to come.
+
+Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet and items 2 and 4, are restated with the runs, and his two words of the evening are added to the ROADMAP.
+
+**The gate on this tree, uncommitted:**
+- **The checks before it:** cft-fp256 agreed through the Overseer to the run, any time before 01:00. It ran under B0883 (desktop shared, 18:17 to 18:55, released 18:36:24), beside B0853 and cft-REBOUND's B0880, both shared.
+- **The document stages,** run `20261208-181721-8236baa`: each OK, with 972 links.
+- **The first size with `--require-all`,** run `20261208-181734-8236baa`, 18:17:33 to 18:36:18, exit 0: `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`. Passed 16, failed 0, skipped 0. `model-tests` ran 3383 tests, 0 skipped, in 1,041 s. Eight controls, each CONTROL-DETECTED.
+- **No second size on this tree:** it changes documents only, nothing under `rtl/`, `spec/`, `docker/` or the RTL checks, and the second size passed at its parent.
+- **Written after the run:** this paragraph, in this file only.
+
+### What it shows, and what it does not
+
+- **It shows** that at `8236baa` every stage of the gate ran and passed, with no check skipped by name. So every card record the gate holds is under the tree's definition, every bench is the model's word for word, and every control finds its planted faults.
+- **It does not show** anything the gate's checks cannot see; each check's file says what that is. It adds nothing to sensitivity, and nothing about the card beyond the records the gate holds.
+- **The section's figures** are each read from the page it cites. The section adds no figure of its own besides the gate's counts above.
+- **Not yet taken:** the push, the tag `v1.0` and the GitHub release, each still to be asked of him.

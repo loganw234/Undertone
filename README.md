@@ -4,6 +4,37 @@ A research project: a small machine-learning model in FPGA fabric whose weights 
 
 The name is the thing it listens for: a faint signal under the noise. The project began as AOTPU, "Adaptable OpenTPU"; the survey found OpenTPU long unmaintained, and the owner renamed it on 2026-11-21. The first round's records keep the old name.
 
+## v1.0: what it claims
+
+v1.0 is this tree at the end of round 9, under the definition whose hash begins `7f0620d6`. It claims two things, each on its own authority ([D0](docs/studies/D0-rough-design.md), section 2), and nothing else.
+
+**1. The fabric computes what the reference model computes, word for word.** The authority is the model.
+- **In simulation:** each block's RTL, the blocks wired together, and the kernel are held against the model in the project's simulation image. At v1.0's gate that is 188,374 records identical to the model's, and 293 runs of mutants of the RTL, each failing as named.
+- **On one card:** one AMD Alveo U50, in one sample format, 16 bits on one channel, at its image's own clock. On each card day the project has recorded, every score word was the model's. The days covered:
+  - the detector under weights the host loads: stages E0 and E1, and stage E3's held-out stretch of real seismic noise at four stations;
+  - the learner making its set in the fabric from the blank set: its own cases, stage E1 with the fabric's learner, and stage E2 with a learner that resets at an index the host names;
+  - noise recorded, or coloured, replayed from the card's memory in place of the noise source: stage E3 and the colour try.
+- **Under v1.0's definition:** every card record the gate holds was made under it, on round 8's image `l-r8a`, at 100 MHz. The five card days first recorded under earlier definitions were run again on 2026-12-08, and their first records are kept beside them ([CARD-r9-records.md](docs/studies/CARD-r9-records.md)).
+
+**2. Results about sensitivity, in software.** The authority is the statistics, `stats/`: a textbook formula and its own floating-point code, which never imports the model.
+- As a matched filter, the model reproduces the textbook curve at five amplitudes (round 1).
+- A learner that starts blank reaches the matched filter's efficiency at stage E1 (round 2, [E1-software.md](docs/studies/E1-software.md)). The fabric's learner, in software, finds 50,010 of 100,000 held-out injections, inside the tolerance of that efficiency (round 8, [E1F-software.md](docs/studies/E1F-software.md)).
+- **When the pulse changes,** stage E2, a learner that resets at a named index finds 47% of 100,000 held-out injections of the new pulse, where the frozen model finds 12%: a gain of +0.35 of the injections over the frozen model (round 7, [E2F-software.md](docs/studies/E2F-software.md)).
+- **On real seismic noise at four stations,** stage E3, the learner reached the matched filter at one station where both could see the pulse, fell far short at one, and the run cannot say at two. Whether the learner reaches E0's efficiency on real noise: "not in general" (round 5, [E3-software.md](docs/studies/E3-software.md)).
+- **When the noise changes colour,** the colour try, the learner that resets finds 15% of 50,000 held-out injections, no better than the frozen model, and the filter whitened for the new colour finds 38%. The learner relearns the pulse; it does not whiten (round 9, [E2K-software.md](docs/studies/E2K-software.md)).
+
+**What the card adds to these: nothing.** Where a stage ran on the card, its records are the model's word for word, so the card gives software's counts again. That is bit identity, not a second measurement. Bit identity with the model is not evidence about sensitivity, and a sensitivity result in software is not evidence about the fabric.
+
+**The gate at v1.0:** both sizes with `--require-all` on round 9's closed tree, `8236baa`, on 2026-12-08. Every stage passed with nothing skipped, the bare `== VERDICT: PASS` (run `20261208-173306-8236baa`), and the first size alone passed too (run `20261208-173307-8236baa`). This section was written after them, in documents only, and the first size with `--require-all` passed on the tree that adds it ([VALIDATION.md](docs/VALIDATION.md), v1.0's first two steps).
+
+**What v1.0 does not claim:**
+- **s24x3 on the card,** the 24-bit three-channel format: every image takes 16-bit samples on one channel, and round 9's two s24x3 links gave no image;
+- **stage E3 with a set the fabric learned:** the card ran E3's held-out stretch under sets the host loaded, made on the desktop;
+- **a learner that whitens:** in a new noise colour the learner relearns the pulse and gains nothing over the frozen model;
+- **a clock above 100 MHz,** the owner's goal. Neither 200 MHz nor "any given input" is part of v1.0, by the roadmap's reading of his word of 2026-12-01;
+- **any card but the one U50, or live data:** the card has no network port, and every input reaches the fabric as noise made on the card or a recording replayed from its memory;
+- **the gate on macOS:** it has passed on the lead's Windows desktop, and its first size in an Ubuntu 24.04 container (below).
+
 ## Where it stands (2026-12-08)
 
 **Round 9 is done: v1.0's two tries, and every card record made again.** The 24-bit three-channel format was tried for the card and gave no image after two links, and by the round's plan the first release does not wait for it. Noise whose colour drifts was tried in software and on the card: on the card every record was the reference model's, and the learner in the fabric, learning from coloured noise replayed from the card's memory, made the model's set. The five card days recorded under earlier definitions were run again on one image under the current one, every record the model's, so the gate now skips nothing. The work is done in rounds, each with a plan the owner approves:
@@ -29,20 +60,12 @@ The name is the thing it listens for: a faint signal under the noise. The projec
   - **Noise-colour drift, in software:** the noise takes a colour of two poles from a named frame on. The filter whitened for that colour finds 38% of 50,000 held-out injections, as the statistics predict ([stw.md](docs/model/stw.md)); the learner that resets finds 15%, no better than the frozen model, as predicted before the run ([E2K-software.md](docs/studies/E2K-software.md)). The learner relearns the pulse; it does not whiten.
   - **The card, 2026-12-08:** the colour try's two forms, 10 runs, every record the model's, and the set the fabric's learner made from coloured noise replayed from the card's memory, worked out from the card's own score words, the model's ([CARD-e2k.md](docs/studies/CARD-e2k.md)). The same morning, the five card days of rounds 4 to 7 made again on round 8's image, every record the model's and every judge PASS ([CARD-r9-records.md](docs/studies/CARD-r9-records.md)).
 
-By the owner's word of 2026-12-01, a first release, v1.0, waits for stage E3 on the card, which round 8 has done, and for a try of the 24-bit three-channel format and of drift, which round 9 has made; [the roadmap](docs/ROADMAP.md) has his words and how they are read. The s24x3 try is recorded with no image, and v1.0 does not wait for it. By that reading v1.0 also waits for the card records made under earlier definitions to be made again under the final one, done in round 9, and for the gate to pass with `--require-all` on both sizes, which is still to run. Each step of the release is asked of the owner.
-
-**Not yet shown:**
-- **s24x3 on the card,** the 24-bit three-channel format: every image so far takes 16-bit samples on one channel, and round 9's two s24x3 links gave no image;
-- **stage E3 with a set the fabric learned:** the card ran E3's held-out stretch under the sets the host loaded, made on the desktop;
-- **a learner that whitens:** in a new noise colour the learner relearns the pulse and gains nothing over the frozen model;
-- **a clock above 100 MHz.**
-
-Every card result is bit identity with the model, on one card, at its image's clock. A sensitivity figure, E2's +0.35, the fabric learner's E1 figure, E3's readings and the colour try's figures among them, is a result in software, which the card's records reproduce word for word and add nothing to. A result here rests on one of two authorities and says which: bit identity with the model is not evidence about sensitivity, and a sensitivity result in software is not evidence about the fabric.
+By the owner's word of 2026-12-01, a first release, v1.0, waits for stage E3 on the card, which round 8 has done, and for a try of the 24-bit three-channel format and of drift, which round 9 has made; [the roadmap](docs/ROADMAP.md) has his words and how they are read. The s24x3 try is recorded with no image, and v1.0 does not wait for it. By that reading v1.0 also waits for the card records made under earlier definitions to be made again under the final one, done in round 9, and for the gate to pass with `--require-all` on both sizes, which it did on 2026-12-08. What v1.0 claims, and what it does not, is the section above. Each step of the release is asked of the owner; the push, the tag and the GitHub release are still to come.
 
 ## Does it still hold?
 
     bash verify/run.sh             # the first size: Python 3 with pytest and numpy, and git; 7 to 18 minutes (2026-11-30, 12-03 and 12-08)
-    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; about 24 minutes, no other gate of ours (2026-12-08)
+    bash verify/run.sh --with rtl  # every stage: Docker and the simulation image as well; about 24 minutes alone, 38 beside the first size (2026-12-08)
     bash verify/run.sh --list      # the stages, with * on what would run
     make verify                    # the same as the first line
 
