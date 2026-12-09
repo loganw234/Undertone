@@ -14,7 +14,7 @@ v1.0 is this tree at the end of round 9, under the definition whose hash begins 
   - the detector under weights the host loads: stages E0 and E1, and stage E3's held-out stretch of real seismic noise at four stations;
   - the learner making its set in the fabric from the blank set: its own cases, stage E1 with the fabric's learner, and stage E2 with a learner that resets at an index the host names;
   - noise recorded, or coloured, replayed from the card's memory in place of the noise source: stage E3 and the colour try.
-- **Under v1.0's definition:** every card record the gate holds was made under it, on round 8's image `l-r8a`, at 100 MHz. The five card days first recorded under earlier definitions were run again on 2026-12-08, and their first records are kept beside them ([CARD-r9-records.md](docs/studies/CARD-r9-records.md)).
+- **Under v1.0's definition:** every card record the gate judges under the tree's definition was made under it, on round 8's image `l-r8a`, at 100 MHz. The five card days first recorded under earlier definitions were run again on 2026-12-08. Their first records are kept beside them, and the gate holds those only by their files' hashes, as records of their own definitions ([CARD-r9-records.md](docs/studies/CARD-r9-records.md)).
 
 **2. Results about sensitivity, in software.** The authority is the statistics, `stats/`: a textbook formula and its own floating-point code, which never imports the model.
 - As a matched filter, the model reproduces the textbook curve at five amplitudes (round 1).
@@ -33,7 +33,8 @@ v1.0 is this tree at the end of round 9, under the definition whose hash begins 
 - **a learner that whitens:** in a new noise colour the learner relearns the pulse and gains nothing over the frozen model;
 - **a clock above 100 MHz,** the owner's goal. Neither 200 MHz nor "any given input" is part of v1.0, by the roadmap's reading of his word of 2026-12-01;
 - **any card but the one U50, or live data:** the card has no network port, and every input reaches the fabric as noise made on the card or a recording replayed from its memory;
-- **the gate on macOS:** it has passed on the lead's Windows desktop, and its first size in an Ubuntu 24.04 container (below).
+- **sensitivity outside each stage's own terms:** each figure is for the pulse, the noise and the amplitudes its stage names; round 1's curve is for one pulse, one noise level and one profile;
+- **the gate on another machine at v1.0:** v1.0's gate ran on the lead's Windows desktop. The first size passed in an Ubuntu 24.04 container on 2026-12-01, on an earlier tree, and nothing has run on macOS (below).
 
 ## Where it stands (2026-12-08)
 

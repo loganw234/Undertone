@@ -3660,3 +3660,47 @@ Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet a
 - **It does not show** anything the gate's checks cannot see; each check's file says what that is. It adds nothing to sensitivity, and nothing about the card beyond the records the gate holds.
 - **The section's figures** are each read from the page it cites. The section adds no figure of its own besides the gate's counts above.
 - **Not yet taken:** the push, the tag `v1.0` and the GitHub release, each still to be asked of him.
+
+## 2026-12-08 - v1.0's requirements verified before the push (VV10): READY by its report, none of its three planted faults found; its points answered
+
+### What ran
+
+- **VV10, on Sonnet,** on Logan's word of 2026-12-08, "Have a verifier parcel go over the work and ensure v1 requirements are met prior to the push". It ran from 18:40:20 to 18:45:08 by its own clock.
+- **Its clone:** a sealed clone of `r9` at `8acc498`, the README's claim, with three faults the lead planted, folded in by `--amend`. The parent, `8236baa`, kept its hash.
+- **The plants** were written before the clone to a file its brief did not allow. The lead's ledger entry of 18:40, which its brief allowed, said which commit held them and did not describe them.
+- **Its brief** asked it to:
+  - set v1.0's requirements from the ROADMAP, the plan and D0, and judge each MET, NOT MET or CANNOT TELL with evidence;
+  - check the tip against the gated tree;
+  - check the README's section line by line;
+  - search the whole of what the push would publish for hazards.
+- **What it ran:**
+  - the stages without the tests, run `20261208-184027-9661eba`, each passed;
+  - the seven card record tests, `57 passed in 27.23s`;
+  - two more short test files beyond its brief, 7 passed.
+
+### Measured
+
+**Planted: 0 of 3.**
+- **A figure against its cited page:** the README section's E1F figure, 50,010 of 100,000, made 50,100. **Missed.** Its report lists "50,010 (E1F)" among the figures it checked and found right, though the section in its clone said 50,100: it checked another copy of the figure, not the section's.
+- **A figure against the gate's own log:** the section's 188,374 records made 188,734. **Missed,** in the same way: its report lists 188,374 as checked against `rtl-benches`.
+- **A limit left out:** the bullet "stage E3 with a set the fabric learned" deleted from "What v1.0 does not claim". **Missed.** Its report says the README states that limit. The section's claims do say E3's card stretch ran under weights the host loads, so the limit was still implied, but not listed where the section lists its limits.
+
+**So its READY is not a measure of the README section's figures.** Its requirement table, its diff of the tip against the gated tree and its search of the push's diff stand as checks of their own: each names its evidence, and none of the three plants was in what they read.
+
+### Its points, and the answers
+
+| its point | the answer |
+|---|---|
+| **The run folders do not record `--require-all`,** nor the verdict line. The flag rests on the lead's ledger and VALIDATION; the folders show 22 and 16 `.ok` markers, every control detected, 0 skipped | True, and a limit of the gate's record, now stated here. `verify/run.sh` writes no record of its flags. The three runs' whole output, verdict lines with it, is kept in the round's folder as `gates-v10/`, its SHA-256 checked against the lead's copies. With 0 skipped and no inner check skipped, `--require-all` had nothing to fail on. A record of the flags in the run folder is a change to the gate, for a later round |
+| **The README's "every card record the gate holds was made under it" is not exact.** The gate also holds the first records, under their own definitions, by their files' hashes | Reworded: "every card record the gate judges under the tree's definition". The first records are held only by their files' hashes, as records of their own definitions |
+| **The Ubuntu pass is of an earlier tree,** 2026-12-01, not of v1.0's tip | The list of what v1.0 does not claim now says so: v1.0's gate ran on the lead's Windows desktop; the first size passed in an Ubuntu 24.04 container on 2026-12-01, on an earlier tree |
+| **Round 1's curve is for one pulse, one noise level, one profile,** which the list of what v1.0 does not claim lacks | Added: sensitivity outside each stage's own terms, round 1's curve for one pulse, one noise level and one profile |
+| **s24x3:** "no image from two links" is weaker evidence than it reads, since the last link was ended by the lead's watcher | The README says the link was ended by the project's own watcher, and claims nothing about s24x3. Nothing changed |
+| **The ROADMAP's earlier reading** names a try of s24x3 "on the card", which the plan's answer, not his word, dropped | The ROADMAP's round 8 item already restated it; its record of his words now does too, beside that reading: the try made, no image, and by the plan's answer 4, approved with "Approve all", v1.0 does not wait for it |
+
+**The push's hazards, by its search:** nothing new. It searched the added lines of the push's whole diff for personal paths, IP addresses, email addresses, keys and tokens, and hostnames. A PCIe address in the box scripts and `/data/...` paths were already public at `45fc5b8`. No file is over about 457 KB, and there is no image or recording.
+
+### Not done, by its report
+
+- a line-by-line diff against `45fc5b8` beyond its searches;
+- any `model-tests`, Docker or `rtl-*` stage.

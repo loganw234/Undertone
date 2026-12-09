@@ -754,7 +754,7 @@ It is not leave to push. Then, the same evening:
 
 *The lead's reading, which is his to correct:*
 - v1.0 waits for E3 on the card, recorded noise replayed in the fabric;
-- it also waits for a try of s24x3 on the card, and of the drift D0's stage E2 names beside the pulse's shape, the noise colour;
+- it also waits for a try of s24x3 on the card, and of the drift D0's stage E2 names beside the pulse's shape, the noise colour; *restated by the lead, 2026-12-08:* the s24x3 try was made in round 9, two links and no image, so it never reached the card; by round 9's plan, answer 4, approved with "Approve all", v1.0 does not wait for it ([rtl/krnl.md](rtl/krnl.md), K47 to K50);
 - "trying" is read as a run made and recorded whatever it finds, not a pass required;
 - 200 MHz and "any given input" stay outside v1.0.
 Each of the three is likely to move the definition or the RTL, which makes the card records stale again; so they are made again last, under the final definition. Noise-colour drift needs D8's coloured-noise form, the whitened filter, which D0 section 6 holds as believed and uncommitted; its source is committed before any comparison is made against it.
