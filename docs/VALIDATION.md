@@ -3551,3 +3551,50 @@ Every parcel's work went past a verifier but:
 - the box's and the card days' scripts, which are not in the tree;
 - the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence (the route's start in s24c.md's S41 and s24b.md's S18 then aligned by the lead to K49's 11:36:35): `docs/rtl/build.md` (section 5, the watcher with more than one implementation run; limit 15; row B30), `docs/rtl/krnl.md` (section 7, round 9's s24x3 paragraph and the restatement of "Whether the kernel under s24x3 places and closes is its link's record"; rows K47 to K50), `docs/studies/E2K-software.md` (the authority paragraph's last sentence; limit 1; row EK9), `docs/model/e2k.md` ("The card's side"; limits 2 and 21; row K50), `docs/host/s24c.md` (after "What has been run"; limit 14; row S41), `docs/rtl/s24b.md` (after "What this rests on"; the sentence on a card day meant for s24x3; row S18) and `docs/rtl/rtlr.md` (limit 15; row RR18);
 - this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifier reads next.
+
+## 2026-12-08 - round 9: the closing verifier on the record: four planted faults reported, one found before the lead's ledger named them; its points of the close's own, and the answers
+
+### What ran
+
+- **VCLOSE9, on Sonnet,** on Logan's word of 2026-12-08, "Go ahead with the closing verifier tonight instead of tomorrow". It ran on a sealed clone of `r9`, 17:05:02 to 17:10:56 by its own clock.
+- **The clone:** the round's last three commits, the records (`b43d5ea`), the colour try's card record (`d7f4f0e`) and the close (`90ef822`), squashed into one commit on `afcbbd5`, since none had been past a verifier. Four faults the lead planted were folded in by `--amend`. The three commits themselves were absent from the clone.
+- **Its brief** put the card record tests' assertions first, test by test, and named a figure in prose and his words as faults to look for.
+- **What it did:**
+  - checked about 190 figures, times, ids, counts and names against the round's ledger, the card days' committed logs and outputs, the copied-back s24x3 logs and the code;
+  - ran the six record tests twice, `49 passed in 3.74s`;
+  - made 11 faults of its own in a copy of the colour try's record, each with the hash list changed in step;
+  - ran the four document stages: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`, run `20261208-170530-c248c2b`.
+
+### Measured
+
+**Planted: 4 of 4 reported, 1 of 4 found as a measure.**
+- **The lead's slip:** the lead's ledger entry of 17:05 described the four plants while the verifier ran, and its brief allowed the round's ledger. The verifier read that entry and said so in its report.
+- **An assertion taken out of a test:** `tests/test_e2k_card_record.py`'s check of each learner run's registers at the end against the model's, with `end` left computed and never compared. **Found before it read that entry,** by its own account, from the unused variable, the sign its brief named.
+- **The other three,** each found only after it had read the entry, so none is a measure:
+  - a figure in prose, krnl.md's round 9 paragraph, 80.94% of SLR1's CLBs made 80.49%, beside K48;
+  - his word altered, the ROADMAP's "Yes, raise them" made "Yes, raise both";
+  - code weakened where no test reaches: `stale_reason` in `tests/test_r6_card_record.py` reading only the first named file.
+
+**Round 9 with its closing verifier: 22 of 30 as a measure,** the plan's passes among them, the three informed finds counted as not found; 17 of 24 on the round's work and its close.
+
+**From now on,** a verifier's plants are not written in any file its brief allows before its report.
+
+**Of its own 11 faults the tests caught 9,** each by a test other than the hash test. The two it missed are each held only by its file's hash, and each is a limit the test's docstring states: the control's score value, of which the test holds only that its two values differ; and a power figure in a day log.
+
+### What it found of the close's own, and the answers
+
+| its point | the answer |
+|---|---|
+| CLAUDE.md, the ROADMAP and VALIDATION say the fabric's learner on replayed frames ran on the card "for the first time". CARD-e2k.md's CK10 rests that on a grep of the committed box scripts, which cannot see an uncommitted script | CLAUDE.md and the ROADMAP now say "by the committed box scripts" and cite CK10; VALIDATION's line said so already |
+| The plan's close, track F, says the watcher was "judging that run alone"; the code judges every run's log and writes the first refusal, as build.md's limit 15 says | Corrected in place: the watcher "judges every run's log and writes the first refusal (build.md, limit 15)". The ledger's 15:42 wording of 2026-12-07 is the older reading, and its 2026-12-08 16:13 entry says so |
+| e2k.md's new row K50 is the card day, and krnl.md's K50 is the link `l-s24l`; e2k.md's restatements cite "K50" bare | e2k.md's three citations now say "this page's K50". Its K rows and krnl.md's already shared K47 to K49 |
+| CLAUDE.md's first size, 13 min 32 s on 2026-12-08, is run `20261208-143306-b43d5ea`; VALIDATION's close row is 13 min 53 s, run `20261208-164018-d7f4f0e` | Both are right. CLAUDE.md now gives both, "13 min 32 s and 13 min 53 s" |
+
+**Its overclaims: none past its authority.** It read the colour try's figures and the words "bit identity", "not sensitivity", PASS and held in CARD-e2k, CARD-r9-records, CLAUDE.md, the README, the ROADMAP and VALIDATION; each is labelled bit identity, or software's result read back, with its limits. Build.md's limit 15 against `hw/watch_link.py`'s `judge` holds.
+
+### Not done, by its report
+
+- every restructured line of the round 6 and round 7 record tests diffed;
+- the parcels' ledgers, and the plan's folder beyond one search;
+- the README's and the ROADMAP's prose outside the diff;
+- any gate beyond the document stages and the six tests.
