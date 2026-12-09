@@ -3750,3 +3750,15 @@ Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet a
 - **Its whole output** is kept in the round's folder, `gates-v10/v10-final-gate.log`.
 - **No second size on this tree:** documents only since `8236baa`, where the second size passed.
 - **Written after the run:** this paragraph, in this file only.
+
+### The push, on Logan's word
+
+**Asked** "Push r9 to main and origin now?", he answered "Push it" (2026-12-08). It is v1.0's third step.
+
+**Before the push:**
+- **The remote:** `git fetch` at about 19:16 showed `origin/main` at `45fc5b8`, the same as local `main`, round 8's push. That commit is an ancestor of `r9`.
+- **The tree:** `git grep` of `r9`'s tree found no line with his mail domain, and no IPv4 address. The one string of four dotted numbers is a step number, `2.1.1.3`, also present at `45fc5b8`. The box's address range is covered by that search.
+- **The push's whole diff** was searched by VV10, above: no personal path, address, key or token, and no large file. A PCIe address and `/data/` paths were already public.
+- **This commit:** this section, the README's and the plan's lines on the push, and the ROADMAP's lines on it (round 9's standing, the open section, the plan of record, his two words, the round's row). Documents only, past the four document stages and no verifier.
+
+**Then** `main` moves to `r9`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened. **The tag `v1.0` and the GitHub release are not taken:** each is still to be asked.
