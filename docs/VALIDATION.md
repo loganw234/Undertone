@@ -3556,7 +3556,7 @@ Every parcel's work went past a verifier but:
 
 ### What ran
 
-- **VCLOSE9, on Sonnet,** on Logan's word of 2026-12-08, "Go ahead with the closing verifier tonight instead of tomorrow". It ran on a sealed clone of `r9`, 17:05:02 to 17:10:56 by its own clock.
+- **VCLOSE9, on Sonnet,** on Logan's word of 2026-12-08, "Go ahead with the closing verifier tonight instead of tomorrow". It ran on a sealed clone of `r9`, 17:05:02 to 17:10:56 by its own clock; it wrote that it believed the elapsed work longer than the gap between those two reads.
 - **The clone:** the round's last three commits, the records (`b43d5ea`), the colour try's card record (`d7f4f0e`) and the close (`90ef822`), squashed into one commit on `afcbbd5`, since none had been past a verifier. Four faults the lead planted were folded in by `--amend`. The three commits themselves were absent from the clone.
 - **Its brief** put the card record tests' assertions first, test by test, and named a figure in prose and his words as faults to look for.
 - **What it did:**
@@ -3598,3 +3598,28 @@ Every parcel's work went past a verifier but:
 - the parcels' ledgers, and the plan's folder beyond one search;
 - the README's and the ROADMAP's prose outside the diff;
 - any gate beyond the document stages and the six tests.
+
+## 2026-12-08 - round 9: a narrow pass on the answers: both of its planted faults found
+
+### What ran
+
+- **VNARROW9, on Sonnet,** on Logan's word of 2026-12-08, "Go ahead with the narrow pass tonight too, aiming to push more work through tonight". It ran on a sealed clone of `r9` whose last commit was the answers to VCLOSE9, `cdcfdfa`, with two faults the lead planted folded in by `--amend`. By its own clock it ran from 17:29:02 to 17:29:48.
+- **The plants** were written before the clone to a file its brief did not allow. They were not described in the ledger until its report was in. Its brief allowed the ledger only up to the 17:05 entry; by its report it also read the 17:29 entry's heading and his word under it, and that entry does not describe them.
+- **What it did:**
+  - checked about 60 figures, counts, times, ids and quotes against VCLOSE9's report, the ledger and the clone;
+  - ran the four document stages: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`, run `20261208-172906-0948bdb`.
+
+### Measured
+
+**Planted: 2 of 2.**
+- **A count that does not sum:** "Of its own 11 faults the tests caught 9" made "caught 10" beside "the two it missed". **Found,** by the sum and against VCLOSE9's report.
+- **His word altered:** "Go ahead with the closing verifier tonight instead of tomorrow" cut to "Go ahead with the closing verifier tonight". **Found,** as a quote shortened without a mark, against the ledger's 17:05 entry.
+
+**Round 9 with its closing passes: 24 of 32 as a measure,** the plan's passes among them, VCLOSE9's three informed finds counted as not found; 19 of 26 on the round's work and its close.
+
+### Its other points, and the answers
+
+| its point | the answer |
+|---|---|
+| The closing verifier's section gives its clock, 17:05:02 to 17:10:56, without its own caveat that it believed the work took longer than that gap | Added to that section, in its words' sense: VCLOSE9 wrote that it believed the elapsed work longer than the gap between its clock reads |
+| The sentence on what VCLOSE9's brief put first rests on `briefs/VCLOSE9.md`, which its own brief did not allow it to read | It is the brief's text: its "What to check" puts the record tests' assertions first and names a figure in prose and his words. Nothing changed |
