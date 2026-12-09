@@ -3762,3 +3762,18 @@ Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet a
 - **This commit:** this section, the README's and the plan's lines on the push, and the ROADMAP's lines on it (round 9's standing, the open section, the plan of record, his two words, the round's row). Documents only, past the four document stages and no verifier.
 
 **Then** `main` moves to `r9`'s tip by a fast-forward, and `main` alone is pushed. The parcels' branches and the lead's branches stay local. The round's ledger records the push as it happened. **The tag `v1.0` and the GitHub release are not taken:** each is still to be asked.
+
+### The tag and the release, on Logan's words
+
+- **The tag, on "Tag it"** (2026-12-08):
+  - an annotated tag `v1.0`, made at 19:18:50 on `199a382`, `main`'s pushed tip, and pushed alone, 19:18:53 to 19:18:55;
+  - on the remote, `refs/tags/v1.0` is the tag object `5ee16c78...`, peeling to `199a3827...`;
+  - it is unsigned, since no signing is configured here;
+  - its message gives the two claims, each on its authority, the gate's three runs, and his word.
+- **The release, on "Publish it":**
+  - the GitHub release "Undertone v1.0", made from the existing tag by `gh release create --verify-tag --latest`, published 19:35:08;
+  - not a draft, not a prerelease;
+  - its notes are the README's section "v1.0: what it claims" as it stands at the tag, with its 11 relative links made absolute at `blob/v1.0`, and "(below)" given as "(the README's "Where it has run")";
+  - read back by `gh release view`, its body equals the notes file, 6,572 characters.
+- **This record, on "Yes, record and push":** the README, the ROADMAP and the plan say the tag and the release were made, and the README's section names the tag. It comes after the tag, so the tagged tree still says both were to come, which was true of it. Documents only, past the four document stages. `main` moves to it by a fast-forward and alone is pushed. The tag does not move.
+- **What the release does not add:** anything beyond the tagged tree. Its claims, and their limits, are the README's section's, each resting on the authority it names.
