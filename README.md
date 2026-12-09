@@ -33,7 +33,12 @@ v1.0 is this tree at the end of round 9, under the definition whose hash begins 
 - **a learner that whitens:** in a new noise colour the learner relearns the pulse and gains nothing over the frozen model;
 - **a clock above 100 MHz,** the owner's goal. Neither 200 MHz nor "any given input" is part of v1.0, by the roadmap's reading of his word of 2026-12-01;
 - **any card but the one U50, or live data:** the card has no network port, and every input reaches the fabric as noise made on the card or a recording replayed from its memory;
-- **sensitivity outside each stage's own terms:** each figure is for the pulse, the noise and the amplitudes its stage names; round 1's curve is for one pulse, one noise level and one profile;
+- **sensitivity outside each stage's own terms:** each figure is for the pulse, the noise, the amplitudes and the profile its stage names, and rests on that stage's draws:
+  - round 1's curve is for one pulse, one noise level and one profile ([round 1's plan](docs/plans/R1-reference-model.md), "What the round found");
+  - E2's and the colour try's figures each rest on one draw under one seed, judged on one held-out stretch, with the drift known in advance and no real data;
+  - E3's rest on five days of records at four stations, with one amplitude a station set on three hours of one Sunday afternoon;
+- **a clock read on the card:** each image's clock is read from the image and its manifest, and believed, not measured on the card; for `l-r8a`, 100 MHz ([CARD-r8.md](docs/studies/CARD-r8.md), limit 5);
+- **the card's records in the tree:** the tree holds them by their hashes, beside the reports and the judges' printed outputs; the records themselves are not committed ([CARD-r8.md](docs/studies/CARD-r8.md), limit 2);
 - **the gate on another machine at v1.0:** v1.0's gate ran on the lead's Windows desktop. The first size passed in an Ubuntu 24.04 container on 2026-12-01, on an earlier tree, and nothing has run on macOS (below).
 
 ## Where it stands (2026-12-08)

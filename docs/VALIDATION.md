@@ -3704,3 +3704,49 @@ Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet a
 
 - a line-by-line diff against `45fc5b8` beyond its searches;
 - any `model-tests`, Docker or `rtl-*` stage.
+
+## 2026-12-08 - the README's v1.0 section verified line by line (VV10B): all three of its planted faults found; its limits added; the first size on the final tree
+
+### What ran
+
+- **VV10B, on Sonnet.** VV10 had missed every plant in the section that will be v1.0's release notes, so the lead sent a narrower pass before the push, under Logan's word of that evening, "ensure v1 requirements are met prior to the push". It ran from 18:49:16 to about 18:52 by its own clock.
+- **Its clone:** a sealed clone of `r9` at `700f912`, with three plants folded in by `--amend`.
+- **The plants** were written before the clone to a file its brief did not allow. No ledger entry described them, and its brief did not allow the ledger.
+- **Its brief** asked for a table of every figure, name and quoted word in the section, each with its source's own words, and MATCH or NO MATCH. It also asked for each claim against its authority, and for the list of limits against named sources. It warned that the first pass had checked figures against other copies of themselves.
+- **What it did:**
+  - a table of 40 rows: 33 MATCH and 5 NO MATCH or unsupported;
+  - the document stages: `== VERDICT: PASS for the selected stages only: 18 of 22 stage(s) were NOT run`, run `20261208-185038-e248c85`.
+
+### Measured
+
+**Planted: 3 of 3.**
+- **A figure against its cited page:** the E2 bullet's 100,000 held-out injections made 10,000. **Found,** against `E2F-software.md`'s table.
+- **A fact against its record:** "round 8's image `l-r8a`" made "round 9's image". **Found,** against `CARD-r9-records.md`.
+- **A claim past its authority:** "That is bit identity, not a second measurement" made "That is a second measurement, made in the fabric". **Found,** as contradicting its own heading and `E2K-software.md`'s limit 1.
+
+**v1.0's two verifiers before the push: 3 of 6,** VV10 none of its three and VV10B all three.
+
+### Its other points, and the answers
+
+| its point | the answer |
+|---|---|
+| The card's clock was not read on the card: `CARD-r8.md` limit 5 and `CARD-e2k.md` limit 3 hold 100 MHz as BELIEVED | Added to what v1.0 does not claim: a clock read on the card. Each image's clock is read from the image and its manifest, and believed |
+| The card's records are not committed; the tree holds their hashes and the judges' printed lines | Added: the tree holds the records by their hashes, beside the reports and the judges' printed outputs (`CARD-r8.md`, limit 2) |
+| E2's and the colour try's figures rest on one draw, one seed, one held-out stretch, with the drift known in advance and no real data | Added, under "sensitivity outside each stage's own terms" (E2F's and E2K's limits 2, 5 and 6) |
+| E3 omits its calibration: five days, one amplitude a station set on three hours of one Sunday afternoon | Added under the same bullet (E3-software's limits 1 and 2) |
+| "Round 1's curve is for one pulse, one noise level and one profile": no source found | Its source is round 1's plan, "What the round found", V1: "One pulse, one noise level, one profile." That file was outside its list of sources. The README now cites it |
+| The kept log does not show `--require-all` | True. It is the limit stated in VV10's section: the gate writes no record of its flags. With 0 skipped, the flag had nothing to fail on |
+| It listed `verify/state/` of the lead's checkout, outside the folders named, and read nothing in it | Noted. Nothing changed |
+
+**The gate on the final tree, uncommitted** (this section and the README's limits added on `700f912`):
+- **Agreement:** cft-fp256 was told through the Overseer before the run, inside its terms of that evening.
+- **Booking:** B0885, desktop shared, 18:52 to 19:30, released 19:09:38. B0884, booked first from 18:54, was cancelled unused so that the run started inside its booking.
+- **The document stages,** run `20261208-185217-700f912`: each OK.
+- **The first size with `--require-all`,** run `20261208-185239-700f912`, 18:52:38 to 19:09:33, exit 0:
+  - `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`;
+  - passed 16, failed 0, skipped 0;
+  - `model-tests` 3383 tests, 0 skipped, 945 s; `registry` 18 rows;
+  - eight controls, each CONTROL-DETECTED.
+- **Its whole output** is kept in the round's folder, `gates-v10/v10-final-gate.log`.
+- **No second size on this tree:** documents only since `8236baa`, where the second size passed.
+- **Written after the run:** this paragraph, in this file only.
