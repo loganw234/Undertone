@@ -55,6 +55,11 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 
 **The script of the learner that whitens** is E2F's, with ("order", 2) first at next index 0, before the first update's naming. The order is latched when an update is named, so every update of the run whitens at order 2. **v1.0's reset learner** is the same script with ("order", 0) first, a second pass over the same recordings.
 
+**How v1.0's sets are made in each form** (the lead's ruling, received by 06:38, EW21):
+- **In the full run,** the second learning pass is made, and each of its sets is held equal to v1.0's two calls, `weights.quantise` and the matched filter's packing, on the whitening run's own D at the same update. That equality is an instrument of the part. V5's figure is the second pass's.
+- **In the short form,** v1.0's sets are those two calls on the run's own D, with no second pass. A tree test holds them equal, set for set, to a second pass at order 0 on a small plan.
+- **Why they can be equal:** the sums, the counts and D do not depend on the order. Which windows a learner takes depends on the truth and the update's timing, and the order changes neither. At order 0, LRN-W's learner is exactly those two calls on those values (its design, item 4).
+
 **The models,** each at its own threshold at pfa 0.01, from its own m1 calibration reads (rule 3):
 - **(a) frozen:** e0's matched filter, epoch 0;
 - **(b) the whitened filter:** the window's exact C^-1 e0, packed as E2K's `facts` packs it, epoch 0;
@@ -182,3 +187,4 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 | EW18 | E1W's layouts are E1F's but for the seed and the order | MEASURED | `test_ew_card_e1w_each_form_is_e1fs_layout_with_e1ws_seed_and_the_order_2_first`, 2026-12-10 06:19 | a rerun |
 | EW19 | On v1.0's learner, EW's loop is E2K's and the model's on the small plan, 90 operations taken | MEASURED | `test_ew_card_the_loop_on_v10s_learner_is_e2ks_loop_and_the_models_run`, 2026-12-10 06:19; `tests/test_ew_card.py` 11 passed in 3.98 s | a rerun |
 | EW20 | The order and the run loop, the verdict's lines, R1 to R10 | DECISION | the lead's ruling, 06:04, in the round's folder | the lead deciding otherwise |
+| EW21 | v1.0's sets: a second pass in the full run, held equal to the sets from D; from D in the short form | DECISION | the lead's ruling, received by 06:38, the coordinator's message to EW | the lead deciding otherwise |

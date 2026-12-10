@@ -141,6 +141,12 @@ def judge_e2w(parts, parts_wanted=("full",), out=print):
             continue
         out("  part %s, seed %d: %d held-out injections of e0 from %d, %d signal-free reads, k %d" % (
             part["name"], part["seed"], part["n"], part["A"], part["m"], W2.find(part, "frozen")["k"]))
+        z = part.get("order0") or {}
+        out("  v1.0's sets: %s" % ("a second learning pass at order 0, its sets %s" % (
+            "each v1.0's two calls on the run's own D" if z.get("sets_differ_from_d") == [] else
+            "NOT v1.0's two calls on the run's own D at updates %r" % (z.get("sets_differ_from_d"),))
+            if z.get("how") == "second pass" else "v1.0's two calls on the run's own D at each update (%r)" % (
+                z.get("how"),)))
         for model, label in (("frozen", "the frozen model"), ("whitened", "the whitened filter")):
             e, x = W2.find(part, model), r[(model, None)]
             out("  %-19s d %.6f in the colour; found %d of %d (%.5f); against its own figure %s" % (
@@ -160,7 +166,7 @@ def judge_e2w(parts, parts_wanted=("full",), out=print):
         try:
             e = W2.report(part)
             x = r[(e["model"], e["g"])]
-            out("  THE REPORTED MODEL, named before the run: the whitening learner's set at t = %d, order %d: found %d "
+            out("  THE REPORTED MODEL, named before the run: the whitening learner's set at t = %d, order %s: found %d "
                 "of %d, %.5f; d %.6f in the colour" % (e["g"], e["order"], e["found"], part["n"], x["measured"],
                                                          x["d"]))
         except LearnRefusal as err:
@@ -222,8 +228,11 @@ def judge_e1w(parts, parts_wanted=("full",), out=print):
             part["found"], part["n"], r["measured"], "none" if part["d_learned"] is None else "%.4f" % part["d_learned"],
             KJ.said(r["own"], r.get("own_refused")), KJ.said(r["e0"], r.get("e0_refused"))))
         z = part["order0"]
-        out("  v1.0's set from the same D (order 0): found %d of %d; its d %s; E1's trainer's on the same windows: %s; "
+        out("  v1.0's set (order 0, %s): found %d of %d; its d %s; E1's trainer's on the same windows: %s; "
             "the named set over it %s (V3, reported)" % (
+                "a second learning pass, %s v1.0's two calls on the run's own D" % (
+                    "equal to" if z.get("equal_to_from_d") is True else "NOT equal to")
+                if z.get("how") == "second pass" else "v1.0's two calls on the run's own D",
                 z["found"], part["n"], "none" if z["d"] is None else "%.4f" % z["d"],
                 "yes" if part["order0_equals_trainer"] else "NO", KJ.gained(r["over_order0"])))
         out("  V1 %s: instruments (%s)" % ("HELD" if v1 else "FAILED", "they hold" if v1 else "; ".join(

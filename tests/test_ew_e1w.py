@@ -14,7 +14,8 @@ THE EXPERIMENT, fixed before any run (the round's ledger, 2026-12-10: EW's desig
               8,192 later, the probe to H), its held-out sizes and its card cut. Its injection sets are E1F's byte
               for byte, since a set is its plan's and not its seed's; vectors/ew/injection_sets.json holds them again
   the learner LRN-W's, with ("order", 2) before the update's naming; and the same learner at order 0, v1.0's, on the
-              same frames: its set is v1.0's two calls on the update's own D, paired with the named set
+              same frames, paired with the named set: in the full run a second pass, in the short form v1.0's two
+              calls on the update's own D
   the named   the order-2 learner's set at u = E, committed at c, epoch 1 (E1F's named model, at order 2)
   full run    16,384 windows a label, m1 = 200,000, n = 100,000, seed 2026121000: 27,713,536 frames
   short form  1,024 windows a label, m1 = 8,000, n = 4,000, seed 2026121001: 1,171,456 frames
@@ -26,9 +27,10 @@ form and -7e-8 in the full, on average; a correct learner fails "reaches" 4.9e-4
 
 WHAT IS BUILT SO FAR: the plan, the injection sets (rule 1), the prediction, and the run, its part, its instruments
 and its plan's check (`measure`, `evaluate`, `instruments`, `holds`, `not_as_stated`; the judge is
-tests/test_ew_judge.py). v1.0's set beside the named one is the same update's D through v1.0's two calls
-(`test_ew_e2w.order0_blob`), not a second pass. The run takes ("order", p), which only LRN-W's learner makes: the tests
-that run it follow that learner into this branch.
+tests/test_ew_judge.py). v1.0's set beside the named one is, in the full run, a second learning pass at order 0 on
+the same frames, held equal to the same update's D through v1.0's two calls (`test_ew_e2w.order0_blob`); in the short
+form it is the set from D (the lead's ruling, received by 06:38). The run takes ("order", p), which only LRN-W's
+learner makes: the tests that run it follow that learner into this branch.
 
 WHAT THIS DOES NOT SHOW: E1W cannot see a fault that matters only where the law is not zero (the window inverse's
 corners, the lags' counts): only E2W can. Nothing about the fabric's clocks or the card; nothing at another count,
@@ -48,6 +50,7 @@ for _path in (ROOT, HERE):              # run as a script: the tree, and E1's, E
         sys.path.insert(0, _path)
 
 from model import records, source, weights  # noqa: E402
+from model import run as MRun  # noqa: E402
 from stats import theory, tolerance  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 import test_lrn_a_e1 as E1  # noqa: E402
@@ -132,13 +135,32 @@ def law_of(u):
     return W2.law_of(u)
 
 
-def order0(p, got):
-    """v1.0's set beside the named one: the same update's D through v1.0's two calls (`test_ew_e2w.order0_blob`), its
-    reads a replay of H by the statistics' filter, its own threshold, and its counts against the named set's at an
-    equal false-alarm rate (E1's functions). The paired comparison is V3's, reported."""
+ORDER0_HOW = W2.ORDER0_HOW     # the lead's ruling, received by 06:38: the full run's v1.0 set is a second pass
+
+
+def second_pass(p, got):
+    """The literal second learning pass at order 0: v1.0's learner itself on the same frames [0, H), the same
+    truth and E1F's script with ("order", 0) first (`model.run.learning`, as E1F's `split_run` makes the first).
+    {"learner", "outcomes"}."""
+    a = p["A"]
+    head = [r for r in schedule_for(p) if r["index"] < a]
+    ops, placed = ordered(p, 0)
+    _recs, _truth, outcomes, learner = MRun.learning(((int(v),) for v in got["noise"][:a]), head, a,
+                                                     E1F.blank_blob(), E2F.placed_script(ops, placed),
+                                                     p["update_frames"], E2F.COUNT_BITS)
+    return {"learner": learner, "outcomes": outcomes}
+
+
+def order0(p, got, second=None):
+    """v1.0's set beside the named one: the second pass's set at the update when `second` is given (the full run's),
+    else the same update's D through v1.0's two calls (`test_ew_e2w.order0_blob`, the short form's); its reads a
+    replay of H by the statistics' filter, its own threshold, and its counts against the named set's at an equal
+    false-alarm rate (E1's functions). The paired comparison is V3's, reported. With a second pass, its outcomes and
+    update are recorded, and whether its set is the one from D."""
     f = E1.facts()
     a = p["A"]
-    blob = W2.order0_blob(got["learner"].updates[0])
+    from_d = W2.order0_blob(got["learner"].updates[0])
+    blob = from_d if second is None else (second["learner"].updates or [{"blob": None}])[0]["blob"]
     coeffs = E1F.coefficients_of(blob)
     free0, at0 = E1.split(p, E1.records_from(p, E1.stat_scores_at_reads(got["held"], coeffs), E1F.LEARNED_EPOCH))
     zero = E1.entry("order 0", free0, at0, a)
@@ -148,7 +170,14 @@ def order0(p, got):
     d2 = theory.deflection(E1F.coefficients_of(E1F.named_blob(got)), f["injected"], f["sigma"])
     out = {"blob_sha256": weights.unpack(blob)["sha256"] if blob is not None else None, "coefficients": coeffs,
            "d": d0, "found": int(zero["hits"].sum()), "k": zero["threshold"]["k"], "above": zero["threshold"]["above"],
-           "threshold": zero["threshold"]["threshold"], "pairs": None, "refused": None}
+           "threshold": zero["threshold"]["threshold"], "pairs": None, "refused": None,
+           "how": "from D" if second is None else "second pass", "outcomes": None, "updates": None,
+           "equal_to_from_d": None}
+    if second is not None:
+        out["outcomes"] = [[i, op, arg, name] for i, op, arg, name in second["outcomes"]]
+        out["updates"] = [[u["u"], u["counts"][0], u["counts"][1], u["outcome"], u.get("order"), u.get("name")]
+                          for u in second["learner"].updates]
+        out["equal_to_from_d"] = len(second["learner"].updates) == 1 and blob == from_d
     try:
         pe = zero["threshold"]["pfa_effective"]
         pr = E1.compare_at_equal_rate(zero, named, tolerance.roc_slope(pe, d0 if d0 is not None else 0.0),
@@ -160,14 +189,14 @@ def order0(p, got):
     return out
 
 
-def evaluate(p, got):
+def evaluate(p, got, second=None):
     """One part's record: E1F's (`test_e1f_learn.evaluate`), whose fields E1's and E1F's judges read, with the named
-    update's order, name and law, and v1.0's set beside it (`order0`). E1F's "named_equals_trainer" is E1's trainer
-    against the order-2 set, which whitens, and is reported; the instrument is v1.0's set against the trainer,
-    "order0_equals_trainer"."""
+    update's order, name and law, and v1.0's set beside it (`order0`, from `second` when given). E1F's
+    "named_equals_trainer" is E1's trainer against the order-2 set, which whitens, and is reported; the instrument is
+    v1.0's set against the trainer, "order0_equals_trainer"."""
     part = E1F.evaluate(p, got)
     u = got["learner"].updates[0]
-    zero = order0(p, got)
+    zero = order0(p, got, second)
     part.update(stage="e1w", order=ORDER, law_frac_bits=W2.LAW_FRAC_BITS, update_order=u.get("order"),
                 update_name=u.get("name"), law=law_of(u), order0=zero,
                 order0_equals_trainer=zero["blob_sha256"] == part["trainer_sha256"])
@@ -203,7 +232,10 @@ def instruments(part):
     if part.get("probe") != want_probe:
         reasons.append("the probe is %r, not %r" % (part.get("probe"), want_probe))
     if part.get("order0_equals_trainer") is not True:
-        reasons.append("v1.0's set from the update's D is not E1's trainer's on the same windows")
+        reasons.append("v1.0's set is not E1's trainer's on the same windows")
+    z = part.get("order0") or {}
+    if z.get("how") == "second pass" and z.get("equal_to_from_d") is not True:
+        reasons.append("the second pass at order 0 made a set that is not v1.0's two calls on the run's own D")
     if (part.get("update_order"), part.get("update_name")) != (ORDER, None):
         reasons.append("the named update is at order %r and named %r, not order %d and made" % (
             part.get("update_order"), part.get("update_name"), ORDER))
@@ -245,6 +277,16 @@ def not_as_stated(parts, parts_wanted=("full",)):
                 reasons.append("part %s: %s is %r, the experiment's is %r" % (name, field, part.get(field, "missing"),
                                                                              want))
         z = part.get("order0") or {}
+        if z.get("how") != ORDER0_HOW[name]:
+            reasons.append("part %s: its v1.0 set is made %r, the experiment's is made %r" % (name, z.get("how"),
+                                                                                             ORDER0_HOW[name]))
+        if z.get("how") == "second pass":
+            ops, placed = ordered(p, 0)
+            for key, want in (("outcomes", [[at, o["op"], o["arg"], None] for o, at in zip(ops, placed)]),
+                              ("updates", [[p["update"], p["trained_on"], p["trained_on"], "made", 0, None]])):
+                if z.get(key, "missing") != want:
+                    reasons.append("part %s: the second pass at order 0: %s is %r, the plan's is %r" % (
+                        name, key, z.get(key, "missing"), want))
         c = [(z.get("pairs") or {}).get(x) for x in ("ref_only", "other_only", "noise_ref_only", "noise_other_only",
                                                        "noise_both")]
         if z.get("refused") is not None or not all(type(v) is int and v >= 0 for v in c) or \
@@ -269,7 +311,8 @@ def full_part(out, form="full"):
     print("E1W %s run: %d frames, seed %d, %d training records, order %d, the update at %d, the commit at %d, held out "
           "from %d" % (form, p["length"], p["seed"], p["trained_on"], ORDER, p["update"], p["commit"], p["A"]),
           flush=True)
-    part = evaluate(p, measure(p, progress=E1F.SPACING * 20000))
+    got = measure(p, progress=E1F.SPACING * 20000)
+    part = evaluate(p, got, second_pass(p, got) if ORDER0_HOW[form] == "second pass" else None)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(part, fh, indent=1)
         fh.write("\n")

@@ -23,9 +23,11 @@ THE EXPERIMENT, fixed before any run (the round's ledger, 2026-12-10: EW's desig
               blocks 4 and 12; commit 8,192 after its update; each placed at its window's lo + 1,024. 90 operations.
               The learner that whitens runs the same script with ("order", 2) first, at next index 0.
   the models  the whitening learner's set made at u_43 = 720,896, committed at c_43 = 729,088, epoch 44: NAMED
-              BEFORE THE RUN; v1.0's reset learner, the same learner at order 0 on the same recordings and script,
-              whose set at each u_t is v1.0's two calls on the run's own D at u_t (`order0_blob`: the sums, counts
-              and D are the order's neither), held to a second learning pass at order 0 on the small plan;
+              BEFORE THE RUN; v1.0's reset learner, the same learner at order 0 on the same recordings and script:
+              in the full run a second learning pass (`second_pass`), each of its sets held equal to v1.0's two calls
+              on the whitening run's own D at u_t (`order0_blob`; the sums, counts and D do not depend on the
+              order); in the short form the sets from D, held to a second pass on the small plan (the lead's
+              ruling, received by 06:38);
               the frozen model, weights.matched_filter(profile, e0); the whitened filter, the window's exact
               C^-1 e0 (E2K's `facts`); and the curve, both orders' sets made at u_t for t in CURVE, each a REPLAY
               of H, in software only
@@ -358,6 +360,46 @@ def learn_again(p, got, order, ops=None, placed=None):
     return learner, outcomes
 
 
+# The lead's ruling, received by 06:38: the full run's v1.0 sets are a second learning pass at order 0, held equal to
+# the sets from D; the short form's are the sets from D.
+ORDER0_HOW = {"full": "second pass", "short": "from D"}
+
+
+def second_pass(p, got):
+    """The literal second learning pass at order 0 (`learn_again`): v1.0's reset learner itself on the same frames
+    and script. {"learner", "outcomes"}."""
+    learner, outcomes = learn_again(p, got, 0)
+    return {"learner": learner, "outcomes": outcomes}
+
+
+def order0_facts(p, got, second=None):
+    """How the part's v1.0 sets were made, and what the second pass did when there was one: its outcomes and updates
+    as the part records them, and the updates whose set is not v1.0's two calls on the whitening run's own D."""
+    if second is None:
+        return {"how": "from D", "outcomes": None, "updates": None, "sets_differ_from_d": None}
+    ups, theirs = second["learner"].updates, got["learner"].updates
+    differ = [t for t in range(max(len(ups), len(theirs)))
+              if t >= len(ups) or t >= len(theirs) or ups[t]["blob"] != order0_blob(theirs[t])]
+    return {"how": "second pass",
+            "outcomes": [[i, op, arg, name] for i, op, arg, name in second["outcomes"]],
+            "updates": [[u["u"], u["counts"][0], u["counts"][1], u["outcome"], u.get("order"), u.get("name")]
+                        for u in ups],
+            "sets_differ_from_d": differ}
+
+
+def order0_reasons(p, z):
+    """Why a part's second pass at order 0 is not the plan's: its operations the script's with ("order", 0) first,
+    each update made at order 0 from the plan's blocks. Empty for a part without one."""
+    if (z or {}).get("how") != "second pass":
+        return []
+    ops, placed = ordered(p, 0)
+    counts = [p["block_trials"] * len(held_blocks(t, p["blocks"])) for t in range(p["blocks"])]
+    want = {"outcomes": [[at, o["op"], o["arg"], None] for o, at in zip(ops, placed)],
+            "updates": [[u, n, n, "made", 0, None] for u, n in zip(p["updates"], counts)]}
+    return ["the second pass at order 0: %s is %r, the plan's is %r" % (k, z.get(k, "missing"), v)
+            for k, v in want.items() if z.get(k, "missing") != v]
+
+
 def added_counts(p, got):
     """E2K's `added_counts` on this plan's trials: at each trial, the samples the stream holds less its noise, and
     elsewhere whether anything was added."""
@@ -411,12 +453,16 @@ def run_reasons(p, facts):
 
 # ------------------------------------------------------------ the part
 
-def evaluate(p, got, extra=None):
+def evaluate(p, got, extra=None, second=None):
     """One part's record: everything the judge reads, from the run (E2K's `evaluate`, both orders). For each t of the
     curve and the named t: the whitening learner's set at u_t (the core's own reads at the named t, else a replay of
-    H) and v1.0's from the same update's D (`order0_blob`, a replay of H); each compared with the frozen model and the
-    whitened filter, and the whitening learner's with v1.0's at the same t, each at an equal false-alarm rate."""
+    H) and v1.0's (a replay of H); each compared with the frozen model and the whitened filter, and the whitening
+    learner's with v1.0's at the same t, each at an equal false-alarm rate. v1.0's set is the second pass's at u_t when
+    `second` is given (`second_pass`, the full run's), else the same update's D through v1.0's two calls
+    (`order0_blob`, the short form's); "order0" in the part says which, and holds the one to the other."""
     f = K.facts()
+    zeros = [u["blob"] for u in second["learner"].updates] if second is not None else \
+        [order0_blob(u) for u in got["learner"].updates]
     frozen = K.entry_of(p, got, "frozen", None, f["frozen_blob"], 0)
     whitened = K.entry_of(p, got, "whitened", None, f["whitened_blob"], 0)
     frozen["pairs"], whitened["pairs"] = {}, {"frozen": K.pair_counts(frozen, whitened)}
@@ -426,8 +472,7 @@ def evaluate(p, got, extra=None):
         blocks = held_blocks(t, p["blocks"])
         common = {"t": t, "u": u["u"], "counts": list(u["counts"]), "held_blocks": blocks,
                   "records": p["block_trials"] * len(blocks)}
-        zero = order0_blob(u)
-        reset = K.entry_of(p, got, "reset", t, zero, t + 1)
+        reset = K.entry_of(p, got, "reset", t, zeros[t], t + 1)
         reset.update(common, order=0, law=None)
         live = t == NAMED_T
         whit = K.entry_of(p, got, "whitening", t, u["blob"], t + 1, got["reads"] if live else None)
@@ -453,7 +498,7 @@ def evaluate(p, got, extra=None):
             "rate_floor": E1.rate_floor(p["m"]), "rate_label": E1.rate_label(PFA, p["m"]), "named": dict(NAMED),
             "peak_offsets": {"frozen on e0": E2.peak_offset(f["frozen_blob"], "e0"),
                              "whitened on e0": E2.peak_offset(f["whitened_blob"], "e0")},
-            "entries": [frozen, whitened] + curve}
+            "entries": [frozen, whitened] + curve, "order0": order0_facts(p, got, second)}
     part.update(run_facts(p, got))
     part.update(extra or {})
     return part
@@ -498,6 +543,10 @@ def instruments(part):
     for e in part.get("recordings", []):
         if e.get("replayed_sha256") != e.get("payload_sha256"):
             reasons.append("%s: replayed %r, listed %r" % (e.get("file"), e.get("replayed_sha256"), e.get("payload_sha256")))
+    z = part.get("order0") or {}
+    if z.get("how") == "second pass" and z.get("sets_differ_from_d") != []:
+        reasons.append("the second pass at order 0 made sets that are not v1.0's two calls on the run's own D, at "
+                       "updates %r" % (z.get("sets_differ_from_d"),))
     named = find(part, "whitening", NAMED_T)
     law = None if named is None else named.get("law")
     if not isinstance(law, list) or len(law) != ORDER:
@@ -550,6 +599,11 @@ def not_as_stated(parts, parts_wanted=("full",)):
             if part.get(field, "missing") != want:
                 reasons.append("part %s: %s is %r, the experiment's is %r" % (name, field, part.get(field, "missing"),
                                                                              want))
+        z = part.get("order0") or {}
+        if z.get("how") != ORDER0_HOW[name]:
+            reasons.append("part %s: its v1.0 sets are made %r, the experiment's are made %r" % (name, z.get("how"),
+                                                                                                ORDER0_HOW[name]))
+        reasons += ["part %s: %s" % (name, x) for x in order0_reasons(p, z)]
         if part.get("rate_label") == "COUNTED" and part.get("pfa", PFA) * p["m"] < E1.FLOOR_CROSSINGS:
             reasons.append("part %s: a false-alarm probability of %r is below the floor of %d crossings in %d scores, "
                            "and is called counted" % (name, part.get("pfa"), E1.FLOOR_CROSSINGS, p["m"]))
@@ -631,7 +685,9 @@ def full_part(folder, out, form="full"):
     print("E2W %s run: %d frames, seed %d, the colour from %d, order %d, the last commit at %d, held out from %d; "
           "recordings in %s" % (form, p["length"], p["seed"], p["change"], ORDER, p["commits"][-1], p["A"], folder),
           flush=True)
-    part = evaluate(p, measure(p, folder, committed_recordings(form), progress=SPACING * 20000))
+    got = measure(p, folder, committed_recordings(form), progress=SPACING * 20000)
+    second = second_pass(p, got) if ORDER0_HOW[form] == "second pass" else None
+    part = evaluate(p, got, second=second)
     with open(out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(part, fh, indent=1)
         fh.write("\n")
