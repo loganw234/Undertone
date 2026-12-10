@@ -176,4 +176,4 @@ def test_control_learner_whitens__the_orders_check_at_the_naming_removed_is_seen
     except ValueError as e:          # the band at 2p > T is refused by whiten itself, at the making
         got = "ValueError: %s" % e
     print("CONTROL the order's check at the naming removed: %r" % (got,))
-    assert got != "LEARN_ORDER"
+    assert got == "ValueError: whitening is at an order of 1 or more with 2 * order <= taps; order 2, taps 3"
