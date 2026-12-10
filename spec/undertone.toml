@@ -187,6 +187,16 @@ names = [
     "REPLAY_SIZE",
     "REPLAY_OVERLAP",
     "MEMORY_READ",
+    # The learner that whitens (round 10, parcel LRN-W's design, ruled by the
+    # lead). A write of lrn_order outside 0 to the build's order_max, or an
+    # update named at an order p with 2p more than the running taps, checked
+    # after SWAP_INDEX; never raised at order 0. An update at order 1 or more
+    # that cannot make its law on some channel: no label-0 window, a channel's
+    # label-0 frames all zero, the estimate not positive definite, or the law
+    # rounded to law_frac_bits not stationary. It makes no set, as
+    # QUANTISE_INPUT makes none.
+    "LEARN_ORDER",
+    "WHITEN_LAW",
 ]
 
 # Reference pulses, as integer data, by path under spec/.
@@ -267,6 +277,8 @@ REPLAY_ALIGN = 57
 REPLAY_SIZE = 58
 REPLAY_OVERLAP = 59
 MEMORY_READ = 60
+LEARN_ORDER = 61
+WHITEN_LAW = 62
 
 # Bounds the fabric has and the model does not: the model takes any noise
 # table its profile's samples can index, and a schedule of any length. Both are
@@ -301,9 +313,18 @@ slot_bytes = 32
 #                  update_frames, and until then a commit, a shadow write or
 #                  another update is refused, UPDATE_UNFINISHED. A requirement
 #                  on the fabric, which RTL-L's design shows it meets.
+# Round 10, parcel LRN-W's design, ruled by the lead (round 10's ledger,
+# 2026-12-10 06:04): the learner that whitens. Both are the lead's DECISIONS.
+#   order_max      the most order of the autoregressive law a learner
+#                  whitens by: the host writes lrn_order 0 to order_max, and
+#                  0 is v1.0's learner word for word (no law, no pass).
+#   law_frac_bits  each coefficient of a law, and each channel's weight, is
+#                  a multiple of 2^-law_frac_bits, rounded once, half to even.
 [learn]
 count_bits = 32
 update_frames = 256
+order_max = 2
+law_frac_bits = 24
 
 # The register map's frame: what the host reads and writes, and how.
 #   A register is one word of word_bits at a byte offset that is a multiple of
@@ -419,6 +440,12 @@ inject = [0xF80, 0x1000]
 #                   write of its upper word names it; it reads that index while
 #                   the reset is named and not made, else 0 (round 7, parcel
 #                   LRN-D's design, ruled by the lead: one register for the reset)
+#   lrn_order       the order the next update named whitens by, 0 to the
+#                   build's order_max, else refused LEARN_ORDER and kept; taken
+#                   at any time, and an update takes the order in force at its
+#                   naming. 0 when made and after krn_reset; the learner's reset
+#                   leaves it (round 10, parcel LRN-W's design, ruled by the lead)
+#   lrn_cap_order   the build's order_max: 0 for a learner that does not whiten
 [registers]
 id = [0x10, "ro", 1]
 spec_version = [0x14, "ro", 1]
@@ -471,6 +498,8 @@ lrn_early = [0xD40, "ro", 2]
 lrn_cap_count_bits = [0xD48, "ro", 1]
 lrn_cap_update_frames = [0xD4C, "ro", 1]
 lrn_reset_at = [0xD50, "rw", 2]
+lrn_order = [0xD58, "rw", 1]
+lrn_cap_order = [0xD5C, "ro", 1]
 krn_buffer = [0xE00, "rw", 2]
 krn_size = [0xE08, "rw", 2]
 krn_frames = [0xE10, "rw", 2]

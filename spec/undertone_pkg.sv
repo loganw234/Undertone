@@ -6,7 +6,7 @@
 package undertone_pkg;
 
   // the SHA-256 of the definition this package was generated from
-  localparam logic [255:0] SPEC_SHA256 = 256'h7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85;
+  localparam logic [255:0] SPEC_SHA256 = 256'h2f704b5f82811ab009d8ae3b4849bfe8a266f893e01756f6c35133bb76d93fa1;
 
   // the definition
   localparam int SPEC_VERSION = 1;
@@ -41,6 +41,10 @@ package undertone_pkg;
   // the learner's two bounds: the bits of a label's count of windows, and the update's time in frames
   localparam int LEARN_COUNT_BITS = 32;
   localparam int LEARN_UPDATE_FRAMES = 256;
+
+  // the whitening learner's two bounds: the most order of its law, and the fraction bits of the law's coefficients and the channels' weights
+  localparam int LEARN_ORDER_MAX = 2;
+  localparam int LEARN_LAW_FRAC_BITS = 24;
 
   // the rectifier's codes
   localparam int RECTIFIER_PASS = 0;
@@ -296,6 +300,8 @@ package undertone_pkg;
   localparam int REFUSAL_REPLAY_SIZE = 58;
   localparam int REFUSAL_REPLAY_OVERLAP = 59;
   localparam int REFUSAL_MEMORY_READ = 60;
+  localparam int REFUSAL_LEARN_ORDER = 61;
+  localparam int REFUSAL_WHITEN_LAW = 62;
 
   // the register map's frame: one register is one word at a byte offset
   localparam int BUS_WORD_BITS = 32;
@@ -520,6 +526,14 @@ package undertone_pkg;
   localparam int REG_LRN_RESET_AT_WORDS = 2;
   localparam int REG_LRN_RESET_AT_READABLE = 1;
   localparam int REG_LRN_RESET_AT_WRITABLE = 1;
+  localparam int REG_LRN_ORDER_OFFSET = 3416;
+  localparam int REG_LRN_ORDER_WORDS = 1;
+  localparam int REG_LRN_ORDER_READABLE = 1;
+  localparam int REG_LRN_ORDER_WRITABLE = 1;
+  localparam int REG_LRN_CAP_ORDER_OFFSET = 3420;
+  localparam int REG_LRN_CAP_ORDER_WORDS = 1;
+  localparam int REG_LRN_CAP_ORDER_READABLE = 1;
+  localparam int REG_LRN_CAP_ORDER_WRITABLE = 0;
   localparam int REG_KRN_BUFFER_OFFSET = 3584;
   localparam int REG_KRN_BUFFER_WORDS = 2;
   localparam int REG_KRN_BUFFER_READABLE = 1;

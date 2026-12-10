@@ -75,17 +75,21 @@ LEARN_REFUSALS = ("UPDATE_UNFINISHED", "LEARN_BOUND", "RESET_PENDING")
 # Round 8, parcel RTL-R: the kernel's replay, typed from the lead's ruling of its design (round 8's ledger,
 # 2026-12-02 08:28). The model raises none.
 REPLAY_REFUSALS = ("REPLAY_ALIGN", "REPLAY_SIZE", "REPLAY_OVERLAP", "MEMORY_READ")
+# Round 10, parcel LRN-W: the learner that whitens, typed from the lead's ruling of its design (round 10's ledger,
+# 2026-12-10 06:04): an order out of range or too high for the window, and a law that cannot be made.
+WHITEN_REFUSALS = ("LEARN_ORDER", "WHITEN_LAW")
 
 
-def test_p0_refusal_names_are_the_models_forty_the_fabrics_three_the_kernels_seven_the_hosts_three_the_learners_three_and_the_replays_four():
+def test_p0_refusal_names_are_the_models_forty_the_fabrics_three_the_kernels_seven_the_hosts_three_the_learners_three_the_replays_four_and_the_whitenings_two():
     assert (len(P0_REFUSALS), len(MOD_B_REFUSALS), len(MOD_A_REFUSALS), len(HEAD_REFUSALS)) == (10, 16, 11, 3)
     assert C.REFUSALS == (P0_REFUSALS + MOD_B_REFUSALS + MOD_A_REFUSALS + HEAD_REFUSALS + FABRIC_REFUSALS
-                          + KERNEL_REFUSALS + HOST_REFUSALS + LEARN_REFUSALS + REPLAY_REFUSALS)
-    assert len(set(C.REFUSALS)) == 60 and len(FABRIC_REFUSALS) == 3 and len(KERNEL_REFUSALS) == 7
+                          + KERNEL_REFUSALS + HOST_REFUSALS + LEARN_REFUSALS + REPLAY_REFUSALS + WHITEN_REFUSALS)
+    assert len(set(C.REFUSALS)) == 62 and len(FABRIC_REFUSALS) == 3 and len(KERNEL_REFUSALS) == 7
     assert [C.REFUSAL_CODES[n] for n in KERNEL_REFUSALS] == list(range(44, 51))
     assert [C.REFUSAL_CODES[n] for n in HOST_REFUSALS] == [51, 52, 53]
     assert [C.REFUSAL_CODES[n] for n in LEARN_REFUSALS] == [54, 55, 56]
     assert [C.REFUSAL_CODES[n] for n in REPLAY_REFUSALS] == [57, 58, 59, 60]
+    assert [C.REFUSAL_CODES[n] for n in WHITEN_REFUSALS] == [61, 62]
 
 
 def test_p0_the_hidden_layers_bounds_are_the_ones_generated_and_keep_the_head_small():
@@ -235,12 +239,14 @@ def test_p0_reference_pulse_fits_the_narrowest_profile_and_is_not_silent():
 
 
 def test_p0_every_refusal_has_a_code_of_its_own_that_fits_a_byte_and_none_is_zero():
-    assert set(C.REFUSAL_CODES) == set(C.REFUSALS) and len(C.REFUSAL_CODES) == 60
-    assert len(set(C.REFUSAL_CODES.values())) == 60
+    assert set(C.REFUSAL_CODES) == set(C.REFUSALS) and len(C.REFUSAL_CODES) == 62
+    assert len(set(C.REFUSAL_CODES.values())) == 62
     # Round 7: the learner's reset, typed from the lead's ruling of LRN-D's design.
     assert C.REFUSAL_CODES["RESET_PENDING"] == 56
     # Round 8: the kernel's replay, typed from the lead's ruling of RTL-R's design.
     assert [C.REFUSAL_CODES[n] for n in ("REPLAY_ALIGN", "REPLAY_SIZE", "REPLAY_OVERLAP", "MEMORY_READ")] == [57, 58, 59, 60]
+    # Round 10: the learner that whitens, typed from the lead's ruling of LRN-W's design.
+    assert (C.REFUSAL_CODES["LEARN_ORDER"], C.REFUSAL_CODES["WHITEN_LAW"]) == (61, 62)
     assert all(type(v) is int and 1 <= v <= 255 for v in C.REFUSAL_CODES.values())
     # Typed here from the definition as it was first written, so that a renumbering is made on purpose.
     assert (C.REFUSAL_CODES["PROFILE_UNKNOWN"], C.REFUSAL_CODES["BLOB_HASH"], C.REFUSAL_CODES["SHAPE_BETWEEN"]) == (1, 7, 40)
@@ -280,19 +286,23 @@ def test_p0_the_register_map_is_five_blocks_and_every_register_is_inside_one():
         counts[inside[0]] += 1
     # Round 7: lrn_reset_at at 0xD50, the learner's fourteenth, by the lead's ruling of LRN-D's design.
     # Round 8: the replay's five rows in the kernel's block, by the lead's ruling of RTL-R's design.
-    assert counts == {"core": 15 + 22, "learner": 14, "kernel": 15, "source": 7, "inject": 8}
-    assert len(C.REGISTERS) == 81
+    # Round 10: lrn_order and lrn_cap_order, the learner's fifteenth and sixteenth, by the lead's ruling of LRN-W's.
+    assert counts == {"core": 15 + 22, "learner": 16, "kernel": 15, "source": 7, "inject": 8}
+    assert len(C.REGISTERS) == 83
     assert C.REGISTERS["lrn_reset_at"] == (0xD50, "rw", 2)
+    assert (C.REGISTERS["lrn_order"], C.REGISTERS["lrn_cap_order"]) == ((0xD58, "rw", 1), (0xD5C, "ro", 1))
     # The learner's block as parcel LRN-B's design drew it, with the lead's names for its two capability
     # registers: thirteen registers in twenty words, 0xD00 to 0xD4F. Round 7 adds lrn_reset_at, two words at 0xD50:
-    # fourteen registers in twenty-two words, 0xD00 to 0xD57.
+    # fourteen registers in twenty-two words, 0xD00 to 0xD57. Round 10 adds one word each at 0xD58 and 0xD5C:
+    # sixteen registers in twenty-four words, 0xD00 to 0xD5F.
     learner = [(offset, words) for offset, _access, words in C.REGISTERS.values() if 0xD00 <= offset < 0xE00]
-    assert (len(learner), sum(w for _o, w in learner), min(o for o, _w in learner)) == (14, 22, 0xD00)
-    assert max(o + 4 * w for o, w in learner) == 0xD58
+    assert (len(learner), sum(w for _o, w in learner), min(o for o, _w in learner)) == (16, 24, 0xD00)
+    assert max(o + 4 * w for o, w in learner) == 0xD60
     assert C.REGISTERS["lrn_update_at"] == (0xD00, "rw", 2) and C.REGISTERS["lrn_refusal"] == (0xD0C, "rw", 1)
     assert not [n for n in C.REGISTERS if n.startswith("cap_") and C.REGISTERS[n][0] >= 0xD00
                 and C.REGISTERS[n][0] < 0xE00], "the host's open() reads every cap_* register"
     assert (C.LEARN_COUNT_BITS, C.LEARN_UPDATE_FRAMES) == (32, 256)
+    assert (C.LEARN_ORDER_MAX, C.LEARN_LAW_FRAC_BITS) == (2, 24)
     # The kernel's block as parcel KRNL's design drew it: ten registers in fourteen words, 0xE00 to 0xE37.
     # Round 8 adds the replay's five rows after the word at 0xE38, which holds none (two benches hold it so):
     # fifteen registers in twenty-three words, 0xE00 to 0xE5F.
