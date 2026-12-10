@@ -1,0 +1,224 @@
+# The learner that whitens, in the model: `model/whiten.py` and the order of `model/learner.py`
+
+Written by parcel LRN-W in round 10, 2026-12-10, from its design as the lead ruled it. The design is LRN-W's ledger entries of 06:01, and the lead's ruling is lead.md's entry of 06:04 (both in the round's folder, not in the tree). The labels are those of [the design D0](../studies/D0-rough-design.md): MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY and DECISION. Every figure on this page is in the register at the end.
+
+## What this is, and what it is not
+
+v1.0's learner ([lrn-b.md](lrn-b.md), with the reset of [lrn-d.md](lrn-d.md)) makes its set from D, the difference of its two labels' sums. In white noise that is the matched filter's set. In coloured noise it is not the window's optimum, which is C^-1 D, C the window's covariance ([stw.md](stw.md)). Round 9's colour try showed the gap in software: the reset learner gained nothing over the frozen model in a new colour, and both fell short of the whitened filter ([e2k.md](e2k.md)). Round 10's plan, v1.1, puts **a learner that whitens** from the model to the card. **This page is that learner, written in the model first,** because the model is the authority. Parcel RTL-W builds it in RTL and is held to it word for word.
+
+**What a pass here is evidence of:**
+- the arithmetic does what this page says: the band is the window's exact inverse, the law is the fabric's closed forms, and the cases are worked by hand and by independent code;
+- at order 0 the learner is v1.0's, word for word, on LRN-B's and LRN-D's vectors;
+- the restated truth isolation holds with the order in the script.
+
+**It is not evidence about sensitivity.** Sensitivity has its own authority. The whitening learner's runs in software are parcel EW's (E1W, E2W) and parcel E3W's. **Nothing here is in the fabric yet.**
+
+## Where it sits
+
+| file | what |
+|---|---|
+| `model/whiten.py` | the lag products, the law (Levinson-Durbin in exact rationals), the step-down, the band, the pass, the energies and weights, the widths; general in p |
+| `model/learner.py` | `Learner.order(p)`, `order_in_force`, `order_max`; the lag sums, taken with each label-0 window, snapshotted at an update and cleared by the reset; the update's order, latched at its naming; `_set`, which whitens at an order of 1 or more |
+| `model/run.py` | `learning`'s script takes ("order", p) beside the other four operations, and `learning` takes `order_max` |
+| `vectors/lrn-w/cases.json` | five cases, worked by hand and by independent code (W1) |
+| `tests/test_lrn_w_*.py` | the tests below |
+
+## The law
+
+**The order** p is set by the host, `order(p)`, from 0 to `order_max`. The definition's `order_max` is 2 (L2). A learner is made at order 0. A write is taken at any time, an update unfinished included. **An update takes the order in force at its naming.** A later write therefore changes the next update, never the one named, since the making can wait on the truth ([learn.md](../rtl/learn.md), section 2.3).
+
+**The estimate.** Each taken label-0 window, oldest frame first, adds its lag products to each channel's lag sums:
+
+    R_l[c] += sum_{k=l}^{T-1} x[k][c] x[k-l][c]          l = 0 .. order_max
+
+The products are taken inside one window only, since label-0 windows are not contiguous. They are added whatever the order in force. The reset clears them with the sums, and an update snapshots them at u.
+
+**The solve, per channel**, at the update's order p:
+1. r_l = R_l / (T - l): **each lag over its own count of products.** One count for every lag biases the law, at any number of windows (L4).
+2. Levinson-Durbin in exact rationals: E_0 = r_0; for i = 1..p, k_i = (r_i - sum_{j<i} a_j r_{i-j}) / E_{i-1}, a updated, E_i = E_{i-1}(1 - k_i^2). The step is refused unless E_{i-1} > 0 and |k_i| < 1 at every step, that is, unless the Toeplitz matrix of r_0..r_p is positive definite.
+3. A_m = round_half_even(a_m 2^F), F = `law_frac_bits` = 24 (L3). This is the one rounding.
+4. The rounded law must be stationary by its step-down, each reflection coefficient |k| < 1. At p <= 2 that is the triangle |A_2| < 2^F, A_1 + A_2 < 2^F, A_2 - A_1 < 2^F.
+
+The fabric's route is the closed forms on r'_l = R_l u_l, u_l = prod_{m=0..p, m != l} (T - m):
+- p = 1: positive definite iff |r'_1| < r'_0, and A_1 = round_half_even(r'_1 2^F, r'_0).
+- p = 2: Delta = r'_0^2 - r'_1^2, N_1 = r'_1 (r'_0 - r'_2), N_2 = r'_0 r'_2 - r'_1^2. Positive definite iff Delta > 0 and |N_2| < Delta, and A_m = round_half_even(N_m 2^F, Delta).
+
+The tests hold the two routes equal (C1).
+
+## The band, the pass and the weights
+
+With Alpha = (2^F, -A_1, .., -A_p), for T >= 2p,
+
+    B[i][j] = sum_{m=0}^{M} Alpha_m Alpha_{m+|i-j|},   M = min(i, j, T-1-i, T-1-j, p - |i-j|),   0 for |i-j| > p
+
+This is 2^(2F) sigma_w^2 C_T^-1 of the rounded law, exactly, **its corners included** (C2). Below T = 2p the two ends overlap and it is not the inverse, so an update with 2p > T is refused LEARN_ORDER at its naming. It was derived in LRN-W's design (item 5): the first p samples' stationary density times the T - p innovations. It is checked by code written in the tests, not read in a source. The literature's name for it is BELIEVED to be Siddiqui's (1958), which was **not read**.
+
+For each channel c:
+- D_w[c][i] = sum_j B_c[i][j] D[c][j];
+- E_c = sum_{m,n} Alpha_m Alpha_n r'_|m-n|, the rounded law's prediction error on the channel's own lag sums, at a scale common to every channel;
+- w_c = round_half_even(2^F E_min, E_c);
+- Y[c][i] = w_c D_w[c][i].
+
+Y is quantised and packed as D is at order 0. **The weights make the rows the optimum's under one common scale** (STW's C6, [stw.md](stw.md), "Several channels: one scale for the set"). The lead ruled this option B' (L1). Under one channel w = 2^F, a common factor that the quantising cancels exactly.
+
+## Order 0 is v1.0's learner
+
+At order 0 no law is made, no pass is run and no weight is applied: `_set` returns D itself, and the update is `self._pack(self._quantise(D))`, v1.0's two calls on v1.0's values. The only new work on that path is the lag sums' accumulation, which no output reads at order 0. The update's dict gains keys: `order`, `lags`, `law`, `weights` and `whitened`. No reader in the tree holds an update's keys to a list. The reset's dict keeps v1.0's keys, because `tests/test_lrn_d_counts.py` holds them whole. The design's item 11 said no reader compared either whole. That was wrong for the reset, and the pre-check run found it (C7). So a reset's record keeps the sums and counts it cleared, and not the lag sums. The order of 0 is defined as no whitening at all, not as order 0 of the formula: the band does reduce there (B = 2^(2F) I), but the weights would weight by each channel's variance, which v1.0 does not.
+
+## The refusals
+
+- **LEARN_ORDER** (61):
+  - `order(p)` with p not an int, a bool, or outside 0..order_max;
+  - an update named at an order p with 2p > T, checked last in `update`'s chain, after SWAP_INDEX. It cannot be raised at order 0.
+- **WHITEN_LAW** (62), at the making, at an order of 1 or more, when some channel's law cannot be made:
+  - no label-0 window taken (r_0 = 0);
+  - the channel's label-0 frames all zero;
+  - the estimate singular or not positive definite;
+  - the rounded law not stationary.
+
+  Channels are tried in order. The update makes no set, the shadow is left as it was, `lrn_unmade` counts it, and the fabric latches the name at the finish, as it latches QUANTISE_INPUT.
+- **QUANTISE_INPUT** keeps its meaning: with a law made, a set all zero. **At an order of 1 or more the law is decided before the set's peak,** which is the fabric's order. With no label-0 window the name is therefore WHITEN_LAW, though D is all zero too.
+- **LEARN_BOUND:** a learner made with `order_max` outside 0..LEARN_ORDER_MAX.
+
+No width is refused: every value is bounded through the count's bound (FULL), as in LRN-B.
+
+## The definition, as ruled
+
+- `[learn] order_max = 2` and `law_frac_bits = 24`.
+- `lrn_order = [0xD58, "rw", 1]`: the order the next update named takes. It reads the last order taken. It is 0 when a learner is made and after `krn_reset`; the learner's own reset does not clear it.
+- `lrn_cap_order = [0xD5C, "ro", 1]`: the build's `order_max`. v1.0's image reads 0 there ([learn.md](../rtl/learn.md), section 3).
+- The refusals LEARN_ORDER = 61 and WHITEN_LAW = 62. There is no `lrn_law` row (L5).
+
+## The interface for RTL-W, EW and E3W
+
+LRN-W's design item 7, handed on whole by the lead. In short:
+- **The order of an update at u, its order p latched at its naming:**
+  1. the naming's refusals, with LEARN_ORDER after SWAP_INDEX;
+  2. the lag sums, always;
+  3. the snapshot at u;
+  4. at p = 0, v1.0's update unchanged;
+  5. at p >= 1, each channel's law and its checks, G and E; then the weights; then pass A (D, D_w, Y and the peak); then pass B, quantising Y.
+- **The widths** are `model.whiten.law_widths` (W2).
+- **The time** is an ESTIMATE (T1).
+- **EW and E3W** write the order before naming an update and read `lrn_cap_order` at open. An unmade update's name is in `updates[i]["name"]`, and in `lrn_refusal` on the card.
+- **`model.whiten` is general in p:** E3W calls it at orders 3, 4, 6 and 8 in software, on lag sums it takes itself (lead.md, 06:14). The bound is held only where the order is written and where a learner is made.
+
+| value | width | s16x1 | s24x3 |
+|---|---|---|---|
+| R_0, unsigned | N + 2S + 5 | 69 | 85 |
+| R_l, l >= 1 | N + 2S + 6 | 70 | 86 |
+| u_l, unsigned | at most 128 x 127 | 14 | 14 |
+| r'_0, unsigned | | 83 | 99 |
+| r'_l | | 84 | 100 |
+| Delta (p = 2) | | 167 | 199 |
+| N_1, N_2 | | 168 | 200 |
+| a dividend, N_m 2^F | | 192 | 224 |
+| A_m before the triangle | F + 3 | 27 | 27 |
+| A_m after it | F + 2 | 26 | 26 |
+| an entry of the band | 2F + 4 | 52 | 52 |
+| D_w | S + 2N + 2F + 5 | 133 | 141 |
+| E_c, unsigned | | 135 | 151 |
+| w_c, unsigned | F + 1 | 25 | 25 |
+| Y | S + 2N + 3F + 5 | 157 | 165 |
+| the peak of Y, unsigned | | 156 | 164 |
+| Y x COEFF_MAX | | 174 | 182 |
+
+At N = count_bits = 32, T = 128, p = 2 and F = 24. The bounds are in `law_ranges`'s docstring. They are upper bounds: a stationary law does not reach the band's bound exactly.
+
+## The vector
+
+`vectors/lrn-w/cases.json` holds five cases, each run whole through the learner by `tests/test_lrn_w_vector.py`:
+
+| case | what |
+|---|---|
+| W1, s16x1, T = 4, order 1 | label-0 windows (1,1,1,1) and (2,0,0,0): R = (8, 3), a_1 = (3/3) / (8/4) = 1/2, A_1 = 2^23. D = (-4, 8, -8, 2); D_w = 2^46 (-32, 64, -60, 24); the set (-65536, 131071, -122879, 49152), its first value a tie, -65535.5, to the even one. v1.0's set from the same D is (-65536, 131071, -131071, 32768) |
+| W2, s24x3, T = 6, order 2 | three channels of three laws, so the three weights differ. Channel 0's label-0 windows give R = (2^24, 0, 1), so a_2 = 3 / 2^25 and a_2 2^24 = 3/2, a tie, rounded to 2 |
+| W3, s16x1, T = 4 | the order's writes 3, -1 and a bool refused LEARN_ORDER; WHITEN_LAW for no label-0 window, (1,-1,1,-1) singular at order 1, (1,2,2,1) not positive definite at step 1, (1,2,1,0) at step 2 of order 2; then QUANTISE_INPUT with a law made and no label-1 window, a reset between each |
+| W3b, s16x1, T = 3 | an update at order 2 refused LEARN_ORDER at its naming; at order 1 taken, a_1 = 3/5 |
+| W4, s16x1, T = 4 | a reset clears record 4's lag sums, so the update at 20 is record 16's alone: R = (7, 2, 1), a_1 = 8/21. An order of 2 written between that update's naming and its making is the next update's: a = (120/377, 62/377) |
+
+W1 was worked by hand in the design. Every case was then worked by `make_vector.py`, a script of the parcel's that imports nothing of the tree, with the law by the closed forms. It is kept in the round's scratch folder, not in the tree (V1). The tree's own third route is `tests/test_lrn_w_support.py`.
+
+## The tests, and the controls with what each printed
+
+The gate row is `learner-whitens` (D0's "learner"). Its tests are named `test_gate_learner_whitens__*`, its controls `test_control_learner_whitens__*`. Truth isolation, restated with the order in the script, is held under D0's row `truth-isolation`.
+
+| file | what it holds |
+|---|---|
+| `test_lrn_w_whiten.py` | the arithmetic. The band is the exact inverse at orders 1 to 8, corners included, and `stats.coloured.precision`'s own form at p <= 2. Levinson is the fabric's closed forms and gives back each law. The step-down is the triangle. The energy is the fabric's linear form. W1 holds as worked by hand. The weights, the widths, and the edges of the estimate |
+| `test_lrn_w_support.py` | the rule worked a third way, with nothing of `model/`, held to every figure of the vector |
+| `test_lrn_w_vector.py` | each case run whole through `Learner` |
+| `test_lrn_w_learner.py` | order 0 is v1.0's on LRN-B's four cases and LRN-D's two, by learners of `order_max` 2 and 0. Also: the refusals the vector does not hold, `order_max`'s bound, `run.learning` with the order, and the law on `model.colour`'s own stream of the named colour |
+| `test_lrn_w_isolation.py` | truth isolation with an order of 1, an update, a reset, an order of 2 written while that update runs, a second update and two commits, under both profiles |
+
+The controls. Each is built wrong in one place inside its test file and is seen at the figure the vector or the hand working predicts:
+
+| # | the fault | where it is seen |
+|---|---|---|
+| 1 | at order 0, one value of D changed | in LRN-B's and LRN-D's vectors |
+| 2 | a lag sum taken a frame short | a_1 = 1/3, and the set differs |
+| 3 | one count for every lag | a_1 = 3/8 on W1 |
+| 4 | the positive-definite test removed | at order 2, a division by zero on (1,1,1,1). At order 1 the triangle refuses all the same (limit 12) |
+| 5 | the reset leaving the lag sums | W4's update at 20: R = (21, 3, -5), a_1 = 4/21 for 8/21 |
+| 6 | the band's corners dropped | W1's set (-73727, ...) for the near corner, (..., 53248) for the far |
+| 7 | the step-down removed | a law made at each of the triangle's three edges, each a tie rounded onto it |
+| 8 | the weights dropped, or inverted | W2's weights and set differ. Under one channel, W1 is unchanged by either |
+| 9 | the order latched at the making | W4's first update takes the order of 2 written after its naming |
+| 10 | each condition of the order's write removed alone, and the check at the naming | W3's bool taken, or its 3 and -1 taken; W3b's update named at order 2 and stopped at the making |
+| 11 | D's zero checked before the law | W3's first update names QUANTISE_INPUT for WHITEN_LAW |
+| 12 | truth reaching a score, and an order that commits | at index 201 (the first record's index + 1), and at index 0 |
+| - | a lag taken at the next lag | the law differs (`test_lrn_w_whiten.py`) |
+
+**The five files are 130 tests, and all pass in 9.51 s:** 76 gate tests, 22 controls and 32 others (M1). By file: whiten 74, support 1, vector 11, learner 26, isolation 8. With LRN-B's and LRN-D's suites, which hold v1.0's learner and the reset, 417 pass in 73.79 s.
+
+The controls that print, as each printed (M2). Long lines are cut at "...":
+- `CONTROL one value of D changed at order 0, seen in: ['s16x1-the-tie', 's16x1-start-and-an-unmade-update', 's24x3-full-at-a-small-count', 's16x1-the-seam', 's24x3-the-reset-at-the-edges']`
+- `CONTROL the positive-definite test removed: order 2 divides by zero; order 1 is refused by the triangle`
+- `CONTROL the order's type check removed: ['LEARN_ORDER', 'LEARN_ORDER', None]`
+- `CONTROL the order's range check removed: [None, None, 'LEARN_ORDER']`
+- `CONTROL the order's check at the naming removed: 'ValueError: whitening is at an order of 1 or more with 2 * order <= taps; order 2, taps 3'`
+- `CONTROL truth reaching a score, with orders: ['the real run is not the frozen model with its sets, first at index 201', ...]`, under both profiles
+- `CONTROL an order that commits: ['the real run is not the frozen model with its sets, first at index 0', ...]`, under both profiles
+
+The rest assert the figure they predict and print nothing: controls 2, 3 and 6, the lag at the next lag, 5, 7, 8, 9 and 11.
+
+## Limits
+
+Each limit is stated by the behaviour it concedes. A fault inside one of them passes every test here.
+
+1. **Each channel's law alone,** with no covariance between channels. Noise correlated across channels is whitened channel by channel and no further.
+2. **Order 2 at most in the definition.** A law of higher order is fitted, not whitened. `model.whiten` itself is general in p, for E3W's software runs.
+3. **Lags inside a window of T frames only, and T >= 2p.**
+4. **The per-lag estimate is not guaranteed positive definite.** With few windows WHITEN_LAW can refuse a law that a longer training would make. One count for every lag would be guaranteed positive definite, but it is biased: 0.090664 of Pd short at order 2 on the named colour, at any number of windows (C3).
+5. **A law within about 2^-(F+1) of the stationarity edge rounds outside it and is refused,** though its exact estimate is stationary.
+6. **Under the weights, a channel whose E is 2^(F+1) times the least or more gets weight 0.** Its optimal weight is below 2^-25 of the best channel's.
+7. **The law is fitted as stationary.** Windows across a change of colour, before a reset, mix two laws.
+8. **Label-0 windows are signal-free only by the injector's labels.** A pulse longer than T leaks into them ([lrn-b.md](lrn-b.md), limit 7) and biases the law.
+9. **At a low order on real noise, the learner's own error, carried through the law, can cost more than the whitening gains.** E3W's forecast at HDH: orders 1 and 2 give 0.136 and 0.068, against v1.0's learner's 0.112 (E3W's ledger, 06:13, item 2 (b); an ESTIMATE of E3W's, not measured here) (E1).
+10. **The set is the window's optimum for an estimated law and an estimated pulse,** and both carry training error. What that costs is EW's and E3W's to measure, not the model's.
+11. **The model has frames and no clocks.** The update's time is an ESTIMATE (T1), RTL-W's to measure.
+12. **At order 1 the positive-definite test is implied by the rounded law's triangle,** since |k_1| >= 1 rounds to |A_1| >= 2^F. Its removal is seen at order 2 alone (the controls).
+
+## Register
+
+| # | claim | basis | source or command | falsified by |
+|---|---|---|---|---|
+| L1 | Across channels, B': each row through its own band, weighted by round_half_even(2^F E_min, E_c) | DECISION | the lead's ruling, lead.md 06:04, Q1 | a later ruling |
+| L2 | `order_max` = 2, set by the host through `lrn_order`; order 0 is v1.0's learner | DECISION | the same, Q2 | the same |
+| L3 | F = `law_frac_bits` = 24 | DECISION | the same, Q3 | the same |
+| L4 | Each lag over its own count of products | DECISION | LRN-W's design items 0 and 2, ruled at 06:04; EW's finding 2 the same | the same |
+| L5 | LEARN_ORDER 61, WHITEN_LAW 62, `lrn_order` 0xD58 rw, `lrn_cap_order` 0xD5C ro, no `lrn_law`; the order latched at the naming | DECISION | the same, Q4, Q5 and Q7 | the same |
+| C1 | Levinson's law equals the fabric's closed forms, refusals included, on 3,000 random lag sums at each of p = 1 and 2 | COMPUTED | `test_gate_learner_whitens__levinson_is_the_fabrics_closed_forms_on_random_lag_sums` | that test |
+| C2 | The band is 2^(2F) sigma_w^2 C_T^-1 exactly for eleven laws of orders 1, 2, 3, 4, 6 and 8 at T = 2p .. 64; equal to `stats.coloured.precision` for p <= 2; not the inverse below 2p | COMPUTED | `test_gate_learner_whitens__the_band_is_the_windows_inverse_exactly_its_corners_included`, `..._the_band_is_the_statistics_own_closed_form`, `test_lrn_w_whiten_below_2p_taps_the_band_is_not_the_inverse` | those tests |
+| C3 | One count for every lag: a = (1.53876, -0.62069), Pd 0.284172, 0.090664 short of the whitened filter's 0.374836; each lag over its own count: the law itself in the limit | COMPUTED | LRN-W's `design_check.py` part B, floats, in the round's scratch folder, not in the tree; EW's own figures agree (0.2842, 0.0907) | a rerun |
+| C4 | Order 1 on the named colour, at its best law: Pd 0.256399, 0.118436 short | COMPUTED | the same script, part B | a rerun |
+| C5 | F = 16 moves Pd by -1.458e-9, F = 20 by -2.882e-13 | COMPUTED | the same script, part D | a rerun |
+| C6 | Under STW's three s24x3 colours, exact: the optimum Pd 0.444718, each row its own band with no weight 0.198964, v1.0's rows 0.179911 | COMPUTED | LRN-W's `channels_check.py`, in the round's scratch folder, not in the tree | a rerun |
+| W1 | The widths of the table above at N = 32, T = 128, p = 2, F = 24 | COMPUTED | `model.whiten.law_widths`, held by `test_lrn_w_whiten_the_widths_are_the_designs` | that test |
+| C7 | With a sixth key, `lags`, in a reset's record, LRN-D's test of the counts fails under both profiles. With v1.0's five keys, LRN-B's, LRN-D's and these files pass | MEASURED | LRN-W's pre-check runs of 2026-12-10, 06:32 ("3 failed, 284 passed"; two were this, and one was a module missing from the copy) and 06:34 ("417 passed in 77.45s"). They ran on a copy of the tree in LRN-W's scratch, with the lead's uncommitted draft of `spec/constants.py`, before the merge | a rerun |
+| C8 | On the named colour, 512 label-0 windows of 64 give each coefficient at most 0.044 off the law over 12 seeds, on both sides of it. 2,048 windows give at most 0.029. One count for every lag gives a_1 0.27 to 0.31 short | MEASURED | `colour_spread.py`, in the round's scratch folder, not in the tree, run 2026-12-10 06:31 at 512 and 2,048 windows, seeds 2026121004 to 2026121015 | a rerun |
+| T1 | The update gains about 855 clocks under s16x1 and 2,445 under s24x3 at 128 taps with one 89 x 52 multiplier for the pass, about 215 and 525 with five; against T1's spare of 2,401 and 7,481 | ESTIMATE | LRN-W's design item 8 | RTL-W's measurement |
+| E1 | At HDH, orders 1 and 2 forecast 0.136 and 0.068 against v1.0's learner's 0.112 | ESTIMATE | E3W's ledger, 06:13, item 2 (b), carried here on the lead's word (06:14) | E3W's run |
+| M1 | The five files are 130 tests: 76 gate tests and 22 controls. All pass in 9.51 s. With LRN-B's and LRN-D's suites, 417 pass in 73.79 s | MEASURED | after the definition's merge (4c21eeb), each run after `timesheet.py check desktop --short` said FREE. At 2026-12-10 06:46:30, `python -m pytest -v -p no:cacheprovider -s tests/test_lrn_w_*.py`: "130 passed in 9.51s". At 06:44:51, `python -m pytest -q -p no:cacheprovider -s --durations=6 tests/test_lrn_w_*.py tests/test_lrn_b_*.py tests/test_lrn_d_*.py`: "417 passed in 73.79s" | a rerun; the times move with the desktop's load |
+| M2 | The controls' lines above, each as printed | MEASURED | the run of 06:46:30, the lines that hold "CONTROL" | a rerun |
+| V1 | The vector's figures: W1 by hand; every case by `make_vector.py`, which imports nothing of the tree; the third route in the tree is `test_lrn_w_support.py` | READ | LRN-W's ledger, 06:01 and the build's entries; `python -m pytest -q -p no:cacheprovider tests/test_lrn_w_support.py` | a figure that differs from what `test_lrn_w_support.py` works out |
