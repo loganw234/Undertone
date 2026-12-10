@@ -20,7 +20,7 @@ v1.0's learner ([lrn-b.md](lrn-b.md), with the reset of [lrn-d.md](lrn-d.md)) ma
 | `model/whiten.py` | the lag products, the law (Levinson-Durbin in exact rationals), the step-down, the band, the pass, the energies and weights, the widths; general in p |
 | `model/learner.py` | `Learner.order(p)`, `order_in_force`, `order_max`; the lag sums, taken with each label-0 window, snapshotted at an update and cleared by the reset; the update's order, latched at its naming; `_set`, which whitens at an order of 1 or more |
 | `model/run.py` | `learning`'s script takes ("order", p) beside the other four operations, and `learning` takes `order_max` |
-| `vectors/lrn-w/cases.json` | five cases, worked by hand and by independent code (W1) |
+| `vectors/lrn-w/cases.json` | five cases, worked by hand and by independent code (V1) |
 | `tests/test_lrn_w_*.py` | the tests below |
 
 ## The law
@@ -59,7 +59,7 @@ For each channel c:
 - w_c = round_half_even(2^F E_min, E_c);
 - Y[c][i] = w_c D_w[c][i].
 
-Y is quantised and packed as D is at order 0. **The weights make the rows the optimum's under one common scale** (STW's C6, [stw.md](stw.md), "Several channels: one scale for the set"). The lead ruled this option B' (L1). Under one channel w = 2^F, a common factor that the quantising cancels exactly.
+Y is quantised and packed as D is at order 0. **The weights make the rows the optimum's under one common scale** ([stw.md](stw.md), "Several channels: one scale for the set", its rows F9 and F10). The lead ruled this option B' (L1). Under one channel w = 2^F, a common factor that the quantising cancels exactly.
 
 ## Order 0 is v1.0's learner
 
@@ -98,7 +98,7 @@ LRN-W's design item 7, handed on whole by the lead. In short:
   3. the snapshot at u;
   4. at p = 0, v1.0's update unchanged;
   5. at p >= 1, each channel's law and its checks, G and E; then the weights; then pass A (D, D_w, Y and the peak); then pass B, quantising Y.
-- **The widths** are `model.whiten.law_widths` (W2).
+- **The widths** are `model.whiten.law_widths` (B1).
 - **The time** is an ESTIMATE (T1).
 - **EW and E3W** write the order before naming an update and read `lrn_cap_order` at open. An unmade update's name is in `updates[i]["name"]`, and in `lrn_refusal` on the card.
 - **`model.whiten` is general in p:** E3W calls it at orders 3, 4, 6 and 8 in software, on lag sums it takes itself (lead.md, 06:14). The bound is held only where the order is written and where a learner is made.
@@ -148,7 +148,7 @@ The gate row is `learner-whitens` (D0's "learner"). Its tests are named `test_ga
 | `test_lrn_w_whiten.py` | the arithmetic. The band is the exact inverse at orders 1 to 8, corners included, and `stats.coloured.precision`'s own form at p <= 2. Levinson is the fabric's closed forms and gives back each law. The step-down is the triangle. The energy is the fabric's linear form. W1 holds as worked by hand. The weights, the widths, and the edges of the estimate |
 | `test_lrn_w_support.py` | the rule worked a third way, with nothing of `model/`, held to every figure of the vector |
 | `test_lrn_w_vector.py` | each case run whole through `Learner` |
-| `test_lrn_w_learner.py` | order 0 is v1.0's on LRN-B's four cases and LRN-D's two, by learners of `order_max` 2 and 0. Also: the refusals the vector does not hold, `order_max`'s bound, `run.learning` with the order, and the law on `model.colour`'s own stream of the named colour |
+| `test_lrn_w_learner.py` | order 0 is v1.0's on LRN-B's four cases and LRN-D's two, by learners of `order_max` 2 and 0. Also: the refusals the vector does not hold, LEARN_ORDER's place last among an update's refusals, `order_max`'s bound, `run.learning` with the order and its `order_max`, and the law on `model.colour`'s own stream of the named colour |
 | `test_lrn_w_isolation.py` | truth isolation with an order of 1, an update, a reset, an order of 2 written while that update runs, a second update and two commits, under both profiles |
 
 The controls. Each is built wrong in one place inside its test file and is seen at the figure the vector or the hand working predicts:
@@ -169,7 +169,9 @@ The controls. Each is built wrong in one place inside its test file and is seen 
 | 12 | truth reaching a score, and an order that commits | at index 201 (the first record's index + 1), and at index 0 |
 | - | a lag taken at the next lag | the law differs (`test_lrn_w_whiten.py`) |
 
-**The five files are 130 tests, and all pass in 9.51 s:** 76 gate tests, 22 controls and 32 others (M1). By file: whiten 74, support 1, vector 11, learner 26, isolation 8. With LRN-B's and LRN-D's suites, which hold v1.0's learner and the reset, 417 pass in 73.79 s.
+**The five files are 132 tests, and all pass in 9.47 s:** 76 gate tests, 22 controls and 34 others (M1). By file: whiten 74, support 1, vector 11, learner 28, isolation 8. With LRN-B's and LRN-D's suites, which hold v1.0's learner and the reset, 419 pass in 69.88 s.
+
+**Each of 34 one-place faults in `model/whiten.py`, `model/learner.py` and `model/run.py` fails these files (M3).** The faults cover each step: the estimate, the solve, the band and the pass, the energies and weights, the learner's lag sums, reset, order and refusals, and the runner. Three of them passed the first commit's 130 tests: LEARN_ORDER checked before SWAP_INDEX; LEARN_ORDER checked before UPDATE_UNFINISHED; and `run.learning` not handing on its `order_max`. Two tests were added for them, and the three now fail.
 
 The controls that print, as each printed (M2). Long lines are cut at "...":
 - `CONTROL one value of D changed at order 0, seen in: ['s16x1-the-tie', 's16x1-start-and-an-unmade-update', 's24x3-full-at-a-small-count', 's16x1-the-seam', 's24x3-the-reset-at-the-edges']`
@@ -214,11 +216,12 @@ Each limit is stated by the behaviour it concedes. A fault inside one of them pa
 | C4 | Order 1 on the named colour, at its best law: Pd 0.256399, 0.118436 short | COMPUTED | the same script, part B | a rerun |
 | C5 | F = 16 moves Pd by -1.458e-9, F = 20 by -2.882e-13 | COMPUTED | the same script, part D | a rerun |
 | C6 | Under STW's three s24x3 colours, exact: the optimum Pd 0.444718, each row its own band with no weight 0.198964, v1.0's rows 0.179911 | COMPUTED | LRN-W's `channels_check.py`, in the round's scratch folder, not in the tree | a rerun |
-| W1 | The widths of the table above at N = 32, T = 128, p = 2, F = 24 | COMPUTED | `model.whiten.law_widths`, held by `test_lrn_w_whiten_the_widths_are_the_designs` | that test |
+| B1 | The widths of the table above at N = 32, T = 128, p = 2, F = 24 | COMPUTED | `model.whiten.law_widths`, held by `test_lrn_w_whiten_the_widths_are_the_designs` | that test |
 | C7 | With a sixth key, `lags`, in a reset's record, LRN-D's test of the counts fails under both profiles. With v1.0's five keys, LRN-B's, LRN-D's and these files pass | MEASURED | LRN-W's pre-check runs of 2026-12-10, 06:32 ("3 failed, 284 passed"; two were this, and one was a module missing from the copy) and 06:34 ("417 passed in 77.45s"). They ran on a copy of the tree in LRN-W's scratch, with the lead's uncommitted draft of `spec/constants.py`, before the merge | a rerun |
 | C8 | On the named colour, 512 label-0 windows of 64 give each coefficient at most 0.044 off the law over 12 seeds, on both sides of it. 2,048 windows give at most 0.029. One count for every lag gives a_1 0.27 to 0.31 short | MEASURED | `colour_spread.py`, in the round's scratch folder, not in the tree, run 2026-12-10 06:31 at 512 and 2,048 windows, seeds 2026121004 to 2026121015 | a rerun |
 | T1 | The update gains about 855 clocks under s16x1 and 2,445 under s24x3 at 128 taps with one 89 x 52 multiplier for the pass, about 215 and 525 with five; against T1's spare of 2,401 and 7,481 | ESTIMATE | LRN-W's design item 8 | RTL-W's measurement |
 | E1 | At HDH, orders 1 and 2 forecast 0.136 and 0.068 against v1.0's learner's 0.112 | ESTIMATE | E3W's ledger, 06:13, item 2 (b), carried here on the lead's word (06:14) | E3W's run |
-| M1 | The five files are 130 tests: 76 gate tests and 22 controls. All pass in 9.51 s. With LRN-B's and LRN-D's suites, 417 pass in 73.79 s | MEASURED | after the definition's merge (4c21eeb), each run after `timesheet.py check desktop --short` said FREE. At 2026-12-10 06:46:30, `python -m pytest -v -p no:cacheprovider -s tests/test_lrn_w_*.py`: "130 passed in 9.51s". At 06:44:51, `python -m pytest -q -p no:cacheprovider -s --durations=6 tests/test_lrn_w_*.py tests/test_lrn_b_*.py tests/test_lrn_d_*.py`: "417 passed in 73.79s" | a rerun; the times move with the desktop's load |
-| M2 | The controls' lines above, each as printed | MEASURED | the run of 06:46:30, the lines that hold "CONTROL" | a rerun |
+| M1 | The five files are 132 tests: 76 gate tests and 22 controls, counted by `--collect-only`. All pass in 9.47 s. With LRN-B's and LRN-D's suites, 419 pass in 69.88 s | MEASURED | each run after `timesheet.py check desktop --short` said FREE, on 2026-12-10. At 07:08:46, `python -m pytest -v -p no:cacheprovider -s tests/test_lrn_w_*.py`: "132 passed in 9.47s". At 07:08:59, the same files with `--collect-only -q`: "132 tests collected". At 07:09, the same with `tests/test_lrn_b_*.py tests/test_lrn_d_*.py` and `-q`: "419 passed in 69.88s" | a rerun; the times move with the desktop's load |
+| M2 | The controls' lines above, each as printed | MEASURED | the runs of 06:46:30 and 07:08:46, the lines that hold "CONTROL" | a rerun |
+| M3 | Each of 34 one-place faults fails these files. Three passed the first commit's 130 tests, and fail the two tests added for them | MEASURED | `mutate.py`, in the round's scratch folder, not in the tree. On 2026-12-10, 07:04 to 07:08 against the committed 6a28e64: "DONE 31 caught, 3 survived". At 07:08 against the two tests added: "DONE 3 caught, 0 survived". Each fault is a one-place text edit that a reader can make by hand, and is listed in the script | a fault of a shape not tried that passes: each limit above names one |
 | V1 | The vector's figures: W1 by hand; every case by `make_vector.py`, which imports nothing of the tree; the third route in the tree is `test_lrn_w_support.py` | READ | LRN-W's ledger, 06:01 and the build's entries; `python -m pytest -q -p no:cacheprovider tests/test_lrn_w_support.py` | a figure that differs from what `test_lrn_w_support.py` works out |

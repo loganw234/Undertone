@@ -188,6 +188,29 @@ def test_lrn_w_learner_the_order_reads_what_was_taken_and_starts_at_0():
     assert refused(lambda: small.order(1)) == "LEARN_ORDER" and small.lags == [[0]]
 
 
+def test_lrn_w_learner_learn_order_at_the_naming_is_the_last_of_updates_refusals():
+    """At an order with 2p > T an update is refused LEARN_ORDER only where v1.0's refusals do not come first: one
+    named while another is unfinished is UPDATE_UNFINISHED, one named below the next index SWAP_INDEX."""
+    learner = Learner(B.start_blob("s16x1", 3), [], 3)
+    learner.order(2)
+    assert refused(lambda: learner.update(5)) == "LEARN_ORDER"
+    for f in [(1,), (2,), (0,), (1,)]:
+        learner.step(f)
+    assert refused(lambda: learner.update(2)) == "SWAP_INDEX"
+    learner.order(1)
+    learner.update(6)
+    learner.order(2)
+    assert refused(lambda: learner.update(20)) == "UPDATE_UNFINISHED"
+    assert [u["order"] for u in learner.updates] == []          # the one at 6 is named, not yet made
+
+
+def test_lrn_w_learner_run_learning_hands_the_learner_its_order_max():
+    frames = [(((i * 7919) % 23) - 11,) for i in range(40)]
+    _recs, _t, outcomes, learner = run.learning(iter(frames), [], len(frames), B.start_blob("s16x1", 4),
+                                                {0: [("order", 1)]}, 3, C.LEARN_COUNT_BITS, 0, 0)
+    assert learner.order_max == 0 and outcomes == [(0, "order", 1, "LEARN_ORDER")]
+
+
 def test_lrn_w_learner_run_learning_takes_the_order_as_the_driver_does():
     """Records of amplitude 0, 90 frames apart (e0 is 64 long): the injector hands the frames on unchanged."""
     frames = [(((i * 7919) % 23) - 11,) for i in range(200)]
