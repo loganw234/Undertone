@@ -1,6 +1,6 @@
 # Stage E3 cast for the whitening learner, on the card: the host's side
 
-Round 10, parcel E3W. The card form of [E3W](../model/e3w.md), ruled self-contained, 48 runs (A5, the lead's ruling of 2026-12-10 06:14). **A draft written before LRN-W's model, RTL-W's learner and the image exist:** the cut is built and tested ([`hw/e3w/cut.py`](../../hw/e3w/cut.py), `tests/test_e3w_cut.py`); the cases, the model's expectations, the box's script and the judge wait, each for what it names.
+Round 10, parcel E3W. The card form of [E3W](../model/e3w.md), ruled self-contained, 48 runs (A5, the lead's ruling of 2026-12-10 06:14). **State:** LRN-W's model is merged into E3W's tree, and RTL-W's learner into r10 (READ, `git log r10`); there is **no image yet**. The cut is built and tested ([`hw/e3w/cut.py`](../../hw/e3w/cut.py), `tests/test_e3w_cut.py`). The cases, the model's expectations, the box's script and the judge are E3W's part 2, which is committed after EW's host call reaches E3W's tree through r10.
 
 The card's result, when there is one, is **bit identity on one card, in s16x1, at its image's own clock**: every record of every run the model's. Its readings are the software's read again from the card's records, and add nothing to what software said about sensitivity.
 
@@ -10,8 +10,8 @@ The card's result, when there is one, is **bit identity on one card, in s16x1, a
 |---|---|---|
 | `vectors/e3w/rule.json` | the learner run's E, c and H, the gap, the pieces, the 48 runs | committed |
 | `hw/e3w/cut.py`, `hw/e3w/errors.py` | each station's stream, schedule, pieces, replay lists, read places, runs and sizes; the refusals by name | built |
-| `tests/test_e3w_cut.py` | the cut held to the rule and to E3S's committed injection sets; eleven refusals planted | built |
-| `hw/e3w/e3w.py` | `cases`, `expect`, `compare` and `short`, on E2K's pattern (`hw/e2k/e2k.py`), with its own loop for the script operation "order" (EW's note: `hw/e2k`'s `model_run` and `hw/lrnc`'s `run_script` do not know it) | waits for LRN-W's model and EW's host call |
+| `tests/test_e3w_cut.py` | the cut held to the rule and to E3S's committed injection sets; the sizes to the byte; 25 refusals planted, each check alone, each held to its name and its reason | built |
+| `hw/e3w/e3w.py` | `cases`, `expect`, `compare` and `short`, on E2K's pattern (`hw/e2k/e2k.py`), with its own loop for the script operation "order" (EW's note: `hw/e2k`'s `model_run` and `hw/lrnc`'s `run_script` do not know it) | part 2: waits for EW's host call through r10 |
 | `hw/e3w/box_e3w.sh` | the box's day, on E3C's and E2K's pattern | waits for the cases |
 
 ## 2. The cut
@@ -46,7 +46,7 @@ All the lead's, as E2K's were:
 | the largest host-loaded run's, held until keep finds it IDENTICAL | 144,506,880 bytes | COMPUTED |
 | traces, 48 runs at E3C's 15 MB a run | 720,000,000 bytes | ESTIMATE |
 | the recordings, 4 x 433 | 227,113,696 bytes | COMPUTED |
-| **the script's /data floor:** 5 GB + 5/4 of the above | **about 8.016 GB** | ESTIMATE |
+| **the script's /data floor:** 5 GB + 5/4 of the above, the arithmetic held to the byte (`tests/test_e3w_cut.py`) | **8,016,032,920 bytes** | ESTIMATE |
 
 Everything is copied back, checked by SHA-256 and removed from the box within the day (trap 25). The box's time is an ESTIMATE of about 20 minutes: E3C's 21 s a run, READ, times 48, plus keep.
 
@@ -65,7 +65,7 @@ E2K's, renamed. *Each waits for `hw/e3w/e3w.py`.*
 
 - **W3, the update's length in the fabric: settled by the definition** (the lead, 06:40). An update named at u is finished at u + `update_frames`, 256 frames (`spec/undertone.toml`, [learn]; `docs/rtl/learn.md`, section 2.4), at every order; until then a commit is refused UPDATE_UNFINISHED. c = E + 8,192 is far past it. Meeting that inside T1's spare is RTL-W's requirement, and RTL-W's measured clocks are its evidence when they come.
 - **W7, the stand-in that whitens, and EW's host call for the order.** The card's small plan and short form run on the stand-in before the image exists.
-- **W8, the image:** v1.1's s16x1, and its clock, read from the image.
+- **W8, the image:** v1.1's s16x1, and its clock, read from the image. RTL-W is merged into r10; no image is built yet.
 
 ## 7. Limits
 
@@ -79,6 +79,6 @@ E2K's, renamed. *Each waits for `hw/e3w/e3w.py`.*
 |---|---|---|---|---|
 | H1 | the learner's piece is 7,864,320 frames and every piece fits one segment beside its replay | COMPUTED | `tests/test_e3w_cut.py` | a run of the cut that refuses PIECE_LENGTH |
 | H2 | one segment holds 7,894,923 frames beside a replay under s16x1 | READ | `hw/e3c/cut.py`, `most_frames` | another figure from that function |
-| H3 | the box needs about 8.016 GB free on /data for the day | ESTIMATE | `hw/e3w/cut.py`, `sizes` | the box's own `df` across the day |
+| H3 | the box needs 8,016,032,920 bytes free on /data for the day: the traces an ESTIMATE, the arithmetic held to the byte | ESTIMATE | `hw/e3w/cut.py`, `sizes`; `tests/test_e3w_cut.py` | the box's own `df` across the day |
 | H4 | the box's time is about 20 minutes for 48 runs | ESTIMATE | E3C's 21 s a run (`docs/host/e3c.md`) | the day's own log |
 | H5 | 48 runs, self-contained, the order-0 learner run among them | DECISION | the lead's ruling of 2026-12-10 06:14 (A5) | another ruling |

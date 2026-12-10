@@ -8,8 +8,10 @@ What is held here, in the gate, without the recordings (they are not in the tree
   - the committed table, under the ruled order_max = 2: each station's order, forecast, costs, standard errors and
     readings at the table's four digits, as the lead ruled them (lead.md 06:14), and each reading the 4-se rule's of its
     own cost and se; E3S's held-out figures as E3S's judge output gives them;
+  - every field of prediction.json that docs/model/e3w.md quotes, at the page's digits; and the order step's counts in
+    vectors/e3w/order.json, which are the prediction's found_64_95 at every station;
   - vectors/e3w/rule.json: E3S's vectors it keeps, by their SHA-256; the learner run's arithmetic; the card's 48 runs;
-  - the seeds: the ruling's, distinct, and held by no other file of the tree.
+  - the seeds: the ruling's, and every seed derived from them (ALL_SEEDS), held by no other file of the tree.
 
 `python vectors/e3w/predict.py --data <recordings> --check` works the prediction again from the recordings and holds
 the table's figures to prediction.json's; that is a run of about ten seconds, and not in the gate.
@@ -56,6 +58,12 @@ BY_ORDER = {
 SEEDS = {"against_matched": 2026121010, "against_v1": 2026121020, "carry": 2026121030}
 PREDICTION_SEED = 20261210
 SHORT_NOISE_SEED = 2026121040     # the short form's colour (rule.json "short"); its own seeds are the bases + 4
+# Every seed E3W draws: each base + the station's index (0 to 3) or 4 for the short form; the carries' + 0 to 2 by model
+# and + 4 by halves, so 2026121030 to 2026121040; the prediction's. The short form's noise, 2026121040, is among the
+# carries' (tests/test_e3w_experiment.py holds which draws share a seed, and that each such pair draws other blocks or
+# another generator).
+ALL_SEEDS = {SEEDS[k] + i for k in ("against_matched", "against_v1") for i in range(5)} | \
+    {SEEDS["carry"] + i for i in range(4 + 2 + 4 + 1)} | {PREDICTION_SEED}
 Z_READ = 4.0
 OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md")
 SEED_PATTERN = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
@@ -144,6 +152,18 @@ def e3s_held():
 
 # ------------------------------------------------------------------ rule 8
 
+def rule_8_reasons(script, pred):
+    """Why a prediction is not rule 8's: its script imports what it predicts, or the prediction's script_sha256 is not
+    the script's sum (`file_sha256`, line endings as LF). A list, empty when rule 8 holds."""
+    with open(script, encoding="utf-8") as f:
+        text = f.read()
+    reasons = ["the script imports %s" % b for b in foreign_imports(text)]
+    if pred.get("script_sha256") != file_sha256(script):
+        reasons.append("the prediction's script_sha256 %r is not the script's %s" % (pred.get("script_sha256"),
+                                                                                    file_sha256(script)))
+    return reasons
+
+
 def test_gate_comparison_rules__e3w_rule_8_the_prediction_is_committed_and_imports_nothing_it_predicts():
     with open(PREDICT, encoding="utf-8") as f:
         text = f.read()
@@ -151,11 +171,11 @@ def test_gate_comparison_rules__e3w_rule_8_the_prediction_is_committed_and_impor
     pred = read_json(PREDICTION)
     print("E3W rule 8: predict.py's foreign imports %s; prediction.json's script %s..., the file's %s..."
           % (bad, pred["script_sha256"][:16], file_sha256(PREDICT)[:16]))
-    assert bad == []
-    assert pred["script_sha256"] == file_sha256(PREDICT)
+    assert bad == [] and rule_8_reasons(PREDICT, pred) == []
 
 
-def test_control_comparison_rules__e3w_rule_8_a_prediction_that_imports_what_it_predicts_or_is_not_its_scripts_is_refused():
+def test_control_comparison_rules__e3w_rule_8_a_prediction_that_imports_what_it_predicts_or_is_not_its_scripts_is_refused(
+        tmp_path):
     with open(PREDICT, encoding="utf-8") as f:
         text = f.read()
     anchor = "from spec import constants as C  # noqa: E402\n"
@@ -175,7 +195,19 @@ def test_control_comparison_rules__e3w_rule_8_a_prediction_that_imports_what_it_
     print("E3W rule 8's control: %s" % seen)
     assert all(seen.values()), "a planted import the check passed: %s" % [k for k, v in seen.items() if not v]
     pred = read_json(PREDICTION)
-    assert pred["script_sha256"] != hashlib.sha256((text + "# one more line\n").encode()).hexdigest()
+    copies = {"the script as committed": text, "the script with one more line": text + "# one more line\n",
+              "the script importing the model": text.replace(anchor, anchor + planted["the model"], 1)}
+    said = {}
+    for k, (name, body) in enumerate(copies.items()):
+        path = tmp_path / ("predict-%d.py" % k)
+        path.write_bytes(body.encode("utf-8"))
+        said[name] = rule_8_reasons(str(path), pred)
+    said["another prediction's sum"] = rule_8_reasons(PREDICT, dict(pred, script_sha256="0" * 64))
+    print("E3W rule 8's control, the script and its sum: %s" % said)
+    assert said["the script as committed"] == []
+    assert [len(said[k]) for k in ("the script with one more line", "the script importing the model",
+                                   "another prediction's sum")] == [1, 2, 1]
+    assert said["the script importing the model"][0] == "the script imports model"
 
 
 # ------------------------------------------------------------------ the committed table
@@ -225,6 +257,90 @@ def test_e3w_prediction_held_out_figures_are_e3s_own_and_only_training_blocks_we
     assert pred["se_from_e3s"] == ["CDM"] and pred["blind"] == ["MPP"]
 
 
+def e3s_curve():
+    """E3S's measured curve of its learner from its committed judge output, by this file's own parse: {station:
+    {training blocks: found / n}}, 512 records a block; the 32-block figure is E3S's named learner's held-out found."""
+    station, out = None, {}
+    head = re.compile(r"^\s*(MPP|CDM|HDH|SRN): the matched filter \d+ of \d+, the learner (\d+) of (\d+);")
+    row = re.compile(r"^\s*curve: (\d+) records, found (\d+),")
+    with open(JUDGE_OUTPUT, encoding="utf-8") as f:
+        for line in f:
+            m = head.match(line)
+            if m:
+                station = m.group(1)
+                out[station] = {"32": int(m.group(2)) / int(m.group(3))}
+                n = int(m.group(3))
+            m = row.match(line)
+            if m and station:
+                out[station][str(int(m.group(1)) // 512)] = int(m.group(2)) / n
+    return out
+
+
+def test_e3w_prediction_the_fields_the_page_quotes_are_the_committed_files():
+    """Each of prediction.json's fields that docs/model/e3w.md quotes, held to the figures the page gives: resamples,
+    the orders and the curve's blocks; stationary_through; the rule's choice under each bound; the se estimate and where
+    CDM's is replaced; the forecast on blocks 64 to 95 as the basis at SRN; the curve at HDH; the method's check
+    against E3S's measured curve (READ here again from E3S's judge output). The top-level `basis` and `what` are the
+    file's own labels, printed and not held."""
+    pred = read_json(PREDICTION)
+    S = pred["stations"]
+    assert (pred["resamples"], pred["orders"], pred["curve_blocks"]) == (400, [1, 2, 3, 4, 6, 8, 12, 16], [2, 8, 32, 128])
+    bounds = (("orders 1, 2", 2), ("orders 1 to 4, for the record", 4), ("orders 1 to 8, for the record", 8),
+              ("orders 1 to 16, for the record", 16))
+    chose = {}
+    for st in STATIONS:
+        r = S[st]
+        assert r["stationary_through"] == 16, "Levinson's steps stationary through order 16: a set at every order"
+        assert sorted(r["coefficients"]) == sorted(["matched", "v1"] + ["w%d" % p for p in pred["orders"]])
+        f = r["found_64_95"]
+        for key, b in bounds:
+            assert r["rule"][key] == max([p for p in pred["orders"] if p <= b], key=lambda p: (f["w%d" % p], -p)), (st, key)
+        chose[st] = tuple(r["rule"][k] for k, _b in bounds)
+        c, w = r["committed"], "w%d" % r["committed"]["order"]
+        for side, base in (("against_matched", "matched"), ("against_v1", "v1")):
+            want = r["held_read"]["se_v1_against_matched"] if st in pred["se_from_e3s"] else r["se_estimate"][w][base]
+            assert c[side]["se"] == want, (st, side)
+    print("E3W prediction, the rule's choice under bounds 2, 4, 8 and 16: %s" % chose)
+    assert chose == {"MPP": (2, 4, 6, 16), "CDM": (1, 4, 8, 16), "HDH": (1, 4, 8, 12), "SRN": (1, 4, 8, 16)}
+    cdm = S["CDM"]
+    assert round(cdm["held_read"]["se_v1_against_matched"] / cdm["se_estimate"]["v1"]["matched"]) == 14
+    srn = S["SRN"]
+    cost = srn["held_read"]["matched"] - srn["forecast"]["w1"]["matched, 64-95"]
+    se = srn["se_estimate"]["w1"]["matched"]
+    assert round(cost, 3) == 0.042 and int(cost / se) == 6 and reading(cost, se) == "SHORT"
+    hdh = S["HDH"]["curve"]
+    page = {"w1": [0.024, 0.078, 0.136, 0.205], "w2": [0.017, 0.045, 0.068, 0.212], "v1": [0.015, 0.032, 0.118, 0.209]}
+    assert {k: [round(hdh[b][k], 3) for b in ("2", "8", "32", "128")] for k in page} == page
+    assert round(S["HDH"]["held_read"]["matched"], 3) == 0.413 and max(hdh["128"]["w1"], hdh["128"]["w2"]) < 0.413
+    measured = e3s_curve()
+    off = {}
+    for st in STATIONS:
+        m = S[st]["method_check_v1"]
+        assert m["forecast"] == {b: S[st]["curve"][b]["v1"] for b in ("2", "8", "32", "128")}
+        assert m["measured"] == measured[st], st
+        off[st] = {b: abs(m["forecast"][b] - m["measured"][b]) for b in ("2", "8", "32", "128")}
+    print("E3W prediction, the method against E3S's measured curve: %s" % off)
+    assert max(off["MPP"].values()) < 0.002 and max(S["MPP"]["method_check_v1"]["measured"].values()) < 0.014
+    assert max(off["HDH"].values()) < 0.021
+    assert max(off["SRN"][b] for b in ("8", "32", "128")) < 0.004 and round(off["SRN"]["2"], 3) == 0.056
+    assert sorted(b for b in off["CDM"] if off["CDM"][b] >= 0.5) == ["128", "8"]
+    cm = S["CDM"]["method_check_v1"]
+    assert [round(cm[k][b], 3) for k in ("forecast", "measured") for b in ("8", "128")] == [0.546, 0.649, 0.023, 0.042]
+
+
+def test_e3w_prediction_the_order_step_counted_what_the_prediction_had():
+    """predict.py's docstring says its float choice 'may differ (CDM's, by 0.005)' from the order step's. It did not:
+    at every station the step's integer counts (vectors/e3w/order.json) are the prediction's found_64_95 at orders 1 and
+    2 times 8,192, and both choose the same order."""
+    pred = read_json(PREDICTION)
+    order = read_json(os.path.join(HERE, "order.json"))
+    for st in STATIONS:
+        o, p = order["stations"][st], pred["stations"][st]
+        got = {k: c["found"] for k, c in o["candidates"].items()}
+        assert o["n"] == 8192 and got == {str(k): p["found_64_95"]["w%d" % k] * 8192 for k in (1, 2)}, st
+        assert o["order"] == p["committed"]["order"] == p["rule"]["orders 1, 2"], st
+
+
 # ------------------------------------------------------------------ the rule
 
 def test_e3w_rule_keeps_e3s_vectors_by_their_hashes_and_its_arithmetic_holds():
@@ -263,9 +379,9 @@ def test_e3w_seeds_are_the_rulings_and_no_other_file_of_the_tree_holds_them():
     assert r["short"]["seeds"] == {k: v + len(r["stations"]) for k, v in SEEDS.items()}
     assert r["short"]["noise"]["seed"] == SHORT_NOISE_SEED
     ours = {SEEDS[k] + i for k in SEEDS for i in range(len(r["stations"]) + 1)} | {PREDICTION_SEED, SHORT_NOISE_SEED}
-    assert len(ours) == 3 * (len(r["stations"]) + 1) + 2
-    found, exempted = holders(ROOT, ours)
-    print("E3W's seeds %s; held elsewhere in the tree: %s; exempted by the lead's ruling: %s" % (sorted(ours), found,
+    assert len(ours) == 3 * (len(r["stations"]) + 1) + 2 and ours <= ALL_SEEDS and len(ALL_SEEDS) == 22
+    found, exempted = holders(ROOT, ALL_SEEDS)
+    print("E3W's seeds %s; held elsewhere in the tree: %s; exempted by the lead's ruling: %s" % (sorted(ALL_SEEDS), found,
                                                                                                sorted(exempted)))
     assert found == {}
 
@@ -299,10 +415,21 @@ def holders(root, ours, exempt=EXEMPT):
 
 
 @pytest.mark.parametrize("seed", sorted(SEEDS.values()))
-def test_e3w_seed_check_finds_a_seed_planted_elsewhere_and_passes_a_run_id(seed):
+def test_e3w_seed_check_finds_a_seed_planted_elsewhere_and_passes_a_run_id(seed, tmp_path):
+    """`holders` on a tree of its own: a station's seed (the base + 2, HDH's) planted in a .py, a .json and a .toml is
+    found in each; a run id that begins with the prediction's seed, a markdown file and E3W's own file are passed."""
     planted = "SEED = %d\nRUN = '20261210-063000-cb17547'\n" % (seed + 2)
-    got = {int(m.group(1)) for m in SEED_PATTERN.finditer(planted)}
-    assert seed + 2 in got and 20261210 not in got
+    files = {"tools/planted.py": planted, "vectors/other/planted.json": '{"seed": %d}\n' % (seed + 2),
+             "hw/other/planted.toml": "seed = %d\n" % (seed + 2), "docs/notes.md": planted,
+             "vectors/e3w/rule-copy.json": planted, "tools/run_id.py": "RUN = '20261210-063000-cb17547'\n"}
+    for rel, text in files.items():
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / rel).write_text(text, encoding="utf-8")
+    found, exempted = holders(str(tmp_path), ALL_SEEDS)
+    print("E3W seed check on a planted tree: %s" % found)
+    assert PREDICTION_SEED in ALL_SEEDS and seed + 2 in ALL_SEEDS
+    assert found == {"tools/planted.py": {seed + 2}, "vectors/other/planted.json": {seed + 2},
+                     "hw/other/planted.toml": {seed + 2}} and exempted == set()
 
 
 def test_e3w_seed_check_the_exemption_is_that_file_that_seed_and_that_phrase_alone(tmp_path):

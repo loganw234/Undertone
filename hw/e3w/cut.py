@@ -20,12 +20,17 @@ THE RUNS (`runs`), twelve a station, each a run of its own on the card, its fram
 Each piece is under hw/e3c/cut.py's most_frames beside its replay (7,894,923 frames under s16x1); its schedule is the
 stream's truth records in it, moved to its first frame; its replay list is the recordings that tile it, in order.
 
-Refused by name (hw/e3w/errors.py): a station the rule does not hold, or blocks.json rows that are not the rule's
-(CASE_SET); a piece that is not a recording's first frame to another's, or not inside the stream (PIECE_CUT); a piece
-of more frames than one segment holds beside its replay (PIECE_LENGTH); a replay list that does not tile its piece,
-schedules that do not join back into the stream's (PIECE_SET); an order outside the rule's candidates (ORDER_SET).
+Refused by name (hw/e3w/errors.py), each with its reason, which tells apart the faults one name covers (a gap and a
+repeat in a replay list each name the recording and both frames): a station the rule does not hold, blocks.json rows
+that are not the rule's, a station's row or a block listed twice (CASE_SET); a piece that is not a recording's first
+frame to another's, a learner's piece not the rule's frames, held-out pieces that do not tile H to L, a pulse either
+edge splits (PIECE_CUT); a piece of more frames than one segment holds beside its replay (PIECE_LENGTH); a replay list
+empty, claiming other frames than its piece's, naming a file or payload not the stream's, with a gap or a repeat, or
+ending short of its piece, and schedules that do not join back into the stream's (PIECE_SET); an order that is not an
+int of the rule's candidates, True and 1.0 among them (ORDER_SET).
 
-Standard library, `spec/` and hw/e3c/cut.py's `most_frames`. Desktop only: nothing the box runs imports this file.
+Standard library, `spec/`, hw/e3c/cut.py's `most_frames`, hw/e0c/pieces.py's `RECORD_BYTES` and hw/e3w/errors.py.
+Desktop only: nothing the box runs imports this file.
 
 WHAT IT CANNOT SEE: whether a record is the model's (that is the comparison's); the samples the card reads, which
 never come back; whether the fabric meets the definition's `update_frames`, 256, for an update at any order (the
@@ -270,10 +275,12 @@ def check_replay(st, pc, rep):
     """A replay list tiles its piece: each file the listing's, the first at the piece's first frame, each the next's
     neighbour, the last ending at the piece's end. PIECE_SET."""
     by_file = {e["file"]: e for e in st["listing"]}
-    if rep.get("frames") != pc.frames or not rep.get("recordings"):
+    if rep.get("frames") != pc.frames:
         raise E3WRefusal("PIECE_SET", "piece %s: a replay list of %r frames; the piece is %d" % (pc.name,
                                                                                                rep.get("frames"),
                                                                                                pc.frames))
+    if not rep.get("recordings"):
+        raise E3WRefusal("PIECE_SET", "piece %s: an empty replay list" % pc.name)
     at = pc.first
     for k, x in enumerate(rep["recordings"]):
         e = by_file.get(x.get("file"))

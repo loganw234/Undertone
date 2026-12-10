@@ -10,7 +10,8 @@ naming, the update at E, the commit at c = E + 8,192, the probe to H), then the 
 
 THE COMPARISON RULES, as the gate `comparison-rules` (docs/model/e3w.md): E3S's five under E3W's name, and
   6 every recording read is the committed one, its payload's SHA-256 blocks.json's
-  7 the order is fixed before the run from the training stretch alone, order.json committed with its sum
+  7 the order is fixed before the run from the training stretch alone, order.json committed with its sum; the full
+    run reads the station's order and holds the file to be the step's before it opens a recording
   8 the prediction is committed before the run, its script importing nothing it predicts
     (tests/test_e3w_prediction.py)
 
@@ -21,10 +22,10 @@ law's own order, 2. ITS KNOWN ANSWER is the statistics' (stats/coloured.py, work
 entry): at that amplitude the matched filter's d is 2.35147541 (P_D 0.510) and the whitened filter's 3.61748687 (P_D
 0.902). A learner that whitens by the law's own order should reach the whitened filter, and v1.0's the matched filter.
 
-STATE OF THIS FILE: what needs neither the definition of round 10 nor LRN-W's model is built (the short form's stream,
-its amplitude and the injection sets by three implementations, rule 1 and its control, the known answer). The
-learner's run, the order step, the parts, the judge, the curve beyond the bound and the commands `--order`, `--full`
-and `--judge` wait for LRN-W's model to be merged, on the lead's word.
+STATE OF THIS FILE: every rule is built and held on the short form, with LRN-W's model merged (parcel/LRN-W at b8a4f2c,
+on the lead's word). The order step ran once, `--order`, from this tree at bcb390e (2026-12-10 10:43:23 to 10:47:09),
+and its output is vectors/e3w/order.json, committed with its sum before any full run. `--full` and `--judge` are the
+lead's, on his word; neither has run.
 
 WHAT THIS DOES NOT SHOW: anything in fabric; another pulse, rate, profile or season; a reading at MPP that is not
 blind. A reading is evidence about sensitivity, on these records, by the statistics' authority; not evidence that
@@ -81,7 +82,11 @@ CORE_FRAMES = E3S.CORE_CHECK * LAYOUT["held_trial"]      # the core held to the 
 CURVE_ORDERS = tuple(RULE["curve"]["orders"])
 BEYOND = tuple(RULE["curve"]["beyond_the_bound_for_the_record"])
 MODELS = ("matched", "v1", "named")
-CARRY_OFFSET = {"matched": 0, "v1": 1, "named": 2}        # each model's carry seed, the base + this (+ 4 by halves)
+# Each model's carry seed: the part's carry base + this, + 4 by halves. The bases rise by one a station, so a derived
+# seed can be another part's too (2026121034 is MPP's matched-by-halves seed, HDH's named-alternate, SRN's v1-alternate
+# and the short form's matched-alternate); the short form's named-by-halves, 2026121040, is its noise's seed. Held by
+# `test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator`.
+CARRY_OFFSET = {"matched": 0, "v1": 1, "named": 2}
 E3S_RUN = os.path.join(ROOT, "docs", "studies", "e3", "run")
 ORDER_PATH = os.path.join(ROOT, "vectors", "e3w", "order.json")
 SETS_PATH = os.path.join(ROOT, "vectors", "e3w", "injection_sets.json")
@@ -719,10 +724,17 @@ def not_as_stated(part, plan_for_=None, order_of=None, sets_of=None, hashes_of=N
 
 
 def report(parts, which=None):
-    """Rule 5: the reported model is the named one at every station, and every station is reported."""
+    """Rule 5: the reported model is the named one at every station, made by a run that is the plan's at the part's
+    order (no reason against it), and every station is reported. NOT_THE_NAMED_MODEL otherwise."""
     if which is not None:
         raise LearnRefusal("NOT_THE_NAMED_MODEL", "%r was asked for; the model named before the run is the learner at "
                            "the station's committed order, at every station" % (which,))
+    for pt in parts:
+        r = (pt.get("runs") or {}).get("named") or {}
+        if r.get("order") != pt.get("order") or r.get("reasons", ["no named run"]):
+            raise LearnRefusal("NOT_THE_NAMED_MODEL", "part %s: its named run, at order %r, is not the plan's at order "
+                               "%r: %s" % (pt.get("station"), r.get("order"), pt.get("order"),
+                                           "; ".join(r.get("reasons", ["no named run"]))))
     stations = [pt["station"] for pt in parts]
     if sorted(stations) != sorted(RULE["stations"]):
         raise LearnRefusal("NOT_THE_NAMED_MODEL", "the parts are of %s; every station of the rule, %s, is reported"
@@ -784,9 +796,16 @@ def order_step(station, data):
     return out
 
 
-def full_part(station, data, out=None):
-    """One station's part, as the full run makes it. Rule 7 first: the order is the committed one."""
-    order = committed_order(station)
+def full_part(station, data, out=None, order_path=ORDER_PATH):
+    """One station's part, as the full run makes it. Rule 7 first, before any recording is opened: the station's order
+    is the committed one, an int of the candidates (`committed_order`), and the order file is the order step's under
+    this definition (`order_file_reasons`); ORDER_SET otherwise. What it cannot see: the file's sum, which
+    vectors/e3w/SHA256SUMS and the gate hold."""
+    order = committed_order(station, order_path)
+    with open(order_path, encoding="utf-8") as f:
+        reasons = order_file_reasons(json.load(f))
+    if reasons:
+        raise E3WRefusal("ORDER_SET", "%s is not the order step's: %s" % (order_path, "; ".join(reasons)))
     p = station_plan(station)
     st = stream_of(station)
     sched = schedule_of(station)
@@ -969,6 +988,36 @@ def test_e3w_experiment_the_short_forms_noise_is_its_own_stream_far_from_every_k
     assert SHORT_RULE["order"] == 2 and tuple(SHORT_RULE["noise"]["law"]) == (734, -361, 400, 167943, 1000)
 
 
+def test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator():
+    """Every seed a part's plan hands a draw: its comparisons' (one against the matched filter, which every comparison
+    against it takes, the curve's among them; one against v1.0) and its six carries'; and the short form's noise. Each
+    is one of E3W's (tests/test_e3w_prediction.py's ALL_SEEDS, which no other file of the tree holds). A seed two
+    draws share is either two parts' (numpy's generator on two stations' own blocks: the same block positions drawn in
+    each, and no figure joins stations) or, once, the short form's noise (the model's generator) and its named
+    model's carry by halves (numpy's): the generators differ."""
+    import test_e3w_prediction as P
+    noise = SHORT_RULE["noise"]["seed"]
+    uses = {noise: [("short", "noise, the model's generator")]}
+    for name in RULE["stations"] + ["short"]:
+        p = plan_for(name)
+        uses.setdefault(p["seed"], []).append((name, "against the matched filter"))
+        uses.setdefault(p["seed_v1"], []).append((name, "against v1.0"))
+        for m in MODELS:
+            for split, off in (("alternate", 0), ("halves", 4)):
+                uses.setdefault(p["carry_seed"] + CARRY_OFFSET[m] + off, []).append((name, "carry %s %s" % (m, split)))
+    shared = {s: u for s, u in sorted(uses.items()) if len(u) > 1}
+    for s, u in shared.items():
+        print("E3W seed %d is drawn by %s" % (s, u))
+    assert set(uses) <= P.ALL_SEEDS and len(uses) == 21
+    for s, u in shared.items():
+        if s == noise:
+            assert sorted(u) == [("short", "carry named halves"), ("short", "noise, the model's generator")]
+        else:
+            assert len({n for n, _w in u}) == len(u), "seed %d drawn twice inside one part: %s" % (s, u)
+    assert uses[2026121034] == [("MPP", "carry matched halves"), ("HDH", "carry named alternate"),
+                                ("SRN", "carry v1 alternate"), ("short", "carry matched alternate")]
+
+
 # ------------------------------------------------------------------ rule 1
 
 def test_gate_comparison_rules__e3w_rule_1_every_injection_set_is_the_committed_one_by_three_implementations():
@@ -1073,6 +1122,7 @@ def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_d
     assert check_order_rows(allowed) == 64
     planted = {
         "a held-out block": [u for u in rows if u["role"] == "held_out" and u["n"] == 0],
+        "held-out block 100, numbered inside 64 to 127": [u for u in rows if u["role"] == "held_out" and u["n"] == 100],
         "training block 63": [u for u in rows if u["role"] == "training" and u["n"] == 63],
         "the gap's calibration block": [u for u in rows if u["role"] == "calibration" and u["n"] == 15],
     }
@@ -1082,14 +1132,15 @@ def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_d
         with pytest.raises(LearnRefusal) as e:
             check_order_rows(allowed + extra)
         seen[name] = e.value.name
+        assert "was handed %s block %d" % (extra[0]["role"], extra[0]["n"]) in str(e.value), "the block is named"
     for name, found in (("order 0, v1.0's learner", {0: 9, 1: 5}), ("order 3, above the bound", {1: 5, 3: 9})):
         with pytest.raises(LearnRefusal) as e:
             choose_order(found)
         seen[name] = e.value.name
     print("E3W order step's refusals: %s" % seen)
-    assert seen == {"a held-out block": "TRAINED_ON", "training block 63": "TRAINED_ON",
-                    "the gap's calibration block": "TRAINED_ON", "order 0, v1.0's learner": "NOT_THE_NAMED_MODEL",
-                    "order 3, above the bound": "NOT_THE_NAMED_MODEL"}
+    assert seen == {"a held-out block": "TRAINED_ON", "held-out block 100, numbered inside 64 to 127": "TRAINED_ON",
+                    "training block 63": "TRAINED_ON", "the gap's calibration block": "TRAINED_ON",
+                    "order 0, v1.0's learner": "NOT_THE_NAMED_MODEL", "order 3, above the bound": "NOT_THE_NAMED_MODEL"}
 
 
 # ------------------------------------------------------------------ rule 6, on recordings made here
@@ -1297,41 +1348,82 @@ def test_control_comparison_rules__e3w_rule_3_a_comparison_at_an_equal_threshold
 
 
 def test_control_comparison_rules__e3w_rules_4_5_and_7_a_part_changed_after_its_run_is_not_as_stated(short):
+    """Each field `not_as_stated` holds, moved alone in the short form's part after its run: the count of reasons it
+    gives; a flag raised in the named run, which `holds` refuses; v1.0 reported, and a station left out."""
     part = json.loads(json.dumps(short["part"]))
-    assert not_as_stated(part) == []
-    seen = {}
+    hashes = short["part"]["blocks_sha256"]
+    gap = [r["role"] for r in short["rows"]].index("calibration")
+    assert not_as_stated(part) == [] and not_as_stated(part, hashes_of=lambda s: hashes) == [] and holds(part)
+    assert part["comparisons"]["named_vs_matched"]["judge"]["reading"] == "AHEAD"
+
+    def judge_of(q, which):
+        return q["comparisons"][which]["judge"]
     planted = {
         "a counted rate labelled an extrapolation": lambda q: q.update(rate_label="EXTRAPOLATION"),
         "a coefficient of the named set moved after its hash": lambda q: q["models"]["named"]["coefficients"].__setitem__(
             5, q["models"]["named"]["coefficients"][5] + 1),
         "another order reported": lambda q: q.update(order=1),
-        "the gap's block read": lambda q: q.update(blocks_sha256=q["blocks_sha256"][:-1]),
-        "a judge's count moved": lambda q: q["comparisons"]["named_vs_matched"]["judge"].__setitem__(
-            "other_found", q["comparisons"]["named_vs_matched"]["judge"]["other_found"] + 1),
+        "the gap's block not the listing's: training block 0's read in its place": lambda q: q["blocks_sha256"].__setitem__(
+            gap, q["blocks_sha256"][0]),
+        "the last held-out recording not read": lambda q: q.update(blocks_sha256=q["blocks_sha256"][:-1]),
+        "a judge's count moved": lambda q: judge_of(q, "named_vs_matched").__setitem__(
+            "other_found", judge_of(q, "named_vs_matched")["other_found"] + 1),
         "the probe on 63 records": lambda q: q["runs"]["named"]["probe"].__setitem__("rank", TAPS - 1),
+        "the training replay one record differing": lambda q: q["runs"]["named"].__setitem__("training_replay_differs", 1),
+        "a reading not its cost and se's": lambda q: judge_of(q, "named_vs_matched").__setitem__("reading", "REACHES"),
+        "another injection set": lambda q: q.update(injection_sha256="0" * 64),
+        "another definition": lambda q: q.update(spec_sha256="0" * 64),
+        "the judge's seed moved": lambda q: judge_of(q, "named_vs_v1").__setitem__(
+            "seed", judge_of(q, "named_vs_v1")["seed"] + 1),
     }
-    hashes = short["part"]["blocks_sha256"]
+    seen, said = {}, {}
     for name, plant in planted.items():
         q = json.loads(json.dumps(part))
         plant(q)
-        seen[name] = len(not_as_stated(q, hashes_of=lambda s: hashes))
+        said[name] = not_as_stated(q, hashes_of=lambda s: hashes)
+        seen[name] = len(said[name])
+    flagged = json.loads(json.dumps(part))
+    flagged["runs"]["named"]["facts"]["flags"] = 1
+    seen["a flag raised in the named run, by holds"] = (len(not_as_stated(flagged)), holds(flagged))
     with pytest.raises(LearnRefusal) as e:
         report([part], "v1")
     seen["v1.0 reported"] = e.value.name
     with pytest.raises(LearnRefusal) as e:
         report([dict(part, station=s) for s in RULE["stations"][:3]])
     seen["a station left out"] = e.value.name
+    for name, r in said.items():
+        print("E3W rules 4, 5 and 7's control, %s: %s" % (name, r))
     print("E3W rules 4, 5 and 7's control: reasons %s" % seen)
-    assert all(v != 0 for v in seen.values())
-    assert seen["v1.0 reported"] == seen["a station left out"] == "NOT_THE_NAMED_MODEL"
+    assert seen == {
+        "a counted rate labelled an extrapolation": 1,
+        "a coefficient of the named set moved after its hash": 2,
+        "another order reported": 1,
+        "the gap's block not the listing's: training block 0's read in its place": 1,
+        "the last held-out recording not read": 1,
+        "a judge's count moved": 1,
+        "the probe on 63 records": 1,
+        "the training replay one record differing": 1,
+        "a reading not its cost and se's": 1,
+        "another injection set": 1,
+        "another definition": 1,
+        "the judge's seed moved": 1,
+        "a flag raised in the named run, by holds": (0, False),
+        "v1.0 reported": "NOT_THE_NAMED_MODEL",
+        "a station left out": "NOT_THE_NAMED_MODEL",
+    }
 
 
-def test_control_comparison_rules__e3w_rule_7_a_full_run_refuses_an_order_not_committed(tmp_path):
+def test_control_comparison_rules__e3w_rule_7_a_full_run_refuses_an_order_not_committed(tmp_path, monkeypatch):
+    """`committed_order` refuses each order not committed, an int of the candidates; and `full_part` refuses an order
+    file not the step's, and each of those, before it opens a recording: its reader is replaced by one that fails the
+    test if called. With the committed file it reaches the reader (the replacement is on its path)."""
     path = str(tmp_path / "order.json")
     seen = {}
     for name, body in (("no file", None), ("the station missing", {"stations": {}}),
                        ("order 0", {"stations": {"HDH": {"order": 0}}}), ("order 3", {"stations": {"HDH": {"order": 3}}}),
-                       ("order 2 as text", {"stations": {"HDH": {"order": "2"}}})):
+                       ("order 2 as text", {"stations": {"HDH": {"order": "2"}}}),
+                       ("order true, which equals 1", {"stations": {"HDH": {"order": True}}}),
+                       ("order 1.0, which equals 1", {"stations": {"HDH": {"order": 1.0}}})):
         if body is not None:
             with open(path, "w", encoding="utf-8") as f:
                 json.dump(body, f)
@@ -1341,7 +1433,37 @@ def test_control_comparison_rules__e3w_rule_7_a_full_run_refuses_an_order_not_co
     with open(path, "w", encoding="utf-8") as f:
         json.dump({"stations": {"HDH": {"order": 1}}}, f)
     print("E3W rule 7's control: %s; a committed order 1 reads %d" % (seen, committed_order("HDH", path)))
-    assert set(seen.values()) == {"ORDER_SET"} and committed_order("HDH", path) == 1
+    assert seen == {k: "ORDER_SET" for k in seen} and len(seen) == 7 and committed_order("HDH", path) == 1
+
+    class Opened(Exception):
+        pass
+    opened = []
+
+    def reader(rows, data, hashes=None):
+        opened.append(data)
+        raise Opened("a recording was opened")
+    monkeypatch.setitem(globals(), "read_stretch", reader)
+    data = str(tmp_path / "no-recordings")
+    with open(ORDER_PATH, encoding="utf-8") as f:
+        committed = json.load(f)
+    other = json.loads(json.dumps(committed))
+    other["stations"]["HDH"]["order"] = [o for o in RULE["order"]["candidates"] if o != committed["stations"]["HDH"]
+                                         ["order"]][0]
+    full = {}
+    for name, body in (("no order file", None), ("HDH's order the other candidate", other),
+                       ("HDH at order 3", {"stations": {"HDH": {"order": 3}}}),
+                       ("the file another definition's", dict(committed, spec_sha256="0" * 64))):
+        if body is not None:
+            with open(path, "w", encoding="utf-8") as f:
+                json.dump(body, f)
+        with pytest.raises(E3WRefusal) as e:
+            full_part("HDH", data, order_path=path if body is not None else str(tmp_path / "none.json"))
+        full[name] = e.value.name
+    print("E3W rule 7's control, the full run: %s; recordings opened %s" % (full, opened))
+    assert full == {k: "ORDER_SET" for k in full} and len(full) == 4 and opened == []
+    with pytest.raises(Opened):
+        full_part("HDH", data)
+    assert opened == [data], "with the committed order file the full run reaches its reader"
 
 
 def test_control_comparison_rules__e3w_v1s_set_not_e3s_named_set_and_counts_not_e3s_are_not_as_stated(short):
@@ -1379,7 +1501,9 @@ def test_e3w_experiment_the_order_steps_runs_over_the_training_alone_make_the_fu
 
 
 def test_control_comparison_rules__e3w_rule_5_a_run_whose_training_is_a_block_short_is_not_the_named_model(short):
-    """C2: the update named a block early, so its set is of the training stretch less its last block."""
+    """C2: the update named a block early, so its set is of the training stretch less its last block. The run's
+    reasons against the plan, each carried into the part's NOT AS STATED; and `report` refuses the part,
+    NOT_THE_NAMED_MODEL, naming its station and the reasons."""
     p, bf = short["plan"], short["plan"]["block_frames"]
     early = dict(p, update=p["update"] - bf)
     got = learner_run(early, SHORT_RULE["order"], short["x"][:p["H"] + CORE_FRAMES], short["sched"])
@@ -1387,7 +1511,18 @@ def test_control_comparison_rules__e3w_rule_5_a_run_whose_training_is_a_block_sh
     u = the_update(got)
     print("E3W C2: the update a block early holds %s pairs; %s" % (list(u["counts"]), reasons))
     assert list(u["counts"]) == [p["named_records"] - bf // LAYOUT["training_trial"]] * 2
-    assert any("updates" in r for r in reasons)
+    assert sorted(r.split(": ", 1)[1].split(" is ", 1)[0] for r in reasons) == ["outcomes", "updates"]
+    q = json.loads(json.dumps(short["part"]))
+    q["runs"]["named"]["reasons"] = reasons
+    assert not_as_stated(q) == ["part short: " + r for r in reasons]
+    parts = [dict(json.loads(json.dumps(short["part"])), station=s) for s in RULE["stations"]]
+    assert [s for s, _r in report(parts)] == RULE["stations"]
+    parts[2]["runs"]["named"]["reasons"] = reasons
+    with pytest.raises(LearnRefusal) as e:
+        report(parts)
+    print("E3W C2, reported: %s" % e.value)
+    assert e.value.name == "NOT_THE_NAMED_MODEL" and str(e.value).count("the run at order 2: ") == 2 and \
+        "part %s: its named run" % RULE["stations"][2] in str(e.value)
 
 
 def test_control_comparison_rules__e3w_the_probe_sees_too_few_records_a_moved_score_and_a_moved_set(short):
@@ -1480,9 +1615,17 @@ def test_control_comparison_rules__e3w_rule_7_an_order_file_not_the_steps_is_ref
     got = json.loads(text)
     got["spec_sha256"] = "0" * 64
     plants["another definition"] = got
+    got = json.loads(text)
+    got["stations"][s]["candidates"]["1"]["found"] = float(got["stations"][s]["candidates"]["1"]["found"])
+    plants["a count written as a float"] = got
+    got = json.loads(text)
+    got["stations"][s]["candidates"]["2"]["found"] = None
+    plants["a count missing"] = got
     said = {k: order_file_reasons(v) for k, v in plants.items()}
     print("E3W rule 7's order file control: %s" % said)
-    assert all(len(v) == 1 for v in said.values()), said
+    assert len(said) == 6 and all(len(v) == 1 for v in said.values()), said
+    assert all("not one integer for each of the rule's candidates" in said[k][0]
+               for k in ("a count written as a float", "a count missing"))
 
 
 if __name__ == "__main__":

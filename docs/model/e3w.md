@@ -1,6 +1,6 @@
 # Stage E3 cast for the whitening learner, in software: `tests/test_e3w_*.py`
 
-Round 10, parcel E3W. The design of 2026-12-10 06:13, ruled by the lead at 06:14, A1 to A10 as recommended (the round's ledger). **This page is a draft written before LRN-W's model is merged:** what is built and committed is marked so; what waits for the merge says what it waits for.
+Round 10, parcel E3W. The design of 2026-12-10 06:13, ruled by the lead at 06:14, A1 to A10 as recommended (the round's ledger). **State:** LRN-W's model is merged (parcel/LRN-W at `b8a4f2c`, on the lead's word); every rule is built and held on the short form; the order step has run and `vectors/e3w/order.json` is committed. The full run and its judge are the lead's, and neither has run. The card form waits for EW's host call through r10, and for an image.
 
 ## What this is, and what it is not
 
@@ -51,6 +51,8 @@ Ruled (A1, A2): the candidates are orders 1 and 2, `order_max`. Order 0 is v1.0'
 
 The scores and counts are integers, so the choice is exact. The step reads training blocks 64 to 127 and nothing else. **It is E3W's, on the lead's word** (A8). It ran from E3W's tree once LRN-W's model was merged and this file's code committed and gated, so that its result is the tree's by commit. It ran under a booking the lead made, as E3W's only run then (the lead's rulings, recorded in the round's ledger, E3W.md, 07:35 and 10:48). Its `order.json` is committed with its sum before any full run, and its output is kept in the ledger.
 
+**Its model is LRN-W's READY model.** The step ran on LRN-W's `b8a4f2c`, merged into E3W's tree. LRN-W's branch then moved on: the lead read `git diff b8a4f2c c4b1057` and found a docstring of `model/learner.py` and one line of `docs/model/lrn-w.md`, and no code (READ, the lead's ledger, 12:03). To LRN-W's READY `a309ad2`, which r10 merged, `model/` changes only in that docstring; the rest is LRN-W's page and tests (READ by E3W, `git diff b8a4f2c a309ad2`, between 12:22 and 12:26). So the order was made by the model's code that r10 holds. VE3W found no code path that reads a held-out block before `order.json`, and found the file the rule's own choice on its counts.
+
 **The step's run** (MEASURED, 2026-12-10 10:43:23 to 10:47:09, 3 min 46 s, one process, from `bcb390e`, under the lead's booking B1064; `vectors/e3w/order.json`). It counts injections found of 8,192 on training blocks 64 to 95, each set at its own threshold:
 
 | station | order 1 | order 2 | THE ORDER |
@@ -60,15 +62,19 @@ The scores and counts are integers, so the choice is exact. The step reads train
 | HDH | 1,420 | 549 | **1** |
 | SRN | 505 | 481 | **1** |
 
-The counts are on the training stretch and say nothing about the held-out stretch; that is the full run's. The step took 3 min 46 s against its ESTIMATE of 5 to 7 minutes.
+The counts are on the training stretch and say nothing about the held-out stretch; that is the full run's. The step took 3 min 46 s against its ESTIMATE of 5 to 7 minutes (the ledger, 10:48).
+
+**They are the prediction's counts.** `predict.py`'s docstring says its float choice "may differ (CDM's, by 0.005)" from the step's. It did not differ at any station: `prediction.json`'s `found_64_95` at orders 1 and 2, times 8,192, is the step's integer count at each of the four stations, and both choose the same order (`test_e3w_prediction_the_order_step_counted_what_the_prediction_had`). `predict.py` stays as committed, since rule 8 holds its sum.
 
 *Built:*
 - the rule's counting, choice and refusals (`tests/test_e3w_experiment.py`: `found_on`, `choose_order`, `check_order_rows`). The count is held there to an integer count made by other code. It was tried on the short form's 64 calibration blocks, where the whitened filter found 3,693 of 4,096 against the matched filter's 2,033 (MEASURED, 06:42);
-- the step itself, `order_step`, and its command, `python tests/test_e3w_experiment.py --order MPP CDM HDH SRN --data <recordings> --out <file>`. At each candidate it runs the model's learner over frames 0 to E - 1 alone, the order written at 0 and the update named at E, with no commit. On the short form those runs make, at orders 1 and 2, the sets the whole learner run makes (`test_e3w_experiment_the_order_steps_runs_over_the_training_alone_make_the_full_runs_sets`). Its time was an ESTIMATE of about 26 s an order a station, from the learner's 79,674 frames a second (MEASURED, 06:50); the whole step took 3 min 46 s (MEASURED, below).
+- the step itself, `order_step`, and its command, `python tests/test_e3w_experiment.py --order MPP CDM HDH SRN --data <recordings> --out <file>`. At each candidate it runs the model's learner over frames 0 to E - 1 alone, the order written at 0 and the update named at E, with no commit. On the short form those runs make, at orders 1 and 2, the sets the whole learner run makes (`test_e3w_experiment_the_order_steps_runs_over_the_training_alone_make_the_full_runs_sets`). Its time is above.
 
 ## The prediction, committed before any run
 
-**Committed** as [`vectors/e3w/prediction.json`](../../vectors/e3w/prediction.json), the output of [`vectors/e3w/predict.py`](../../vectors/e3w/predict.py), on 2026-12-10 at 06:20, before any run of the experiment. The script imports the standard library, numpy and `spec.constants` only (rule 8), and opens E3S's 128 training blocks of each station and nothing else.
+**Committed** as [`vectors/e3w/prediction.json`](../../vectors/e3w/prediction.json), the output of [`vectors/e3w/predict.py`](../../vectors/e3w/predict.py), before any run of the experiment: the script ran on 2026-12-10 from 06:20:30 to 06:20:37 (MEASURED; the ledger's entry headed 06:29, whose time the entry after it corrects to 06:28), and its output was committed with it as `98e4609` at 06:29:08 (READ, `git log`). The script imports the standard library, numpy and `spec.constants` only (rule 8), and opens E3S's 128 training blocks of each station and nothing else.
+
+**From the training blocks, anchored on E3S's held-out result.** `predict.py`'s docstring and `prediction.json`'s `what` say the forecast is "from the training blocks alone". No held-out recording was opened, but the anchor of every forecast is E3S's held-out found of the matched filter and of v1.0, READ from E3S's [judge-output.txt](../studies/e3/run/judge-output.txt), and CDM's se is E3S's held-out se. Read "alone" so; both files stay as committed (rule 8 holds the script's sum).
 
 **The method, an ESTIMATE.**
 - The whitening sets are float approximations of the ruled learner: the label-0 windows' lag products, raw, each lag over its own count; the law by Levinson; the exact inverse of the law's 64-frame window covariance applied to D = S1 n0 - S0 n1; one rounding to COEFF_MAX. v1.0's sets are exact, in integers, and equal E3S's committed coefficients at all four stations.
@@ -87,7 +93,7 @@ The counts are on the training stretch and say nothing about the held-out stretc
 - **SRN's reading is the least sure:** on blocks 64 to 95 as the basis, order 1's cost against the matched filter is +0.042, SHORT at 6 se. **CDM's is the next:** the method failed there on E3S's own figures (below).
 - **Why HDH is short, as the kept blocks say it:** the learner's own training error, carried through a law of order 1 or 2, is about twice the pulse's whitened power there (e'QCQe / s'QCQs 1.93 at order 1 and 2.06 at order 2, against 0.66 at order 4 and 0.33 at order 8; COMPUTED, the ledger's 06:13 entry). At order 2 the law's own pulse, Q s, forecasts 0.344; the learner's Q D, 0.118. Why order 2 falls below order 1 at HDH is not explained.
 
-**The method, checked against E3S's sixteen figures** for v1.0's learner (forecast COMPUTED, measured READ, at 2, 8, 32 and 128 training blocks): close at HDH (4 of 4) and SRN (3 of 4); blind at MPP; **wrong by 0.5 or more at CDM twice** (forecast 0.546 and 0.649 where E3S measured 0.023 and 0.042 at 8 and 128 blocks). Something in CDM's held-out stretch is not in its training stretch, and this prediction cannot see it.
+**The method, checked against E3S's sixteen figures** for v1.0's learner (forecast COMPUTED, measured READ, at 2, 8, 32 and 128 training blocks; `method_check_v1`): close at HDH, all four within 0.021; close at SRN at 8, 32 and 128 blocks, within 0.004, and 0.056 off at 2; blind at MPP, every figure within 0.002 of the others and under 0.014; **wrong by 0.5 or more at CDM twice** (forecast 0.546 and 0.649 where E3S measured 0.023 and 0.042 at 8 and 128 blocks). Something in CDM's held-out stretch is not in its training stretch, and this prediction cannot see it.
 
 **The forecast by order, beyond the bound, for the record** (anchor the matched filter; nothing above order 2 is built):
 
@@ -98,9 +104,23 @@ The counts are on the training stretch and say nothing about the held-out stretc
 | HDH | 0.1355 | 0.0681 | 0.3877 | 0.4790 | 0.5264 | 0.5500 | 0.5791 | 0.0526 |
 | SRN | 0.1369 | 0.1338 | 0.1414 | 0.1427 | 0.1439 | 0.1493 | 0.1514 | 0.1561 |
 
-**The curve at HDH, by training blocks** (forecast; v1.0's measured READ from E3S): order 1 0.024, 0.078, 0.136, 0.205 at 2, 8, 32, 128 blocks; order 2 0.018, 0.045, 0.068, 0.212; v1.0 forecast 0.015, 0.032, 0.118, 0.209, measured 0.014, 0.026, 0.112, 0.188. At 128 blocks orders 1 and 2 stay SHORT of the matched filter's 0.413.
+**The curve at HDH, by training blocks** (forecast; v1.0's measured READ from E3S): order 1 0.024, 0.078, 0.136, 0.205 at 2, 8, 32, 128 blocks; order 2 0.017, 0.045, 0.068, 0.212; v1.0 forecast 0.015, 0.032, 0.118, 0.209, measured 0.014, 0.026, 0.112, 0.188. At 128 blocks orders 1 and 2 stay SHORT of the matched filter's 0.413.
 
 **The prediction judges nothing.** The verdict is the instruments'. The page will print the run's figures beside these.
+
+**Which of `prediction.json`'s fields are held** (`tests/test_e3w_prediction.py`). Held to the figures this page gives:
+- the committed table and the forecasts by order;
+- `resamples`, 400; `orders` and `curve_blocks`;
+- `stationary_through`: Levinson's steps were stationary through order 16 at every station, so every order of the table has a set;
+- `rule`: the choice under bounds 2, 4, 8 and 16, each the most found on blocks 64 to 95 among the orders up to the bound, a tie to the smaller. MPP 2, 4, 6, 16; CDM 1, 4, 8, 16; HDH 1, 4, 8, 12; SRN 1, 4, 8, 16;
+- `se_estimate`: each committed se, and CDM's replaced by E3S's, 14 times the estimate;
+- `forecast` on blocks 64 to 95 as the basis, at SRN: +0.042, 6 se;
+- `curve` at HDH;
+- `method_check_v1`: its forecasts the curve's, its measured figures E3S's judge output's, parsed again;
+- `found_64_95`: the order step's counts;
+- `held_read`, `training_blocks_sha256` and the seed.
+
+The top-level `basis` and `what` are the file's own labels, printed and not held: the register below gives each figure's basis.
 
 ## Beyond the bound, measured in software for the record
 
@@ -117,10 +137,14 @@ E3S's five rules, under E3W's name, and three more. Tests named `test_gate_compa
 2. Every figure is read from the held-out stretch: the learner is handed frames below E and their truth records; the order step, training blocks 64 to 127. *Built:* E3S's `split` refuses a read before H, TRAINED_ON; the run's facts hold the one update at E and the last window judged at E. Its control: a record moved to H - 1 is TRAINED_ON, and an update named after E gives two reasons.
 3. Each model has its own threshold at pfa 0.01; a comparison at an equal threshold is refused. *Built:* E1's recount, `compare_at_equal_rate`, before the judge. Its control: the named model at the matched filter's threshold is UNEQUAL_FALSE_ALARM_RATE.
 4. A rate below the floor is labelled. *Built:* `not_as_stated` holds the part's label to E1's for its m.
-5. The reported model is the named one at every station: the learner at `order.json`'s order, made at E and committed at c by the learner's run, its set held to the probe and to the part. *Built:* `not_as_stated` holds the plan, the order, the named model, every model's set to its blob hash, the run's facts, the training replay (0 records differ) and the probe (rank 64, exact, the named set). v1.0's set is held to E3S's committed coefficients, and v1.0's and the matched filter's counts to E3S's own. `report` refuses a station left out and v1.0 reported in the named model's place, NOT_THE_NAMED_MODEL.
+5. The reported model is the named one at every station: the learner at `order.json`'s order, made at E and committed at c by the learner's run, its set held to the probe and to the part. *Built:* `not_as_stated` holds the plan, the order, the named model, the definition's hash, the injection set's, every model's set to its blob hash, the run's facts, the training replay (0 records differ), the probe (rank 64, exact, the named set) and each judge's counts, cost, reading, seed and sizes. v1.0's set is held to E3S's committed coefficients, and v1.0's and the matched filter's counts to E3S's own. `holds` refuses a run that raised a flag. `report` refuses, NOT_THE_NAMED_MODEL, a station left out, v1.0 reported in the named model's place, and a part whose named run is not the plan's at its order, naming the run's reasons.
 6. *(new)* Every recording read is the committed one: each payload's SHA-256 is `blocks.json`'s, for the training blocks, the gap and the held-out blocks alike. *Built:* the experiment's reader replays each recording by the model's source and refuses it, RECORDING_SET with the file named, before any of its frames is handed on, unless its payload's SHA-256 and its frames are the cut's listing's (`tests/test_e3w_experiment.py`, on recordings it makes; the full run reads E3's recordings in place).
-7. *(new)* The order is fixed before the run from the training stretch alone, `order.json` committed with its sum; the full run refuses any other order. *Built:* `committed_order` reads `vectors/e3w/order.json` and refuses, ORDER_SET, a missing file, a missing station, and an order that is not an int of the candidates. `--full` reads nothing before it. Its control plants five such faults, each ORDER_SET; a committed order of 1 reads 1. And the committed `order.json` is held to be the step's under this definition (`order_file_reasons`): each station of the rule, its two candidates' counts integers, its order the rule's choice on those counts, its recordings training blocks 96 to 127 and 64 to 95 by the cut's listing and `blocks.json`. Its control plants four faults, each refused by one reason: the other candidate as the order, a block short, a station left out, another definition. What it cannot see: whether the counts are the recordings'; the step made again is the check for that.
-8. *(new)* The prediction is committed before the run, with its script, which imports nothing of `model/`, `learn/` or `stats/`. *Built:* `tests/test_e3w_prediction.py`, whose control plants seven imports and refuses each.
+7. *(new)* The order is fixed before the run from the training stretch alone, `order.json` committed with its sum. *Built:*
+   - `committed_order` reads a station's order from `vectors/e3w/order.json` and refuses, ORDER_SET, a missing file, a missing station, and an order that is not an int of the candidates (True and 1.0 among them, which equal 1). Its control plants seven such faults, each ORDER_SET; a committed order of 1 reads 1.
+   - `order_file_reasons` holds an order file to be the step's under this definition: each station of the rule, its two candidates' counts integers, its order the rule's choice on those counts, its recordings training blocks 96 to 127 and 64 to 95 by the cut's listing and `blocks.json`. The gate holds the committed file so. Its control plants six faults, each refused by one reason: the other candidate as the order, a block short, a station left out, another definition, a count written as a float, a count missing.
+   - **The full run holds both before it opens a recording** (`full_part`): the station's order by `committed_order`, then the file by `order_file_reasons`, ORDER_SET otherwise. Its control replaces the run's reader by one that fails if called, and plants four order files: none, HDH's order the other candidate, HDH at order 3, another definition's. Each is ORDER_SET and no recording is opened; with the committed file the run reaches its reader.
+   - What it cannot see: whether the counts are the recordings' (the step made again is the check for that); the file's sum, which `vectors/e3w/SHA256SUMS` and the gate hold, and the full run does not.
+8. *(new)* The prediction is committed before the run, with its script, which imports nothing of `model/`, `learn/` or `stats/`. *Built:* `tests/test_e3w_prediction.py`, `rule_8_reasons`: the script's imports, and `prediction.json`'s `script_sha256` the script's own sum. Its control plants seven imports and refuses each, and holds copies of the script: as committed, no reason; one more line, one; importing the model, two; another prediction's sum, one.
 
 Every rule is built. The tests of rules 2 to 5 run on the short form's part, made once a session (about 50 s with LRN-W's model; MEASURED in E3W's scratch copy, 07:03).
 
@@ -130,7 +154,7 @@ Ruled (A7): E3S's short plan with the learner's run at its scale and **the noise
 - **the blocks:** 16,384 frames each; 64 calibration, 32 training, 128 held-out. The learner's run is training blocks 0 to 31 (E = 524,288), calibration block 63 as the gap (c = 532,480, H = 540,672), then the held-out blocks to L = 2,637,824; n 8,192, m 24,576;
 - **the noise:** `model.colour.Drift` at E2K's law (734, -361, 400, 167,943, 1,000) and start (19,497 / 50), white 1,477 before the change at frame 1, seed 2026121040. That seed's stream is 7.8e17 words of the generator from the nearest of the 31 seeds named before it, against E3S's floor of 2^57 (COMPUTED, `tests/test_e3w_experiment.py`);
 - **the amplitude:** E3S's rule on the short form's own calibration blocks, **118,120 / 65,536** (H 1,748), committed in `vectors/e3w/injection_sets.json` and worked again in the gate;
-- **its seeds:** 2026121014 against the matched filter, 2026121024 against v1.0, 2026121034 for the carry.
+- **its seeds:** 2026121014 against the matched filter, 2026121024 against v1.0, 2026121034 for the carry (see "The seeds" below).
 
 **Its known answer is the statistics'** (`stats.coloured.figure`, worked at 06:35 before any run; held at nine digits): at this amplitude in this colour **the matched filter's d is 2.35147541, P_D 0.510; the whitened filter's 3.61748687, P_D 0.902.** E2K's first-order formula for a learner's error at 4,096 windows a label (COMPUTED, an ESTIMATE of what a learner reaches): v1.0's learner d 2.345, P_D 0.508; a learner that whitens by the law known exactly, d 3.613, P_D 0.901. So the named model at order 2 is expected to reach the whitened filter and to be AHEAD of the matched filter and of v1.0, and v1.0 to REACH the matched filter.
 
@@ -148,6 +172,14 @@ Ruled (A7): E3S's short plan with the learner's run at its scale and **the noise
 
 The colour's 3,670,016 frames took 11.4 s (MEASURED, 06:35).
 
+## The seeds
+
+Ruled (DECISION, the lead's ruling of 06:14; `vectors/e3w/rule.json`): three bases, 2026121010 against the matched filter, 2026121020 against v1.0 and 2026121030 for the carry, each + the station's index (MPP 0 to SRN 3), + 4 for the short form; the prediction's 20261210; the short form's noise, 2026121040.
+- **A part draws on these:** one seed against the matched filter, which every comparison against it takes (the named model's, v1.0's and the curve's rows); one against v1.0; and six carries, the carry's seed + 0, 1 or 2 by model (matched, v1.0, named), + 4 by halves. So E3W draws 21 seeds: 2026121010 to 14, 2026121020 to 24, and 2026121030 to 40.
+- **Derived seeds are shared.** The carry's bases rise by one a station, so one derived seed can be several parts' carries. 2026121034 is MPP's matched-by-halves, HDH's named-alternate, SRN's v1-alternate and the short form's matched-alternate; every seed from 2026121031 to 2026121039 is two to four parts' (COMPUTED, `tests/test_e3w_experiment.py`).
+- **That is harmless, and held so.** A seed two parts share is numpy's generator on two stations' own blocks: the same block positions drawn in each, and no figure joins two stations. The one seed shared inside a part is the short form's named-by-halves carry, 2026121040, which is also its noise's seed. The generators differ there: the noise is the model's, the carry numpy's. `test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator` holds both cases, and fails on any other share inside a part. VE3W found the shares and judged them harmless; the seeds are not changed, since `rule.json` is committed before the run.
+- **No other file of the tree holds any of the 22** (the 21 and the prediction's), but the one exemption of limit 9 (`tests/test_e3w_prediction.py`, `ALL_SEEDS`).
+
 ## The controls
 
 Each names the fault it plants; what each prints is recorded here at the build.
@@ -155,18 +187,18 @@ Each names the fault it plants; what each prints is recorded here at the build.
 | control | fault planted | refused as | state |
 |---|---|---|---|
 | C1 | a training block's file carrying another committed block's payload | its payload hash against `blocks.json`, the file named | **built:** RECORDING_SET, the file named, no frame of it handed on (`tests/test_e3w_experiment.py`) |
-| C2 | the training stretch one block short | NOT_THE_NAMED_MODEL: 15,872 pairs, not 16,384 | **built, on the short form:** the update named a block early holds 3,968 pairs a label, not 4,096; the run's outcomes and updates are not the plan's (two reasons) |
+| C2 | the training stretch one block short | NOT_THE_NAMED_MODEL: 15,872 pairs, not 16,384 | **built, on the short form:** the update named a block early holds 3,968 pairs a label, not 4,096; the run gives exactly two reasons, its outcomes and its updates not the plan's; each is carried into the part's NOT AS STATED; and `report` refuses the part, NOT_THE_NAMED_MODEL, naming its station and both reasons |
 | C3 | a recording with one sample changed: (a) header hash as it was, (b) made again, (c) on the card, s-changed | (a) REPLAY_HASH; (b) `blocks.json`'s hash; (c) the first differing record, SEEN | **(a) and (b) built:** REPLAY_HASH by the model's parse, and RECORDING_SET; a recording one frame short, RECORDING_SET. (c) waits for the card side |
-| C4 | a piece cut off its bound, each condition alone | PIECE_CUT, PIECE_LENGTH, PIECE_SET by name | **built:** eleven plants in `tests/test_e3w_cut.py`, each refused by its name |
-| C5 | a named model changed after its hash: a coefficient, `order.json`'s order, the prediction | NOT_THE_NAMED_MODEL; the sums check; the full run's refusal | **built:** in a part after its run, a coefficient of the named set moved gives 2 reasons, and another order reported gives 1; `order.json` without the station, or naming order 0, 3 or "2", is ORDER_SET (rule 7's control); the prediction is held by its sum in `vectors/e3w/SHA256SUMS` |
-| C6 | the order step handed a held-out block | TRAINED_ON | **built:** a held-out block, training block 63 and the gap's calibration block, each TRAINED_ON; orders 0 and 3 offered to the rule, each NOT_THE_NAMED_MODEL |
+| C4 | a piece cut off its bound, each condition alone | PIECE_CUT, PIECE_LENGTH, PIECE_SET by name | **built:** 25 plants in `tests/test_e3w_cut.py`, each check of the cut alone, each refused by its name and held to its reason: a gap and a repeat in a replay list, both PIECE_SET, each name the recording and the two frames |
+| C5 | a named model changed after its hash: a coefficient, `order.json`'s order, the prediction | NOT_THE_NAMED_MODEL; the sums check; the full run's refusal | **built:** in a part after its run, a coefficient of the named set moved gives 2 reasons, and another order reported gives 1; `order.json` without the station, or naming order 0, 3, "2", true or 1.0, is ORDER_SET, and the full run refuses an order file not the step's before it opens a recording (rule 7's control); the prediction's script is held by its sum in `prediction.json` (rule 8's control plants a script with one more line), and both files by `vectors/e3w/SHA256SUMS` |
+| C6 | the order step handed a held-out block | TRAINED_ON | **built:** a held-out block, held-out block 100 (numbered inside 64 to 127, so only the role test refuses it), training block 63 and the gap's calibration block, each TRAINED_ON with the block named; orders 0 and 3 offered to the rule, each NOT_THE_NAMED_MODEL |
 | C7 | an update named after H | rule 2's refusal | **built:** an update named after E: the run's updates and its last window judged are not the plan's (two reasons); a read moved to H - 1, TRAINED_ON |
 | C8 | a comparison at an equal threshold | rule 3's refusal | **built:** UNEQUAL_FALSE_ALARM_RATE |
 | C9 | the probe: 63 records; a score moved; the set moved | rank 63; not exact; the moved set | **built:** 63 records rank 63 and solve no set; one score moved by one is not exact; v1.0's set's records solve to v1.0's set and not to the named one |
 | C10 | one record of a card run moved by one | DIFFERENT at that record, its field and values | waits |
-| C11 | `predict.py` importing what it predicts | the import test | **built:** seven planted imports, each refused |
+| C11 | `predict.py` importing what it predicts | the import test | **built:** seven planted imports, each refused; and copies of the script: as committed, 0 reasons; one more line, 1 (its sum); importing the model, 2; another prediction's sum, 1 |
 | C12 | order 0's set with one tap moved | its hold against E3S's coefficients | **built:** HDH's committed part with one tap of v1.0's set moved: "v1.0's set is not E3S's named set"; one of v1.0's counts moved: "v1.0 and the matched filter do not count E3S's own found" |
-| C13 | a part changed after its run in a judge's field: the gap's block read, a judge's count, the probe on 63 records, a counted rate labelled an extrapolation | NOT AS STATED | **built:** each 1 reason (rules 4, 5 and 7's control) |
+| C13 | a part changed after its run in one field | NOT AS STATED | **built** (rules 4, 5 and 7's control), each by its count of reasons: the gap's block not the listing's (training block 0's hash in its place), the last held-out recording not read, a judge's count moved, the probe on 63 records, a counted rate labelled an extrapolation, the training replay one record differing, a reading not its cost and se's, another injection set, another definition, the judge's seed moved, another order: 1 each; a coefficient moved: 2; a flag raised in the named run: 0 reasons, and `holds` refuses it |
 
 ## The full run, which is the lead's
 
@@ -174,7 +206,7 @@ Each names the fault it plants; what each prints is recorded here at the build.
     python tests/test_e3w_experiment.py --full <S> --data <recordings> --out <part>
     python tests/test_e3w_experiment.py --judge <the four parts>
 
-The order step first, then a part a station, then the judge. `--full` reads `order.json` first and refuses a station without a committed order, ORDER_SET, before any recording is opened.
+The order step first (it has run; `order.json` is committed), then a part a station, then the judge. `--full` reads the station's order from `order.json` and holds the file to be the step's, and refuses either, ORDER_SET, before any recording is opened (rule 7).
 
 **Its time, an EXTRAPOLATION of about 5 to 6 minutes a station,** 20 to 25 one after another:
 - two learner runs over [0, H), about 1 minute, at 79,674 frames a second (MEASURED, 06:50);
@@ -186,7 +218,7 @@ The order step first, then a part a station, then the judge. `--full` reads `ord
 ## Limits
 
 1. **The held-out stretch's noise.** The prediction opened no held-out recording. CDM's held-out stretch holds something its training does not, so the CDM forecast is weak.
-2. **The forecast is first-order and Gaussian, with an anchor.** On E3S's 16 figures for v1.0 it was close at HDH (4 of 4) and SRN (3 of 4), blind at MPP, and wrong by 0.5 or more at CDM (2 of 4).
+2. **The forecast is first-order and Gaussian, with an anchor,** E3S's held-out result. On E3S's 16 figures for v1.0 it was close at HDH (4 of 4, within 0.021) and SRN (3 of 4, within 0.004), blind at MPP, and wrong by 0.5 or more at CDM (2 of 4).
 3. **The se is the training stretch's,** 14 times too small at CDM for E3S's pair.
 4. **The prediction's sets are floats approximating the ruled learner.** Its F = 24, its one rounding, its refusals and its widths are not modelled. The full run is what measures.
 5. **Above order 2 the prediction tried orders 3, 4, 6, 8, 12 and 16 only,** for the record; the ruling builds 1 and 2.
@@ -198,6 +230,7 @@ The order step first, then a part a station, then the judge. `--full` reads `ord
    - In `vectors/lrn-w/cases.json` it is named in a hand-worked vector's "worked" text. LRN-W's script drew that vector's channels 1 and 2 with Python's Mersenne Twister, `random.Random(2026121010)` (its `make_vector.py`, line 247, in the round's scratch, READ).
 
    They share no generator, frame, read or index, and nothing E3W measures reads that vector. The lead ruled the reuse harmless on 2026-12-10. `tests/test_e3w_prediction.py` exempts exactly that file and that seed, and only where every occurrence of the seed is inside that text. Any other holder of any E3W seed still fails, and a control plants three such holders.
+10. **E3W's derived seeds are shared between parts** (2026121031 to 2026121039, two to four parts each), and the short form's noise seed is its named model's carry by halves ("The seeds"). Each share draws other blocks or another generator, and the gate holds that no share does neither. What it cannot see: a figure that one day joins two stations' resamples, which the shared draws would then correlate.
 
 ## Register
 
@@ -206,7 +239,12 @@ The order step first, then a part a station, then the judge. `--full` reads `ord
 | W1 | the committed table: MPP 2, 0.0125; CDM 1, 0.7017; HDH 1, 0.1355, SHORT of the matched filter; SRN 1, 0.1369 | ESTIMATE | `python vectors/e3w/predict.py --data <recordings> --check`; `vectors/e3w/prediction.json` | the full run's readings, which the page prints beside it |
 | W2 | v1.0's set from the last 32 training blocks, in integers, equals E3S's committed part at all four stations | COMPUTED | `prediction.json`, `v1_named_equals_e3s_part` | a station whose integer remake differs from `docs/studies/e3/run/e3-<S>.json` |
 | W3 | E3S's held-out figures: matched 0.01303, 0.66406, 0.41327, 0.15373; v1.0 0.01303, 0.72877, 0.11216, 0.15412 (MPP, CDM, HDH, SRN) | READ | [judge-output.txt](../studies/e3/run/judge-output.txt) | another figure in that file |
-| W4 | the forecast method fails at CDM: 0.546 and 0.649 forecast where E3S measured 0.023 and 0.042 | COMPUTED | `prediction.json`, `method_check_v1` | a forecast within 0.1 of each |
+| W4 | the forecast method fails at CDM: 0.546 and 0.649 forecast where E3S measured 0.023 and 0.042; close at HDH (within 0.021) and at SRN from 8 blocks (within 0.004) | COMPUTED | `prediction.json`, `method_check_v1`, held to E3S's judge output by `tests/test_e3w_prediction.py` | a forecast within 0.1 of each at CDM |
 | W5 | the learner's piece is 7,864,320 frames, 30,603 under one segment's 7,894,923 beside its replay | COMPUTED | `tests/test_e3w_cut.py` | a run of the cut that gives another size |
-| W6 | the card day's /data need, about 8.016 GB, from the kept records, the largest removed, traces (ESTIMATE) and recordings | ESTIMATE | `hw/e3w/cut.py`, `sizes` | the box's own `df` before and after the day |
+| W6 | the card day's /data need, 8,016,032,920 bytes: the 5 GB floor and 5/4 of the kept records, the largest removed, the traces (48 at E0C's 15 MB, the ESTIMATE) and the recordings; the arithmetic held to the byte | ESTIMATE | `hw/e3w/cut.py`, `sizes`; `tests/test_e3w_cut.py` | the box's own `df` before and after the day |
 | W7 | the order rule's candidates 1 and 2, the gap block 15, 32 named blocks, 48 card runs, the seeds | DECISION | the lead's ruling of 2026-12-10 06:14; `vectors/e3w/rule.json` | another ruling |
+| W8 | the order step's counts are the prediction's `found_64_95` at every station, and both choose MPP 2, CDM 1, HDH 1, SRN 1 | COMPUTED | `test_e3w_prediction_the_order_step_counted_what_the_prediction_had` | a station whose counts differ |
+| W9 | the order was made by the model's code that r10 holds: from LRN-W's `b8a4f2c` to its READY `a309ad2`, `model/` changes in a docstring only | READ | `git diff b8a4f2c a309ad2 -- model`; the lead's ledger, 12:03 (`b8a4f2c..c4b1057`) | a code line of `model/` in that diff |
+| W10 | E3W draws 21 seeds; each one two parts share draws other blocks, and the one shared inside a part (2026121040) draws another generator | COMPUTED | `test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator` | a share inside one part by one generator |
+| W11 | `predict.py` ran on 2026-12-10 from 06:20:30 to 06:20:37 | MEASURED | the ledger's entry headed 06:29 (its time 06:28) | another time in the run's output |
+| W12 | the prediction was committed as `98e4609` at 06:29:08, before any run of the experiment | READ | `git log -- vectors/e3w/prediction.json` | another commit time |
