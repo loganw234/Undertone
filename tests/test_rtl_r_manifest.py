@@ -126,8 +126,10 @@ def test_rtl_r_every_mutant_on_the_two_files_applies():
     earlier = [b["name"] for b in manifest() if KERNEL in b["sources"] and b["name"] not in ROWS]
     # 11 until round 9; 14 with S24C's s24c-learn-s24x3, s24c-rich-s24x3 and s24c-learn-replay-s16x1, whose top is the
     # packaged kernel (the lead's ruling to S24C, 2026-12-07 08:48: a new row on the kernel's sources is noticed here,
-    # and the count kept exact; 13 at S24C's first commit, 14 with its replay row)
-    assert len(earlier) == 14, earlier
+    # and the count kept exact; 13 at S24C's first commit, 14 with its replay row); 16 with RTL-W's rtlw-krnl-s16x1
+    # and rtlw-krnl-s24x3 (round 10, the lead's ruling 2026-12-10 11:05). Their one mutant, M13, edits
+    # rtl/learn/learn.sv, so the count of mutants on these two files below is unchanged
+    assert len(earlier) == 16, earlier
     count = 0
     for b in manifest():
         for m in b.get("mutant", []):
