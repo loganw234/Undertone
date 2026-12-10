@@ -152,24 +152,76 @@ def test_control_learner_whitens__the_step_down_removed_makes_a_law_on_the_edge(
     assert whiten.law(lags, 4, p, 24) == rounded
 
 
-def test_control_learner_whitens__the_positive_definite_test_removed_is_seen_at_order_2_and_not_at_order_1(monkeypatch):
-    real = whiten.levinson
+def unchecked_levinson(r, order):
+    """`whiten.levinson` with both of its checks removed: neither r_0 > 0 nor |k| < 1 is tested."""
+    a, e = [], Fraction(r[0])
+    for i in range(1, order + 1):
+        k = (r[i] - sum(a[j - 1] * r[i - j] for j in range(1, i))) / e
+        a = [a[j - 1] - k * a[i - 1 - j] for j in range(1, i)] + [k]
+        e = e * (1 - k * k)
+    return a, None
 
-    def unchecked(r, order):
-        a, e = [], r[0]
-        for i in range(1, order + 1):
-            k = (r[i] - sum(a[j - 1] * r[i - j] for j in range(1, i))) / e
-            a = [a[j - 1] - k * a[i - 1 - j] for j in range(1, i)] + [k]
-            e = e * (1 - k * k)
-        return a, None
-    assert real([1, 1, 1], 2)[0] is None
-    monkeypatch.setattr(whiten, "levinson", unchecked)
-    with pytest.raises(ZeroDivisionError):
-        stream_case("s16x1", 4, [(1,), (1,), (1,), (1,)], [(1,), (0,), (2,), (0,)], 2)
-    # at order 1, |k_1| >= 1 rounds to |A_1| >= 2^F, and the triangle refuses it all the same
-    u = stream_case("s16x1", 4, [(1,), (-1,), (1,), (-1,)], [(2,), (1,), (0,), (-1,)], 1)
-    assert u["name"] == "WHITEN_LAW"
-    print("CONTROL the positive-definite test removed: order 2 divides by zero; order 1 is refused by the triangle")
+
+ZERO_DIVISORS = {           # label-0 windows at T = 4 whose estimate has a zero divisor
+    "r_0 = 0 at order 1, (0,0,0,0)": ([(0,), (0,), (0,), (0,)], 1),
+    "Delta = 0 at order 2, (1,1,1,1)": ([(1,), (1,), (1,), (1,)], 2),
+}
+NOT_POSITIVE_DEFINITE = {   # and whose estimate is not positive definite, with no zero divisor
+    "|r_1| = r_0 at order 1, (1,-1,1,-1)": ([(1,), (-1,), (1,), (-1,)], 1),
+    "|r_1| > r_0 at order 1, (1,2,2,1)": ([(1,), (2,), (2,), (1,)], 1),
+    "step 1 at order 2, (1,2,2,1)": ([(1,), (2,), (2,), (1,)], 2),
+    "step 2 at order 2, (1,2,1,0)": ([(1,), (2,), (1,), (0,)], 2),
+}
+LABEL1 = [(2,), (1,), (0,), (-1,)]
+
+
+def test_control_learner_whitens__the_positive_definite_test_removed_is_seen_only_where_a_divisor_is_zero(monkeypatch):
+    """What the fault shows at p <= 2: a division by zero at each zero divisor, and nothing elsewhere, since there
+    the rounded law's triangle refuses every estimate that is not positive definite (RTL-W's finding; the next test
+    holds it on a box of lag sums). With the test in place, every case below is WHITEN_LAW."""
+    for label0, p in list(ZERO_DIVISORS.values()) + list(NOT_POSITIVE_DEFINITE.values()):
+        assert stream_case("s16x1", 4, label0, LABEL1, p)["name"] == "WHITEN_LAW"
+    monkeypatch.setattr(whiten, "levinson", unchecked_levinson)
+    seen = {}
+    for what, (label0, p) in ZERO_DIVISORS.items():
+        with pytest.raises(ZeroDivisionError):
+            stream_case("s16x1", 4, label0, LABEL1, p)
+        seen[what] = "ZeroDivisionError"
+    for what, (label0, p) in NOT_POSITIVE_DEFINITE.items():
+        seen[what] = stream_case("s16x1", 4, label0, LABEL1, p)["name"]
+        assert seen[what] == "WHITEN_LAW", what
+    print("CONTROL the positive-definite test removed:", seen)
+
+
+def law_outcome(lags, taps, p):
+    try:
+        return whiten.law(lags, taps, p, 24)
+    except Refusal as e:
+        return e.name
+    except ZeroDivisionError:
+        return "ZeroDivisionError"
+
+
+def test_lrn_w_learner_at_order_2_and_below_the_positive_definite_test_matters_only_where_a_divisor_is_zero(monkeypatch):
+    """RTL-W's finding (its design, 2026-12-10, COMPUTED there), held on every lag sum of a box. At T = 4 and 6, with
+    R_0 from 0 to 12 and R_1, R_2 from -12 to 12, the law with the test and the law without it give the same
+    coefficients, or are both WHITEN_LAW. The exception is where a divisor is zero, R_0 = 0 or at p = 2 |r_1| = r_0:
+    there the law without the test divides by zero."""
+    cases = [(taps, lags) for taps in (4, 6) for r0 in range(13) for r1 in range(-12, 13)
+             for lags in [[r0, r1]] + [[r0, r1, r2] for r2 in range(-12, 13)]]
+    want = [law_outcome(lags, taps, len(lags) - 1) for taps, lags in cases]
+    monkeypatch.setattr(whiten, "levinson", unchecked_levinson)
+    counts = {"the same, made": 0, "the same, refused": 0, "a zero divisor": 0}
+    for (taps, lags), w in zip(cases, want):
+        got = law_outcome(lags, taps, len(lags) - 1)
+        if lags[0] == 0 or (len(lags) == 3 and Fraction(abs(lags[1]), taps - 1) == Fraction(lags[0], taps)):
+            assert (w, got) == ("WHITEN_LAW", "ZeroDivisionError"), (taps, lags)
+            counts["a zero divisor"] += 1
+        else:
+            assert got == w, (taps, lags, w, got)
+            counts["the same, refused" if w == "WHITEN_LAW" else "the same, made"] += 1
+    print("the positive-definite test on the box:", counts)
+    assert min(counts.values()) > 100
 
 
 # ------------------------------------------------------------ the bounds, and model.run.learning
