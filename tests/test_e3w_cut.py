@@ -137,7 +137,7 @@ def test_e3w_cut_twelve_runs_a_station_and_the_days_sizes(streams):
     assert 7.9e9 < z["box_needs_bytes"] < 8.1e9
 
 
-def test_control_e3w_cut_each_refusal_by_name(streams):
+def test_e3w_cut_each_refusal_by_name(streams):
     s = streams["HDH"]
     r = W.rule()
     seen = {}
