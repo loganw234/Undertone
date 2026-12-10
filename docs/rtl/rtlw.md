@@ -7,7 +7,7 @@ Written by parcel RTL-W in round 10, 2026-12-10, on the round's plan ([R10-v1.1-
 - that at order 0 the learner is v1.0's on those streams, with the whitening built beside it (order_max 2) and with it absent (order_max 0);
 - that a whitened update at the definition's 128 taps finishes inside F at the chain's rate, on the stream that bench drives.
 
-**It is not evidence about sensitivity, and nothing here is synthesised.** The costs of section 9 are ESTIMATEs until the lead's out-of-context runs, and whether the kernel closes with this in it is a link's to say (CLAUDE.md, trap 31).
+**It is not evidence about sensitivity.** The costs of section 9 are the lead's out-of-context runs of the kernel, and whether the kernel closes with this in it is a link's to say (CLAUDE.md, trap 31).
 
 ## 1. What it does
 
@@ -120,9 +120,23 @@ Every unit is fixed-iteration, so the clocks do not depend on the data but for a
 
 ## 9. Area
 
-**ESTIMATE until the lead's out-of-context runs** (`hw/ooc.sh`, the learner under each profile; the design's item 7): the whitening adds about 5,500 LUTs, 4,700 registers and 19 DSP slices under s16x1, and about 8,400 LUTs, 8,400 registers and 42 DSP slices under s24x3; no BRAM or URAM (W14). Under s16x1 that is about 1.3 points of SLR1's LUTs in round 8's image. **The concern is s24x3:** its placement already had SLR1 at 80.94% of its CLBs ([krnl.md](krnl.md), K48), and this adds about 1.9 points. Whether s24x3 routes with it is a link's to say.
+**MEASURED by the lead's out-of-context runs on 5013df8** (`hw/ooc.sh undertone_krnl 100 <profile>`, the whole kernel at 100 MHz, on amd-arc-box, 2026-12-10 09:55:44 to 10:27:31; W14). Each is set against round 9's run of the same tool on 3fb2ff5, v1.0's learner. Between those two commits the kernel's sources changed only in `learn.sv`, the kernel's one parameter line and the definition's package (READ, `git diff --stat 3fb2ff5 5013df8`). So the difference is the whitening's, with round 10's rows.
 
-An out-of-context pass will read "no register-to-register path inside the learner fails", never "it closes in the kernel" (CLAUDE.md, trap 31). The widest single-clock steps are the divider's compare and subtract, 199 bits under s24x3 and 167 under s16x1, and the multiplier's accumulate, 202 and 169 bits; that each meets 100 MHz is BELIEVED until that run (W15).
+| | s16x1 | round 9 | s24x3 | round 9 |
+|---|---|---|---|---|
+| LUTs | 86,347 | 76,885 (+9,462, +12.3%) | 195,583 | 177,303 (+18,280, +10.3%) |
+| registers | 69,322 | 64,142 (+5,180) | 143,056 | 133,852 (+9,204) |
+| CARRY8 | 4,077 | 3,342 | 4,890 | 3,754 |
+| DSP slices | 764 | 738 (+26) | 833 | 786 (+47) |
+| BRAM tiles, URAM | 58, 48 | unchanged | 58, 48 | unchanged |
+| WNS at 100 MHz | +4.012 ns | +4.002 ns | +3.991 ns | +3.991 ns |
+| failing endpoints | 0 of 302,099 | | 0 of 527,755 | |
+
+**The design's ESTIMATE was low on LUTs by about half.** It was about 5,500 LUTs, 4,700 registers and 19 DSP slices under s16x1, and 8,400, 8,400 and 42 under s24x3. Registers and DSP slices came out close to it; LUTs came out at about twice it.
+
+**The concern is s24x3:** about 18,000 LUTs more on a kernel whose plain link of round 10 routed with +0.023 ns (the lead, 2026-12-10). Its placement in round 9 already had SLR1 at 80.94% of its CLBs ([krnl.md](krnl.md), K48). Whether the v1.1 s24x3 image routes is for a link to judge.
+
+**Read the out-of-context pass as "no register-to-register path fails", and nothing more** (CLAUDE.md, trap 31). Under s24x3 the worst path's slack is round 9's to the picosecond, so it is not in the whitening's new logic. The widest single-clock steps are the divider's compare and subtract, 199 bits under s24x3 and 167 under s16x1, and the multiplier's accumulate, 202 and 169 bits. Out of context each has more than 3.99 ns of slack at 100 MHz (W15). In the kernel, across its SLRs, only a link can say.
 
 ## 10. The benches
 
@@ -141,6 +155,13 @@ An out-of-context pass will read "no register-to-register path inside the learne
 | `rtlw-rtle-s16x1`, `-s24x3` | `learn_small` (order_max 2) | RTL-E's six same-edge placements at orders 1 and 2, and `a_label_0_window_at_the_make` (section 4) |
 | `rtlw-chain-s16x1`, `-s24x3` | `learn_chain` (order_max 2) | `inside_f_at_order_1`, `inside_f_at_order_2` (section 8) |
 | `rtlw-krnl-s16x1`, `-s24x3` | `undertone_krnl` | `order_rows_through_the_kernel`: the two rows through the kernel's port, and `krn_reset` clearing `lrn_order`; `whitened_through_the_kernel`: `bench_rtle_krnl.py`'s reset flow at orders 1 and 2, held whole |
+
+**The kernel bench's commit spacing, found too narrow in the container** (step 3a, 2026-12-10; W17).
+- **Why it was 4 frames.** `bench_rtlw_krnl.py`'s first form put each commit 4 frames past its update's finish, C1 = U1 + F + 4 = 836. That spacing was copied from `bench_rtle_krnl.py`'s `reset_through_the_kernel`, the flow it extends. There the commit is the only operation in those frames, and the window it leaves the commit, [U1 + F, C1 - 2], is the commit's own.
+- **What failed.** This bench adds `order(2)` after the first commit, in the same frames, with the window [832, 836]. Under s16x1 the host's commit, its refusal reads and clears, and the order's write took longer than that. The order landed at next index 837, five frames past the update's finish at 832. The test stopped by name before any record was compared. Under s24x3 the frames come more slowly, and it fit.
+- **The fix.** Each commit now comes 24 frames past its update's finish, as `bench_krnl_learn.py`'s COMMIT_AT does: C1 = 856 and C2 = 1,368. The commit's window becomes [832, 854] and the order's [832, 856].
+- **Why the model's outcome is unchanged.** The model takes an order at any time, an unfinished update included (`model/learner.py`, `order`), and the next update is written after the order. The model's side of the test reads 0 differences under both profiles.
+- **What did not change:** the window check itself. It found the fault, as it is meant to (`krnl_learn_host.py`).
 
 **An unmade update, then a commit** (EW's finding, passed on by the lead at about 08:20). After an update that makes no set, the store's shadow holds the set that was active before the last swap, so a commit then makes that set active again, not the last one made. On the card the host refuses that commit by name, but a bench drives the fabric directly. `an_unmade_update_then_a_commit` makes an update at order 1 (order 0 in the last run) and commits it, resets, names an update that makes no set, then commits again. The unmade update is WHITEN_LAW at order 1, WHITEN_LAW at order 2, QUANTISE_INPUT at order 1, and QUANTISE_INPUT at order 0. The records after the second commit are held word for word, and the model is asserted to make the start's set active at the end. v1.0's `quantise_input` (rows `learn-*`) commits after an unmade update too, but with no swap before it.
 
@@ -186,13 +207,13 @@ Each is planted in `rtl/learn/learn.sv` only, each search text in its file once.
 
 ## 12. Limits
 
-1. **Clocks and area are ESTIMATEs** until `bench_rtlw_chain` and the lead's out-of-context runs measure them. A bench measures one stream's update; the units are fixed-iteration, so that is the worst case for its taps and order (BELIEVED), at the chain's rate only.
+1. **Clocks are ESTIMATEs until `bench_rtlw_chain` measures them; the area is the kernel's out of context** (W14). A bench measures one stream's update. The units are fixed-iteration, so that is the worst case for its taps and order (BELIEVED), at the chain's rate only.
 2. **Out of context nothing is seen across the SLR boundary** (trap 31). Whether s24x3 routes with this added is a link's to say.
 3. **The positive-definite check cannot be told from the triangle by any output** (section 5). Only M5's form of the fault is held.
 4. **The same-edge rules of `live` and `q` are held only on the placements the benches drive:** RTL-E's at orders 1 and 2, `a_label_0_window_at_the_make`, and W4. They were case-checked by hand against the model's order, which is BELIEVED, not proved.
 5. **A triangle's edge is held only where a stream reaches it:** one stream an inequality.
 6. **The sums at count_bits 32 are not driven near their bound** (2^32 - 1 windows). The widths are the closed forms, read back from the design against `whiten.law_widths`.
-7. **Each single-clock wide step meeting 100 MHz is BELIEVED** until the out-of-context run.
+7. **Each single-clock wide step meets 100 MHz out of context only** (W15). In the kernel, across its SLRs, a link judges it.
 8. **Order 0 identical to v1.0's** is held on the streams the existing rows and `rtlw-o0-*` drive, not proved for every stream.
 9. **`learn_small_w` runs at a slow frame rate around each update,** a frame every 1,500 clocks (section 10). The update inside F at the chain's rate is held only by `bench_rtlw_chain` at 128 taps.
 10. **Under one channel the fabric quantises D_w, not 2^F D_w** (the RQ7 DECISION). Equal sets by the rounding's scaling (COMPUTED); no bench compares the two Y's, only the sets.
@@ -215,6 +236,7 @@ Each is planted in `rtl/learn/learn.sv` only, each search text in its file once.
 | W11 | A whitened update at 6 taps needs about 500 clocks under s24x3 at order 2 | ESTIMATE | the design's item 8 | the LEARN-CLOCKS lines of `rtlw-learn-*` |
 | W12 | At 128 taps the whitened update takes 3,020 to 3,480 clocks under s16x1 and 8,900 to 10,340 under s24x3, against 5,100 and 15,300 in F - 1 frames | ESTIMATE | the design's item 6, from v1.0's L2 and the units' clocks | the LEARN-MARGIN-W lines of `rtlw-chain-*` |
 | W13 | The update finishes inside F at orders 1 and 2 at 128 taps, under both profiles | BELIEVED | W12 | `inside_f_at_order_1`, `inside_f_at_order_2` |
-| W14 | The whitening adds about 5,500 LUTs, 4,700 registers and 19 DSP slices under s16x1, about 8,400, 8,400 and 42 under s24x3, and no BRAM or URAM | ESTIMATE | the design's item 7 | the lead's out-of-context runs of `learn` under each profile |
-| W15 | The divider's step, 199 bits under s24x3 and 167 under s16x1, and the multiplier's accumulate, 202 and 169 bits, each meet 100 MHz in one clock | BELIEVED | the widths COMPUTED from `learn_whiten`'s `W_DVS` + 1 and `W_MP` at count_bits 32; a carry chain of about 26 CARRY8 at the widest | the out-of-context run's timing |
+| W14 | The kernel out of context on 5013df8: s16x1 86,347 LUTs, 69,322 registers, 764 DSP slices; s24x3 195,583, 143,056 and 833; BRAM 58 and URAM 48 under both. Against round 9's on 3fb2ff5 that is +9,462 LUTs, +5,180 registers and +26 DSP slices under s16x1, and +18,280, +9,204 and +47 under s24x3 (the design's ESTIMATE was 5,500, 4,700 and 19, and 8,400, 8,400 and 42) | MEASURED | `hw/ooc.sh undertone_krnl 100 <profile>` run by the lead on amd-arc-box (`box_ooc10.sh`, B1046), 2026-12-10 09:55:44 to 10:27:31, sources_sha256 a075498a3b16...df13b1; the run's folder `Data/runs/2026-12-10-r10/box/ooc10-back-5013df8/` (1,225 files, each SHA-256 matched), round 9's `Data/runs/2026-12-07-r9/box/ooc9-back-3fb2ff5/` | a run of the same tool on the same commit that gives other figures |
+| W15 | Out of context at 100 MHz no register-to-register path of the kernel fails: WNS +4.012 ns under s16x1 (round 9 +4.002) and +3.991 ns under s24x3 (round 9 +3.991), 0 failing of 302,099 and 527,755 endpoints, WHS +0.014 ns. The divider's step (199 and 167 bits) and the multiplier's accumulate (202 and 169 bits) are among those paths. Whether the kernel closes with them is a link's to say (trap 31) | MEASURED | the same runs as W14 | a link's timing, which judges what this cannot see |
+| W17 | `bench_rtlw_krnl.py` with each commit 4 frames past its update's finish, as `bench_rtle_krnl.py` has: under s16x1 `order(2)` landed at next index 837, past its window [832, 836], five frames past the update's finish; under s24x3 it passed. Since then each commit comes 24 frames past, as `bench_krnl_learn.py`'s does, and the model's side reads 0 differences under both profiles | MEASURED | step 3a, `check_rtl.py rtl-benches` on a cut copy of 5013df8, 2026-12-10 10:23:36 to 10:25:43, its one finding; the model's side by `<scratch>/model_side.py`, 10:28:02, the TimeSheet's answer FREE each time | a run of `rtlw-krnl-s16x1` with the fix that lands an operation outside its window |
 | W16 | Each WORD mutant's fault, put into the model, changes a score record of a test it must fail, under both profiles: M1 at records 32 and 27 (s16x1) and 29 and 28 (s24x3) of `lrn_b_cases`, and at 121 (s16x1) and 135 (s24x3) of `order_0_after_order_2`; M2a, M2b, M3a and M4b at 19 and M3b at 20 of W1; M4a and M6a to M6c at 40 (order 1) and 72 (order 2) of the triangle's edges, each inequality's mutant in its own run alone; M5 at 49 (s16x1) and 59 (s24x3) in both WHITEN_LAW runs of `an_unmade_update_then_a_commit`; M7, M8 and M12 at 23 of W4; M16 at 51 of W2; M17 at 2024 in all four runs of `a_label_0_window_at_the_make` and M18 at 4054 in the two with the reset (both roughly) | MEASURED | a script of the parcel's own (`<scratch>/mutant_model.py`), 2026-12-10 09:25:46 to 09:26:35, the TimeSheet's answer FREE | the mutant's evidence in the container |

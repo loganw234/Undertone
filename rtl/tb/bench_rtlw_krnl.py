@@ -45,9 +45,11 @@ T = C.MAX_TAPS                       # the packaged top's B_TAPS, read back thro
 
 RECORDS = [kh.rec(192, 3, 1), kh.rec(448, 3, 1), kh.rec(704, 3, 1), kh.rec(960, 3, 1)]
 U1 = 576
-C1 = U1 + F + 4                      # 836
+# Each commit 24 frames past its update's finish, as bench_krnl_learn.py's COMMIT_AT is: a window of 4 was too
+# narrow for the host's writes under s16x1 (step 3a, 2026-12-10: order(2) landed at 837, past [832, 836]).
+C1 = U1 + F + 24                     # 856
 U2 = 1088
-C2 = U2 + F + 4                      # 1348
+C2 = U2 + F + 24                     # 1368
 FRAMES, BASE = C2 + 12, 0x40000
 
 
