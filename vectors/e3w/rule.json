@@ -1,0 +1,70 @@
+{
+ "what": "Stage E3 cast for the whitening learner (E3W), frozen before any run: what E3W keeps of E3S, the named model's training and its order rule, the learner's run with its gap, the card's cut and the seeds. Parcel E3W's design of 2026-12-10 06:13, ruled by the lead at 06:14, A1 to A10 as recommended (the round's ledger).",
+ "how_worked": "Chosen, not worked: every value is a DECISION of the design, or E3S's, unchanged. The order of each station is not here: it is chosen by the rule below from training blocks 64 to 127 alone, after LRN-W's model is merged, and committed in vectors/e3w/order.json with its sum before any full run.",
+ "e3s": {
+  "rule_sha256": "e70e3db0fa005dc8a46c54ac7bb9893326e448dca2949bca9a77f6c2c1ab31aa",
+  "blocks_sha256": "fb7e59dc2bb2772b3071abd0c44544c5ef786fc19eee95b609ee2521f15acbfa",
+  "injection_sets_sha256": "7462395dc90c535e82233968cb61b740ebf3d93c2b45d23636762471e40252dd",
+  "kept": "E3S's stations, blocks, amplitudes, injection sets, layout, counts, thresholds, judge, carry and joins, unchanged (vectors/e3s/rule.json); MPP stays blind"
+ },
+ "stations": ["MPP", "CDM", "HDH", "SRN"],
+ "models": {
+  "matched": "e0's matched filter, given",
+  "v1": "the model's learner at order 0: v1.0's learner, its set E3S's named set",
+  "named": "the model's learner at the station's order from vectors/e3w/order.json: THE NAMED MODEL at every station"
+ },
+ "order": {
+  "order_max": 2,
+  "candidates": [1, 2],
+  "judged_on_training_blocks": [64, 95],
+  "layout": "the held-out stretch's: trials of 256 frames, e0 at frame 192 of each, at E3S's amplitude; reads at 63 + 64 g, three signal-free then the injection's",
+  "threshold": "each set its own, k = floor(0.01 m) of its signal-free reads above it",
+  "wins": "the most injections found; a tie goes to the smaller order",
+  "reads_training_blocks": [64, 127]
+ },
+ "named_training": {"training_blocks": [96, 127], "frames": 2097152, "records": 16384},
+ "learner_run": {
+  "from": "training block 96's first frame",
+  "training_blocks": [96, 127],
+  "gap": {"calibration_block": 15, "frames": 65536, "injected": false},
+  "held_out_from": "H, held-out block 0's first frame",
+  "E": 2097152,
+  "commit_after": 8192,
+  "commit_guard": 1024,
+  "c": 2105344,
+  "H": 2162688,
+  "operations": ["the order written before the naming", "update at E, placed at its window's lo", "commit at c = E + commit_after, placed at its window's lo + commit_guard"],
+  "probe_records": 57344
+ },
+ "curve": {
+  "training_blocks": [2, 8, 32, 128],
+  "orders": [0, 1, 2],
+  "beyond_the_bound_for_the_record": [3, 4, 6, 8],
+  "judged": false
+ },
+ "card": {
+  "form": "self-contained: every run's set made or loaded from this rule's runs alone",
+  "learner_runs": {"blocks": "training 96 to 127, calibration 15, held-out 0 to 86", "frames": 7864320},
+  "pieces": [[87, 190], [191, 294], [295, 399]],
+  "matched_pieces": [[0, 86], [87, 190], [191, 294], [295, 399]],
+  "runs_a_station": 12,
+  "runs": 48
+ },
+ "seeds": {
+  "against_matched": 2026121010,
+  "against_v1": 2026121020,
+  "carry": 2026121030,
+  "station_order": "MPP 0, CDM 1, HDH 2, SRN 3; a station's seed is the base + its index"
+ },
+ "short": {
+  "what": "the short form, in the gate (A7): E3S's short plan, its noise E2K's colour, the named model at the law's own order",
+  "block_frames": 16384,
+  "use": {"calibration": 64, "training": 32, "held_out": 128},
+  "gap_calibration_block": 63,
+  "named_blocks": 32,
+  "order": 2,
+  "noise": {"generator": "model.colour.Drift", "law": [734, -361, 400, 167943, 1000], "start": [19497, 50], "white": [1477, 1], "change": 1, "seed": 2026121040},
+  "amplitude": "E3S's rule (docs/studies/e3/e3prep.py, assign) on the short form's own 64 calibration blocks",
+  "seeds": {"against_matched": 2026121014, "against_v1": 2026121024, "carry": 2026121034}
+ }
+}
