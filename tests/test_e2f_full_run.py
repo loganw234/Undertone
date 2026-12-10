@@ -45,8 +45,11 @@ OUTPUT = "judge-output.txt"
 # Restated by the lead on 2026-12-02, in round 8: the part is now a second run's, made on a git archive export of
 # 2aba270 from 11:02:21 that day under round 8's definition (7f0620d6...). It differs from the first's in the
 # definition's hash alone; the first part's SHA-256 was 2dc50fe9.... The judge's output is unchanged.
+# Restated by the lead on 2026-12-10, in round 10: the part is now a third run's, made on a git archive export of
+# b8a4f2c (parcel/LRN-W) from 09:29:43 that day under round 10's definition (2f704b5f...). It differs from the second's
+# in the definition's hash alone; the second part's SHA-256 was ccd556a3.... The judge's output is unchanged.
 SHA256 = {
-    "e2f-part.json": "ccd556a31f333fe4f03082c569331338a261c5c6f42c269830821b47e58b27a9",
+    "e2f-part.json": "f158a8957237b1021772d8932a3d5f1d48e39222a232d255be409fec8f695edf",
     "judge-output.txt": "0b92f4df8f253a769f97eb8ea9417d9407db33dbe6361f7a372e00e9f93a9843",
 }
 VERDICT = "== E2F SOFTWARE VERDICT: PASS, the named model recovers events the frozen model misses"

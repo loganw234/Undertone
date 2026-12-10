@@ -44,8 +44,12 @@ PART = "e2k-part.json"
 OUTPUT = "judge-output.txt"
 # `sha256sum` of the committed files, taken by the lead when they were put in the tree, 2026-12-07 12:12: the part as
 # the run wrote it at d87f2c1, under the definition 7f0620d6...; the output with its line ends LF.
+# Restated by the lead on 2026-12-10, in round 10: the part is now a second run's, made on a git archive export of
+# b8a4f2c (parcel/LRN-W) from 09:29:43 that day (the recording made again first, to 09:31:51) under round 10's
+# definition (2f704b5f...). It differs from the first's in the definition's hash alone; the first part's SHA-256 was
+# 1bbaa26f.... The judge's output is unchanged.
 SHA256 = {
-    "e2k-part.json": "1bbaa26f62d045cfbefbfe3be5705f3aafa902e167c8c8372a7859fe64ef8860",
+    "e2k-part.json": "b996cb8a696a5d95761356c47623662d91532402db1ab56634ab862e66ccaf3a",
     "judge-output.txt": "72c99066b01debf14752b1ce3ae82c7e9afe13cc0463154a3d0a0d2c6c353770",
 }
 VERDICT = "== E2K SOFTWARE VERDICT: PASS"

@@ -567,7 +567,8 @@ def test_e2k_card_record_the_models_side_is_what_was_hashed_before_the_card():
     card's piece, makes the software part's updates, resets, outcomes and every judged set, the last the named one,
     and ends with cases.json's counts; s-changed's expectation is not s-whitened's, its first 64 records the same; the
     premise EQUAL, (L - H) / 64 reads a model. The full form's software part is docs/studies/e2k/e2k-part.json byte
-    for byte. It cannot see that the lists are the ones made before the card: their hashes are held only by SHA256,
+    for byte; once E2K's record is made again under a later definition (round 10's), the same in every key but
+    spec_sha256, its own the card day's. It cannot see that the lists are the ones made before the card: their hashes are held only by SHA256,
     as the study gives them (57398f74..., 5f95b334...), and the files that are not committed only by those lists."""
     with open(RECORDINGS, encoding="utf-8") as f:
         recordings = json.load(f)["forms"]
@@ -645,7 +646,17 @@ def test_e2k_card_record_the_models_side_is_what_was_hashed_before_the_card():
             assert control["sha256"] != whitened["sha256"] and control["head_sha256"] == whitened["head_sha256"]
             assert HEAD <= changed["record"] < control["records"], changed
     with open(E2K_PART, "rb") as f:
-        assert data("cases/full/software-full.json") == f.read(), "the full form's software part is not E2K's record"
+        e2k = f.read()
+    card = data("cases/full/software-full.json")
+    if card != e2k:
+        # Restated by the lead in round 10 (2026-12-10): E2K's record was made again under round 10's definition, and
+        # put_records_r10.py wrote it only after holding every key but spec_sha256 to the one it replaced. The card's
+        # copy keeps the card day's definition; the rest is E2K's record, key for key.
+        mine, theirs = json.loads(card), json.loads(e2k)
+        assert mine["spec_sha256"] == DEFINITION and theirs["spec_sha256"] != DEFINITION, \
+            "the full form's software part is not E2K's record"
+        del mine["spec_sha256"], theirs["spec_sha256"]
+        assert mine == theirs, "the full form's software part is not E2K's record in every key but the definition's"
 
 
 def test_e2k_card_record_the_record_and_printed_outputs_agree_on_what_each_verdict_rests_on():

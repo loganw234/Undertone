@@ -43,8 +43,11 @@ OUTPUT = "judge-output.txt"
 # `sha256sum` of the committed files, taken when they were put in the tree, 2026-12-02: the part as the run wrote it
 # on an export of 4897f7c, under round 8's definition (7f0620d6...); the output with its line ends LF (the run's own
 # file, 737766c9..., held eleven CR bytes).
+# Restated by the lead on 2026-12-10, in round 10: the part is now a second run's, made on a git archive export of
+# b8a4f2c (parcel/LRN-W) from 09:29:43 that day under round 10's definition (2f704b5f...). It differs from the first's
+# in the definition's hash alone; the first part's SHA-256 was 69ac9d6f.... The judge's output is unchanged.
 SHA256 = {
-    "e1f-part.json": "69ac9d6f3992865c682e48b0ef24ea54329d8a4680a5b9ebd0089850e9c7d42f",
+    "e1f-part.json": "198c0060ec2a209066ec0aec53abf41b3c4ecf29e4f3e20087cc681565c12c5a",
     "judge-output.txt": "9983499771da976af60c96296c142b1527f498e900090163edafeb8a791e5f3c",
 }
 VERDICT = ("== E1F SOFTWARE VERDICT: PASS, the fabric's learner's named set is inside the tolerance of E0's "
