@@ -452,7 +452,10 @@ def compare(folder, runs_dir, form, out=print, e1w=True):
             found[r["name"]] = {"files": str(e)}
             continue
         ident = P0.compare_blocks(data, exp, remake(folder, form, r, exp))
-        passed = any(line.startswith("PASS host.run_case") for line in log.splitlines())
+        # The log's last line, as E2W's, E2K's and E3C's checks read it, where E1F's reads any line (VEW2's M15): every
+        # log of E1F's and E2K's card days ends with run_case's PASS line.
+        last = [x for x in log.split("\n") if x.strip()][-1:]
+        passed = bool(last) and last[0].startswith("PASS host.run_case")
         ended = isinstance(report.get("run"), dict) and report["run"].get("records") == exp["records"] and passed
         flags = P0.flags_seen(data)
         head = "== E1W RUN %s: %s" % (r["name"], "IDENTICAL, %d records" % ident["records"] if ident["identical"]
@@ -464,7 +467,7 @@ def compare(folder, runs_dir, form, out=print, e1w=True):
             head += "; the run did not end with every record and its PASS line (%s)" % (
                 report.get("refused") or report.get("deadline") or report.get("failed") or
                 ("report.json says %r records of %d" % (said, exp["records"]) if said != exp["records"] else
-                 "no PASS line"))
+                 "its log does not end with run_case's PASS line"))
         lines.append(head)
         ok = ident["identical"] and ended and flags == exp["flags"]
         bad = None if ok else head

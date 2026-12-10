@@ -531,6 +531,28 @@ def no_pass_line(cases, runs, name):
         fh.write("FAILED host.run_case: planted\n")
 
 
+def no_log(cases, runs, name):
+    os.remove(os.path.join(runs, name + ".log"))
+
+
+def empty_log(cases, runs, name):
+    with open(os.path.join(runs, name + ".log"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("\n")
+
+
+def pass_line_not_last(cases, runs, name):
+    """The log's PASS line kept, and a line after it: the check reads the log's last line, not any line."""
+    with open(os.path.join(runs, name + ".log"), "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("planted: a line after run_case's PASS line\n")
+
+
+def unreadable(file):
+    def plant(cases, runs, name):
+        with open(os.path.join(runs, name, file), "w", encoding="utf-8", newline="\n") as fh:
+            fh.write("{ planted: not JSON\n")
+    return plant
+
+
 def order_late(report):
     """The order's write landed a frame after the first update's began: each bracket inside its window still."""
     ops = report["learner"]["ops"]
@@ -548,12 +570,27 @@ RUN_PLANTS = {
                        ["NOT RUN or its files unreadable: no report.json"], ""),
     "the run ended at its deadline": ("short", "s-frozen", in_report(lambda x: x.update(deadline="planted")),
                                       ["the run ended %s"], "deadline"),
+    "the run refused": ("short", "s-frozen", in_report(lambda x: x.update(refused={"name": "PLANTED"})),
+                        ["the run ended %s"], "refused PLANTED"),
+    "the run's records refused": ("short", "s-frozen",
+                                  in_report(lambda x: x.update(records_refused={"name": "PLANTED"})),
+                                  ["the run ended %s"], "refused PLANTED"),
+    "the run failed": ("short", "s-frozen", in_report(lambda x: x.update(failed="planted")),
+                       ["the run ended %s"], "failed"),
+    "the device's close failed": ("short", "s-frozen", in_report(lambda x: x.update(close_failed="planted")),
+                                  ["the run ended %s"], "close_failed"),
     "report.json's records one short": ("short", "s-frozen", in_report(lambda x: x.update(records=x["records"] - 1)),
                                         ["report.json says %r records of %d"], ""),
     "the run's records one short": ("short", "s-frozen",
                                     in_report(lambda x: x["run"].update(records=x["run"]["records"] - 1)),
                                     ["report.json says %r records of %d"], ""),
     "no PASS line": ("short", "s-frozen", no_pass_line, ["its log does not end with run_case's PASS line"], ""),
+    "report.json unreadable": ("short", "s-frozen", unreadable("report.json"),
+                               ["NOT RUN or its files unreadable: no report.json"], ""),
+    "no log": ("short", "s-frozen", no_log, ["its log does not end with run_case's PASS line"], ""),
+    "an empty log": ("short", "s-frozen", empty_log, ["its log does not end with run_case's PASS line"], ""),
+    "the PASS line not the log's last": ("short", "s-frozen", pass_line_not_last,
+                                         ["its log does not end with run_case's PASS line"], ""),
     "a recording read back otherwise": ("short", "s-frozen", in_report(
         lambda x: x["replay"]["read_back_sha256"].__setitem__(0, "0" * 64)),
         ["its replay read back is not its list's for every recording"], ""),
@@ -562,6 +599,8 @@ RUN_PLANTS = {
         ["its replay read back is not its list's for every recording"], ""),
     "the guard": ("short", "s-frozen", in_report(lambda x: x["replay"].update(guard_intact=False)),
                   ["its replay's guard is not intact"], ""),
+    "the guard not reported": ("short", "s-frozen", in_report(lambda x: x["replay"].pop("guard_intact")),
+                               ["its replay's guard is not intact"], ""),
     "one record changed": ("short", "s-frozen", in_records("records.bin", 4000, 3), ["DIFFERENT: %s"],
                            '{"record": 4000, "field": "score"'),
     "the expectation's flags": ("short", "s-frozen", in_expectation(lambda x: x.update(flags=1)),
@@ -570,6 +609,19 @@ RUN_PLANTS = {
                        ["DIFFERENT by the box's hashes"], ""),
     "the box's block hash": ("full", "f-frozen-p0", in_hashes(lambda x: x["blocks"].__setitem__(0, "0" * 64)),
                              ["DIFFERENT by the box's hashes"], ""),
+    "the box's coreutils hash": ("full", "f-frozen-p0", in_hashes(lambda x: x.update(sha256_coreutils="0" * 64)),
+                                 ["DIFFERENT by the box's hashes"], ""),
+    "the box's record count": ("full", "f-frozen-p0", in_hashes(lambda x: x.update(records=x["records"] - 1)),
+                               ["DIFFERENT by the box's hashes"], ""),
+    "the box's hashes missing": ("full", "f-frozen-p0", removed("hashes.json"),
+                                 ["DIFFERENT by the box's hashes", "flags %r seen where the model's are %r"],
+                                 "DIFFERENT by the box's hashes"),
+    "the box's hashes unreadable": ("full", "f-frozen-p0", unreadable("hashes.json"),
+                                    ["DIFFERENT by the box's hashes", "flags %r seen where the model's are %r"],
+                                    "DIFFERENT by the box's hashes"),
+    "the kept head missing": ("full", "f-frozen-p0", removed("head.bin"),
+                              ["its kept records could not be read: %s", "its %s differ from the model's first at %r",
+                               "its %s differ from the model's first at %r"], ""),
     "the box's flags": ("full", "f-frozen-p0", in_hashes(lambda x: x.update(flags=1)),
                         ["flags %r seen where the model's are %r"], "flags 1 seen where the model's are 0"),
     "the kept reads missing": ("full", "f-frozen-p0", removed("reads.bin"),
@@ -623,6 +675,43 @@ def test_ew_e2w_card_every_reason_check_run_gives_has_its_plant():
     planted = sorted({t for v in RUN_PLANTS.values() for t in v[3]})
     print("EW E2W card, check_run's %d reasons, each planted: %s" % (len(templates), planted))
     assert len(templates) == 12 and sorted(set(templates)) == planted
+
+
+LEFT_OUT = {"short": ["s-changed"], "full": ["f-learner0-p0"]}
+
+
+def test_ew_e2w_card_the_runs_left_out_of_the_parts_read_back_and_flags_would_add_nothing_to_them(short_day,
+                                                                                                    full_day):
+    """Limit 9's argument for `compare`'s `r["model"] in MODELS` (VEW2's M10 and M11), its premise held on both small
+    days. The runs it leaves out are v1.0's learner and s-changed, and no other. For every recording of the layout's
+    listing that such a run replays, the models' runs read back that recording, and the same hash. The flags its
+    expectation holds are among the models' runs' flags. A card run that is not so fails its own check before the part
+    is made (C15's four plants on these runs). So adding these runs to the map and the flags, as M10 and M11 do,
+    changes neither on a day whose runs all pass. On a day where one fails, the day FAILs first. No test can tell M10
+    or M11 from the code, and limit 9 names them."""
+    for form, the_day in (("short", short_day), ("full", full_day)):
+        cases, _data, runs, _c, _l = the_day
+        lay, _info = e2w.layout_of_folder(cases, form)
+        listing = {e["file"] for e in lay["listing"]}
+        kept, flags, out = {}, 0, []
+        for r in K2.read_order(cases, form):
+            model = e2w.model_of(r)
+            rep = K2.read_json(os.path.join(cases, r["case"], "replay.json"))
+            back = K2.read_json(os.path.join(runs, r["name"], "report.json"))["replay"]["read_back_sha256"]
+            exp = K2.read_json(os.path.join(cases, "expect", r["name"] + ".json"))
+            pairs = dict((x["file"], h) for x, h in zip(rep["recordings"], back) if x["file"] in listing)
+            if model in e2w.MODELS:
+                for file, h in pairs.items():
+                    kept.setdefault(file, h)
+                flags |= exp["flags"]
+            else:
+                out.append((r["name"], pairs, exp["flags"]))
+        print("EW E2W card, %s: left out %r, each recording of the listing it replays %r" % (
+            form, [n for n, _p, _f in out], [len(p) for _n, p, _f in out]))
+        assert [n for n, _p, _f in out] == LEFT_OUT[form], form
+        for name, pairs, f in out:
+            assert pairs and all(kept.get(file) == h for file, h in pairs.items()), (form, name)
+            assert f | flags == flags, (form, name, f, flags)
 
 
 @pytest.fixture(scope="module")

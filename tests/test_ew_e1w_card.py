@@ -268,6 +268,16 @@ def no_pass_line(folder, name):
         fh.write("FAILED host.run_case: planted\n")
 
 
+def no_log(folder, name):
+    os.remove(os.path.join(folder, "runs", name + ".log"))
+
+
+def pass_line_not_last(folder, name):
+    """The log's PASS line kept, and a line after it: E1W reads the log's last line, as E2W does (VEW2's M15)."""
+    with open(os.path.join(folder, "runs", name + ".log"), "a", encoding="utf-8", newline="\n") as fh:
+        fh.write("planted: a line after run_case's PASS line\n")
+
+
 def in_report(fn):
     return lambda folder, name: edit_json(os.path.join(folder, "runs", name, "report.json"), fn)
 
@@ -281,9 +291,12 @@ def order_late(report):
 # Each check of a run in `compare` that no other check sees, planted alone: (run, plant, the failing line's head, its
 # tail). The flags are planted in the model's expectation: a record's flags are in its hash, so no change to the
 # card's records makes the flags differ and the records not. The two plants of `ended` are its two halves.
+NOT_ENDED = "; the run did not end with every record and its PASS line (its log does not end with run_case's PASS line)"
 RUN_PLANTS = {
-    "no PASS line": ("s-matched", no_pass_line, "== E1W RUN s-matched: IDENTICAL, ",
-                     "; the run did not end with every record and its PASS line (no PASS line)"),
+    "no PASS line": ("s-matched", no_pass_line, "== E1W RUN s-matched: IDENTICAL, ", NOT_ENDED),
+    "no log": ("s-matched", no_log, "== E1W RUN s-matched: IDENTICAL, ", NOT_ENDED),
+    "the PASS line not the log's last": ("s-matched", pass_line_not_last, "== E1W RUN s-matched: IDENTICAL, ",
+                                         NOT_ENDED),
     "the run's records one short in report.json": (
         "s-matched", in_report(lambda x: x["run"].update(records=x["run"]["records"] - 1)),
         "== E1W RUN s-matched: IDENTICAL, ", "; the run did not end with every record and its PASS line (report.json "
