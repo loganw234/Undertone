@@ -14,7 +14,7 @@ Held here, from the committed vectors alone (the recordings are not in the tree)
 And each refusal by name, on a piece, a replay list, a station and an order planted wrong.
 
 WHAT THIS CANNOT SEE: whether the recordings on disk are the ones blocks.json names (the experiment and the cases hold
-each payload to its SHA-256 when they read it); whether the learner's update and commit fit their windows in the fabric.
+each payload to its SHA-256 when they read it); whether the fabric meets the definition's 256 frames for an update.
 """
 import os
 import sys

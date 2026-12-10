@@ -28,7 +28,8 @@ schedules that do not join back into the stream's (PIECE_SET); an order outside 
 Standard library, `spec/` and hw/e3c/cut.py's `most_frames`. Desktop only: nothing the box runs imports this file.
 
 WHAT IT CANNOT SEE: whether a record is the model's (that is the comparison's); the samples the card reads, which
-never come back; whether the learner's update and commit fit their windows in the fabric (RTL-W's figures).
+never come back; whether the fabric meets the definition's `update_frames`, 256, for an update at any order (the
+commit at E + 8,192 is far past it; RTL-W's measured clocks are the evidence).
 """
 import hashlib
 import json

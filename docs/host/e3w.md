@@ -63,13 +63,13 @@ E2K's, renamed. *Each waits for `hw/e3w/e3w.py`.*
 
 ## 6. What waits, and for what
 
-- **W3, the update's length in the fabric.** c = E + 8,192 holds if the update and its solve finish well inside 8,192 frames after their placement; RTL-W measures it.
+- **W3, the update's length in the fabric: settled by the definition** (the lead, 06:40). An update named at u is finished at u + `update_frames`, 256 frames (`spec/undertone.toml`, [learn]; `docs/rtl/learn.md`, section 2.4), at every order; until then a commit is refused UPDATE_UNFINISHED. c = E + 8,192 is far past it. Meeting that inside T1's spare is RTL-W's requirement, and RTL-W's measured clocks are its evidence when they come.
 - **W7, the stand-in that whitens, and EW's host call for the order.** The card's small plan and short form run on the stand-in before the image exists.
 - **W8, the image:** v1.1's s16x1, and its clock, read from the image.
 
 ## 7. Limits
 
-1. **What the cut cannot see:** whether a record is the model's (that is the comparison's); the samples the card reads, which never come back; whether the learner's operations fit their windows in the fabric.
+1. **What the cut cannot see:** whether a record is the model's (that is the comparison's); the samples the card reads, which never come back; whether the fabric meets the definition's 256 frames for an update (W3: RTL-W's measurement, and the card's own operation lines).
 2. **The sizes of traces are an ESTIMATE,** E3C's figure for its pieces.
 3. **On the card, bit identity only:** the readings are the software's, read again.
 
