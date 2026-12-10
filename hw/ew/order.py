@@ -89,6 +89,21 @@ def order_line(name, ops):
             "its naming" % (name, ops[0]["arg"], after, before)), None
 
 
+def order_registers_line(name, exp, report):
+    """(line, the line again when it fails, else None): the order's two rows at the end of a run, lrn_order and
+    lrn_cap_order as `lrn_registers` read them (`report["learner"]["end"]`, a case run with `--order-max`), against
+    the model's (`exp["end"]`, the learner's `order_in_force` and `order_max`). E2C's `registers_lines` reads neither."""
+    end = (report.get("learner") or {}).get("end")
+    want = exp["end"]
+    have = [None if not isinstance(end, dict) else end.get(k, "missing") for k in ("lrn_order", "lrn_cap_order")]
+    mine = [want["lrn_order"], want["lrn_cap_order"]]
+    if have != mine:
+        line = "%s the order's rows at the end: lrn_order %r, lrn_cap_order %r where the model's are %d and %d: NOT " \
+               "the model's" % (name, have[0], have[1], mine[0], mine[1])
+        return line, line
+    return "%s the order's rows at the end: lrn_order %d, lrn_cap_order %d, the model's" % (name, mine[0], mine[1]), None
+
+
 def model_script(script):
     """A layout's script as `model.run.learning` takes it: {next index: [(op, arg), ...]} in the host's order."""
     out = {}

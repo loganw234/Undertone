@@ -2,7 +2,7 @@
 
 Written by parcel EW in round 10, 2026-12-10, from its design as the lead ruled it. The design is in the round's ledger, EW.md, the entry of 05:59. The ruling, R1 to R10 as recommended, is the lead's entry of 06:04 in the same folder. The learner's interface is LRN-W's ruled design, item 7 of its ledger (06:01). The ledgers are not in the tree. Labels are those of [the design D0](../studies/D0-rough-design.md): MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure on this page is in the register at the end, with the command or test that prints or holds it, or the file it is read from.
 
-**This page is written in parts, as the parcel builds.** This first part has the layouts, the injection sets and recordings, the prediction, the verdicts and controls as ruled, and the card's side as far as it needs neither the definition's new rows nor LRN-W's learner. What waits for them is marked WAITS.
+**This page is written in parts, as the parcel builds.** The first part has the layouts, the injection sets and recordings, the prediction, the verdicts and controls as ruled, and the card's side as far as it needs neither the definition's new rows nor LRN-W's learner. The second part is the card's day of each stage, written before LRN-W's learner was in the branch and run on it after its merge. What waits for the lead's full runs or the card is marked WAITS.
 
 ## What this is, and what it is not
 
@@ -16,15 +16,22 @@ Round 10's plan ([R10](../plans/R10-v1.1-the-learner-that-whitens.md)) takes v1.
 
 | file | what | imports |
 |---|---|---|
-| `tests/test_ew_e1w.py` | E1W's plan (E1F's, the seeds new), its injection set, its prediction and control C6's figure | the model's records and source, `stats.theory`, `stats.tolerance`, E1's, E1F's, E2F's and E2K's scripts |
-| `tests/test_ew_e2w.py` | E2W's plan, its injection set, its recordings and their writer, its first-order prediction at every set of the curve, both orders; controls C2 and C3 | the model, `stats.theory`, `learn/`'s refusals, E3C's cut, E1's, E2's, E2F's and E2K's scripts |
+| `tests/test_ew_e1w.py` | E1W's plan (E1F's, the seeds new), its injection set, its prediction, its part (E1F's evaluation at the order), its instruments, its short form in the gate, and control C6 | the model's records and source, `stats.theory`, `stats.tolerance`, E1's, E1F's, E2F's and E2K's scripts |
+| `tests/test_ew_e2w.py` | E2W's plan, its injection set, its recordings and their writer, its first-order prediction at every set of the curve, both orders; its run, part, instruments and plan check (an unmade update among them, ruled (a)); its short form in the gate; controls C2, C3, C4 and C9 | the model, `stats.theory`, `stats.matched`, `learn/`, E3C's cut, E1's, E2's, E2F's and E2K's scripts |
+| `tests/test_ew_judge.py` | each stage's judge, V1 to V5 for E2W and E1W's verdict, each clause alone and taken out; controls C1, C7, C8 and C14 on the short part | `stats.coloured`, `stats.tolerance`, the two experiments, E2K's judge |
+| `tests/test_ew_host.py` | the order's lines in `host/` ([the host's side](../host/ew.md), sections 1 to 4) | `host/`, the definition |
 | `vectors/ew/injection_sets.json` | each stage's and form's injection set, hashed before any run | written by code that imports nothing of the project |
 | `vectors/ew/recordings.json` | E2W's recordings of each form: file, first frame, frames, payload SHA-256 | written by the experiment's own writer |
 | `hw/ew/ew.py` | the card's side on the desktop, its first part: the layouts, the scripts with the order, the cut, the runs | the experiments, E1F's, E2C's and E2K's card code, `hw/ew/order.py` |
 | `hw/ew/order.py` | the learner's run loop, the order's script, and the stand-in cards that answer the order's rows, bound to no experiment, so that E3W's card side imports them ([the host's side](../host/ew.md), section 5) | the model's learner, E0C's kernel model, E2C's and E2K's stand-ins and E2K's refusals |
 | `tests/test_ew_card.py` | the stated layouts and cut, control C5, the scripts' checks, the loop against E2K's and the model's | the above |
+| `hw/ew/e2w.py` | E2W's card day on the desktop: cases, expectations, the stand-in's day, the compare ([the host's side](../host/ew.md), "E2W's card day") | E2W, its judge, E2K's and E2C's card code, `hw/ew/ew.py`, `hw/ew/order.py` |
+| `hw/ew/e1w.py` | E1W's card day on the desktop, the same steps (the host's side, "E1W's card day") | E1W, its judge, E1F's, E2C's and E2K's card code, `hw/ew/ew.py`, `hw/ew/order.py` |
+| `hw/ew/box_e2w.sh`, `hw/ew/box_e1w.sh` | each stage's runs on the box, the lead's: E2K's and E1F's box scripts but for five lines each | coreutils, `hw/e0c/run_piece.py`, `host.run_case`, `hw/e3c/keep.py` (E2W's), `hw/manifest.py` |
+| `tests/test_ew_box.py` | each box script line for line its parent's but for the lines named, and the control: each of its parent's refusal clauses planted alone | `difflib`, E2K's cut test |
+| `tests/test_ew_e2w_card.py`, `tests/test_ew_e1w_card.py` | each stage's day through the stand-in on a small plan, judged, and the judge's controls | the above |
 
-Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw/` folder is changed by this parcel. `host/` gains the order's lines once the definition is in the branch (WAITS). The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (R10).
+Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw/` folder is changed by this parcel. `host/` gains the order's lines ([the host's side](../host/ew.md), sections 1 to 4). The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (R10).
 
 ## E1W: white noise
 
@@ -78,6 +85,12 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 - **V5, POWER:** (d), on the same layout and records, fails V4's check. If it passed, the check could not tell the two apart, and the verdict is FAIL, NO_POWER;
 - **V6:** (a), (d) and the curve reported with their gains and paired z, not gated.
 
+**An update that makes no set (ruled (a), the coordinator's word received at 07:55, EW27).** LRN-W's learner refuses a law whose lag sums' estimate is not positive definite, WHITEN_LAW, and that update makes no set: the model's own outcome (LRN-W's limits), which the card latches the same way. It is rare at the stated forms, about 0.006 at the 128 pairs of t = 12 and none seen at 256 (EW26, an ESTIMATE). If it happens:
+- **the part keeps the point:** an entry with `"unmade": "WHITEN_LAW"`, where and how it was to be made, and no figure, read or pair; `curve_unmade` lists its t. The run's own record of it, `updates` and `laws`, must say the same, and nothing else may be unmade (`not_as_stated`, `run_reasons`);
+- **the judge prints it** as "no set, WHITEN_LAW", and the curve's head says how many of its 9 points were unmade. V1 to V5 read t = 43 alone;
+- **if t = 43 is unmade,** V3 and V4 fail by that name: there is no named set to gain or reach. V1, V2 and V5 are read as ever; the probe is not taken;
+- **the store's epochs:** an unmade update writes nothing to the shadow, and the store's shadow after a swap holds the set that was active, so the commit after it exchanges back: that epoch runs the set active before the last swap, not the last set made (`model.weights.Store`). The training stretch's replay (`epoch_sets`) follows the store. The learner's windows do not depend on the scores, so every later update is the same with the refusal or without it (C14).
+
 ## The prediction, committed before any run
 
 **E2W, first order** (`prediction` in `tests/test_ew_e2w.py`, held by `test_ew_e2w_the_prediction_is_the_ledgers` to the ledger's 06:09). E2K's first order, generalised: the set is B (s + e), B the window's band for the limit law, the limit law Yule-Walker from each lag's mean over the held blocks' autocovariances. At order 0 B is the identity, and the function gives E2K's own PREDICTED again.
@@ -113,16 +126,22 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 
 | control | the fault | what must see it | in the tree |
 |---|---|---|---|
-| C1 | order 0 named as E2W's named model | V4 fails | WAITS: the learner |
+| C1 | order 0 named as E2W's named model | V4 fails | `tests/test_ew_judge.py`, on the short form; the full run's, WAITS |
 | C2 | E2W's layout one window short | rule 1, INJECTION_SET, before a frame | yes |
-| C3 | one sample of one recording changed | the replay, REPLAY_HASH; on the card, s-changed seen at its record | the replay, yes; the card WAITS |
-| C4 | a reset one frame late, on the small plan | the sets differ from that reset on; the instrument fails | WAITS: the learner |
+| C3 | one sample of one recording changed | the replay, REPLAY_HASH; on the card, s-changed seen at its record | the replay, yes; the card's in `tests/test_ew_e2w_card.py`, on the stand-in; the card's own, WAITS |
+| C4 | a reset misplaced, on the small plan | the sets differ from that reset on; the instrument fails. On the card, every reset 128 frames late: DIFFERENT at the record the model predicts, and `lrn_count0` named | `tests/test_ew_e2w.py` and `tests/test_ew_e2w_card.py`, on the stand-in; the card's own, WAITS |
 | C5 | a piece cut off its bound | PIECE_CUT off the grid or inside a recording; PIECE_LENGTH past one segment | yes |
-| C6 | E1W: the colour's law held in white noise, d 1.661879, P_D 0.253195 | REACHES fails, with probability above 0.999999 at both forms | its figure, yes; the run WAITS |
-| C7 | E2W: the law's sums not cleared at the reset, limit 0.2471 | V4 fails | WAITS: the learner |
-| C8 | E2W: the band without its corners | reported, not gated: it fails V4 with probability 0.94 full and 0.86 short | WAITS: the learner |
-| C9 | E2K's rule controls, carried over | each by its own line | WAITS: the judge |
-| C10 | E1F's controls for E1W | each by its own line | WAITS: the judge |
+| C6 | E1W: the colour's law held in white noise, d 1.661879, P_D 0.253195 | REACHES fails, with probability above 0.999999 at both forms | its figure, yes; on the short form, `tests/test_ew_e1w.py`; the full run's, WAITS |
+| C7 | E2W: the law's sums not cleared at the reset, limit 0.2471 | V4 fails | `tests/test_ew_judge.py`, on the short form; the full run's, WAITS |
+| C8 | E2W: the band without its corners | reported, not gated: it fails V4 with probability 0.94 full and 0.86 short | `tests/test_ew_judge.py`, on the short form; the full run's, WAITS |
+| C9 | E2K's rule controls, carried over | each by its own line | rules 1 to 5 in `tests/test_ew_e2w.py`; on the card, one record changed, s-changed's records the whitened run's, one named read moved, the judge's output not the software's, in `tests/test_ew_e2w_card.py`, on the stand-in; the card's own, WAITS |
+| C10 | E1F's controls for E1W | each by its own line | on the card, one record changed, the moved run the learner's own, the judge's output not the software's, a field E1W adds changed, in `tests/test_ew_e1w_card.py`, on the stand-in; the card's own, WAITS |
+| C11 | a fabric that takes the order's write and keeps whitening by 0 | DIFFERENT at the record the model predicts, a commit; the order's rows `lrn_order 0` | both card tests, on the stand-in |
+| C12 | v1.0's learner given the order 2's records (E2W full) | DIFFERENT, and its probe names `named0-full.blob` | `tests/test_ew_e2w_card.py`, on the stand-in |
+| C13 | each box script with one of its parent's refusal clauses planted | a difference the test does not name | `tests/test_ew_box.py`, 29 plants |
+| C14 | E2W: an update unmade, WHITEN_LAW (ruled (a)) | on a run, a learner that refuses at t = 12: the part is made, the point "no set, WHITEN_LAW", the judge's every other line the run's without it, the training stretch the store's, and `expect` refuses the form, SCRIPT_WINDOW. On the short part, t = 12 changes no V; t = 43 fails V3 and V4 by that name. Nine records of an unmade update that do not agree, each not as stated | `tests/test_ew_e2w_card.py`, `tests/test_ew_judge.py` and `tests/test_ew_e2w.py`; the full run's own, WAITS |
+
+E1F's other card controls (a bracket outside its window, the probe's coefficient moved, a blank record, a later piece's seed, an end register, a matched read) are held by E1F's own tests on the same functions, which E1W imports unchanged. They are not repeated.
 
 ## The card's side, its first part
 
@@ -153,20 +172,28 @@ The host's lines for the order, `lrn_set_order`, `lrn_open`'s `order_max` and th
 
 **The run loop.** `learner_run` is E2K's loop with the order: ("order", p) made by `learner.order`, and an unmade update latched under its own name, QUANTISE_INPUT or WHITEN_LAW, read from `updates[i]["name"]`. The earlier loops (`hw/e2k/e2k.py`, `hw/lrnc/windows.py`) know no "order" and latch every unmade update as QUANTISE_INPUT, so a whitening run goes through none of them, and none of them is edited. On v1.0's learner, a script without the order is E2K's loop's run record for record and outcome for outcome, and the model's own `run.learning` gives the same records. A script with the order, on a learner that does not make it, is refused CASE_SET before a frame is read.
 
-**What waits for the definition and LRN-W's learner:** the cases, the model's expectations, the stand-in card answering `lrn_order` and `lrn_cap_order`, the host's call that writes the order, the box's script, and the judge.
+## The card's side, its second part
+
+Each stage's card day is stated in [the host's side](../host/ew.md), sections 6 and 7: the commands, the runs, what `cases` writes, and what `compare` judges. `hw/ew/e2w.py` and `hw/ew/e1w.py` import E2K's, E1F's and E2C's card code where it takes its layout or folder as an argument, and edit none of it (R7). Their own code is the code that runs the learner, since every earlier loop makes no order. It also covers the cases, the expectations, the card's part and its judge.
+
+**What a card day's PASS will say** is bit identity, the model's authority: every record of every run, each operation's outcome and bracket, the registers at the end with the order's two rows, the sets the probe solves from the card's own score words. Then each stage's own evaluation on the card's reads, field by field the software part's, and its judge's output the software's byte for byte. **Nothing on the card is evidence about sensitivity;** that is the software part's, read back.
+
+**What has run of the second part:** since LRN-W's merge (05d4293), each stage's day on the stand-in, on small plans of 16 trials a block, both forms, every run IDENTICAL and each judged PASS, with the controls C10 to C12 and C14 (EW28). **WAITS:** the stated forms' days, which need the lead's full runs and RTL-W's kernel.
 
 ## Limits
 
-1. **Nothing of either experiment has run** but its layouts, its sets and its recordings. Every figure about a run is COMPUTED or an ESTIMATE.
+1. **Neither full run has run.** They are the lead's. The short forms run in the gate on LRN-W's learner since its merge (05d4293), and so do the small plans of the card tests. No figure of a full run is on this page: every figure about one is COMPUTED or an ESTIMATE, and E1W-software.md and E2W-software.md are written after the lead's full runs (R8).
 2. **The predictions are floats for an idealised learner.** LRN-W's integer arithmetic, its law on a grid of 2^-24, is not modelled. A law on a grid of 2^-8 would cost at most 2.3e-4.
 3. **The failure probabilities are ESTIMATEs:** Gaussian held-out counts averaged over 100 to 400 training draws. The 0.0005 rests on the tail of 400 draws.
 4. **E1W cannot see either hazard,** nor any fault that matters only when the law is not zero.
 5. **Its scope:** one colour, one pulse, one level, `s16x1`. Nothing of E3W.
-6. **The card's side has run only its layouts and its loop on v1.0's learner.** The loop's order operation has not met a learner that makes it.
+6. **The card's side has run on the stand-in only,** the model behind the box's path, on small plans of 16 trials a block: each stage's two forms through every step, and their controls, on LRN-W's learner since its merge. A PASS there says the cases, the expectations, the box's path and the judge agree with each other and with the model; nothing about a card. The stated forms' card days wait for the lead's full runs and RTL-W's kernel.
+7. **The box scripts are held to their parents by text, not by a run.** No box script of EW's has run anywhere; the lead's card day is their first run.
+8. **A form with an unmade update has no card day** (the coordinator's word, received after 07:55). The host latches the update's name, the next operation is refused, and `expect` refuses the form by name, SCRIPT_WINDOW, before any card time (C14). So that form's card day cannot run, and nothing wrong is claimed: the card is not asked to show what it would do there. EW has built no card-side path for it. If a full run's part has an unmade update, that form's card day is planned again then, and the lead decides it.
 
 ## Register
 
-"The parcel's tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_e1w.py tests/test_ew_e2w.py tests/test_ew_card.py`. Scratch scripts are in the round's scratch folder, `scratch/EW/`, not in the tree.
+"The parcel's tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_e1w.py tests/test_ew_e2w.py tests/test_ew_card.py tests/test_ew_box.py tests/test_ew_e2w_card.py tests/test_ew_e1w_card.py tests/test_ew_judge.py tests/test_ew_host.py`. Scratch scripts are in the round's scratch folder, `scratch/EW/`, not in the tree.
 
 | # | claim | basis | source or command | falsified by |
 |---|---|---|---|---|
@@ -194,3 +221,8 @@ The host's lines for the order, `lrn_set_order`, `lrn_open`'s `order_max` and th
 | EW22 | On a card, an operation placed at next index 0 landed at 441 to 891 (round 9's E2K card day) and at 296 to 711 (LRN-C's), never at 0 | READ | docs/studies/e2k-card/full and short, compare-output.txt line 2; docs/studies/learn-card/compare-output.txt | another card day |
 | EW23 | On the stand-in through host.run_case, an operation placed at 0 lands at the stand-in's stride: [37, 37], [64, 64] and [1, 1] at strides 37, 64 and 1 | MEASURED | LRN-C's flow case, 2026-12-10 07:18:54 (EW's scratch, `first_bracket.py`) | a rerun |
 | EW24 | The order's window [0, the end of the first update's window] holds each landing of EW22 and EW23 in all 7 of EW's learner scripts, by E2C's `ops_lines`; the first form, [0, 0], fails it | MEASURED | `test_ew_card_the_orders_window_holds_where_a_card_and_the_stand_in_land_an_operation_placed_at_0`, 42 landings, 2026-12-10 07:20:31; the first form planted in memory, seen 07:20:53 (EW's scratch, `old_window.py`) | a rerun |
+| EW25 | C13: each box script is its parent's line for line but for five lines; each of 29 refusal clauses planted alone, 17 in E2W's script and 12 in E1W's, is a difference the test does not name | MEASURED | `tests/test_ew_box.py`, with `tests/test_ew_card.py` 52 passed in 8.13 s, 2026-12-10 07:40:53 | a rerun; a change to either parent |
+| EW26 | LRN-W's law at order 2 is refused WHITEN_LAW from N label-0 windows of E2K's colour alone with probability 0.331 at N 4, 0.277 at 8, 0.190 at 16, 0.102 at 32, 0.0060 +- 0.0017 at 128 (t = 12 in the stated forms) and 0 of 2,000 at 256 (t = 13) | ESTIMATE | a float simulation, not the learner's integers: 2,000 draws at each N of independent 64-frame windows of the stationary law, the per-lag sums, Levinson refused where a reflection coefficient reaches 1, the law rounded to 2^-24 and held to the triangle (EW's scratch, `whiten_law_risk.py`, 2026-12-10 07:53:30) | the full run's own updates; the learner's integers on more draws |
+| EW27 | An unmade update on the curve is an entry "no set, WHITEN_LAW" that the judge prints; V1 to V5 read t = 43 alone, and an unmade t = 43 fails V4 by name; a figure over the curve says how many points were unmade. A form with an unmade update has no card day, and is replanned if the full run shows one. The small card plans take 16 trials a block | DECISION | the coordinator's words, received at 07:55 and after it, in the round's folder | the lead deciding otherwise |
+| EW28 | On LRN-W's learner, at 16 trials a block on the stand-in, each stage's two small forms PASS, every run IDENTICAL. C11: DIFFERENT at record 2432 (E2W) and 1408 (E1W), each a commit, as predicted. C4 on the card: DIFFERENT at record 10624, `lrn_count0` 519 where the model's is 520. C14 on a run: the update at t = 12 unmade, every other update the run's, the training stretch 0 records off the store's sets and 2,048 off the last sets made, the judge's lines the run's but for the curve's head, the point and V1's reasons one fewer, and `expect` refused SCRIPT_WINDOW. C1, C7 and C8 on the short form: V4 FAILED, -13.94, -7.39 and -11.12 se, where the named set's own V4 HELD at -0.55 | MEASURED | the parcel's tests, 183 passed in 178.86 s, 2026-12-10 08:13:23 to 08:16:24 (EW's scratch, `wt_all2.out`) | a rerun; a change to LRN-W's learner |
+| EW29 | The parcel's tests take 172.98 s alone in one process, 183 tests. The slowest are E2W's short form (34.73 s), the E2W card days' two setups (17.34 s and 13.06 s) and E1W's short form (13.81 s). This is what `model-tests` grows by, BELIEVED: that stage runs every test in one pytest, and its own figure is the lead's gate | MEASURED | the parcel's tests with `--durations=40`, 2026-12-10 08:09:12 to 08:12:07 (EW's scratch, `wt_all.out`, one failure there fixed before EW28's run) | the gate's own `model-tests` time |

@@ -43,6 +43,8 @@ import os
 import sys
 from fractions import Fraction
 
+import pytest
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 for _path in (ROOT, HERE):              # run as a script: the tree, and E1's, E1F's and E2K's scripts beside it
@@ -109,6 +111,12 @@ def colour_law_in_white():
     f = E1.facts()
     d = theory.deflection(K.facts()["whitened_coeffs"], f["injected"], f["sigma"])
     return d, theory.pd_matched(PFA, d)
+
+
+def ruled_law():
+    """E2K's ruled colour's law (`test_e2k_drift.LAW`: a1 734/400, a2 -361/400) as a law of the definition's grid,
+    (A_1, A_2) in 2^-LAW_FRAC_BITS, each rounded half to even as `model.whiten.law` rounds: control C6's law."""
+    return tuple(round(Fraction(v, K.LAW[2]) * 2 ** W2.LAW_FRAC_BITS) for v in K.LAW[:2])
 
 
 # ------------------------------------------------------------ the run: E1F's, the learner at ORDER
@@ -240,8 +248,11 @@ def instruments(part):
         reasons.append("the named update is at order %r and named %r, not order %d and made" % (
             part.get("update_order"), part.get("update_name"), ORDER))
     law, bound = part.get("law"), LAW_BOUND.get(part.get("name"))
-    if not isinstance(law, list) or len(law) != ORDER or bound is None:
+    if not isinstance(law, list) or len(law) != ORDER:
         reasons.append("the named set's law is %r, not %d coefficients" % (law, ORDER))
+    elif bound is None:
+        reasons.append("the named set's law is %r; the plan %r has no bound on it, which only the stated forms have"
+                       % (law, part.get("name")))
     else:
         for k, (a, b) in enumerate(zip(law, bound)):
             if abs(a) > b * 2 ** W2.LAW_FRAC_BITS:
@@ -389,7 +400,7 @@ def test_ew_e1w_the_prediction_is_the_ledgers():
     d = E1.facts()["d"]
     assert 0.0627 < tolerance.tolerance(121 / 12001, d, 4000, 12000)["tolerance"] < 0.0629
     assert 0.01257 < tolerance.tolerance(3001 / 300001, d, 100000, 300000)["tolerance"] < 0.01259
-    # control C6's figure (EW28): the colour's whitened filter in white noise, far outside E1's tolerance
+    # control C6's figure (EW13): the colour's whitened filter in white noise, far outside E1's tolerance
     dc, pdc = colour_law_in_white()
     print("E1W: E0's figure %.6f; the colour's whitened filter in white noise d %.6f, P_D %.6f"
           % (theory.pd_matched(PFA, d), dc, pdc))
@@ -397,6 +408,159 @@ def test_ew_e1w_the_prediction_is_the_ledgers():
     for n, m in ((4000, 12000), (100000, 300000)):  # E1's check refuses it at both forms' sizes, all but surely
         pe = (int(PFA * m) + 1) / (m + 1)
         assert tolerance.rejection_probability(theory.pd_matched(pe, dc), pe, d, n, m) > 0.999999
+
+
+# ------------------------------------------------------------ the short form (the learner's run, in the gate)
+
+def test_gate_comparison_rules__ew_e1w_the_short_form_is_the_stated_experiment_and_its_instruments_hold():
+    got, part = short()
+    p = got["plan"]
+    reasons, broken = not_as_stated([part], ("short",)), instruments(part)
+    r = E1.result(part)
+    z = part["order0"]
+    print("E1W short form: seed %d, %d truth records, the update at %d at order %s, the commit at %d, held out from %d; "
+          "the plan: %s; the instruments: %s" % (p["seed"], p["trained_on"], p["update"], part["update_order"],
+                                                 p["commit"], p["A"], reasons or "as stated", broken or "they hold"))
+    print("E1W short form: the law a1 %.6f, a2 %.6f; the named set found %d of %d (%.5f), d %.4f; against its own D8 "
+          "%+.2f se, against E0's %+.2f se (%s); v1.0's set %s found %d, d %.4f" % (
+              part["law"][0] / 2 ** W2.LAW_FRAC_BITS, part["law"][1] / 2 ** W2.LAW_FRAC_BITS, part["found"], p["n"],
+              r["measured"], part["d_learned"], r["own"]["z_score"], r["e0"]["z_score"],
+              "INSIDE" if r["e0"]["inside"] else "OUTSIDE", z["how"], z["found"], z["d"]))
+    assert reasons == [] and broken == []
+    assert part["flags"] == 0 and part["held_out_epochs"] == [E1F.LEARNED_EPOCH] and part["training_replay_differ"] == 0
+    assert part["learner_counts"] == [p["trained_on"]] * 2 and part["order0_equals_trainer"] is True
+
+
+def test_gate_comparison_rules__ew_e1w_the_law_is_the_yule_walker_law_of_the_learners_own_windows():
+    """The named update's law is the exact Yule-Walker law of its label-0 windows, the windows E1's trainer takes
+    over [0, E) (`learn.trainer.labelled_windows`), each window's in-window lag products worked by numpy: within half a
+    step of 2^-24. The windows of N - 1 records give another law."""
+    import numpy as np
+    from learn import trainer
+    got, part = short()
+    p = got["plan"]
+    e = p["training_end"]
+    x = got["train"][:e].astype(np.int64)
+    labels = [r["index"] for r in got["truth"] if r["index"] + TAPS <= e]      # E1F's `trainer_of`'s records
+
+    def lags_of(indexes):
+        lags = [0] * (ORDER + 1)
+        for first, label in trainer.labelled_windows(indexes, TAPS, e):
+            if label == 0:
+                w = x[first:first + TAPS]
+                for lag in range(ORDER + 1):
+                    lags[lag] += int(np.dot(w[lag:], w[:TAPS - lag]))
+        return lags
+    assert len(labels) == p["trained_on"]
+    law = W2.yule_walker(lags_of(labels), TAPS)
+    got_law = [Fraction(a, 2 ** W2.LAW_FRAC_BITS) for a in part["law"]]
+    worst = max(abs(a - b) for a, b in zip(got_law, law))
+    fewer = W2.yule_walker(lags_of(labels[:-1]), TAPS)
+    print("E1W short form: the law (%.8f, %.8f), the windows' Yule-Walker (%.8f, %.8f), %.3g apart; with N - 1 "
+          "records' windows (%.8f, %.8f)" % (got_law[0], got_law[1], law[0], law[1], worst, fewer[0], fewer[1]))
+    assert worst <= Fraction(1, 2 ** (W2.LAW_FRAC_BITS + 1))
+    assert max(abs(a - b) for a, b in zip(got_law, fewer)) > Fraction(1, 2 ** (W2.LAW_FRAC_BITS + 1))
+
+
+def test_control_comparison_rules__ew_e1w_the_plan_sees_parts_that_are_not_the_stated_experiment():
+    """C10's plan: E1F's changes to a part, each leaving every found count as it was (`stated_changes`), and the
+    order's, each alone not as stated."""
+    _got, part = short()
+    p = plan("short")
+    changes = dict(E1F.stated_changes(p))
+    changes.update({
+        "another order": lambda ps: ps.__setitem__("order", 1),
+        "another law grid": lambda ps: ps.__setitem__("law_frac_bits", 16),
+        "the order's operation another order": lambda ps: ps["outcomes"][0].__setitem__(2, 1),
+        "the order's operation refused": lambda ps: ps["outcomes"][0].__setitem__(3, "LEARN_ORDER"),
+        "v1.0's set by a second pass in the short form": lambda ps: ps["order0"].update(how="second pass"),
+        "v1.0's counts that do not add up": lambda ps: ps["order0"]["pairs"].update(
+            other_only=ps["order0"]["pairs"]["other_only"] + 1),
+        "v1.0's set at another rate": lambda ps: ps["order0"].update(above=ps["order0"]["above"] - 1),
+        "another stage": lambda ps: ps.__setitem__("stage", "e1f"),
+    })
+    for what, change in changes.items():
+        ps = json.loads(json.dumps(part))
+        change(ps)
+        assert not_as_stated([ps], ("short",)), what
+    assert not_as_stated([part], ("short",)) == [] and not_as_stated([part]) != []
+    print("CONTROL E1W the plan: %d changes to the short form's part, each not as stated" % len(changes))
+
+
+def test_control_comparison_rules__ew_e1w_the_instruments_see_each_fault_alone():
+    _got, part = short()
+    step = 2 ** W2.LAW_FRAC_BITS
+    changes = {
+        "a training record out of place": lambda ps: ps.__setitem__("training_replay_differ", 1),
+        "the probe inexact": lambda ps: ps["probe"].__setitem__("exact", False),
+        "the probe another set": lambda ps: ps["probe"].__setitem__("equals_named", False),
+        "the probe short of rank": lambda ps: ps["probe"].__setitem__("rank", TAPS - 1),
+        "v1.0's set not the trainer's": lambda ps: ps.__setitem__("order0_equals_trainer", False),
+        "a second pass not the set from D": lambda ps: ps["order0"].update(how="second pass", equal_to_from_d=False),
+        "the named update at order 0": lambda ps: ps.__setitem__("update_order", 0),
+        "the named update unmade": lambda ps: ps.__setitem__("update_name", "WHITEN_LAW"),
+        "a1 outside its bound": lambda ps: ps["law"].__setitem__(0, int(LAW_BOUND["short"][0] * step) + 1),
+        "a2 outside its bound": lambda ps: ps["law"].__setitem__(1, -int(LAW_BOUND["short"][1] * step) - 1),
+        "no law": lambda ps: ps.__setitem__("law", None),
+    }
+    for what, change in changes.items():
+        ps = json.loads(json.dumps(part))
+        change(ps)
+        assert instruments(ps), what
+    assert instruments(part) == []
+    print("CONTROL E1W instruments: %d faults, each alone, each seen" % len(changes))
+
+
+def test_gate_comparison_rules__ew_e1w_rule_5_the_reported_model_is_the_named_one():
+    _got, part = short()
+    named, _r = report(part)
+    assert named["named"] == {"model": E1F.MODEL, "u": 131072, "epoch": 1, "trained_on": 1024} and named["reported"]
+
+
+def test_control_comparison_rules__ew_e1w_rule_5_another_model_is_refused():
+    _got, part = short()
+    e = plan("short")["update"]
+    for model, u, epoch in (("matched", None, None), (E1F.MODEL, e - E1F.SPACING, None), (E1F.MODEL, str(e), None),
+                            (E1F.MODEL, None, 0), ("trainer", None, None), ("order 0", None, None)):
+        with pytest.raises(LearnRefusal) as err:
+            E1F.report(part, model, u, epoch)
+        assert err.value.name == "NOT_THE_NAMED_MODEL", (model, u, epoch)
+    print("CONTROL E1W rule 5: the matched filter, a set made a trial early, the update's index as a string, epoch 0, "
+          "E1's trainer and v1.0's set, each asked for: NOT_THE_NAMED_MODEL")
+
+
+def test_control_comparison_rules__ew_e1w_c6_the_colours_law_held_in_white_noise_fails_reaches(monkeypatch):
+    """Control C6: the learner's own D and lag sums at its update, whitened by the colour's ruled law in place of the
+    law they give (`model.whiten.law` stood in, this test alone). Its set, on the short form's held-out records at its
+    own threshold, must fail E1's check against E0's efficiency (predicted with probability above 0.999999)."""
+    from model import whiten
+    got, part = short()
+    p = got["plan"]
+    u = got["learner"].updates[0]
+
+    def made(stood_in=None):
+        if stood_in is not None:
+            monkeypatch.setattr(whiten, "law", lambda *args, **kwargs: stood_in)
+        try:
+            out = whiten.whitened(list(u["difference"]), u["lags"], TAPS, 1, ORDER, W2.LAW_FRAC_BITS)
+        finally:
+            monkeypatch.undo()
+        return W2.pack_set(weights.quantise(list(out["set"])))
+    assert made() == u["blob"], "the learner's own set, made again from its D and lags"
+    ruled = ruled_law()
+    blob = made(ruled)
+    coeffs = E1F.coefficients_of(blob)
+    free, at = E1.split(p, E1.records_from(p, E1.stat_scores_at_reads(got["held"], coeffs), E1F.LEARNED_EPOCH))
+    entry = E1.entry("C6", free, at, p["A"])
+    f = E1.facts()
+    m = p["m"]
+    found = int(entry["hits"].sum())
+    check = tolerance.check_efficiency(found, p["n"], entry["threshold"]["pfa_effective"], f["d"], m)
+    d = theory.deflection(coeffs, f["injected"], f["sigma"])
+    print("CONTROL E1W C6: the law (%d, %d) in 2^-%d; its set's d %.6f in white noise; found %d of %d (%.5f) against "
+          "E0's %.6f, %+.2f se: %s" % (ruled[0], ruled[1], W2.LAW_FRAC_BITS, d, found, p["n"], found / p["n"],
+                                      check["expected"], check["z_score"], "INSIDE" if check["inside"] else "OUTSIDE"))
+    assert not check["inside"] and blob != u["blob"]
 
 
 if __name__ == "__main__":

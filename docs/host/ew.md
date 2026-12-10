@@ -2,7 +2,7 @@
 
 Round 10, parcel EW. The design is in the round's ledger, `ledger/EW.md` (05:59), ruled by the lead at 06:04. The definition's rows came with `lead/r10-spec` (4c21eeb), merged into the parcel on the coordinator's word at 06:45. The stage's own design is [ew.md](../model/ew.md).
 
-**This page states the host's lines for the learner that whitens.** The cases, the expectations, the compare and the box's script come later, once LRN-W's learner is in the parcel's branch. Each will be added here.
+**This page states the host's lines for the learner that whitens,** and each stage's card day: its cases, expectations, stand-in day, box script and compare (sections 6 and 7). Those were written before LRN-W's learner was in the parcel's branch, and run only after it.
 
 ## 1. The definition's rows, as the host uses them
 
@@ -60,6 +60,7 @@ The core's refusal is neither read nor written: the row is the learner's own. Th
 |---|---|---|
 | `with_order(script, windows, order, orders=None)` | a script and its windows, as E2F's and E1F's are; the order; the orders allowed, 0 to `LEARN_ORDER_MAX` when None | the script with ("order", p) first at next index 0, and its window [0, the end of the first update's window]. CASE_SET (`E2KRefusal`) for an order that is not an int of `orders`, a bool among them, or for a script with no update |
 | `order_line(name, ops)` | a run's report's operations, as `host.run_case` writes them | a line, and the line again when it fails: operation 0 is the order, taken, its write landed no later than the first update's began (`next_index_after` against `next_index_before`). Each operation's bracket against its window is E2C's `ops_lines` |
+| `order_registers_line(name, exp, report)` | an expectation, whose `end` holds `lrn_order` and `lrn_cap_order`; a run's report, from a case run with `--order-max` | a line, and the line again when it fails: the order's two rows at the end as `lrn_registers` read them, against the model's. E2C's `registers_lines` reads neither |
 | `model_script(script)` | a script | `{next index: [(op, arg), ...]}`, as `model.run.learning` takes it |
 | `learner_run(injected, truth, blob, script, update_frames, count_bits, sink, epoch=0, stop=None, learner_class=Learner)` | the injected frames and their truth; the blob; the script; the learner's two caps; a sink for each record; a stop index | `{"learner", "outcomes", "latch"}`: each operation made when the learner's next index is its `after`, an operation on a latched name not made and given the name, an unmade update's own name latched. CASE_SET for an operation the learner does not make, SCRIPT_WINDOW for one the stream never reached |
 | `OrderResetCard(profile, blob, sigma, schedule, ...)` | E2C's `ResetCard`'s arguments | the reset card, with the order's rows (below): a run of noise |
@@ -76,7 +77,60 @@ The cards model what their two parents model, and two things less. A write of `l
 
 `tests/test_ew_card.py` holds two things here. In a fresh interpreter, importing `hw.ew.order` loads no module of `tests/` and no experiment's card module. The control: importing `hw.ew.ew` loads both of EW's experiments and E2K's (EH8). `with_order` takes 0, 1 and 2 and refuses -1, 3, a bool, a float and a string.
 
-## 6. A docstring changed
+## 6. E2W's card day
+
+**The lead's day, in order.** Each step is one command, and each is the lead's:
+1. The form's recordings: `python tests/test_ew_e2w.py --record short|full <folder>`. Their SHA-256 are committed (`vectors/ew/recordings.json`).
+2. The form's software part. For the full form it is the lead's committed full run (`--full`); for the short form, `--short` makes it.
+3. `python hw/ew/e2w.py cases <folder> --form F --data <recordings> --part <part.json>`. The named set made here must be the software part's, by the experiment's own `find` and `pack_set` at t = 43 (NAMED_SET otherwise).
+4. `python hw/ew/e2w.py expect <folder> --form F --data <recordings>`: every run's expectation, then the premise.
+5. On the box, detached: `hw/ew/box_e2w.sh`, its arguments in its header.
+6. The run folder copied back and checked by SHA-256, then `python hw/ew/e2w.py compare <folder> <runs> --form F --data <recordings>`. Exit 0 only on PASS.
+
+**The runs.** The short form's are E2K's four: s-learner at order 2, s-frozen, s-whitened, and s-changed (one sample of one recording changed, C3). The full form's are E2K's six with the learner at order 2, and **f-learner0-p0**: v1.0's learner on the same piece, the same frozen blob, its script beginning ("order", 0) (R6).
+
+**What `cases` writes beyond E2K's:**
+- `named-<form>.blob`, the order 2's named set, and in the full form `named0-full.blob`, v1.0's set from the second pass;
+- `script-<form>.json` and in the full form `script0-full.json`, each beginning with its order;
+- in `cases.json`, the stage `e2w`, and for each form its `order`, `order_max` (2: the box script hands it to every learn run, and refuses a form without one of one digit), its windows with the order's, and the counts at the end by hand.
+
+**What `compare` judges beyond E2K's lines.** For each learn run:
+- E2C's `ops_lines`, now with the order's operation;
+- `order_line`: the order taken, landed before the first update's write began;
+- E2C's `registers_lines`;
+- `order_registers_line`: `lrn_order` 2 (0 for f-learner0-p0), `lrn_cap_order` 2;
+- the probe: for f-learner0-p0 the set solved from its own score words must be `named0-full.blob`.
+
+The part on the card's reads is E2W's own `evaluate`: the learner learned again from the card's records at order 2, by `test_ew_e2w.learn_again`, and in the full form v1.0's set by the second pass. Each entry and check must be the software part's, and E2W's judge (`test_ew_judge.judge_e2w`) on it must print its output on the software part byte for byte. The verdict line is `== E2W VERDICT <form>: PASS|FAIL`, and the judgement is written to `<runs>/card-e2w-<form>.json`.
+
+**The stand-in.** `standin_day` runs every run of a form's order through `hw/e0c/run_piece.py`, `host.run_case` and `hw/e3c/keep.py`, with the arguments the box script gives. A learn run is on `OrderReplayCard`, with `--order-max 2`; a load run is E2K's. `python hw/ew/e2w.py short <folder>` takes the short form through every step on the stand-in. It is not in the gate.
+
+**A form with an unmade update has no card day** ([the model's side](../model/ew.md), limit 8). The host latches the update's name and the next operation is refused by it, so `expect` refuses the form, SCRIPT_WINDOW, before any card time; with the named set unmade, `cases` refuses it first, NAMED_SET. Control C14 shows the first on a learner that refuses at t = 12. The part's `unmade` and `curve_unmade` are among the fields `compare` holds to the software part's.
+
+**The box script** is E2K's `hw/e2k/box_e2k.sh` line for line, but for five lines: the round's folder, the stage's name, its own hash, the order read from `cases.json` and refused before any run, and `--order-max` on a learn run. `tests/test_ew_box.py` holds that by a diff against its parent, and its control plants each of E2K's refusal clauses, one at a time. Each plant is a difference the test does not name, and is seen.
+
+## 7. E1W's card day
+
+**The lead's day, in order:**
+1. `python hw/ew/e1w.py cases <folder> --form F --software <part.json>`. The full form's part is the lead's committed full run; the short form's is made here when not given. The named set made here must be the part's.
+2. `python hw/ew/e1w.py expect <folder> --form F`: the learner, each held piece, the stream, then E1F's premise (`join`).
+3. On the box, detached: `hw/ew/box_e1w.sh`, its arguments in its header.
+4. The copy back checked by SHA-256, then `python hw/ew/e1w.py compare <folder> <runs> --form F`. Exit 0 only on PASS.
+
+**The runs are E1F's,** each learner script beginning ("order", 2) at 0, the short form's moved control's too. E1W has no order-0 run on the card (R6 names E2W's alone).
+
+**What is E1F's and what is EW's own.** `hw/ew/e1w.py` imports E1F's code where it takes its layout or folder as an argument: the blobs, the runs, the held pieces' and the stream's expectations, the premise, the blank stretch's, the probe's and the reads' lines, and the moved control's line. Those lines are printed under E1W's name. What is its own:
+- the learner's run: hw/ew/order.py's loop, since E1F's goes through `hw/lrnc/windows.py`'s `run_script`, which makes no order;
+- the named set, the cases, the learner's expectations and their edges, and the remake;
+- the card's part, its judge, the compare, and the stand-in's day.
+
+**What `compare` judges beyond E1F's lines.** For each learner run, `order_line` and `order_registers_line`. The part on the card's reads is E1W's own `evaluate`, with the full form's second pass at order 0, and the matched filter's reads the card's: E1F's `evaluate` is handed them for that one call. Each field of `PART_KEYS` must be the software part's, E1F's and E1W's, and E1W's verdict must be the software's. E1W's judge (`test_ew_judge.judge_e1w`) on the card's part must print its output on the software part byte for byte. The verdict line is `== E1W CARD VERDICT <form>: PASS|FAIL`, and the judgement is written to `<runs>/card-e1w-<form>.json`.
+
+**The stand-in.** A learner run is on `OrderResetCard`, with `--order-max 2`; a host-loaded run is E2C's stand-in's. `python hw/ew/e1w.py short <folder>` takes the short form through every step. It is not in the gate.
+
+**The box script** is E1F's `hw/e1f/box_e1f.sh` line for line, but for five lines of the same kinds as E2W's, held by the same test.
+
+## 8. A docstring changed
 
 `host/library.py`, `lrn_clear`, said: *"an unmade update's QUANTISE_INPUT is latched at its finish, between calls, and this is how the host reads it."* That stays true at order 0. With the whitening, an update at order 1 or more may also latch WHITEN_LAW at its finish.
 
@@ -86,7 +140,7 @@ It now says, as proposed and ruled (the coordinator's message, received between 
 
 The docstring alone changed. The code needs no change: `lrn_clear` reads any code by name.
 
-## 7. The tests
+## 9. The tests
 
 `tests/test_ew_host.py`, against `host.fake.Registers`. Each value is written out by hand:
 - the definition's rows as the host uses them;
@@ -100,14 +154,14 @@ The docstring alone changed. The code needs no change: `lrn_clear` reads any cod
 
 `host.fake`'s `LEARNER_BUILD` gains `lrn_cap_order` at 2, the definition's order_max, so a fake learner build answers the cap. No earlier test reads it.
 
-## 8. Limits
+## 10. Limits
 
-1. **Nothing here is held against a kernel.** The fake card models no refusal, and answers what it holds. The stand-in day, the model behind the box's path, holds the calls against the model next, and the card's day against the fabric. Both wait for LRN-W's learner and RTL-W's kernel.
+1. **Nothing here is held against a kernel.** The fake card models no refusal, and answers what it holds. The stand-in day, the model behind the box's path, holds the calls against the model next, and has run on LRN-W's learner since its merge (05d4293). The card's day holds them against the fabric, and waits for RTL-W's kernel.
 2. **The fabric's answers to a write of `lrn_order`** (LEARN_ORDER latched in `lrn_refusal`, and the order kept) are the definition's text, as read. RTL-W's design states them for the RTL.
 3. **A case that writes ("order", p) without `--order-max`** is held to the definition's bound alone, not to the build's. The fabric then refuses an order above its cap, and the outcome reads LEARN_ORDER by name. Every case of EW's names its order.
 4. **A case without `order_max` does not read `lrn_order` or `lrn_cap_order`** (EH4, ruled). On v1.1's image, such a case shows the order only through its records. That is every case of rounds 5 to 9, and each record made again from one. Those records are judged word for word against the model at order 0, so a learner whitening at another order would show there as a difference, but no register says which order it ran at. E1W's and E2W's cases pass `order_max`, so their card day reads both rows.
 
-## 9. Register
+## 11. Register
 
 "EW's host tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_host.py`.
 
