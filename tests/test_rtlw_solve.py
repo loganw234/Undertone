@@ -73,8 +73,11 @@ from model.weights import round_half_even
 F = C.LEARN_LAW_FRAC_BITS
 ONE = 1 << F
 QB_LAW = F + 2          # the wide divider's quotient bits for a law (docs/rtl/rtlw.md): |a_m| < 2 where the check passes
-SEED = 2026121020
-DRAWS = 6000            # of each kind, under each profile, at each order
+# Moved by the lead on 2026-12-10, at r10's merge of E3W: the seed first written here, and SEED + 1, were E3W's base
+# "against_v1" and its next, ruled at 06:14 (vectors/e3w/rule.json), and test_e3w_prediction holds that no other file
+# of the tree holds an E3W seed. 2026121090 and 2026121091 were held by no file of r10 then.
+SEED = 2026121090
+DRAWS = 6000           # of each kind, under each profile, at each order
 
 
 # ------------------------------------------------------------------ the fabric's arithmetic
