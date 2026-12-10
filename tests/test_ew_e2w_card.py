@@ -17,11 +17,15 @@ hw/ew/box_e2w.sh gives them (a learn run on hw/ew/order.py's `OrderReplayCard`, 
 What a PASS here says: the cases, the expectations, the box's path and the judge agree with each other and with the
 model's own run (`model.run.learning`), on a small plan. Nothing about the card: the stand-in is the model.
 """
+import ast
 import contextlib
+import inspect
 import io
 import json
 import os
+import re
 import shutil
+import textwrap
 
 import pytest
 
@@ -123,6 +127,11 @@ def line(lines, head):
 
 def reads_of(p):
     return (p["length"] - p["A"]) // 64
+
+
+def failed_of(runs, form):
+    """The lines the judge counted as failing, as its own record of the day keeps them (card-e2w-<form>.json)."""
+    return K2.read_json(os.path.join(runs, "card-e2w-%s.json" % form))["failed"]
 
 
 # ------------------------------------------------------------------ both forms, PASS
@@ -345,8 +354,12 @@ def test_ew_e2w_card_control_the_changed_runs_records_the_whitened_runs_is_not_s
     cases, data, runs = copy
     shutil.copyfile(os.path.join(runs, "s-whitened", "records.bin"), os.path.join(runs, "s-changed", "records.bin"))
     code, lines = judged(cases, runs, "short", data)
-    print("EW E2W card, the changed run's records the whitened run's: %s" % line(lines, "== E2W CONTROL s-changed:"))
-    assert code == 1 and line(lines, "== E2W CONTROL s-changed:").startswith("== E2W CONTROL s-changed: NOT SEEN")
+    said = line(lines, "== E2W CONTROL s-changed:")
+    print("EW E2W card, the changed run's records the whitened run's: %s" % said)
+    assert code == 1 and said.startswith("== E2W CONTROL s-changed: NOT SEEN"), said
+    # s-changed's own run line fails too (its records are not its expectation's), so the code alone cannot say that the
+    # control's line is counted: the judge's record of what failed must hold it.
+    assert said in failed_of(runs, "short"), "the verdict fails by the control's own line"
 
 
 def test_ew_e2w_card_control_one_named_read_moved_in_the_cards_part_is_not_the_software_part(copy, monkeypatch):
@@ -474,3 +487,267 @@ def test_control_comparison_rules__ew_e2w_card_c14_a_learner_that_refuses_at_t12
             e2w.expect(cases, "short", data, learner_class=RefusesAt12)
     print("CONTROL EW C14, expect on the form: refused %s: %s" % (refused.value.name, refused.value.detail))
     assert refused.value.name == "SCRIPT_WINDOW" and "WHITEN_LAW" in refused.value.detail
+
+
+# ------------------------------------------------------------ C15: each check of a run planted alone (VEW's finding)
+
+def edit_json(path, fn):
+    x = K2.read_json(path)
+    fn(x)
+    K2.write_json(path, x)
+
+
+def edit_record(path, at, field, by):
+    """One field of one record of a records file moved by `by`: field 0 the index, 3 the score."""
+    raw = bytearray(K2.read_bytes(path))
+    fields = list(P0.RECORD.unpack_from(raw, at * RB))
+    fields[field] += by
+    P0.RECORD.pack_into(raw, at * RB, *fields)
+    K2.write_bytes(path, bytes(raw))
+
+
+def in_report(fn):
+    return lambda cases, runs, name: edit_json(os.path.join(runs, name, "report.json"), fn)
+
+
+def in_expectation(fn):
+    return lambda cases, runs, name: edit_json(os.path.join(cases, "expect", name + ".json"), fn)
+
+
+def in_hashes(fn):
+    return lambda cases, runs, name: edit_json(os.path.join(runs, name, "hashes.json"), fn)
+
+
+def in_records(file, at, field):
+    return lambda cases, runs, name: edit_record(os.path.join(runs, name, file), at, field, 1)
+
+
+def removed(file):
+    return lambda cases, runs, name: os.remove(os.path.join(runs, name, file))
+
+
+def no_pass_line(cases, runs, name):
+    with open(os.path.join(runs, name + ".log"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("FAILED host.run_case: planted\n")
+
+
+def order_late(report):
+    """The order's write landed a frame after the first update's began: each bracket inside its window still."""
+    ops = report["learner"]["ops"]
+    ops[0]["next_index_after"] = next(o for o in ops[1:] if o["op"] == "update")["next_index_before"] + 1
+
+
+# Each reason `check_run` gives, by the plant that gives it alone (or with the reasons it cannot be given without):
+# (form, run, plant, the format strings of its reasons in `check_run`'s order, a text the first reason holds). The
+# short form keeps every run's records; the full form's held runs keep the box's hashes and kept records alone, so
+# the reasons of that path are planted there. Two reasons are planted in the model's expectation, each the half of a
+# condition that no file of the card's reaches alone: the replay's list (the card's half is planted beside it), and
+# the flags on the records' path, where a record's flags are in its hash (the box's flags are planted beside it).
+RUN_PLANTS = {
+    "no report.json": ("short", "s-frozen", removed("report.json"),
+                       ["NOT RUN or its files unreadable: no report.json"], ""),
+    "the run ended at its deadline": ("short", "s-frozen", in_report(lambda x: x.update(deadline="planted")),
+                                      ["the run ended %s"], "deadline"),
+    "report.json's records one short": ("short", "s-frozen", in_report(lambda x: x.update(records=x["records"] - 1)),
+                                        ["report.json says %r records of %d"], ""),
+    "the run's records one short": ("short", "s-frozen",
+                                    in_report(lambda x: x["run"].update(records=x["run"]["records"] - 1)),
+                                    ["report.json says %r records of %d"], ""),
+    "no PASS line": ("short", "s-frozen", no_pass_line, ["its log does not end with run_case's PASS line"], ""),
+    "a recording read back otherwise": ("short", "s-frozen", in_report(
+        lambda x: x["replay"]["read_back_sha256"].__setitem__(0, "0" * 64)),
+        ["its replay read back is not its list's for every recording"], ""),
+    "the expectation's replay list otherwise": ("short", "s-frozen", in_expectation(
+        lambda x: x["replay_sha256"].__setitem__(0, "0" * 64)),
+        ["its replay read back is not its list's for every recording"], ""),
+    "the guard": ("short", "s-frozen", in_report(lambda x: x["replay"].update(guard_intact=False)),
+                  ["its replay's guard is not intact"], ""),
+    "one record changed": ("short", "s-frozen", in_records("records.bin", 4000, 3), ["DIFFERENT: %s"],
+                           '{"record": 4000, "field": "score"'),
+    "the expectation's flags": ("short", "s-frozen", in_expectation(lambda x: x.update(flags=1)),
+                                ["flags %r seen where the model's are %r"], "flags 0 seen where the model's are 1"),
+    "the box's hash": ("full", "f-frozen-p0", in_hashes(lambda x: x.update(sha256="0" * 64)),
+                       ["DIFFERENT by the box's hashes"], ""),
+    "the box's block hash": ("full", "f-frozen-p0", in_hashes(lambda x: x["blocks"].__setitem__(0, "0" * 64)),
+                             ["DIFFERENT by the box's hashes"], ""),
+    "the box's flags": ("full", "f-frozen-p0", in_hashes(lambda x: x.update(flags=1)),
+                        ["flags %r seen where the model's are %r"], "flags 1 seen where the model's are 0"),
+    "the kept reads missing": ("full", "f-frozen-p0", removed("reads.bin"),
+                               ["its kept records could not be read: %s", "its %s differ from the model's first at %r",
+                                "its %s differ from the model's first at %r"], ""),
+    "one kept read changed": ("full", "f-frozen-p0", in_records("reads.bin", 5, 3),
+                              ["its %s differ from the model's first at %r"], "its reads differ"),
+    "one head record changed": ("full", "f-frozen-p0", in_records("head.bin", 5, 3),
+                                ["its %s differ from the model's first at %r"], "its first 64 records differ"),
+    "a kept read out of its place": ("full", "f-frozen-p0", in_records("reads.bin", 0, 0),
+                                     ["its %s differ from the model's first at %r", "its reads refused, %s: %s"],
+                                     "its reads differ"),
+    # The two runs `compare` leaves out of the part's read-back map and flags (VEW's item 3): each is held by its own
+    # check, its read back and its flags, and fails the day by its own line.
+    "s-changed's read back": ("short", "s-changed", in_report(
+        lambda x: x["replay"]["read_back_sha256"].__setitem__(0, "0" * 64)),
+        ["its replay read back is not its list's for every recording"], ""),
+    "s-changed's flags": ("short", "s-changed", in_expectation(lambda x: x.update(flags=1)),
+                          ["flags %r seen where the model's are %r"], "flags 0 seen where the model's are 1"),
+    "v1.0's learner's read back": ("full", "f-learner0-p0", in_report(
+        lambda x: x["replay"]["read_back_sha256"].__setitem__(0, "0" * 64)),
+        ["its replay read back is not its list's for every recording"], ""),
+    "v1.0's learner's flags": ("full", "f-learner0-p0", in_expectation(lambda x: x.update(flags=1)),
+                               ["flags %r seen where the model's are %r"], "flags 0 seen where the model's are 1"),
+}
+
+
+def as_pattern(template):
+    """A `why.append`'s format string as a pattern its reasons match whole."""
+    text = re.escape(template)
+    for mark in ("%s", "%r", "%d"):
+        text = text.replace(mark, ".*")
+    return re.compile(text + r"\Z", re.DOTALL)
+
+
+def why_templates():
+    """The format string of every `why.append` in `hw/ew/e2w.py`'s `check_run`, in its order."""
+    tree = ast.parse(textwrap.dedent(inspect.getsource(e2w.check_run)))
+    out = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute) and node.func.attr == "append" and \
+                isinstance(node.func.value, ast.Name) and node.func.value.id == "why":
+            arg = node.args[0]
+            out.append((arg.left if isinstance(arg, ast.BinOp) else arg).value)
+    return out
+
+
+def test_ew_e2w_card_every_reason_check_run_gives_has_its_plant():
+    """C15's coverage: the reasons the plants give are every `why.append` of `check_run`, none left without a plant."""
+    templates = why_templates()
+    planted = sorted({t for v in RUN_PLANTS.values() for t in v[3]})
+    print("EW E2W card, check_run's %d reasons, each planted: %s" % (len(templates), planted))
+    assert len(templates) == 12 and sorted(set(templates)) == planted
+
+
+@pytest.fixture(scope="module")
+def planted(short_day, full_day, tmp_path_factory):
+    """A copy of each small form's day for C15, each plant's files put back after it."""
+    return dict((form, copied(the_day, tmp_path_factory.mktemp("ew-e2w-planted-" + form)))
+                for form, the_day in (("short", short_day), ("full", full_day)))
+
+
+def kept_files(cases, runs, name):
+    """Every file a plant on the run may change, and its bytes."""
+    out = {}
+    for path in (os.path.join(runs, name + ".log"), os.path.join(cases, "expect", name + ".json")):
+        out[path] = K2.read_bytes(path)
+    for file in os.listdir(os.path.join(runs, name)):
+        out[os.path.join(runs, name, file)] = K2.read_bytes(os.path.join(runs, name, file))
+    return out
+
+
+def put_back(files):
+    for path, data in files.items():
+        K2.write_bytes(path, data)
+
+
+@pytest.mark.parametrize("plant", sorted(RUN_PLANTS))
+def test_control_comparison_rules__ew_e2w_card_c15_each_check_of_a_run_planted_alone_is_its_reason_and_fails_the_day(
+        plant, planted):
+    """Control C15 (VEW's finding, 2026-12-10): each check of `check_run`, planted alone in a copy of a small form's
+    day. The run's check gives that reason and no other (or, where one reason cannot come alone, the ones named), and
+    `compare` FAILs the day with the run's own line among the lines it counts as failing."""
+    form, name, plant_fn, want, holds = RUN_PLANTS[plant]
+    cases, data, runs = planted[form]
+    r = [x for x in K2.read_order(cases, form) if x["name"] == name][0]
+    files = kept_files(cases, runs, name)
+    try:
+        plant_fn(cases, runs, name)
+        got = e2w.check_run(cases, runs, r, data)
+        code, lines = judged(cases, runs, form, data)
+        failed = failed_of(runs, form)
+    finally:
+        put_back(files)
+    print("CONTROL EW C15, %s: %s | %s" % (plant, e2w.run_line(got), lines[-1]))
+    assert len(got["why"]) == len(want) and all(as_pattern(t).match(w) for t, w in zip(want, got["why"])), got["why"]
+    assert holds in got["why"][0], got["why"]
+    assert code == 1 and lines[-1] == "== E2W VERDICT %s: FAIL" % form
+    assert e2w.run_line(got) in failed, failed
+    assert e2w.check_run(cases, runs, r, data)["ok"], "the run's files put back"
+
+
+ORDER_PLANTS = {
+    "the order landed after the first update's naming": (
+        order_late, "   s-learner: the order(2), taken, landed by next index ", ": NOT before its naming"),
+    "lrn_order at the end not the model's": (
+        lambda x: x["learner"]["end"].update(lrn_order=1),
+        "   s-learner the order's rows at the end: lrn_order 1, lrn_cap_order 2 where the model's are 2 and 2: NOT the "
+        "model's", ""),
+}
+
+
+@pytest.mark.parametrize("plant", sorted(ORDER_PLANTS))
+def test_control_comparison_rules__ew_e2w_card_c15_each_of_the_orders_two_lines_planted_alone_fails_the_day(plant,
+                                                                                                         planted):
+    """C15 on the learn run's two lines of the order (`order_line`, `order_registers_line`): each planted alone in
+    s-learner's report.json, every operation's bracket inside its window still, is the one line the day fails by."""
+    fn, head, tail = ORDER_PLANTS[plant]
+    cases, data, runs = planted["short"]
+    exp = K2.read_json(os.path.join(cases, "expect", "s-learner.json"))
+    files = kept_files(cases, runs, "s-learner")
+    try:
+        in_report(fn)(cases, runs, "s-learner")
+        report = K2.read_json(os.path.join(runs, "s-learner", "report.json"))
+        code, lines = judged(cases, runs, "short", data)
+        failed = failed_of(runs, "short")
+    finally:
+        put_back(files)
+    print("CONTROL EW C15, %s: %s" % (plant, failed))
+    assert inside_windows(report["learner"]["ops"], exp["windows"]), "the plant moves no bracket out of its window"
+    assert code == 1 and len(failed) == 1 and failed[0].startswith(head) and failed[0].endswith(tail), failed
+
+
+def test_control_comparison_rules__ew_e2w_card_c15_a_reads_line_that_fails_fails_the_day(copy, monkeypatch):
+    """C15 on the reads' line (E2K's `reads_lines`), which no file of a day fails alone: a read that is not the
+    stream's is first a run that is not its expectation's, and its run's line fails before it. E2K's function stands
+    in, its lines with one failing line more; the day FAILs by that line alone, and the part is not made."""
+    cases, data, runs = copy
+    real = K2.reads_lines
+
+    def failing(*args):
+        ls, _b = real(*args)
+        return ls + ["== E2K READS named: planted"], "== E2K READS named: planted"
+    monkeypatch.setattr(K2, "reads_lines", failing)
+    code, lines = judged(cases, runs, "short", data)
+    print("CONTROL EW C15, a reads line that fails: %s" % failed_of(runs, "short"))
+    assert code == 1 and failed_of(runs, "short") == ["== E2W READS named: planted"]
+    assert line(lines, "== E2W PART:") == "== E2W PART: NOT RUN: a line above failed"
+
+
+def inside_windows(ops, windows):
+    return len(ops) == len(windows) and all((lo is None or lo <= o["next_index_before"]) and
+                                            (hi is None or o["next_index_after"] <= hi)
+                                            for o, (lo, hi) in zip(ops, windows))
+
+
+# ------------------------------------------------------------ the fields the card's part is held to (VEW's W9 to W11)
+
+# An entry's keys the judge does not compare field by field: the entry's own name, by which the two parts' entries
+# are paired and their lists compared whole.
+ENTRY_NAMES = ("model", "g")
+# A part's keys the judge does not compare: the plan's and the experiment's own, which `evaluate` copies from them on
+# the card's part and the software's alike and `not_as_stated` holds to the plan, and the entries, compared one by one.
+PART_NOT_COMPARED = ("A", "B", "amplitude", "block_trials", "blocks", "change", "count_bits", "delay", "entries", "guard",
+                     "held_block", "law", "law_frac_bits", "length", "m", "m_cal", "n", "name", "named", "order",
+                     "peak_offsets", "pfa", "probe_stretch", "profile", "rate_floor", "rate_label", "resets", "seed",
+                     "spacing", "spec_sha256", "stage", "start", "taps", "training_end", "update_frames", "white")
+
+
+def test_ew_e2w_card_the_keys_the_judge_holds_are_every_key_of_the_part_but_those_named(short_day):
+    """ENTRY_KEYS is every key an entry of the part can carry, an unmade entry's among them, but its name; PART_KEYS
+    is every key of the part but those named above. A key the part gains, or one taken off either tuple, fails here."""
+    part = _parts["short"]["part"]
+    entries = part["entries"] + [W2.unmade_entry(dict(W2.find(part, "whitening", W2.NAMED_T)))]
+    keys = set()
+    for e in entries:
+        keys |= set(e)
+    assert len(set(e2w.ENTRY_KEYS)) == len(e2w.ENTRY_KEYS) and len(set(e2w.PART_KEYS)) == len(e2w.PART_KEYS)
+    assert sorted(e2w.ENTRY_KEYS) == sorted(keys - set(ENTRY_NAMES))
+    assert not set(PART_NOT_COMPARED) & set(e2w.PART_KEYS)
+    assert sorted(set(e2w.PART_KEYS) | set(PART_NOT_COMPARED)) == sorted(part)

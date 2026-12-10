@@ -242,12 +242,17 @@ def judge_e1w(parts, parts_wanted=("full",), out=print):
             out("  part %s: it has no %s; nothing of it is read" % (part.get("name"), ", ".join(missing)))
             continue
         r = e1w_result(part)
-        e1_held = bool(part["flags"] == 0 and part["scores_identical_to_stats"]
-                       and part["core_equals_baseline_on_first_trials"] and r["own"] is not None and r["own"]["inside"]
-                       and r["baseline"] is not None and r["baseline"]["inside"])
+        e1 = dict.fromkeys(("flags", "stats", "core", "own", "baseline"), True)     # E1's terms of V1, each a clause
+        e1["flags"] = part["flags"] == 0  # clause: e1w-flags
+        e1["stats"] = bool(part["scores_identical_to_stats"])  # clause: e1w-stats
+        e1["core"] = bool(part["core_equals_baseline_on_first_trials"])  # clause: e1w-core
+        e1["own"] = r["own"] is not None and r["own"]["inside"]  # clause: e1w-own
+        e1["baseline"] = r["baseline"] is not None and r["baseline"]["inside"]  # clause: e1w-baseline
+        e1_held = all(e1.values())
         why = W1.instruments(part)
         v1 = v2 = True
-        v1 = e1_held and not why  # clause: e1w-instruments
+        v1 = not why  # clause: e1w-instruments
+        v1 = v1 and e1_held
         v2 = r["e0"] is not None and r["e0"]["inside"]  # clause: e1w-reaches
         ok = ok and v1 and v2
         law = part["law"]
@@ -390,7 +395,8 @@ def test_control_comparison_rules__ew_judge_c1_v10s_set_named_fails_v4():
     mine, own = v4_of(json.loads(json.dumps(part)))
     print("CONTROL EW C1: v1.0's set named: V4 %s (%s); the named set's own V4 %s (%s)" % (
         "HELD" if held else "FAILED", line, "HELD" if mine else "FAILED", own))
-    assert not held
+    assert not held, line
+    assert mine, "the same V4 holds for the named set itself, so the failure is the planted set's: %s" % own
 
 
 def test_control_comparison_rules__ew_judge_c7_the_laws_sums_not_cleared_at_the_reset_fails_v4(monkeypatch):
@@ -567,17 +573,45 @@ def report_other(mod, part, monkeypatch):
     return part
 
 
-def e1w_e0_outside(mod, part, monkeypatch):
-    """E1's `result`, as E1W's judge calls it, answering check 3 OUTSIDE and nothing else changed: a stated part
-    cannot be moved outside E0's efficiency and kept inside its own D8, so the case stands in for the one call."""
-    real = E1.result
+def e1w_outside(which):
+    """A case: E1's `result`, as E1W's judge calls it, answering `which` OUTSIDE and nothing else changed. For check 3
+    ("e0"): a stated part cannot be moved outside E0's efficiency and kept inside its own D8. For the named set's own D8
+    ("own"): its count moves check 3 with it, and the pairs of both comparisons; the counts where one is outside and
+    the other inside are a band of about 0.01 between two d's. So each case stands in for the one call."""
+    def make(mod, part, monkeypatch):
+        real = E1.result
 
-    def result_(p):
-        r = real(p)
-        r["e0"] = dict(r["e0"], inside=False)
-        return r
-    monkeypatch.setattr(mod, "E1", shimmed(E1, result=result_))
+        def result_(p):
+            r = real(p)
+            r[which] = dict(r[which], inside=False)
+            return r
+        monkeypatch.setattr(mod, "E1", shimmed(E1, result=result_))
+        return part
+    return make
+
+
+def e1w_baseline_moved(part):
+    """The matched filter's count and its count by the matched filter alone moved up together, one at a time, until
+    the baseline is outside its own D8 (`check_efficiency` alone, as E1's `result` calls it): the named set's count,
+    the pairs' sums and every other check are as they were, and the part is still the stated experiment."""
+    f = E1.facts()
+    pe = (part["k"] + 1) / (part["m"] + 1)
+    by = 0
+    while tolerance.check_efficiency(part["base_found"] + by, part["n"], pe, f["d"], part["m"])["inside"]:
+        by += 1
+        assert by < part["n"], "no move of the count changes the check"
+    part["base_found"] += by
+    part["base_only"] += by
+    assert W1.not_as_stated([part], ("short",)) == [] and W1.instruments(part) == []
     return part
+
+
+def e1w_set(**fields):
+    """A case: E1W's part with `fields` set, each read by V1 alone."""
+    def make(mod, part, monkeypatch):
+        part.update(fields)
+        return part
+    return make
 
 
 def e1w_report_other(mod, part, monkeypatch):
@@ -655,13 +689,27 @@ CASES = {
                       "  the parts against the experiment as stated: NOT AS STATED"),
     "e1w-missing": ("e1w", lambda mod, part, mp: popped(part, "order0_equals_trainer"),
                     "  part short: it has no order0_equals_trainer; nothing of it is read"),
-    "e1w-instruments": ("e1w", lambda mod, part, mp: flagged(part, 2),
-                        "  V1 FAILED: instruments (E1's: flags 2"),
-    "e1w-reaches": ("e1w", e1w_e0_outside,
+    "e1w-flags": ("e1w", lambda mod, part, mp: flagged(part, 2),
+                  "  V1 FAILED: instruments (E1's: flags 2"),
+    "e1w-stats": ("e1w", e1w_set(scores_identical_to_stats=False),
+                  "  V1 FAILED: instruments (E1's: flags 0, reads the statistics' False, the core the baseline's True"),
+    "e1w-core": ("e1w", e1w_set(core_equals_baseline_on_first_trials=False),
+                 "  V1 FAILED: instruments (E1's: flags 0, reads the statistics' True, the core the baseline's False"),
+    "e1w-own": ("e1w", e1w_outside("own"),
+                "  V1 FAILED: instruments (E1's: flags 0, reads the statistics' True, the core the baseline's True, its "
+                "own D8 "),
+    "e1w-baseline": ("e1w", lambda mod, part, mp: e1w_baseline_moved(part),
+                     "  V1 FAILED: instruments (E1's: flags 0, reads the statistics' True, the core the baseline's True, "
+                     "its own D8 "),
+    "e1w-instruments": ("e1w", e1w_set(training_replay_differ=1),
+                        "  V1 FAILED: instruments (1 of the records before H are not the statistics' filter of their "
+                        "frames)"),
+    "e1w-reaches": ("e1w", e1w_outside("e0"),
                     "  V2 FAILED: REACHES, the named set inside E0's efficiency"),
     "e1w-report-refused": ("e1w", e1w_report_other,
                            "  THE REPORTED MODEL: refused, NOT_THE_NAMED_MODEL"),
 }
+ALSO = {"e1w-own": "se OUTSIDE, the baseline's ", "e1w-baseline": "se INSIDE, the baseline's "}  # and in the line
 TAKEN_OUT = {"as-stated": "reasons = []", "e1w-as-stated": "reasons = []"}     # every other line becomes "pass"
 
 
@@ -737,7 +785,7 @@ def test_control_comparison_rules__ew_judge_each_clause_alone_fails_the_verdict_
     stage = CASES[clause][0]
     print("EW judge, the clause %s alone: %s | %s" % (clause, got, lines[-1]))
     assert code == 1 and lines[-1] == "== %s SOFTWARE VERDICT: FAIL" % stage.upper()
-    assert len(got) == 1 and got[0].startswith(CASES[clause][2]), got
+    assert len(got) == 1 and got[0].startswith(CASES[clause][2]) and ALSO.get(clause, "") in got[0], got
 
 
 @pytest.mark.parametrize("clause", sorted(CASES))

@@ -37,6 +37,7 @@ from hw.e1f import e1f
 from hw.e2c import e2c
 from hw.e2k import e2k
 from hw.e2k.errors import E2KRefusal
+from hw.e3c import cut as E3CUT
 from hw.ew import ew
 
 SMALL = W2.make_plan("small", 4, 96, 8, W2.SHORT_SEED, held_block=512, delay=384, guard=32)
@@ -144,10 +145,16 @@ def test_ew_card_e1w_each_form_is_e1fs_layout_with_e1ws_seed_and_the_order_2_fir
 
 # ------------------------------------------------------------------ control C5: the cut's bound moved
 
-def test_ew_card_every_stated_piece_is_under_its_segments_bound():
+def test_ew_card_every_stated_e2w_piece_is_under_one_segments_bound_beside_its_replay():
+    """E2W's pieces are the ones cut beside a replay; E1W's are E1F's, from the fabric's source, cut by E1F's code. The
+    bound is E3C's for `s16x1`, and it binds: the largest piece of each form is refused under a bound one frame less."""
+    assert ew.MOST == E3CUT.most_frames("s16x1") == 7894923
     for form in ew.FORMS:
-        learner, held = ew.pieces_e2w(stated("e2w", form))
-        assert max(pc.frames for pc in learner + held) <= ew.MOST == 7894923, form
+        lay = stated("e2w", form)
+        learner, held = ew.pieces_e2w(lay)
+        largest = max(pc.frames for pc in learner + held)
+        assert largest <= ew.MOST, form
+        assert "holds %d frames" % largest in refused("PIECE_LENGTH", ew.pieces_e2w, lay, most=largest - 1), form
 
 
 def test_ew_card_control_c5_a_bound_moved_past_the_segment_or_off_the_cut_is_refused():

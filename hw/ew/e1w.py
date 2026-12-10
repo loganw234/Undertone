@@ -460,8 +460,11 @@ def compare(folder, runs_dir, form, out=print, e1w=True):
         if flags != exp["flags"]:
             head += "; flags 0x%X seen where the model's are 0x%X" % (flags, exp["flags"])
         if not ended:
+            said = (report.get("run") or {}).get("records") if isinstance(report.get("run"), dict) else None
             head += "; the run did not end with every record and its PASS line (%s)" % (
-                report.get("refused") or report.get("deadline") or report.get("failed") or "no PASS line")
+                report.get("refused") or report.get("deadline") or report.get("failed") or
+                ("report.json says %r records of %d" % (said, exp["records"]) if said != exp["records"] else
+                 "no PASS line"))
         lines.append(head)
         ok = ident["identical"] and ended and flags == exp["flags"]
         bad = None if ok else head

@@ -240,9 +240,16 @@ def test_ew_run_cases_script_takes_the_order_by_lrn_set_order(tmp_path):
     assert run_case.read_script(script_file(tmp_path, script), 100) == script
 
 
-@pytest.mark.parametrize("op", [{"op": "order", "after": 0}, {"op": "order", "after": 0, "arg": True},
-                                {"op": "order", "after": 0, "arg": 2.0}, {"op": "order", "after": 0, "arg": "2"},
-                                {"op": "order", "after": 0, "arg": 2, "blob": "x"}])
-def test_ew_run_cases_script_refuses_an_order_whose_form_is_not_one(op, tmp_path):
-    with pytest.raises(ValueError):
+KEYS = r"operation 0 \(order\) has the keys "
+NOT_INT = r"operation 0's arg is .*, not an int"
+
+
+@pytest.mark.parametrize("op, why", [({"op": "order", "after": 0}, KEYS),
+                                     ({"op": "order", "after": 0, "arg": True}, NOT_INT),
+                                     ({"op": "order", "after": 0, "arg": 2.0}, NOT_INT),
+                                     ({"op": "order", "after": 0, "arg": "2"}, NOT_INT),
+                                     ({"op": "order", "after": 0, "arg": 2, "blob": "x"}, KEYS)])
+def test_ew_run_cases_script_refuses_an_order_whose_form_is_not_one(op, why, tmp_path):
+    """Each by its own reason: the order's keys, or its argument not an int (a bool, a float, a string)."""
+    with pytest.raises(ValueError, match=why):
         run_case.read_script(script_file(tmp_path, [op]), 100)

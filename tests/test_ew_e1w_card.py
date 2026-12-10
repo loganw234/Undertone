@@ -89,6 +89,11 @@ def line(lines, head):
     return got[0]
 
 
+def failed_of(folder, form="short"):
+    """The lines the judge counted as failing, as its own record of the day keeps them (card-e1w-<form>.json)."""
+    return e1w.read_json(os.path.join(folder, "runs", "card-e1w-%s.json" % form))["failed"]
+
+
 def test_ew_e1w_card_the_small_layouts_are_e1fs_with_the_order_first():
     lay = small("short")
     assert (lay["H"], lay["B"], lay["L"]) == (1536, 7680, 8704) and lay["plan"]["commit"] == 1408
@@ -211,6 +216,9 @@ def test_ew_e1w_card_control_the_moved_run_the_learners_own_is_not_seen(copy):
     said = line(lines, "== E1W CONTROL s-moved:")
     print("EW E1W card, the moved run's records the learner's: %s" % said)
     assert code == 1 and said.startswith("== E1W CONTROL s-moved: NOT SEEN"), said
+    # s-moved's own run line fails too (its records are not its expectation's), so the code alone cannot say that the
+    # control's line is counted (VEW's W12): the judge's record of what failed must hold it.
+    assert said in failed_of(copy), "the verdict fails by the control's own line"
 
 
 def test_ew_e1w_card_control_the_judges_output_on_the_cards_part_not_the_softwares_fails_the_day(copy, monkeypatch):
@@ -245,3 +253,92 @@ def test_ew_e1w_card_control_a_field_e1w_adds_changed_in_the_cards_part_is_named
     said = line(lines, "== E1W JUDGE:")
     print("EW E1W card, the law moved by one in the card's part: %s" % said)
     assert code == 1 and said.startswith("== E1W JUDGE: NOT the software's: law [") and "law" in e1w.PART_KEYS, said
+
+
+# ------------------------------------------------------------------ C15: each check of a run planted alone (VEW)
+
+def edit_json(path, fn):
+    x = e1w.read_json(path)
+    fn(x)
+    e1w.write_json(path, x)
+
+
+def no_pass_line(folder, name):
+    with open(os.path.join(folder, "runs", name + ".log"), "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("FAILED host.run_case: planted\n")
+
+
+def in_report(fn):
+    return lambda folder, name: edit_json(os.path.join(folder, "runs", name, "report.json"), fn)
+
+
+def order_late(report):
+    """The order's write landed a frame after the first update's began: each bracket inside its window still."""
+    ops = report["learner"]["ops"]
+    ops[0]["next_index_after"] = next(o for o in ops[1:] if o["op"] == "update")["next_index_before"] + 1
+
+
+# Each check of a run in `compare` that no other check sees, planted alone: (run, plant, the failing line's head, its
+# tail). The flags are planted in the model's expectation: a record's flags are in its hash, so no change to the
+# card's records makes the flags differ and the records not. The two plants of `ended` are its two halves.
+RUN_PLANTS = {
+    "no PASS line": ("s-matched", no_pass_line, "== E1W RUN s-matched: IDENTICAL, ",
+                     "; the run did not end with every record and its PASS line (no PASS line)"),
+    "the run's records one short in report.json": (
+        "s-matched", in_report(lambda x: x["run"].update(records=x["run"]["records"] - 1)),
+        "== E1W RUN s-matched: IDENTICAL, ", "; the run did not end with every record and its PASS line (report.json "
+                                             "says %d records of %d)"),
+    "the expectation's flags": (
+        "s-matched", lambda folder, name: edit_json(os.path.join(folder, "expect", name + ".json"),
+                                                    lambda x: x.update(flags=1)),
+        "== E1W RUN s-matched: IDENTICAL, ", "; flags 0x0 seen where the model's are 0x1"),
+    "the order landed after the first update's naming": (
+        "s-learner", in_report(order_late), "s-learner: the order(2), taken, landed by next index ",
+        ": NOT before its naming"),
+    "lrn_order at the end not the model's": (
+        "s-learner", in_report(lambda x: x["learner"]["end"].update(lrn_order=1)),
+        "s-learner the order's rows at the end: lrn_order 1, lrn_cap_order 2 where the model's are 2 and 2: NOT the "
+        "model's", ""),
+}
+
+
+@pytest.mark.parametrize("plant", sorted(RUN_PLANTS))
+def test_control_comparison_rules__ew_e1w_card_c15_each_check_of_a_run_planted_alone_is_the_one_line_the_day_fails_by(
+        plant, copy):
+    """Control C15 (VEW's finding, 2026-12-10): the run's ending (both halves), its flags, and the order's two lines,
+    each planted alone in a copy of the small short day. The day FAILs, and the one line it counts as failing is the
+    plant's: every other check of the day, E1W's judge on the card's reads among them, holds."""
+    name, plant_fn, head, tail = RUN_PLANTS[plant]
+    exp = e1w.read_json(os.path.join(copy, "expect", name + ".json"))
+    if "%d" in tail:
+        tail = tail % (exp["records"] - 1, exp["records"])
+    plant_fn(copy, name)
+    code, lines = judged(copy, "short")
+    failed = failed_of(copy)
+    print("CONTROL EW C15 E1W, %s: %s" % (plant, failed))
+    if name == "s-learner":
+        ops = e1w.read_json(os.path.join(copy, "runs", name, "report.json"))["learner"]["ops"]
+        assert len(ops) == len(exp["windows"]) and all(
+            (lo is None or lo <= o["next_index_before"]) and (hi is None or o["next_index_after"] <= hi)
+            for o, (lo, hi) in zip(ops, exp["windows"])), "the plant moves no bracket out of its window"
+    assert code == 1 and verdict(lines).startswith("== E1W CARD VERDICT short: FAIL: ")
+    assert len(failed) == 1 and failed[0].startswith(head) and failed[0].endswith(tail), failed
+
+
+# ------------------------------------------------------------------ the fields the card's part is held to (VEW's W10)
+
+# A part's keys E1W's judge on the card's reads does not compare: the plan's and the experiment's own, which E1W's
+# `evaluate` copies from them on the card's part and the software's alike and `not_as_stated` holds to the plan; and
+# trainer_counts, E1's trainer on the model's own frames, which `card_part` takes from the model.
+PART_NOT_COMPARED = ("A", "B", "amplitude", "commit", "count_bits", "d_matched", "delay", "guard", "labelled_windows",
+                     "length", "n", "name", "named", "pfa", "probe_stretch", "profile", "rate_floor", "rate_label",
+                     "reported", "seed", "sigma", "spacing", "spec_sha256", "taps", "trained_on", "trainer_counts",
+                     "training_end", "update", "update_frames")
+
+
+def test_ew_e1w_card_the_keys_the_judge_holds_are_every_key_of_the_part_but_those_named(day):
+    """PART_KEYS is every key of E1W's part but those named above. A key the part gains, or one taken off the tuple,
+    fails here."""
+    part = e1w.read_json(os.path.join(day, "software-short.json"))
+    assert len(set(e1w.PART_KEYS)) == len(e1w.PART_KEYS) and not set(PART_NOT_COMPARED) & set(e1w.PART_KEYS)
+    assert sorted(set(e1w.PART_KEYS) | set(PART_NOT_COMPARED)) == sorted(part)
