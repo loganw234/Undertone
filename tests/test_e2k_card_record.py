@@ -810,5 +810,9 @@ def test_e2k_card_record_a_definition_changed_by_one_comment_line_makes_the_reco
         with pytest.raises(pytest.skip.Exception) as skipped:
             test()
         reason = str(skipped.value)
-        assert reason.startswith(STALE + ":") and other[:12] in reason and real[:12] in reason, reason
+        # Round 10: the reason names the definition its record file holds. While the record is current that is the
+        # tree's; once the definition has moved past it, it is the record's own, so it is read from the file named.
+        named = reason[len(STALE) + 2:].split(" names the definition ")[0]
+        recorded = str(loaded(named).get("spec_sha256"))[:12]
+        assert reason.startswith(STALE + ":") and other[:12] in reason and recorded in reason, reason
         print("CONTROL the card day's record under a definition with one comment line changed: %s" % reason[:120])

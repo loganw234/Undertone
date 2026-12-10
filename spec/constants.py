@@ -5,7 +5,7 @@ of verify/run.sh fails when this file and the definition disagree.
 """
 
 SPEC_VERSION = 1
-SPEC_SHA256 = "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+SPEC_SHA256 = "2f704b5f82811ab009d8ae3b4849bfe8a266f893e01756f6c35133bb76d93fa1"
 
 PROFILES = {
     "s16x1": {"sample_bits": 16, "channels": 1, "sample_min": -32768, "sample_max": 32767},
@@ -28,6 +28,8 @@ MAX_INJECT_PENDING = 1024
 MEMORY_SLOT_BYTES = 32
 LEARN_COUNT_BITS = 32
 LEARN_UPDATE_FRAMES = 256
+LEARN_ORDER_MAX = 2
+LEARN_LAW_FRAC_BITS = 24
 
 RECTIFIERS = {
     "pass": 0,
@@ -127,6 +129,8 @@ REFUSALS = (
     "REPLAY_SIZE",
     "REPLAY_OVERLAP",
     "MEMORY_READ",
+    "LEARN_ORDER",
+    "WHITEN_LAW",
 )
 
 PULSES = {
@@ -219,6 +223,8 @@ REFUSAL_CODES = {
     "REPLAY_SIZE": 58,
     "REPLAY_OVERLAP": 59,
     "MEMORY_READ": 60,
+    "LEARN_ORDER": 61,
+    "WHITEN_LAW": 62,
 }
 
 BUS = {"word_bits": 32, "address_bits": 12, "first_offset": 16, "magic": 0x554E4454}
@@ -283,6 +289,8 @@ REGISTERS = {
     "lrn_cap_count_bits": (0xD48, "ro", 1),
     "lrn_cap_update_frames": (0xD4C, "ro", 1),
     "lrn_reset_at": (0xD50, "rw", 2),
+    "lrn_order": (0xD58, "rw", 1),
+    "lrn_cap_order": (0xD5C, "ro", 1),
     "krn_buffer": (0xE00, "rw", 2),
     "krn_size": (0xE08, "rw", 2),
     "krn_frames": (0xE10, "rw", 2),
