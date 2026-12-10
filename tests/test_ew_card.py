@@ -177,6 +177,48 @@ def test_ew_card_a_script_without_the_order_first_or_with_an_order_elsewhere_is_
     assert "are not the order 2's and the order 0's" in refused("CASE_SET", ew.check_layout_e2w,
                                                                  dict(lay, script0=lay["script"]))
     assert "an order of 1" in refused("CASE_SET", ew.with_order, s[1:], w[1:], 1)
+    assert "an order of False" in refused("CASE_SET", ew.with_order, s[1:], w[1:], False)
+
+
+# ------------------------------------------------------------------ the order's code, bound to no experiment
+
+def test_ew_card_the_orders_code_imports_no_experiment():
+    """hw/ew/order.py, which another stage's card code imports (E3W's, the coordinator's word of 2026-12-10), binds no
+    experiment at import: in a fresh interpreter, importing it loads no module of tests/ and no experiment's card
+    module (hw/e2k/e2k.py binds E2K's experiment at import, hw/ew/ew.py EW's). The control: importing hw/ew/ew.py
+    loads both of EW's experiments."""
+    import os
+    import subprocess
+    import sys
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    program = ("import sys; sys.path.insert(0, sys.argv[1]); import importlib; importlib.import_module(sys.argv[2]); "
+               "print(' '.join(sorted(m for m in sys.modules if m.startswith('test_') or m in "
+               "('hw.e2k.e2k', 'hw.ew.ew', 'hw.e1f.e1f', 'hw.e2c.e2c'))))")
+    loaded = {}
+    for name in ("hw.ew.order", "hw.ew.ew"):
+        done = subprocess.run([sys.executable, "-c", program, root, name], capture_output=True, text=True, cwd=root,
+                              timeout=300)
+        assert done.returncode == 0, done.stderr[-2000:]
+        loaded[name] = done.stdout.split()
+    print("EW card: importing hw.ew.order loads %s; hw.ew.ew loads %s" % (loaded["hw.ew.order"] or "none of them",
+                                                                           loaded["hw.ew.ew"]))
+    assert loaded["hw.ew.order"] == []
+    assert {"test_ew_e1w", "test_ew_e2w", "hw.e2k.e2k", "hw.ew.ew"} <= set(loaded["hw.ew.ew"])
+
+
+def test_ew_card_the_orders_script_takes_any_order_of_the_definition_and_refuses_the_rest():
+    from hw.ew import order
+    from spec import constants as C
+    lay = small()
+    s, w = lay["script"][1:], lay["windows"][1:]
+    first = next(op["after"] for op in s if op["op"] == "update")
+    for p in range(C.LEARN_ORDER_MAX + 1):
+        got, wins = order.with_order(s, w, p)
+        assert got[0] == {"op": "order", "arg": p, "after": 0} and got[1:] == s and wins == [[0, first]] + w
+    for p in (-1, C.LEARN_ORDER_MAX + 1, True, 1.0, "2"):
+        assert "an order of %r" % (p,) in refused("CASE_SET", order.with_order, s, w, p)
+    assert "an order of 1" in refused("CASE_SET", order.with_order, s, w, 1, (0, 2))
+    assert "no update" in refused("CASE_SET", order.with_order, [op for op in s if op["op"] != "update"], w, 0)
 
 
 # ------------------------------------------------------------------ the learner's run loop

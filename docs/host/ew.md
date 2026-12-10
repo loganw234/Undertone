@@ -50,7 +50,32 @@ The core's refusal is neither read nor written: the row is the learner's own. Th
 
 **No C++ change:** `host/slot_parse.cpp` parses the core's records, which are unchanged (BELIEVED, EH5).
 
-## 5. A docstring changed
+## 5. The order's code for other stages
+
+**E3W's card side imports EW's run loop and stand-in cards** (the coordinator's word, received 2026-12-10 between 07:09:58 and 07:13:21, EH7). So they live in `hw/ew/order.py`, which binds no experiment when it is imported. It imports the model, `spec/`, and four modules of other parcels' card code, each bound to no experiment: E0C's kernel model, E2C's and E2K's stand-ins, and E2K's refusals.
+
+`hw/e2k/e2k.py` binds `test_e2k_drift` when it is imported, which is why EW could not reuse its cases. `hw/ew/ew.py` binds EW's two experiments in the same way, and imports this module. The interface takes every plan, stream, script and expectation as an argument:
+
+| name | what it takes | what it gives |
+|---|---|---|
+| `with_order(script, windows, order, orders=None)` | a script and its windows, as E2F's and E1F's are; the order; the orders allowed, 0 to `LEARN_ORDER_MAX` when None | the script with ("order", p) first at next index 0, and its window [0, the first update's placement]. CASE_SET (`E2KRefusal`) for an order that is not an int of `orders`, a bool among them, or for a script with no update |
+| `model_script(script)` | a script | `{next index: [(op, arg), ...]}`, as `model.run.learning` takes it |
+| `learner_run(injected, truth, blob, script, update_frames, count_bits, sink, epoch=0, stop=None, learner_class=Learner)` | the injected frames and their truth; the blob; the script; the learner's two caps; a sink for each record; a stop index | `{"learner", "outcomes", "latch"}`: each operation made when the learner's next index is its `after`, an operation on a latched name not made and given the name, an unmade update's own name latched. CASE_SET for an operation the learner does not make, SCRIPT_WINDOW for one the stream never reached |
+| `OrderResetCard(profile, blob, sigma, schedule, ...)` | E2C's `ResetCard`'s arguments | the reset card, with the order's rows (below): a run of noise |
+| `OrderReplayCard(profile, blob, sigma, schedule, ..., base_read=False)` | E2K's `ReplayResetCard`'s arguments | the replay card, with the order's rows: a run of replayed frames |
+| `run_with(card, argv, out)` | a card; `host.run_case`'s arguments, as the stage's box script gives them, with `--order-max` for a case that reads the order's rows; the run's folder | run_case's exit code; `out`.log its stdout, as the box's |
+
+**The order's rows on a stand-in card** (`OrderCard`, the mixin both cards take first):
+- A write of `lrn_order` is the model learner's `order(word)`, at the learner's next index then, as an update's write is its `update`. A refusal, LEARN_ORDER, is latched in `lrn_refusal`, as an update's is. Each write lands in the card's `landed` as (next index, "order", word, the name latched or None).
+- `lrn_order` reads the order in force: 0 before `krn_start` and after `krn_reset`. The learner's own reset leaves it.
+- `lrn_cap_order` reads `host.fake`'s, the definition's `LEARN_ORDER_MAX`.
+- An unmade update latches its own name at its finish, QUANTISE_INPUT or WHITEN_LAW. LRN-C's card latches QUANTISE_INPUT for any.
+
+The cards model what their two parents model, and two things less. A write of `lrn_order` before `krn_start` is refused by the card's own check, an AssertionError, where the register would hold it into the run. `host.run_case` makes every learner operation after the start. And the order's latch has no timing in the fabric: the write lands at once, at the next index the host's write reaches.
+
+`tests/test_ew_card.py` holds two things here. In a fresh interpreter, importing `hw.ew.order` loads no module of `tests/` and no experiment's card module. The control: importing `hw.ew.ew` loads both of EW's experiments and E2K's (EH8). `with_order` takes 0, 1 and 2 and refuses -1, 3, a bool, a float and a string.
+
+## 6. A docstring changed
 
 `host/library.py`, `lrn_clear`, said: *"an unmade update's QUANTISE_INPUT is latched at its finish, between calls, and this is how the host reads it."* That stays true at order 0. With the whitening, an update at order 1 or more may also latch WHITEN_LAW at its finish.
 
@@ -60,7 +85,7 @@ It now says, as proposed and ruled (the coordinator's message, received between 
 
 The docstring alone changed. The code needs no change: `lrn_clear` reads any code by name.
 
-## 6. The tests
+## 7. The tests
 
 `tests/test_ew_host.py`, against `host.fake.Registers`. Each value is written out by hand:
 - the definition's rows as the host uses them;
@@ -74,14 +99,14 @@ The docstring alone changed. The code needs no change: `lrn_clear` reads any cod
 
 `host.fake`'s `LEARNER_BUILD` gains `lrn_cap_order` at 2, the definition's order_max, so a fake learner build answers the cap. No earlier test reads it.
 
-## 7. Limits
+## 8. Limits
 
 1. **Nothing here is held against a kernel.** The fake card models no refusal, and answers what it holds. The stand-in day, the model behind the box's path, holds the calls against the model next, and the card's day against the fabric. Both wait for LRN-W's learner and RTL-W's kernel.
 2. **The fabric's answers to a write of `lrn_order`** (LEARN_ORDER latched in `lrn_refusal`, and the order kept) are the definition's text, as read. RTL-W's design states them for the RTL.
 3. **A case that writes ("order", p) without `--order-max`** is held to the definition's bound alone, not to the build's. The fabric then refuses an order above its cap, and the outcome reads LEARN_ORDER by name. Every case of EW's names its order.
 4. **A case without `order_max` does not read `lrn_order` or `lrn_cap_order`** (EH4, ruled). On v1.1's image, such a case shows the order only through its records. That is every case of rounds 5 to 9, and each record made again from one. Those records are judged word for word against the model at order 0, so a learner whitening at another order would show there as a difference, but no register says which order it ran at. E1W's and E2W's cases pass `order_max`, so their card day reads both rows.
 
-## 8. Register
+## 9. Register
 
 "EW's host tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_host.py`.
 
@@ -93,3 +118,5 @@ The docstring alone changed. The code needs no change: `lrn_clear` reads any cod
 | EH4 | The order's rows are read only for a case that names its order | DECISION | the lead's ruling, the coordinator's message received between 06:53:21 and 06:54:01 | a later ruling of the lead's |
 | EH5 | `host/slot_parse.cpp` needs no change: the core's records are unchanged | BELIEVED | the definition's diff at 4c21eeb adds no record field | RTL-W's design |
 | EH6 | `lrn_clear`'s docstring names WHITEN_LAW beside QUANTISE_INPUT; the docstring alone changed | DECISION | the lead's ruling, the same message | a later ruling of the lead's |
+| EH7 | EW's run loop and its order cards are importable without binding EW's experiment, their plan, stream, script and expectations taken as arguments, for E3W's card side | DECISION | the coordinator's word, received between 07:09:58 and 07:13:21 | a later word of the lead's |
+| EH8 | Importing `hw.ew.order` in a fresh interpreter loads no module of `tests/` and no experiment's card module; importing `hw.ew.ew` loads twelve, `test_ew_e1w`, `test_ew_e2w` and `hw.e2k.e2k` among them | MEASURED | `python -m pytest -q -p no:cacheprovider tests/test_ew_card.py`, 13 passed, 2026-12-10 07:13:21 to 07:13:30 | a module of `hw/ew/order.py`'s imports that binds an experiment |

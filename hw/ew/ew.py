@@ -31,7 +31,9 @@ THE RUN LOOP (`learner_run`). E2K's (hw/e2k/e2k.py), with the operation "order" 
 E2K's and LRN-C's loops know update, commit and reset (and write_shadow), and latch every unmade update as
 QUANTISE_INPUT; the whitening learner names an unmade update QUANTISE_INPUT or WHITEN_LAW (`updates[i]["name"]`). A
 whitening run of EW's goes through this loop and through none of theirs (the round's ledger, EW.md, 06:14; accepted
-by the lead the same morning).
+by the lead the same morning). The loop, the order's script and the stand-in cards that answer the order's rows are
+hw/ew/order.py's, which binds no experiment at import, so that another stage's card code imports them (E3W's, the
+coordinator's word of 2026-12-10); this file binds EW's.
 
 WHAT IT CANNOT SEE: anything the card does; this part draws no frame but in the loop's own tests.
 """
@@ -43,9 +45,6 @@ for _p in (ROOT, os.path.join(ROOT, "tests")):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from model import learner as ML  # noqa: E402
-from model.refusal import Refusal  # noqa: E402
-
 import test_e2f_drift as F  # noqa: E402  E2F's script, windows and placements, over any number of blocks
 import test_ew_e1w as W1  # noqa: E402  E1W as EW states it
 import test_ew_e2w as W2  # noqa: E402  E2W as EW states it
@@ -54,6 +53,7 @@ from hw.e1f import e1f as K1  # noqa: E402  E1F's layout and E2C's code through 
 from hw.e2c import e2c as X  # noqa: E402  E2C's cut, for E1W
 from hw.e2k import e2k as K2  # noqa: E402  E2K's cut, for E2W
 from hw.e2k.errors import E2KRefusal  # noqa: E402
+from hw.ew import order as O  # noqa: E402  the order's code, bound to no experiment (E3W imports it too)
 
 STAGES = ("e1w", "e2w")
 FORMS = ("short", "full")
@@ -65,14 +65,10 @@ MOST = K2.MOST                          # 7,894,923 frames under s16x1: a piece 
 # ------------------------------------------------------------------ the scripts, with the learner's order
 
 def with_order(script, windows, order):
-    """A script and its windows with ("order", `order`) first. Its window is [0, the first update's placement]: the
-    order an update whitens by is the one in force at its naming, so the write lands before the first naming, and in
-    the host's order before it at the same index."""
-    if order not in ORDERS:
+    """`hw.ew.order.with_order` held to EW's two orders, ORDERS."""
+    if type(order) is not int or order not in ORDERS:
         raise E2KRefusal("CASE_SET", "an order of %r: EW's experiments run %s" % (order, " and ".join(map(str, ORDERS))))
-    first = next(op["after"] for op in script if op["op"] == "update")
-    return [{"op": "order", "arg": order, "after": 0}] + [dict(op) for op in script], \
-        [[0, first]] + [list(w) for w in windows]
+    return O.with_order(script, windows, order, ORDERS)
 
 
 def check_script(name, script, windows):
@@ -97,12 +93,7 @@ def check_script(name, script, windows):
     return script
 
 
-def model_script(script):
-    """A layout's script as `model.run.learning` takes it: {next index: [(op, arg), ...]} in the host's order."""
-    out = {}
-    for op in script:
-        out.setdefault(op["after"], []).append((op["op"], op["arg"]))
-    return out
+model_script = O.model_script         # hw/ew/order.py's, bound to no experiment
 
 
 # ------------------------------------------------------------------ E2W: a form as a layout, its pieces and its runs
@@ -234,56 +225,7 @@ def stated_layouts(listings=None):
 
 # ------------------------------------------------------------------ the learner's run loop
 
-def learner_run(injected, truth, blob, script, update_frames, count_bits, sink, epoch=0, stop=None,
-                learner_class=ML.Learner):
-    """E2K's `learner_run` (hw/e2k/e2k.py) with the learner's order: operation k made when the learner's next index is
-    script[k]["after"]; ("order", p) made by `learner.order`; an operation that lands on a latched name not made and
-    given it; each record handed to `sink`. The latch is an unmade update's own name (`updates[i]["name"]`,
-    QUANTISE_INPUT or WHITEN_LAW); a learner whose updates carry no name is v1.0's, whose one unmade update is
-    QUANTISE_INPUT. With `stop`, the run ends when the next index reaches it. Returns {"learner", "outcomes",
-    "latch"}."""
-    learner = learner_class(blob, truth, update_frames, count_bits, epoch)
-    do = {"update": learner.update, "commit": learner.commit, "reset": learner.reset}
-    if hasattr(learner, "order"):
-        do["order"] = learner.order
-    outcomes, latch, state, k = [], [], {"seen": 0}, 0
-    stream = iter(injected)
-
-    def finishes():
-        while state["seen"] < len(learner.updates) and learner.updates[state["seen"]]["outcome"] is not None:
-            u = learner.updates[state["seen"]]
-            if u["outcome"] == "unmade":
-                latch.append(u.get("name") or "QUANTISE_INPUT")
-            state["seen"] += 1
-
-    while True:
-        index = learner.next_index
-        if stop is not None and index >= stop:
-            break
-        finishes()
-        while k < len(script) and script[k]["after"] == index:
-            op = script[k]
-            if op["op"] not in do:
-                raise E2KRefusal("CASE_SET", "operation %d is %r, which this learner does not make" % (k, op["op"]))
-            if latch:
-                outcomes.append(latch[0])
-            else:
-                try:
-                    do[op["op"]](op["arg"])
-                    outcomes.append(None)
-                except Refusal as e:
-                    outcomes.append(e.name)
-                finishes()
-            k += 1
-        try:
-            frame = next(stream)
-        except StopIteration:
-            break
-        sink(learner.step(frame))
-    if stop is None and k != len(script):
-        raise E2KRefusal("SCRIPT_WINDOW", "operation %d is placed at %d, which the stream never reached"
-                         % (k, script[k]["after"]))
-    return {"learner": learner, "outcomes": outcomes, "latch": latch}
+learner_run = O.learner_run           # hw/ew/order.py's: E2K's loop with the order, bound to no experiment
 
 
 # ------------------------------------------------------------------ the command

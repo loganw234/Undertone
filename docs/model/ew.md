@@ -20,7 +20,8 @@ Round 10's plan ([R10](../plans/R10-v1.1-the-learner-that-whitens.md)) takes v1.
 | `tests/test_ew_e2w.py` | E2W's plan, its injection set, its recordings and their writer, its first-order prediction at every set of the curve, both orders; controls C2 and C3 | the model, `stats.theory`, `learn/`'s refusals, E3C's cut, E1's, E2's, E2F's and E2K's scripts |
 | `vectors/ew/injection_sets.json` | each stage's and form's injection set, hashed before any run | written by code that imports nothing of the project |
 | `vectors/ew/recordings.json` | E2W's recordings of each form: file, first frame, frames, payload SHA-256 | written by the experiment's own writer |
-| `hw/ew/ew.py` | the card's side on the desktop, its first part: the layouts, the scripts with the order, the cut, the runs, the learner's run loop | the model's learner, the experiments, E1F's, E2C's and E2K's card code |
+| `hw/ew/ew.py` | the card's side on the desktop, its first part: the layouts, the scripts with the order, the cut, the runs | the experiments, E1F's, E2C's and E2K's card code, `hw/ew/order.py` |
+| `hw/ew/order.py` | the learner's run loop, the order's script, and the stand-in cards that answer the order's rows, bound to no experiment, so that E3W's card side imports them ([the host's side](../host/ew.md), section 5) | the model's learner, E0C's kernel model, E2C's and E2K's stand-ins and E2K's refusals |
 | `tests/test_ew_card.py` | the stated layouts and cut, control C5, the scripts' checks, the loop against E2K's and the model's | the above |
 
 Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw/` folder is changed by this parcel. `host/` gains the order's lines once the definition is in the branch (WAITS). The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (R10).
@@ -125,7 +126,7 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 
 ## The card's side, its first part
 
-`hw/ew/ew.py` imports the functions of E2K's, E1F's and E2C's card code that take their layout as an argument, and edits none of them (R7). What is its own: the layouts with the order, the runs, and the learner's run loop.
+`hw/ew/ew.py` imports the functions of E2K's, E1F's and E2C's card code that take their layout as an argument, and edits none of them (R7). What is its own: the layouts with the order and the runs. The learner's run loop and the stand-in cards are `hw/ew/order.py`'s, which binds no experiment, so that E3W's card side imports them.
 
 The host's lines for the order, `lrn_set_order`, `lrn_open`'s `order_max` and the script's ("order", p), are stated in [the host's side](../host/ew.md).
 
