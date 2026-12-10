@@ -3112,8 +3112,10 @@ edits = [["if (chk) ss <= S_DA1;", "if (1'b1) begin ss <= chk ? S_DA1 : S_AA11; 
 must_fail = ["an_unmade_update_then_a_commit"]
 kind = "WORD"
 
-# M6a, M6b, M6c: one inequality of the triangle removed each: |A_2| < 2^F (order 2's edge), A_1 + A_2 < 2^F (order
-# 1's, sign +1), A_2 - A_1 < 2^F (order 1's, sign -1). A set made where WHITEN_LAW: the records after that run's commit.
+# M6a, M6b, M6c: one inequality of the triangle removed each: A_2 > -2^F, the lower half of |A_2| < 2^F (order 2's
+# edge, sign -1), A_1 + A_2 < 2^F (order 1's, sign +1), A_2 - A_1 < 2^F (order 1's, sign -1). A set made where
+# WHITEN_LAW: the records after that run's commit. The upper half, A_2 < 2^F, has no mutant: the sum and the
+# difference add to 2 A_2 < 2^(F+1), so no output tells it removed (docs/rtl/rtlw.md, limit 12).
 [[bench.mutant]]
 name = "rtlw-m6a-triangle-a2"
 file = "rtl/learn/learn.sv"
@@ -3357,6 +3359,25 @@ name = "rtlw-m16-no-channel-weights"
 file = "rtl/learn/learn.sv"
 edits = [["wt[wc] <= zres[QWT:0];", "wt[wc] <= 1 << F;"]]
 must_fail = ["w2_order_2_and_a_tie"]
+kind = "WORD"
+
+# M19, M20: one cross term of E_c taken once, not twice (VRTL-W's item 3, 2026-12-10): r'_1 G(1, p-1) at S_E1, and
+# r'_2 G(2, 0) at S_E2, which order 2 alone reaches. Another energy, so other weights, so another set. By each
+# fault's emulation in the model (docs/rtl/rtlw.md, W21): the_order_rows at record 24, W2 at 51 and
+# order_0_after_order_2 at 60; and M19 in each of an_unmade_update_then_a_commit's three runs whose first set is made
+# at order 1, at 22.
+[[bench.mutant]]
+name = "rtlw-m19-energy-lag-1-once"
+file = "rtl/learn/learn.sv"
+edits = [["eacc <= eacc + (mu_res <<< 1); ss <= (pl == 2) ? S_E2 : S_EST;", "eacc <= eacc + mu_res; ss <= (pl == 2) ? S_E2 : S_EST;"]]
+must_fail = ["the_order_rows", "w2_order_2_and_a_tie", "an_unmade_update_then_a_commit", "order_0_after_order_2"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m20-energy-lag-2-once"
+file = "rtl/learn/learn.sv"
+edits = [["eacc <= eacc + (mu_res <<< 1); ss <= S_EST;", "eacc <= eacc + mu_res; ss <= S_EST;"]]
+must_fail = ["the_order_rows", "w2_order_2_and_a_tie", "order_0_after_order_2"]
 kind = "WORD"
 
 [[bench]]

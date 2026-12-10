@@ -1,8 +1,15 @@
-"""The fabric's solve of a whitening law, against the model's: the positive-definite check refuses nothing that the
-stationarity triangle on the rounded law lets through (parcel RTL-W, round 10; docs/rtl/rtlw.md, section 5; the
-lead's ruling on RQ6, 2026-12-10).
+"""The solve learn_whiten is designed to make, restated here in Python, against the model's: the positive-definite
+check refuses nothing that the stationarity triangle on the rounded law lets through (parcel RTL-W, round 10;
+docs/rtl/rtlw.md, section 5; the lead's ruling on RQ6, 2026-12-10).
 
-THE FABRIC'S SOLVE, for one channel at order p of 1 or 2, lag sums R_0..R_p over T taps, 2p <= T, F = law_frac_bits:
+WHAT "THE FABRIC" MEANS IN THIS FILE: a Python restatement of the design's arithmetic, written from
+docs/rtl/rtlw.md and the model's inequalities. It is not rtl/learn/learn.sv, and it reads nothing of it: its triangle
+is written from the model's inequality, so no fault in learn.sv's text can reach this test. What it holds is a
+property of the arithmetic the design chose. The benches hold learn.sv to the model (rtl/tb/bench_rtlw_learn.py and
+its mutants, docs/rtl/rtlw.md, section 11).
+
+THE FABRIC'S SOLVE, so restated, for one channel at order p of 1 or 2, lag sums R_0..R_p over T taps, 2p <= T,
+F = law_frac_bits:
 
     r'_l = R_l u_l, u_l = prod_{m=0..p, m != l} (T - m)                      (`model.whiten.scale`)
     p = 1   check |r'_1| < r'_0;                           A_1 = rhe(r'_1 2^F, r'_0)
@@ -17,7 +24,7 @@ WHAT IS HELD.
     exact fraction.
   - A zero divisor is answered as the fabric's restoring divider answers it (`restoring`): every quotient bit 1, then
     the rounding's one more, so a magnitude of 2^QB_LAW with the dividend's sign.
-- **The closed forms are the model's:** the fabric's outcome (WHITEN_LAW, or the law) equals `model.whiten.law`'s on
+- **The closed forms are the model's:** the restated outcome (WHITEN_LAW, or the law) equals `model.whiten.law`'s on
   every case drawn.
 - **The triangle is the model's step-down at p <= 2,** on every law worked here.
 - **The divider is round_half_even** wherever its quotient fits QB_LAW bits.
@@ -42,11 +49,13 @@ output, and the benches drive both zero divisors (r'_0 = 0, and Delta = 0 at ord
 
 THE CONTROLS. Each is the same search given one fault, and must find a counterexample:
   - the triangle without its sum, A_1 + A_2 < 2^F;
+  - the triangle without its difference, A_2 - A_1 < 2^F;
   - a zero divisor answered 0 instead of the divider's all ones;
   - the triangle without |A_2| < 2^F.
 
 WHAT IT CANNOT SEE.
-- The RTL itself: this holds the arithmetic the RTL is designed to make. The benches hold the RTL to the model.
+- The RTL itself, or any fault in its text: this holds the arithmetic the RTL is designed to make, restated. The
+  benches hold the RTL to the model.
 - A triple outside the ranges and draws here.
 - Whether a triple is the lag sums of any stream: a superset is checked.
 - What an unguarded restoring division answers when its quotient does not fit QB_LAW bits: the fabric never divides
@@ -126,6 +135,11 @@ def triangle(law):
 def triangle_without_sum(law):
     a1, a2 = law[0], (law[1] if len(law) > 1 else 0)
     return abs(a2) < ONE and a2 - a1 < ONE
+
+
+def triangle_without_difference(law):
+    a1, a2 = law[0], (law[1] if len(law) > 1 else 0)
+    return abs(a2) < ONE and a1 + a2 < ONE
 
 
 def triangle_without_a2(law):
@@ -316,6 +330,11 @@ def test_rtlw_the_divider_is_round_half_even():
 def test_rtlw_control_a_triangle_without_its_sum():
     found = counterexamples(small_cases(), tri=triangle_without_sum)
     assert found, "the search found nothing with A_1 + A_2 < 2^F taken out"
+
+
+def test_rtlw_control_a_triangle_without_its_difference():
+    found = counterexamples(small_cases(), tri=triangle_without_difference)
+    assert found, "the search found nothing with A_2 - A_1 < 2^F taken out"
 
 
 def test_rtlw_control_a_zero_divisor_answered_zero():
