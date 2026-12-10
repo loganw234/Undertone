@@ -4,10 +4,13 @@ the bounds, the host's operation in `model.run.learning`, and the law on the col
   - V0: LRN-B's four cases and LRN-D's two, run by a learner of order_max 2 with ("order", 0) written first and by
     one of order_max 0, each give every figure of those vectors: v1.0's learner word for word at order 0. Its
     control changes one value of D at order 0 and is seen in the vectors' figures.
+  - Under s24x3, an update whose least energy is in channel 1 or in channel 2, at orders 1 and 2, held to the rule
+    written a third time (`S.worked`): every other case's least is in channel 0, or all are equal.
   - The refusals the vector does not hold: a channel all zero under s24x3; a window singular at step 1 at order 2;
     the rounded law outside the triangle at each of its three edges, from lag sums written here. The controls: the
-    positive-definite test removed (seen at order 2 as a division by zero; at order 1 the triangle still refuses,
-    the design's finding of 06:16), and the step-down removed (a law made at each edge).
+    positive-definite test removed (seen only where a divisor is zero, r_0 = 0 or Delta = 0; elsewhere at p <= 2
+    the triangle refuses all the same, RTL-W's finding, which a test here holds on a box of lag sums), and the
+    step-down removed (a law made at each edge).
   - The bounds: order_max outside 0..LEARN_ORDER_MAX is LEARN_BOUND when a learner is made.
   - `model.run.learning` takes ("order", p) and gives what the driver gives.
   - On the model's own coloured stream (`model.colour.Drift`, E2K's law), 512 label-0 windows of 64 frames give a
@@ -123,6 +126,31 @@ def test_lrn_w_learner_a_channel_all_zero_under_s24x3_is_whiten_law():
     with pytest.raises(Refusal) as e:
         whiten.whitened(list(u["difference"]), u["lags"], 4, 3, 1, 24)
     assert e.value.detail.startswith("channel 1 at order 1: r_0 is 0")
+
+
+LEAST_ELSEWHERE = {     # label-0 windows at T = 4 under s24x3 whose channel 0 is the loudest
+    1: [(15, 1, 2), (-5, 2, -1), (10, -1, 3), (5, 1, 1)],       # the least E in channel 1, at orders 1 and 2
+    2: [(12, 1, -2), (-4, -1, 4), (8, 2, -2), (4, 1, 2)],       # and in channel 2
+}
+LABEL1_3 = [(1, 2, 0), (0, 1, 1), (2, 0, 1), (1, 1, 0)]
+
+
+@pytest.mark.parametrize("least", [1, 2])
+@pytest.mark.parametrize("order", [1, 2])
+def test_gate_learner_whitens__a_least_energy_outside_channel_0_takes_the_whole_weight(least, order):
+    """Every other case's least E is in channel 0, or all are equal (the vector's W2 among them). Here channel 0 is the
+    loudest, and the learner's update is held to `S.worked`, the rule written a third time, figure for figure: a weight
+    taken from channel 0's E, or from any but the least, gives other weights and another set."""
+    label0 = LEAST_ELSEWHERE[least]
+    view = S.update_view(stream_case("s24x3", 4, label0, LABEL1_3, order, 3))
+    want = S.worked(label0 + LABEL1_3 + [(0, 0, 0)] * 4, [4], 4, 8, order)
+    assert want["name"] is None
+    for key in S.VIEW_KEYS:
+        if key in want:
+            assert view[key] == want[key], key
+    es = [S.linear_energy([want["lags"][l][c] for l in range(order + 1)], want["law"][c], 4) for c in range(3)]
+    assert es.index(min(es)) == least and es[0] == max(es)
+    assert view["weights"][least] == ONE and view["weights"][0] < min(view["weights"][1:])
 
 
 def test_lrn_w_learner_a_window_singular_at_step_1_is_whiten_law_at_order_2():
