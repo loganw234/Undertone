@@ -101,7 +101,7 @@ def stream(station, r=None, blocks=None):
                          % ((run["E"], run["c"], run["H"]), (e, e + run["commit_after"], h)))
     return {"station": station, "E": e, "c": run["c"], "H": h, "L": h + s3["use"]["held_out"] * bf, "block": bf,
             "listing": listing, "layout": dict(s3["layout"]), "held_out": s3["use"]["held_out"],
-            "training": t1 - t0 + 1}
+            "training": t1 - t0 + 1, "e3s_training": s3["use"]["training"]}
 
 
 def schedule(st, num, den):
@@ -120,12 +120,11 @@ def schedule(st, num, den):
 
 def in_e3s(st, index):
     """A stream index of E3W's at E3S's index of the same frame (E3S's stream: 128 training blocks, then held-out)."""
-    s3 = e3s_rule()
-    bf, first_training = st["block"], s3["use"]["training"] - st["training"]
+    bf, first_training = st["block"], st["e3s_training"] - st["training"]
     if index < st["E"]:
         return (first_training * bf) + index
     if index >= st["H"]:
-        return s3["use"]["training"] * bf + (index - st["H"])
+        return st["e3s_training"] * bf + (index - st["H"])
     raise E3WRefusal("CASE_SET", "frame %d is in the gap, which E3S's stream does not hold" % index)
 
 
