@@ -114,7 +114,7 @@ def test_ew_card_e2w_both_scripts_are_e2fs_at_its_placements_with_the_order_firs
     assert len(ops) == 90
     for script, windows, order in ((lay["script"], lay["windows"], 2), (lay["script0"], lay["windows0"], 0)):
         assert script[0] == {"op": "order", "arg": order, "after": 0}
-        assert windows[0] == [0, placed[0]] and ops[0]["op"] == "update"
+        assert windows[0] == [0, wins[0][1]] and ops[0]["op"] == "update" and placed[0] == 0 < wins[0][1]
         assert script[1:] == [dict(o, after=a) for o, a in zip(ops, placed)]
         assert windows[1:] == [list(w) for w in wins]
     assert [op["op"] for op in lay["script"]].count("reset") == 2
@@ -211,14 +211,80 @@ def test_ew_card_the_orders_script_takes_any_order_of_the_definition_and_refuses
     from spec import constants as C
     lay = small()
     s, w = lay["script"][1:], lay["windows"][1:]
-    first = next(op["after"] for op in s if op["op"] == "update")
+    first = next(k for k, op in enumerate(s) if op["op"] == "update")
     for p in range(C.LEARN_ORDER_MAX + 1):
         got, wins = order.with_order(s, w, p)
-        assert got[0] == {"op": "order", "arg": p, "after": 0} and got[1:] == s and wins == [[0, first]] + w
+        assert got[0] == {"op": "order", "arg": p, "after": 0} and got[1:] == s and wins == [[0, w[first][1]]] + w
     for p in (-1, C.LEARN_ORDER_MAX + 1, True, 1.0, "2"):
         assert "an order of %r" % (p,) in refused("CASE_SET", order.with_order, s, w, p)
     assert "an order of 1" in refused("CASE_SET", order.with_order, s, w, 1, (0, 2))
     assert "no update" in refused("CASE_SET", order.with_order, [op for op in s if op["op"] != "update"], w, 0)
+
+
+# Where an operation placed at next index 0 lands: (next_index_before, next_index_after) of the first operation.
+# READ: round 9's E2K card day, docs/studies/e2k-card/full/compare-output.txt and short/compare-output.txt line 2
+# ([441, 867] and [471, 891]), and LRN-C's, docs/studies/learn-card/compare-output.txt ([296, 706]). MEASURED: the
+# stand-in through host.run_case on LRN-C's flow case at strides 37 (its default), 64 and 1, [37, 37], [64, 64] and
+# [1, 1] (EW's scratch first_bracket.py, 2026-12-10 07:18:54).
+LANDED_AT_0 = ((441, 867), (471, 891), (296, 706), (37, 37), (64, 64), (1, 1))
+
+
+def scripts_of(lay):
+    """Every learner script of a layout with its windows: the named one, v1.0's, and E1W's moved control."""
+    out = [("script", lay["script"], lay["windows"])]
+    if "script0" in lay:
+        out.append(("script0", lay["script0"], lay["windows0"]))
+    if "moved" in lay:
+        out.append(("moved", lay["moved"]["script"], lay["moved"]["windows"]))
+    return out
+
+
+def landed(script, before, after):
+    """The report's first two operations, the order and the first update, both placed at 0, as host.run_case writes
+    them, landing as a card's first operation did: the order's write over [before, before + 7], the update's after it
+    to `after`."""
+    assert script[0]["op"] == "order" and script[1]["op"] == "update" and script[1]["after"] == 0
+    mid = min(before + 7, after)
+    return [dict(script[0], outcome=None, next_index_before=before, next_index_after=mid),
+            dict(script[1], outcome=None, next_index_before=mid, next_index_after=after)]
+
+
+def test_ew_card_the_orders_window_holds_where_a_card_and_the_stand_in_land_an_operation_placed_at_0():
+    """The order is placed at 0 with the first update, and host.run_case makes both after krn_start, so the order
+    lands where a card's first operation lands, never at 0. In every stated layout and script, E2C's own judge of an
+    operation's bracket (`hw.e2c.e2c.ops_lines`) finds the order and the update inside their windows at each place
+    a card or the stand-in landed one, and EW's `order_line` finds the order before the update's naming. Before the
+    fix (E3W's reading, 2026-12-10), the order's window was [0, 0] and every one of these read OUTSIDE.
+    The controls: the order's write landing after the update's began fails `order_line`; the update landing past its
+    window's end fails `ops_lines`, the order's window ending with it."""
+    from hw.ew import order
+    seen = 0
+    for (stage, form), lay in sorted(ew.stated_layouts().items()):
+        for label, script, windows in scripts_of(lay):
+            exp = {"script": script[:2], "outcomes": [None, None], "windows": windows[:2]}
+            for before, after in LANDED_AT_0:
+                ops = landed(script, before, after)
+                lines, bad = e2c.ops_lines("%s %s %s" % (stage, form, label), exp, {"learner": {"ops": ops}})
+                assert bad is None and all("inside" in x for x in lines), lines
+                line, bad = order.order_line(label, ops)
+                assert bad is None and "the order in force at its naming" in line, line
+                seen += 1
+            ops = landed(script, LANDED_AT_0[0][0], LANDED_AT_0[0][1])
+            late = [dict(ops[0], next_index_after=ops[1]["next_index_before"] + 1), ops[1]]
+            assert "NOT before its naming" in order.order_line(label, late)[1]
+            refused_order = [dict(ops[0], outcome="LEARN_ORDER"), ops[1]]
+            assert "NOT before its naming" in order.order_line(label, refused_order)[1]
+            assert "not the order" in order.order_line(label, ops[1:])[1]
+            hi = windows[1][1]
+            past = [dict(ops[0], next_index_before=hi - 5, next_index_after=hi - 2),
+                    dict(ops[1], next_index_before=hi - 2, next_index_after=hi + 1)]
+            _lines, bad = e2c.ops_lines(label, exp, {"learner": {"ops": past}})
+            assert bad is not None and "OUTSIDE its window" in bad and " update(" in bad, bad
+            assert windows[0] == [0, hi]
+    print("EW card: %d landings of the order and the first update, a card's and the stand-in's, each inside its "
+          "window by E2C's ops_lines and the order before the update's naming, over %d scripts" % (
+              seen, seen // len(LANDED_AT_0)))
+    assert seen == len(LANDED_AT_0) * 7
 
 
 # ------------------------------------------------------------------ the learner's run loop

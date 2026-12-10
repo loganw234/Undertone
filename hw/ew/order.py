@@ -6,7 +6,9 @@ Nothing here imports an experiment: every function takes its plan, its stream, i
 arguments, so another stage's card code (E3W's, the coordinator's word of 2026-12-10) imports it without taking EW's
 E1W or E2W with it. EW's own experiment-bound code is hw/ew/ew.py, which imports this.
 
-  with_order(script, windows, order, orders=None)   the script and its windows with ("order", order) first, at 0
+  with_order(script, windows, order, orders=None)   the script and its windows with ("order", order) first, at 0,
+                                                    its window [0, the end of the first update's window]
+  order_line(name, ops)                             a run's report: the order taken, its write before the update's
   model_script(script)                              a script as `model.run.learning` takes it
   learner_run(injected, truth, blob, script, update_frames, count_bits, sink, epoch=0, stop=None,
               learner_class=model.learner.Learner)  the model's learner run as the host's operations land
@@ -43,18 +45,48 @@ from hw.e2k.standin import ReplayResetCard
 # ------------------------------------------------------------------ the script with the order
 
 def with_order(script, windows, order, orders=None):
-    """A script and its windows with ("order", `order`) first. Its window is [0, the first update's placement]: the
-    order an update whitens by is the one in force at its naming, so the write lands before the first naming, and in
-    the host's order before it at the same index. CASE_SET for an order that is not an int of `orders` (0 to the
-    definition's LEARN_ORDER_MAX when None), or a script with no update."""
+    """A script and its windows with ("order", `order`) first, placed at next index 0. Its window is [0, the first
+    update's window's end]. The order an update whitens by is the one in force at its naming (`learner.order`), and
+    nothing else the learner does reads it, so any index at which the write lands before the first update's gives
+    the model's records. The host makes the script's operations in order, so the order's write precedes the
+    update's (`order_line` holds it on a run's report), and the update's lands inside its own window.
+
+    The window is NOT [0, the first update's placement]. EW's first form of this function had that, [0, 0] in each of
+    EW's four layouts, whose first update is placed at 0. A card never meets it: host.run_case makes every learner
+    operation after krn_start. On round 9's E2K card day an operation placed at 0 landed at next index 471 to 891.
+    On the stand-in it lands at its stride, 37 by default (E3W's reading, the coordinator's message of 2026-12-10;
+    `tests/test_ew_card.py` holds the windows against both).
+
+    CASE_SET for an order that is not an int of `orders` (0 to the definition's LEARN_ORDER_MAX when None), or a
+    script with no update."""
     orders = tuple(range(C.LEARN_ORDER_MAX + 1)) if orders is None else tuple(orders)
     if type(order) is not int or order not in orders:
         raise E2KRefusal("CASE_SET", "an order of %r: the run takes %s" % (order, " or ".join(map(str, orders))))
-    first = next((op["after"] for op in script if op["op"] == "update"), None)
+    first = next((k for k, op in enumerate(script) if op["op"] == "update"), None)
     if first is None:
-        raise E2KRefusal("CASE_SET", "a script with no update: the order's window ends at the first update")
+        raise E2KRefusal("CASE_SET", "a script with no update: the order's window ends with the first update's")
     return [{"op": "order", "arg": order, "after": 0}] + [dict(op) for op in script], \
-        [[0, first]] + [list(w) for w in windows]
+        [[0, windows[first][1]]] + [list(w) for w in windows]
+
+
+def order_line(name, ops):
+    """(line, the line again when it fails, else None) on a run's report's operations (`report["learner"]["ops"]`,
+    host.run_case's): operation 0 is the order, taken, and its write landed no later than the first update's, its
+    next_index_after at most that update's next_index_before. Every operation's bracket against its window, and the
+    order's outcome against the model's, are E2C's `ops_lines`; this is the one condition they do not state."""
+    if not isinstance(ops, list) or not ops or not isinstance(ops[0], dict) or ops[0].get("op") != "order":
+        line = "%s: the learner's first operation in report.json is %r, not the order" % (
+            name, ops[0] if isinstance(ops, list) and ops else None)
+        return line, line
+    first = next((o for o in ops[1:] if isinstance(o, dict) and o.get("op") == "update"), None)
+    after = ops[0].get("next_index_after")
+    before = None if first is None else first.get("next_index_before")
+    if ops[0].get("outcome") is not None or type(after) is not int or type(before) is not int or after > before:
+        line = "%s: the order(%r), %s, landed by next index %r; the first update's write began at %r: NOT before " \
+               "its naming" % (name, ops[0].get("arg"), ops[0].get("outcome") or "taken", after, before)
+        return line, line
+    return ("%s: the order(%r) landed by next index %d, the first update's write began at %d: the order in force at "
+            "its naming" % (name, ops[0]["arg"], after, before)), None
 
 
 def model_script(script):
