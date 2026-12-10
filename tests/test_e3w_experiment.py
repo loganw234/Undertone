@@ -1421,5 +1421,69 @@ def test_e3w_experiment_a_part_survives_being_written_and_read(short, tmp_path):
     assert again == json.loads(json.dumps(short["part"])) and not_as_stated(again) == []
 
 
+# ------------------------------------------------------------------ rule 7: the committed order is the rule's own choice
+
+def order_file_reasons(got):
+    """Why an order file, as JSON reads it, is not the order step's under this definition: a list, empty when it is.
+    Each station of the rule; its candidates the rule's; its order the rule's choice on the counts it holds (the most
+    found, a tie to the smaller order); its recordings the training blocks the step may read, and no other. What it
+    cannot see: whether the counts are the recordings' (the step made again is the check for that)."""
+    reasons = []
+    if got.get("spec_sha256") != C.SPEC_SHA256:
+        reasons.append("its definition is %r, the tree's %s" % (got.get("spec_sha256"), C.SPEC_SHA256))
+    if sorted(got.get("stations", {})) != sorted(RULE["stations"]):
+        reasons.append("its stations are %s, the rule's %s" % (sorted(got.get("stations", {})), RULE["stations"]))
+    j0, j1 = RULE["order"]["judged_on_training_blocks"]
+    for s, v in sorted(got.get("stations", {}).items()):
+        if s not in RULE["stations"]:
+            continue
+        found = {int(o): c.get("found") for o, c in v.get("candidates", {}).items()}
+        if sorted(found) != sorted(RULE["order"]["candidates"]) or not all(type(n) is int for n in found.values()):
+            reasons.append("%s: its counts %r are not one integer for each of the rule's candidates" % (s, found))
+            continue
+        if v.get("order") != choose_order(found):
+            reasons.append("%s: its order %r is not the rule's choice on its counts %r, %d" % (s, v.get("order"), found,
+                                                                                            choose_order(found)))
+        named = [e["payload_sha256"] for e in stream_of(s)["listing"] if e["role"] == "training"]
+        judged = [e["payload_sha256"] for e in training_rows(s, j0, j1)]
+        if v.get("blocks_sha256") != named + judged:
+            reasons.append("%s: the recordings it read are not training blocks 96 to 127 and %d to %d" % (s, j0, j1))
+    return reasons
+
+
+def test_gate_comparison_rules__e3w_rule_7_the_committed_order_is_the_rules_choice_on_its_own_counts():
+    with open(ORDER_PATH, encoding="utf-8") as f:
+        got = json.load(f)
+    for s in RULE["stations"]:
+        v = got["stations"][s]
+        print("E3W order.json, %s: %s; THE ORDER %s" % (s, ", ".join(
+            "order %s found %s of %d" % (o, c["found"], v["n"]) for o, c in sorted(v["candidates"].items())),
+            v["order"]))
+        assert committed_order(s) == v["order"]
+    assert order_file_reasons(got) == []
+
+
+def test_control_comparison_rules__e3w_rule_7_an_order_file_not_the_steps_is_refused():
+    with open(ORDER_PATH, encoding="utf-8") as f:
+        text = f.read()
+    s = RULE["stations"][0]
+    plants = {}
+    got = json.loads(text)
+    got["stations"][s]["order"] = [o for o in RULE["order"]["candidates"] if o != got["stations"][s]["order"]][0]
+    plants["the other candidate"] = got
+    got = json.loads(text)
+    got["stations"][s]["blocks_sha256"] = got["stations"][s]["blocks_sha256"][:-1]
+    plants["a block short"] = got
+    got = json.loads(text)
+    del got["stations"][RULE["stations"][-1]]
+    plants["a station left out"] = got
+    got = json.loads(text)
+    got["spec_sha256"] = "0" * 64
+    plants["another definition"] = got
+    said = {k: order_file_reasons(v) for k, v in plants.items()}
+    print("E3W rule 7's order file control: %s" % said)
+    assert all(len(v) == 1 for v in said.values()), said
+
+
 if __name__ == "__main__":
     sys.exit(main(sys.argv[1:]))
