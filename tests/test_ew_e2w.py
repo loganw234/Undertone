@@ -93,7 +93,7 @@ HELD_BLOCK = K.HELD_BLOCK               # a held-out recording's frames; a train
 VECTORS = os.path.join(ROOT, "vectors", "ew")
 COUNT_BITS, CORE_CHECK = K.COUNT_BITS, K.CORE_CHECK
 NAMED = {"whitening": NAMED_T}          # rule 5: the reported model, named before the run
-LAW_FRAC_BITS = 24                      # the definition's law_frac_bits (ruled 06:04): a law's A_m is a_m in 2^-24
+LAW_FRAC_BITS = C.LEARN_LAW_FRAC_BITS      # the definition's law_frac_bits: a law's A_m is a_m in 2^-24
 LAW_SD = (0.00686, 0.00661)             # the named set's a1 and a2 over 400 training draws, their sd (ew.md, EW9)
 LAW_Z = 5                               # V1: the named set's law within this many of those sd of the ruled law
 
@@ -731,6 +731,8 @@ def tree_seeds():
 
 
 def test_ew_e2w_the_setup_is_the_one_stated():
+    assert (ORDER, LAW_FRAC_BITS) == (C.LEARN_ORDER_MAX, C.LEARN_LAW_FRAC_BITS) == (2, 24), \
+        "the order is the definition's order_max and the law's grid its law_frac_bits (ruled 06:04)"
     for form, want in (("short", (1249280, 1761280, 12000, 2026121003, 61)),
                        ("full", (7137280, 13537280, 150000, 2026121002, 245))):
         p = plan(form)

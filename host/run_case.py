@@ -5,7 +5,7 @@
                             [--epoch n] [--ahead n] [--polls n]
                             [--swap-blob <blob> --swap-at n --swap-after n [--swap-unbatched]]
                             [--memory-group n] [--cu undertone_krnl] [--device 0]
-                            [--learn <script.json> [--count-bits n] [--update-frames n]]
+                            [--learn <script.json> [--count-bits n] [--update-frames n] [--order-max n]]
                             [--replay <list.json> --recordings <folder>]
 
 It needs the library and nothing of the model: the inputs are made beside the
@@ -19,14 +19,19 @@ model, wherever it runs, and the records are compared with the model's there.
                         rounds of waiting for that, whichever is first: the swap is made either way, and
                         report.json's "swap" gives the index the core had reached
   --learn               the learner's script (round 5, parcel LRN-C; docs/host/lrn-c.md): a JSON list, in
-                        order, of {"op": "update" | "commit" | "write_shadow" | "clear" | "reset", "after": n, and
-                        "arg": an int for update, commit and reset (round 7, parcel E2C; docs/host/e2c.md), or
+                        order, of {"op": "update" | "commit" | "write_shadow" | "clear" | "reset" | "order",
+                        "after": n, and "arg": an int for update, commit, reset (round 7, parcel E2C;
+                        docs/host/e2c.md) and order, or
                         "blob": a file beside the script for write_shadow}. Each
                         operation is made once a read of next_index is at least its "after", through the
                         library's lrn_ calls; a refusal of one is its outcome, recorded by name, and the run
                         goes on. Not with --swap-blob. --count-bits and --update-frames are what the case's
                         model run needs, the definition's maxima by default: a build whose learner is not that
-                        is refused, LEARN_BOUND, before the reset.
+                        is refused, LEARN_BOUND, before the reset. "order" (round 10, parcel EW; docs/host/ew.md)
+                        takes an int "arg" and writes lrn_order through the library's lrn_set_order.
+  --order-max           the order the case's model learner is made with (round 10, parcel EW): lrn_open reads
+                        lrn_cap_order and refuses, LEARN_BOUND, a build whose cap is not it, and lrn_registers
+                        reads lrn_order and lrn_cap_order last. Without it neither row is read, as before.
   --replay              a replay (round 8, parcel E3C; docs/host/e3c.md): a JSON object {"frames": n,
                         "recordings": [{"file": a path under --recordings, "payload_sha256": its payload's
                         SHA-256}, ...]}. Each file is read before the backend opens; after the load, the library's
@@ -138,6 +143,8 @@ def main(argv=None):
     ap.add_argument("--learn", help="the learner's script, a JSON list of operations (docs/host/lrn-c.md)")
     ap.add_argument("--count-bits", type=int, default=L.C.LEARN_COUNT_BITS)
     ap.add_argument("--update-frames", type=int, default=L.C.LEARN_UPDATE_FRAMES)
+    ap.add_argument("--order-max", type=int, default=None,
+                    help="the order the case's model learner is made with (docs/host/ew.md); none: not read")
     ap.add_argument("--replay", help="a replay list, JSON (docs/host/e3c.md)")
     ap.add_argument("--recordings", help="the folder the replay list's files are under")
     a = ap.parse_args(argv)
@@ -181,7 +188,8 @@ def main(argv=None):
             report["identity"] = dict(lib.open(), spec_hash="%064x" % lib.identity["spec_hash"])
             report["memory_group"] = backend.memory_group
             if script is not None:
-                report["learner"] = {"caps": _call(lib, "lrn_open", a.count_bits, a.update_frames), "ops": []}
+                report["learner"] = {"caps": _call(lib, "lrn_open", a.count_bits, a.update_frames, a.order_max),
+                                     "ops": []}
             lib.reset()
             lib.load(blob, epoch=a.epoch)
             if replay is not None:
@@ -252,13 +260,14 @@ def main(argv=None):
 # ---------------------------------------------------------------- the learner's script (round 5, parcel LRN-C)
 
 LEARN_OPS = {"update": "lrn_update", "commit": "lrn_commit", "write_shadow": "lrn_write_shadow", "clear": "lrn_clear",
-             "reset": "lrn_reset"}          # "reset": round 7, parcel E2C (docs/host/e2c.md)
+             "reset": "lrn_reset",          # "reset": round 7, parcel E2C (docs/host/e2c.md)
+             "order": "lrn_set_order"}      # "order": round 10, parcel EW (docs/host/ew.md)
 
 
 def read_script(path, frames):
     """The learner's script from its file, its form checked: a list of operations in order, each a dict of
-    exactly "op" and "after" and its argument ("arg" an int for update, commit and reset; "blob" a file beside the
-    script for write_shadow, whose bytes are read here; nothing for clear), "after" an int 0..frames that never
+    exactly "op" and "after" and its argument ("arg" an int for update, commit, reset and order; "blob" a file beside
+    the script for write_shadow, whose bytes are read here; nothing for clear), "after" an int 0..frames that never
     falls. A form that is not so is a ValueError, which main() hands argparse; a file that cannot be read raises
     Python's own error. Returns a list of dicts, write_shadow's with its bytes under "bytes"."""
     with open(path, encoding="utf-8") as f:
@@ -270,7 +279,8 @@ def read_script(path, frames):
         if not isinstance(op, dict) or not isinstance(op.get("op"), str) or op["op"] not in LEARN_OPS:
             raise ValueError("operation %d is not a dict whose op is one of %s" % (k, ", ".join(sorted(LEARN_OPS))))
         want = {"update": {"op", "after", "arg"}, "commit": {"op", "after", "arg"},
-                "write_shadow": {"op", "after", "blob"}, "clear": {"op", "after"}, "reset": {"op", "after", "arg"}}[op["op"]]
+                "write_shadow": {"op", "after", "blob"}, "clear": {"op", "after"}, "reset": {"op", "after", "arg"},
+                "order": {"op", "after", "arg"}}[op["op"]]
         if set(op) != want:
             raise ValueError("operation %d (%s) has the keys %s, not %s" % (k, op["op"], sorted(op), sorted(want)))
         after = op["after"]

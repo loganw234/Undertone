@@ -345,6 +345,7 @@ def main(argv):
 # ------------------------------------------------------------ the tests
 
 def test_ew_e1w_the_setup_is_e1fs_under_new_seeds():
+    assert ORDER == W2.C.LEARN_ORDER_MAX == 2, "the order is the definition's order_max (ruled 06:04)"
     for form in FORMS:
         p, q = plan(form), E1F.plan(form)
         assert {k: v for k, v in p.items() if k != "seed"} == {k: v for k, v in q.items() if k != "seed"}, form

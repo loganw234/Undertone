@@ -127,6 +127,8 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 
 `hw/ew/ew.py` imports the functions of E2K's, E1F's and E2C's card code that take their layout as an argument, and edits none of them (R7). What is its own: the layouts with the order, the runs, and the learner's run loop.
 
+The host's lines for the order, `lrn_set_order`, `lrn_open`'s `order_max` and the script's ("order", p), are stated in [the host's side](../host/ew.md).
+
 **The order on the card.** Every learner script begins with ("order", p) at next index 0, its window [0, the first update's placement]. It is written in both orders, 2 for the named learner and 0 for v1.0's, because `lrn_order` is not cleared by the learner's own reset, and a run that followed another on the card would otherwise take the last order written. A learner the model makes starts at order 0, so ("order", 0) first changes nothing of a v1.0 run.
 
 **The stated cut.** No recording is read to make it.

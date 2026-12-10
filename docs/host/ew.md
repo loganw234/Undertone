@@ -1,0 +1,92 @@
+# E1W and E2W on the card: the host's side
+
+Round 10, parcel EW. The design is in the round's ledger, `ledger/EW.md` (05:59), ruled by the lead at 06:04. The definition's rows came with `lead/r10-spec` (4c21eeb), merged into the parcel on the coordinator's word at 06:45. The stage's own design is [ew.md](../model/ew.md).
+
+**This page states the host's lines for the learner that whitens.** The cases, the expectations, the compare and the box's script come later, once LRN-W's learner is in the parcel's branch. Each will be added here.
+
+## 1. The definition's rows, as the host uses them
+
+| row | where | what the host does with it |
+|---|---|---|
+| `lrn_order` | 0xD58, rw, one word | `lrn_set_order(p)` writes it. `lrn_registers` reads it last, for a case that names its order |
+| `lrn_cap_order` | 0xD5C, ro, one word | `lrn_open(..., order_max)` reads it third, and holds it to the case's. `lrn_registers` reads it after `lrn_order` |
+| LEARN_ORDER | refusal 61 | the library refuses it before any write, for an order that is not an int 0 to the build's cap; it also reads it back from `lrn_refusal`, the fabric's |
+| WHITEN_LAW | refusal 62 | latched at an update's finish, as QUANTISE_INPUT is; `lrn_clear` reads it by name like any code |
+| `[learn] order_max` | 2 | `LEARN_ORDER_MAX`: the bound on `order_max` and on a cap read |
+| `[learn] law_frac_bits` | 24 | not the host's: no row carries a law |
+
+## 2. The order is read only for a case that names it
+
+**`lrn_open` takes a third argument, `order_max`:** the order the case's model learner is made with.
+- **Without it,** `lrn_open` reads the two caps it read before round 10, and nothing else. `lrn_registers` reads the 22 words it read before, ending at `lrn_reset_at`'s upper word. **So every case of rounds 5 to 9 makes the same operations and the same report as before, on any image.** Each earlier test that holds those reads by offset is unchanged and passes.
+- **With it,** `lrn_open` reads `lrn_cap_order` third. It refuses LEARN_BOUND, by name and with nothing written, in three cases:
+  - an `order_max` that is not an int 0 to 2, before any read;
+  - a cap outside 0 to 2;
+  - a cap that is not the case's.
+
+  A learner that does not whiten reads 0 there, so a case that needs order 2 is refused on such an image before the reset. `lrn_registers` then reads `lrn_order` and `lrn_cap_order` after `lrn_reset_at`.
+
+**This is narrower than the design's section 5,** which had `lrn_open` read the cap for every case. Read so, every learner case's trace would grow by one read, and `lrn_registers`' answer by two rows. That would change round 5's and round 7's tests of the read order, and the form of every record made again this round. The narrower form gives a whitening case everything the design gives it, and leaves an earlier case as it was. **It is a choice for the lead to rule** (EH4).
+
+## 3. The library's call that writes the order
+
+`lrn_set_order(p)`, beside `lrn_reset`. It is in `WHITEN_PROCEDURES`, not in `LEARNER_PROCEDURES`, whose seven names round 5's and round 7's tests hold. Its steps:
+
+| step | what | refused |
+|---|---|---|
+| 1 | `lrn_open`, if it has not run | LEARN_BOUND, nothing written |
+| 2 | `p` must be an int, 0 to the build's cap as `lrn_open` read it, or 0 to 2 when it was not read; a bool is not | LEARN_ORDER, before any operation |
+| 3 | `lrn_refusal` read | a code latched there raised, "latched before this call", nothing written |
+| 4 | one Write of `p` at 0xD58 | |
+| 5 | `lrn_refusal` read back | the fabric's LEARN_ORDER (an order above the build's), or CORE_STOPPED, cleared by a write of 0 and raised by name |
+
+The core's refusal is neither read nor written: the row is the learner's own. The learner latches the order at an update's naming, takes a write at any time, and keeps the order over its own reset. `krn_reset` sets it to 0. So **every learner script of the stages begins with ("order", p) at 0, at order 0 too:** a run after another would otherwise take the last order written ([ew.md](../model/ew.md), the card's side).
+
+## 4. The order in a learner's script
+
+`host.run_case --learn` takes `{"op": "order", "after": n, "arg": p}`, the same form as a reset: exactly those three keys, `arg` an int, and a bool is not one. It is made through `lrn_set_order`. A refusal is the operation's outcome by name, and the run goes on, as for every operation. `--order-max n` hands `n` to `lrn_open`. Without it the order rows are not read, and a script's ("order", p) is checked against the definition's bound only.
+
+**No C++ change:** `host/slot_parse.cpp` parses the core's records, which are unchanged (BELIEVED, EH5).
+
+## 5. A docstring proposed, not made
+
+`host/library.py`, `lrn_clear`: *"an unmade update's QUANTISE_INPUT is latched at its finish, between calls, and this is how the host reads it."* That stays true at order 0. With the whitening, an update at order 1 or more may also latch WHITEN_LAW at its finish.
+
+**Proposed, for the lead to rule** (the coordinator asked for it by name when the lead accepted EW's own run loop):
+
+> an unmade update's QUANTISE_INPUT, or at order 1 or more its WHITEN_LAW (round 10), is latched at its finish, between calls, and this is how the host reads it.
+
+The code needs no change: `lrn_clear` reads any code by name.
+
+## 6. The tests
+
+`tests/test_ew_host.py`, against `host.fake.Registers`. Each value is written out by hand:
+- the definition's rows as the host uses them;
+- `lrn_open` without an order, its reads as before;
+- `lrn_open` with an order, at caps 0, 1 and 2, the cap read third and held to the case's; a cap outside the bound, and an `order_max` that is not one, refused;
+- `lrn_set_order`'s operations at 0, 1 and 2, and its refusals before any operation (nine forms);
+- a code latched before the call; the fabric's LEARN_ORDER and CORE_STOPPED read back and cleared;
+- `lrn_registers` with and without the order;
+- both drivers alike;
+- `run_case`'s script with "order", and five malformed forms refused.
+
+`host.fake`'s `LEARNER_BUILD` gains `lrn_cap_order` at 2, the definition's order_max, so a fake learner build answers the cap. No earlier test reads it.
+
+## 7. Limits
+
+1. **Nothing here is held against a kernel.** The fake card models no refusal, and answers what it holds. The stand-in day, the model behind the box's path, holds the calls against the model next, and the card's day against the fabric. Both wait for LRN-W's learner and RTL-W's kernel.
+2. **The fabric's answers to a write of `lrn_order`** (LEARN_ORDER latched in `lrn_refusal`, and the order kept) are the definition's text, as read. RTL-W's design states them for the RTL.
+3. **A case that writes ("order", p) without `--order-max`** is held to the definition's bound alone, not to the build's. The fabric then refuses an order above its cap, and the outcome reads LEARN_ORDER by name. Every case of EW's names its order.
+
+## 8. Register
+
+"EW's host tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_host.py`.
+
+| # | claim | basis | source or command | falsified by |
+|---|---|---|---|---|
+| EH1 | The rows: `lrn_order` 0xD58 rw one word, `lrn_cap_order` 0xD5C ro one word, LEARN_ORDER 61, WHITEN_LAW 62, order_max 2, law_frac_bits 24 | READ | `spec/undertone.toml` at 4c21eeb, through `spec/constants.py`; held by `test_ew_the_definitions_rows_are_the_ones_the_host_writes_and_reads` | a change to the definition |
+| EH2 | Section 2's and 3's operations, refusals and reads are as stated | MEASURED | EW's host tests, 2026-12-10 06:48:50 to 06:49:14, among 230 passed with round 5's and round 7's library and run_case tests | a rerun |
+| EH3 | No earlier host test changes and each passes: round 5's and round 7's library tests; the host's suites but the C++ build's (`tests/test_hostp_cxx.py`, not run); and the run_case and stand-in suites of LRN-C, E2C, E3C and S24C | MEASURED | 21 files, 256 passed in 101.59 s, 2026-12-10 06:49:26 to 06:51:11; and the 6 files of EH2 | a rerun |
+| EH4 | The order's rows are read only for a case that names its order | DECISION | this parcel's, 2026-12-10, put to the lead for a ruling | the lead ruling otherwise |
+| EH5 | `host/slot_parse.cpp` needs no change: the core's records are unchanged | BELIEVED | the definition's diff at 4c21eeb adds no record field | RTL-W's design |
+| EH6 | The proposed docstring of section 5 | DECISION | for the lead to rule; not made | the lead's ruling |
