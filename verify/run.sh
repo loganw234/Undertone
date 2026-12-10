@@ -18,6 +18,15 @@
 #      uncommitted changes, and refuses a run that BEGAN on such a tree.
 #   7  an append-only JSONL record of every stage verdict.
 #
+# Since round 10 (P0-10 and P0-11, 2026-12-10) each run's folder also keeps
+# `invocations`: one entry for each invocation that ran in it, a fresh one and
+# each --resume, with its time, its flags and the interpreter it ran under. And
+# an interpreter is taken only if it runs: this desktop's `python3` has been
+# the Store's alias since 2026-12-09, which runs nothing ("Python was not
+# found", exit 49). Without PYTHON, python3 then python are tried, and one that
+# does not run is passed over and named. A PYTHON that does not run is refused
+# by name, PYTHON-DOES-NOT-RUN, before a run folder is made.
+#
 # TWO SIZES. The first needs Python and git and nothing else. The second adds
 # the stages named rtl-* and ctl-rtl-*, which run in the simulation image and
 # so need Docker and that image (python tools/sim_image.py build). A run of
@@ -44,6 +53,14 @@ STATEROOT="${STATEROOT:-$ROOT/verify/state}"
 ONLY=""; SKIP=""; REQUIRE_ALL=0; LIST=0; RESUME=""; FRESH=0; WITH_RTL=0
 
 die () { echo "FATAL: $*" >&2; exit 2; }
+
+# The flags as given, for the run folder's record: each as it is, or quoted as the shell would need it
+# when it holds anything but letters, digits and . , = : / + @ _ -
+ARGV=""
+for _arg in "$@"; do
+  case "$_arg" in ''|*[!A-Za-z0-9_.,=:/+@-]*) _arg=$(printf '%q' "$_arg");; esac
+  ARGV="${ARGV:+$ARGV }$_arg"
+done
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -125,6 +142,23 @@ if [ "$LIST" = 1 ]; then
   exit 0
 fi
 
+# The interpreter. Named, with its version, because "which python ran this"
+# is otherwise unanswerable afterwards. Taken only if it runs (the header says why):
+# chosen here, before any run folder is made, so that a refusal leaves none.
+py_runs () { "$1" -c 'import sys; sys.exit(0)' >/dev/null 2>&1; }
+PY="${PYTHON:-}"
+PASSEDOVER=""
+if [ -n "$PY" ]; then
+  py_runs "$PY" || die "REFUSED: PYTHON-DOES-NOT-RUN: PYTHON=$PY does not run a one-line program. Name an interpreter that runs, or unset PYTHON."
+else
+  for _cand in python3 python; do
+    command -v "$_cand" >/dev/null 2>&1 || continue
+    if py_runs "$_cand"; then PY=$_cand; break; fi
+    PASSEDOVER="${PASSEDOVER:+$PASSEDOVER }$_cand"
+  done
+fi
+if [ -n "$PY" ]; then PYVER=$("$PY" --version 2>&1 | head -n 1); else PYVER=""; fi
+
 COMMIT=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo nocommit)
 DIRTY=$(git -C "$ROOT" status --porcelain 2>/dev/null | grep -c .)
 if [ -n "$RESUME" ] && [ "$FRESH" = 1 ]; then
@@ -164,21 +198,20 @@ else
 fi
 JSONL="$RUNDIR/stages.jsonl"
 
-# The interpreter. Named, with its version, because "which python ran this"
-# is otherwise unanswerable afterwards.
-PY="${PYTHON:-}"
-if [ -z "$PY" ]; then
-  if command -v python3 >/dev/null 2>&1; then PY=python3
-  elif command -v python >/dev/null 2>&1; then PY=python; fi
-fi
-
 PASSED=0; FAILED=0; SKIPPED=0; CACHED=0; SELECTED=0; INNER=0; RTLNOTRUN=0
 note () { echo "   $*"; }
 
+if [ -n "$PY" ]; then PYLINE="python: $PY ($PYVER)"; else PYLINE="python: NONE FOUND"; fi
+[ -z "$PASSEDOVER" ] || PYLINE="$PYLINE; passed over, since it does not run: $PASSEDOVER"
+# Appended, never rewritten: a resumed run adds its own entry below the first.
+{
+  echo "$(date '+%Y-%m-%d %H:%M:%S %z') verify/run.sh${ARGV:+ $ARGV}"
+  echo "  $PYLINE"
+} >> "$RUNDIR/invocations"
+
 echo "== run $RUNID"
 echo "   commit $COMMIT, tree $DIRTY uncommitted path(s), state in $RUNDIR"
-if [ -n "$PY" ]; then echo "   python: $PY ($("$PY" --version 2>&1 | head -n 1))"
-else echo "   python: NONE FOUND"; fi
+echo "   $PYLINE"
 
 # stage <name> <description> -- command...
 # MUST_FAIL=1 before a stage inverts it: the command must fail, AND its log
