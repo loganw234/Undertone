@@ -182,6 +182,11 @@ The order step first, then a part a station, then the judge. `--full` reads `ord
 6. **One amplitude a station,** so MPP is blind; and the days are not exchangeable (E3S's limit 3).
 7. **On the card, bit identity only.** The card's readings are the software's, read again.
 8. **The learner's run is not E3S's continuous stream at A:** calibration block 15 sits in the gap. No held-out read sees it.
+9. **Seed 2026121010 is used twice in the tree, by different generators.**
+   - In E3W it is the against_matched seed at MPP. It feeds numpy's PCG64, which resamples MPP's held-out blocks (`stats/empirical.py`).
+   - In `vectors/lrn-w/cases.json` it is named in a hand-worked vector's "worked" text. LRN-W's script drew that vector's channels 1 and 2 with Python's Mersenne Twister, `random.Random(2026121010)` (its `make_vector.py`, line 247, in the round's scratch, READ).
+
+   They share no generator, frame, read or index, and nothing E3W measures reads that vector. The lead ruled the reuse harmless on 2026-12-10. `tests/test_e3w_prediction.py` exempts exactly that file and that seed, and only where every occurrence of the seed is inside that text. Any other holder of any E3W seed still fails, and a control plants three such holders.
 
 ## Register
 

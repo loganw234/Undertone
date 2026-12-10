@@ -58,6 +58,21 @@ PREDICTION_SEED = 20261210
 SHORT_NOISE_SEED = 2026121040     # the short form's colour (rule.json "short"); its own seeds are the bases + 4
 Z_READ = 4.0
 OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md")
+SEED_PATTERN = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
+SEED_TOPS = ("tests", "vectors", "hw", "model", "learn", "stats", "host", "docs", "tools")
+# The one holder of an E3W seed elsewhere in the tree, by the lead's ruling of 2026-12-10 (the round's ledger, E3W.md,
+# the entry headed 07:59): that file and that seed only, and only where every occurrence of the seed in it is inside
+# the phrase given. Any other holder of any E3W seed fails.
+EXEMPT = {
+    ("vectors/lrn-w/cases.json", 2026121010): {
+        "phrase": "drawn coloured, seed 2026121010",
+        "why": "LRN-W's hand-worked vector names the seed in its 'worked' text: its channels 1 and 2 were drawn by "
+               "Python's Mersenne Twister, `rng = random.Random(2026121010)` (LRN-W's make_vector.py, line 247, in the "
+               "round's scratch; READ 2026-12-10). E3W's against_matched seed at MPP feeds numpy's PCG64, which "
+               "resamples MPP's held-out blocks (stats/empirical.py, `_resample_index`). The two share no generator, "
+               "frame, read or index, and nothing E3W measures reads that vector.",
+    },
+}
 
 
 def read_json(path):
@@ -249,28 +264,69 @@ def test_e3w_seeds_are_the_rulings_and_no_other_file_of_the_tree_holds_them():
     assert r["short"]["noise"]["seed"] == SHORT_NOISE_SEED
     ours = {SEEDS[k] + i for k in SEEDS for i in range(len(r["stations"]) + 1)} | {PREDICTION_SEED, SHORT_NOISE_SEED}
     assert len(ours) == 3 * (len(r["stations"]) + 1) + 2
-    pat = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
-    found = {}
-    for top in ("tests", "vectors", "hw", "model", "learn", "stats", "host", "docs", "tools"):
-        for dirpath, _dirs, files in os.walk(os.path.join(ROOT, top)):
+    found, exempted = holders(ROOT, ours)
+    print("E3W's seeds %s; held elsewhere in the tree: %s; exempted by the lead's ruling: %s" % (sorted(ours), found,
+                                                                                               sorted(exempted)))
+    assert found == {}
+
+
+def holders(root, ours, exempt=EXEMPT):
+    """({file: E3W seeds it holds}, the exemptions met): every .py, .json and .toml under the tree's tops but E3W's own
+    files. An exempt (file, seed) is left out only where every occurrence of the seed's digits in that file is inside
+    its phrase."""
+    found, exempted = {}, set()
+    for top in SEED_TOPS:
+        for dirpath, _dirs, files in os.walk(os.path.join(root, top)):
             for f in files:
                 if not f.endswith((".py", ".json", ".toml")):
                     continue
                 full = os.path.join(dirpath, f)
-                rel = os.path.relpath(full, ROOT).replace("\\", "/")
+                rel = os.path.relpath(full, root).replace("\\", "/")
                 if rel.startswith(OWN):
                     continue
                 with open(full, encoding="utf-8", errors="replace") as fh:
-                    for m in pat.finditer(fh.read()):
-                        if int(m.group(1)) in ours:
-                            found.setdefault(rel, set()).add(int(m.group(1)))
-    print("E3W's seeds %s; held elsewhere in the tree: %s" % (sorted(ours), found))
-    assert found == {}
+                    text = fh.read()
+                for m in SEED_PATTERN.finditer(text):
+                    seed = int(m.group(1))
+                    if seed not in ours:
+                        continue
+                    e = exempt.get((rel, seed))
+                    if e is not None and text.count(str(seed)) == text.count(e["phrase"]):
+                        exempted.add((rel, seed))
+                        continue
+                    found.setdefault(rel, set()).add(seed)
+    return found, exempted
 
 
 @pytest.mark.parametrize("seed", sorted(SEEDS.values()))
 def test_e3w_seed_check_finds_a_seed_planted_elsewhere_and_passes_a_run_id(seed):
-    pat = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
     planted = "SEED = %d\nRUN = '20261210-063000-cb17547'\n" % (seed + 2)
-    got = {int(m.group(1)) for m in pat.finditer(planted)}
+    got = {int(m.group(1)) for m in SEED_PATTERN.finditer(planted)}
     assert seed + 2 in got and 20261210 not in got
+
+
+def test_e3w_seed_check_the_exemption_is_that_file_that_seed_and_that_phrase_alone(tmp_path):
+    """The control of the lead's exemption: in a tree of its own, the exempt file holding the seed in its phrase alone
+    is passed; another file with the same phrase, the exempt file holding the seed once more outside its phrase, and
+    the exempt file holding another E3W seed, each fail by name."""
+    ours = {SEEDS[k] + i for k in SEEDS for i in range(5)} | {PREDICTION_SEED, SHORT_NOISE_SEED}
+    (path, seed), = EXEMPT
+    phrase = EXEMPT[(path, seed)]["phrase"]
+    worked = '{"worked": "channels 1 and 2 %s, attempt 0"}\n' % phrase
+
+    def tree(name, files):
+        root = tmp_path / name
+        for rel, text in files.items():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_text(text, encoding="utf-8")
+        return str(root)
+
+    got = {"alone": holders(tree("alone", {path: worked}), ours),
+           "elsewhere": holders(tree("elsewhere", {path: worked, "vectors/other/cases.json": worked}), ours),
+           "a field": holders(tree("field", {path: worked + '{"seed": %d}\n' % seed}), ours),
+           "another seed": holders(tree("another", {path: worked + '{"seed": %d}\n' % (seed + 10)}), ours)}
+    print("E3W seed exemption's control: %s" % got)
+    assert got["alone"] == ({}, {(path, seed)})
+    assert got["elsewhere"] == ({"vectors/other/cases.json": {seed}}, {(path, seed)})
+    assert got["a field"] == ({path: {seed}}, set())
+    assert got["another seed"] == ({path: {seed + 10}}, {(path, seed)})
