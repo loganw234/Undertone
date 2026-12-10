@@ -89,17 +89,18 @@ def detect(frames, schedule_records, length, blob, epoch=0):
     return tuple(record for _frame, record in pairs), truth
 
 
-OPERATIONS = ("update", "commit", "write_shadow", "reset")
+OPERATIONS = ("update", "commit", "write_shadow", "reset", "order")
 
 
 def learning(frames, schedule_records, length, blob, script, update_frames=C.LEARN_UPDATE_FRAMES,
-             count_bits=C.LEARN_COUNT_BITS, epoch=0):
+             count_bits=C.LEARN_COUNT_BITS, epoch=0, order_max=C.LEARN_ORDER_MAX):
     """Returns (records, truth, outcomes, learner): the injector feeding a core with the learner beside it.
 
     `script` maps a next index, 0 to `length`, to a list of host operations, each ("update", u),
-    ("commit", at), ("write_shadow", blob) or ("reset", r), made in order when the core's next output is
-    that index, before its frame is drawn; at `length` they are made after the last frame, so a reset
-    named there is never made (docs/model/lrn-d.md). Each is taken or refused
+    ("commit", at), ("write_shadow", blob), ("reset", r) or ("order", p), made in order when the core's
+    next output is that index, before its frame is drawn; at `length` they are made after the last frame,
+    so a reset named there is never made (docs/model/lrn-d.md). An order is the next update's (round 10,
+    docs/model/lrn-w.md); `order_max` is the learner's bound on it. Each is taken or refused
     by name, and recorded in `outcomes` as (index, operation, argument, the refusal's name or None): a
     refused operation leaves the run going, as a refused register write leaves the fabric running.
 
@@ -111,7 +112,7 @@ def learning(frames, schedule_records, length, blob, script, update_frames=C.LEA
     profile_name = weights.unpack(blob)["profile"]
     injected, truth = _inject.inject(profile_name, frames, schedule_records, length)
     _check_script(script, length)
-    learner = _learner.Learner(blob, truth, update_frames, count_bits, epoch)
+    learner = _learner.Learner(blob, truth, update_frames, count_bits, epoch, order_max)
     records, outcomes = _learning_run(learner, injected, script)
     return records, truth, outcomes, learner
 
@@ -132,7 +133,7 @@ def _check_script(script, length):
 def _learning_run(learner, injected, script):
     # The core's whole view of the world is `injected`, through the learner's `step`. Truth is the learner's.
     do = {"update": learner.update, "commit": learner.commit, "write_shadow": learner.write_shadow,
-          "reset": learner.reset}
+          "reset": learner.reset, "order": learner.order}
     records, outcomes, frames = [], [], iter(injected)
     while True:
         index = learner.next_index
