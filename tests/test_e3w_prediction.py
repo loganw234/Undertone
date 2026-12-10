@@ -55,6 +55,7 @@ BY_ORDER = {
 }
 SEEDS = {"against_matched": 2026121010, "against_v1": 2026121020, "carry": 2026121030}
 PREDICTION_SEED = 20261210
+SHORT_NOISE_SEED = 2026121040     # the short form's colour (rule.json "short"); its own seeds are the bases + 4
 Z_READ = 4.0
 OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md")
 
@@ -244,8 +245,10 @@ def test_e3w_seeds_are_the_rulings_and_no_other_file_of_the_tree_holds_them():
     r = read_json(RULE)
     pred = read_json(PREDICTION)
     assert {k: r["seeds"][k] for k in SEEDS} == SEEDS and pred["seed"] == PREDICTION_SEED
-    ours = {SEEDS[k] + i for k in SEEDS for i in range(len(r["stations"]))} | {PREDICTION_SEED}
-    assert len(ours) == 3 * len(r["stations"]) + 1
+    assert r["short"]["seeds"] == {k: v + len(r["stations"]) for k, v in SEEDS.items()}
+    assert r["short"]["noise"]["seed"] == SHORT_NOISE_SEED
+    ours = {SEEDS[k] + i for k in SEEDS for i in range(len(r["stations"]) + 1)} | {PREDICTION_SEED, SHORT_NOISE_SEED}
+    assert len(ours) == 3 * (len(r["stations"]) + 1) + 2
     pat = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
     found = {}
     for top in ("tests", "vectors", "hw", "model", "learn", "stats", "host", "docs", "tools"):

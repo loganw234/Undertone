@@ -82,6 +82,20 @@ def test_e3w_cut_the_schedule_is_e3s_committed_set_on_these_blocks_and_none_in_t
     assert e.value.name == "CASE_SET"
 
 
+def test_e3w_cut_the_committed_injection_sets_are_the_cuts_own(streams):
+    committed = W.read_json(os.path.join(ROOT, "vectors", "e3w", "injection_sets.json"))
+    again = W.injection_sets(committed["short"]["amplitude_num"])
+    assert again == committed
+    e3s = W.read_json(os.path.join(ROOT, "vectors", "e3s", "injection_sets.json"))
+    for st in STATIONS:
+        c = committed["stations"][st]
+        assert c["e3s_sha256"] == e3s["stations"][st]["sha256"]
+        assert (c["records"], c["training_records"], c["held_out_injections"]) == (118784, 16384, 102400)
+    sh = committed["short"]
+    assert (sh["records"], sh["training_records"], sh["held_out_injections"], sh["E"], sh["H"]) == \
+        (12288, 4096, 8192, 524288, 540672)
+
+
 def test_e3w_cut_the_pieces_are_whole_recordings_under_one_segment_and_join_back(streams):
     most = E3CUT.most_frames(W.PROFILE)
     s = streams["SRN"]

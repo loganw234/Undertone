@@ -55,5 +55,16 @@
   "against_v1": 2026121020,
   "carry": 2026121030,
   "station_order": "MPP 0, CDM 1, HDH 2, SRN 3; a station's seed is the base + its index"
+ },
+ "short": {
+  "what": "the short form, in the gate (A7): E3S's short plan, its noise E2K's colour, the named model at the law's own order",
+  "block_frames": 16384,
+  "use": {"calibration": 64, "training": 32, "held_out": 128},
+  "gap_calibration_block": 63,
+  "named_blocks": 32,
+  "order": 2,
+  "noise": {"generator": "model.colour.Drift", "law": [734, -361, 400, 167943, 1000], "start": [19497, 50], "white": [1477, 1], "change": 1, "seed": 2026121040},
+  "amplitude": "E3S's rule (docs/studies/e3/e3prep.py, assign) on the short form's own 64 calibration blocks",
+  "seeds": {"against_matched": 2026121014, "against_v1": 2026121024, "carry": 2026121034}
  }
 }

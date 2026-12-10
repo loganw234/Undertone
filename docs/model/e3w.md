@@ -94,7 +94,7 @@ Ruled (lead.md 06:14): orders 3, 4, 6 and 8 at each station on the named blocks,
 ## The comparison rules, as a gate
 
 E3S's five rules, under E3W's name, and three more. Tests named `test_gate_comparison_rules__e3w_...` and their controls `test_control_comparison_rules__e3w_...` hold them under the gate row E3S's tests already hold; **no new gate row** (A9).
-1. Every injection set is the committed one, before a frame is drawn. *Built:* E3W's schedule, moved back to E3S's stream, is E3S's committed set on those blocks, by E3S's own arithmetic and its digest (`tests/test_e3w_cut.py`).
+1. Every injection set is the committed one, before a frame is drawn. *Built:* `vectors/e3w/injection_sets.json` holds each station's set on E3W's stream and the short form's, each digest worked by four codes that agree (the cut's, E3S's `e3sets.py`, E1's independent digest and the model's `records.digest`); a station's set, moved back to E3S's stream, is E3S's committed set on those blocks (`tests/test_e3w_cut.py`); its control plants six schedules that are not the committed one, each refused INJECTION_SET (`tests/test_e3w_experiment.py`).
 2. Every figure is read from the held-out stretch: the learner is handed frames below E and their truth records; the order step, training blocks 64 to 127.
 3. Each model has its own threshold at pfa 0.01; a comparison at an equal threshold is refused.
 4. A rate below the floor is labelled.
@@ -107,7 +107,13 @@ Rules 2 to 7 wait for LRN-W's model, except where marked built.
 
 ## The short form, in the gate
 
-Ruled (A7): E3S's short plan (blocks of 16,384 frames, 32 training and 128 held-out) with the learner's run at its scale and **the noise coloured by E2K's law** (`model/colour.py`, two poles), the order 2, the law's own. Its expected figures are worked by `stats/` and committed before it first runs. *Waits for LRN-W's model.* Its time is an ESTIMATE of under 2 minutes.
+Ruled (A7): E3S's short plan with the learner's run at its scale and **the noise coloured by E2K's law** (`model/colour.py`, two poles), the order 2, the law's own. Its particulars (`vectors/e3w/rule.json`, "short"; DECISION, E3W's, 06:35):
+- **the blocks:** 16,384 frames each; 64 calibration, 32 training, 128 held-out. The learner's run is training blocks 0 to 31 (E = 524,288), calibration block 63 as the gap (c = 532,480, H = 540,672), then the held-out blocks to L = 2,637,824; n 8,192, m 24,576;
+- **the noise:** `model.colour.Drift` at E2K's law (734, -361, 400, 167,943, 1,000) and start (19,497 / 50), white 1,477 before the change at frame 1, seed 2026121040. That seed's stream is 7.8e17 words of the generator from the nearest of the 31 seeds named before it, against E3S's floor of 2^57 (COMPUTED, `tests/test_e3w_experiment.py`);
+- **the amplitude:** E3S's rule on the short form's own calibration blocks, **118,120 / 65,536** (H 1,748), committed in `vectors/e3w/injection_sets.json` and worked again in the gate;
+- **its seeds:** 2026121014 against the matched filter, 2026121024 against v1.0, 2026121034 for the carry.
+
+**Its known answer is the statistics'** (`stats.coloured.figure`, worked at 06:35 before any run; held at nine digits): at this amplitude in this colour **the matched filter's d is 2.35147541, P_D 0.510; the whitened filter's 3.61748687, P_D 0.902.** E2K's first-order formula for a learner's error at 4,096 windows a label (COMPUTED, an ESTIMATE of what a learner reaches): v1.0's learner d 2.345, P_D 0.508; a learner that whitens by the law known exactly, d 3.613, P_D 0.901. So the named model at order 2 is expected to reach the whitened filter and to be AHEAD of the matched filter and of v1.0, and v1.0 to REACH the matched filter. *The run itself waits for LRN-W's model.* Its time is an ESTIMATE of under 2 minutes; the colour's 3,670,016 frames took 11.4 s (MEASURED, 06:35).
 
 ## The controls
 

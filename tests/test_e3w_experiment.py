@@ -1,0 +1,210 @@
+"""Stage E3 cast for the whitening learner (E3W), in software: does LRN-W's learner, which whitens by a short law it
+learns, reach the matched filter's efficiency on E3S's real seismic noise, and v1.0's learner's?
+
+THE EXPERIMENT, fixed before any run (the round's ledger: E3W's design of 2026-12-10 06:13, ruled by the lead at
+06:14, A1 to A10 as recommended; vectors/e3w/rule.json): E3S's stations, blocks, amplitudes, layout, counts, judge,
+carry and joins, unchanged (docs/model/e3s.md), with three models (e0's matched filter; v1.0's learner, the learner at
+order 0; THE NAMED MODEL, the learner at the station's order from vectors/e3w/order.json, 1 or 2) and the learner's
+run of hw/e3w/cut.py: training blocks 96 to 127, calibration block 15 as the gap (the order written before the
+naming, the update at E, the commit at c = E + 8,192, the probe to H), then the held-out stretch from H.
+
+THE COMPARISON RULES, as the gate `comparison-rules` (docs/model/e3w.md): E3S's five under E3W's name, and
+  6 every recording read is the committed one, its payload's SHA-256 blocks.json's
+  7 the order is fixed before the run from the training stretch alone, order.json committed with its sum
+  8 the prediction is committed before the run, its script importing nothing it predicts
+    (tests/test_e3w_prediction.py)
+
+THE SHORT FORM, in the gate (A7; rule.json's "short"): E3S's short plan, blocks of 16,384 frames (64 calibration, 32
+training, 128 held-out), its noise the model's colour (model/colour.py) at E2K's law and start, the change at frame 1,
+seed 2026121040; the amplitude by E3S's rule on its own calibration blocks, 118,120 / 65,536; the named model at the
+law's own order, 2. ITS KNOWN ANSWER is the statistics' (stats/coloured.py, worked before any run, the ledger's 06:35
+entry): at that amplitude the matched filter's d is 2.35147541 (P_D 0.510) and the whitened filter's 3.61748687 (P_D
+0.902). A learner that whitens by the law's own order should reach the whitened filter, and v1.0's the matched filter.
+
+STATE OF THIS FILE: what needs neither the definition of round 10 nor LRN-W's model is built (the short form's stream,
+its amplitude and the injection sets by three implementations, rule 1 and its control, the known answer). The
+learner's run, the order step, the parts, the judge, the curve beyond the bound and the commands `--order`, `--full`
+and `--judge` wait for LRN-W's model to be merged, on the lead's word.
+
+WHAT THIS DOES NOT SHOW: anything in fabric; another pulse, rate, profile or season; a reading at MPP that is not
+blind. A reading is evidence about sensitivity, on these records, by the statistics' authority; not evidence that
+any fabric is correct.
+"""
+import os
+import sys
+
+import numpy as np
+import pytest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+HERE = os.path.dirname(os.path.abspath(__file__))
+E3DIR = os.path.join(ROOT, "docs", "studies", "e3")
+for _p in (ROOT, HERE, E3DIR):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
+from model import colour, records, source  # noqa: E402
+from stats import coloured as SC  # noqa: E402
+from learn.errors import LearnRefusal  # noqa: E402
+from viz.svg import worked  # noqa: E402
+import e3prep  # noqa: E402
+import e3sets  # noqa: E402
+import test_lrn_a_e1 as E1  # noqa: E402  E1's independent digest, by arithmetic that uses nothing of model/
+
+from hw.e3w import cut as W  # noqa: E402
+
+RULE = W.rule()
+SHORT_RULE = RULE["short"]
+PROFILE = W.PROFILE
+SETS_PATH = os.path.join(ROOT, "vectors", "e3w", "injection_sets.json")
+SHORT_AMPLITUDE = (118120, 65536)
+# The short form's known answer, the statistics' (stats.coloured.figure at the short form's injected samples and E2K's
+# law), worked at 06:35 before any run, held at viz.svg.worked's nine digits (CLAUDE.md, trap 32).
+SHORT_FIGURES = {"d_matched": 2.35147541, "pd_matched": 0.510023381, "d_whitened": 3.61748687,
+                 "pd_whitened": 0.901672258}
+# Every seed of the model's generator named by a stage before E3W's (E0, E1, E3S's short form and its loud stream,
+# E2F, E1F, E2K, and EW's of round 10): the short form's noise must sit far from each on the generator's cycle.
+KNOWN_SEEDS = [2026112500 + c for c in range(6)] + [2026112600] + [2026112300 + c for c in range(5)] + \
+    [2026112400 + c for c in range(5)] + [2026112695, 2026112700, 2026112692, 2026113000, 2026113001, 2026120200,
+                                          2026120201, 2026120700, 2026120701, 2026120703, 2026121000, 2026121001,
+                                          2026121002, 2026121003]
+
+
+def committed_sets():
+    return W.read_json(SETS_PATH)
+
+
+def committed_set(name):
+    sets = committed_sets()
+    return sets["short"] if name == "short" else sets["stations"].get(name)
+
+
+def check_injection_set(name, schedule, committed=None):
+    """Rule 1: refuse a schedule that is not the committed injection set of the part `name` (a station, or "short"),
+    by the model's digest. Returns the digest."""
+    want = committed_set(name) if committed is None else committed
+    if not want or "sha256" not in want:
+        raise LearnRefusal("INJECTION_SET", "no injection set is committed for the part %r" % (name,))
+    got = records.digest("truth", schedule)
+    if got != (want["sha256"], want["records"]):
+        raise LearnRefusal("INJECTION_SET", "part %s: the schedule is %d records with digest %s; the committed set is "
+                           "%d with %s" % (name, got[1], got[0], want["records"], want["sha256"]))
+    return got[0]
+
+
+def apart(seed, others):
+    """The fewest words of the model's generator between `seed`'s stream and any of `others`'."""
+    inverse = pow(source.GAMMA, -1, 1 << 64)
+    return min(min((seed - y) * inverse % (1 << 64), (y - seed) * inverse % (1 << 64)) for y in others)
+
+
+# ------------------------------------------------------------------ the short form's stream
+
+_short = {}
+
+
+def short_noise():
+    """The short form's samples, every block's, in order: the model's colour, made once."""
+    if "x" not in _short:
+        n = SHORT_RULE["noise"]
+        bf = SHORT_RULE["block_frames"]
+        frames = bf * sum(SHORT_RULE["use"].values())
+        drift = colour.Drift(PROFILE, n["seed"], n["white"][0], n["white"][1], tuple(n["law"]), tuple(n["start"]),
+                             n["change"], frames)
+        _short["x"] = np.fromiter((f[0] for f in drift), dtype=np.int64, count=frames)
+    return _short["x"]
+
+
+def short_blocks():
+    """(used, figures): E3S's rule (e3prep.assign) on the short form's blocks: its roles and its amplitude."""
+    if "used" not in _short:
+        x = short_noise()
+        bf = SHORT_RULE["block_frames"]
+        entries = [{"day": "short", "block": i, "start": i * bf * e3prep.SAMPLE_US, "status": "kept",
+                    "x": x[i * bf:(i + 1) * bf].astype(np.int32)} for i in range(len(x) // bf)]
+        rule = dict(e3prep.load_rule(), block_frames=bf, use=dict(SHORT_RULE["use"]))
+        _short["used"], _short["figures"] = e3prep.assign(entries, rule)
+    return _short["used"], _short["figures"]
+
+
+def short_schedule(num, den):
+    return W.schedule(W.short_layout(), num, den)
+
+
+# ------------------------------------------------------------------ the setup
+
+def test_e3w_experiment_the_short_forms_noise_is_its_own_stream_far_from_every_known_seed():
+    seed = SHORT_RULE["noise"]["seed"]
+    assert len(set(KNOWN_SEEDS)) == len(KNOWN_SEEDS) == 31 and seed not in KNOWN_SEEDS
+    print("E3W short form's noise seed %d: %d words of the generator from the nearest known seed's stream (2^57 = %d)"
+          % (seed, apart(seed, KNOWN_SEEDS), 1 << 57))
+    assert apart(seed, KNOWN_SEEDS) > 1 << 57
+    lay = W.short_layout()
+    assert (lay["E"], lay["c"], lay["H"], lay["L"]) == (524288, 532480, 540672, 2637824)
+    assert SHORT_RULE["order"] == 2 and tuple(SHORT_RULE["noise"]["law"]) == (734, -361, 400, 167943, 1000)
+
+
+# ------------------------------------------------------------------ rule 1
+
+def test_gate_comparison_rules__e3w_rule_1_every_injection_set_is_the_committed_one_by_three_implementations():
+    sets = committed_sets()
+    for station in RULE["stations"]:
+        st = W.stream(station)
+        want = sets["stations"][station]
+        sched = W.schedule(st, want["amplitude_num"], want["amplitude_den"])
+        rows = [(t["index"], t["amplitude_num"], t["amplitude_den"]) for t in sched]
+        three = (W.digest(sched), e3sets.digest(rows), E1.independent_digest(sched), records.digest("truth", sched))
+        assert len(set(three)) == 1 and three[0] == (want["sha256"], want["records"]), station
+        assert check_injection_set(station, sched) == want["sha256"]
+    used, figures = short_blocks()
+    print("E3W short form: E3S's rule on its own calibration blocks gives %d/%d, H %d; committed %d/%d"
+          % (figures["amplitude_num"], figures["amplitude_den"], figures["H"], sets["short"]["amplitude_num"],
+             sets["short"]["amplitude_den"]))
+    assert figures["refused"] is None and {r: len(v) for r, v in used.items()} == SHORT_RULE["use"]
+    assert (figures["amplitude_num"], figures["amplitude_den"]) == SHORT_AMPLITUDE == \
+        (sets["short"]["amplitude_num"], sets["short"]["amplitude_den"])
+    sched = short_schedule(*SHORT_AMPLITUDE)
+    rows = [(t["index"], t["amplitude_num"], t["amplitude_den"]) for t in sched]
+    assert W.digest(sched) == e3sets.digest(rows) == E1.independent_digest(sched) == records.digest("truth", sched) \
+        == (sets["short"]["sha256"], sets["short"]["records"])
+    assert check_injection_set("short", sched) == sets["short"]["sha256"]
+
+
+def test_control_comparison_rules__e3w_rule_1_a_schedule_not_the_committed_set_is_refused():
+    st = W.stream("HDH")
+    want = committed_set("HDH")
+    sched = W.schedule(st, want["amplitude_num"], want["amplitude_den"])
+    planted = {
+        "one amplitude moved by one": [dict(t, amplitude_num=t["amplitude_num"] + (1 if i == 5000 else 0))
+                                       for i, t in enumerate(sched)],
+        "one index moved by a frame": [dict(t, index=t["index"] + (1 if i == 20000 else 0)) for i, t in enumerate(sched)],
+        "the last record dropped": sched[:-1],
+        "E3S's own schedule on these blocks, at E3S's indexes": [dict(t, index=W.in_e3s(st, t["index"])) for t in sched],
+        "another station's amplitude": W.schedule(st, committed_set("SRN")["amplitude_num"], want["amplitude_den"]),
+    }
+    seen = {}
+    for name, s in planted.items():
+        with pytest.raises(LearnRefusal) as e:
+            check_injection_set("HDH", s)
+        seen[name] = e.value.name
+    with pytest.raises(LearnRefusal) as e:
+        check_injection_set("PAS", sched)
+    seen["a part with no committed set"] = e.value.name
+    print("E3W rule 1's control: %s" % seen)
+    assert set(seen.values()) == {"INJECTION_SET"} and len(seen) == 6
+
+
+# ------------------------------------------------------------------ the short form's known answer
+
+def test_e3w_experiment_the_short_forms_known_answer_is_the_statistics_figure():
+    _used, figures = short_blocks()
+    injected = [int(v) for v in figures["injected"]]
+    fig = SC.figure(0.01, injected, [SC.NAMED.colour])
+    got = {k: worked(fig[k]) for k in SHORT_FIGURES}
+    print("E3W short form, the statistics at %d/%d in E2K's colour: %s" % (figures["amplitude_num"],
+                                                                         figures["amplitude_den"], got))
+    assert got == SHORT_FIGURES
+    assert got["pd_whitened"] - got["pd_matched"] > 0.39, "the whitening has something to do in this colour"
+    x = short_noise()
+    print("E3W short form's samples: %d frames, min %d, max %d, sd %.1f" % (len(x), x.min(), x.max(), x.std()))
+    assert abs(float(x.std()) - float(SC.marginal_variance(SC.NAMED.colour)) ** 0.5) < 15

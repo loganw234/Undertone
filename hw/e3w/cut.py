@@ -30,17 +30,23 @@ Standard library, `spec/` and hw/e3c/cut.py's `most_frames`. Desktop only: nothi
 WHAT IT CANNOT SEE: whether a record is the model's (that is the comparison's); the samples the card reads, which
 never come back; whether the learner's update and commit fit their windows in the fabric (RTL-W's figures).
 """
+import hashlib
 import json
 import os
+import struct
+import sys
 from collections import namedtuple
 
-from spec import constants as C
-
-from hw.e0c.pieces import RECORD_BYTES
-from hw.e3c import cut as E3CUT
-from hw.e3w.errors import E3WRefusal
-
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
+
+from spec import constants as C  # noqa: E402
+
+from hw.e0c.pieces import RECORD_BYTES  # noqa: E402
+from hw.e3c import cut as E3CUT  # noqa: E402
+from hw.e3w.errors import E3WRefusal  # noqa: E402
+
 RULE_PATH = os.path.join(ROOT, "vectors", "e3w", "rule.json")
 BLOCKS_PATH = os.path.join(ROOT, "vectors", "e3s", "blocks.json")
 E3S_RULE_PATH = os.path.join(ROOT, "vectors", "e3s", "rule.json")
@@ -116,6 +122,73 @@ def schedule(st, num, den):
         for i in range(bf // lay["held_trial"]):
             out.append(st["H"] + b * bf + lay["held_first"] + lay["held_trial"] * i)
     return [{"index": i, "pulse_id": pid, "amplitude_num": num, "amplitude_den": den} for i in out]
+
+
+def short_layout(r=None):
+    """The short form's stream, as `stream` gives a station's without its listing (the short form's recordings are
+    written by the experiment): calibration blocks first in its own run of the colour, then the learner's run of
+    training blocks 0 to 31, calibration block 63 as the gap, and the 128 held-out blocks."""
+    r = rule() if r is None else r
+    sh, run = r["short"], r["learner_run"]
+    bf = sh["block_frames"]
+    e = sh["use"]["training"] * bf
+    h = e + bf
+    return {"station": "short", "E": e, "c": e + run["commit_after"], "H": h, "L": h + sh["use"]["held_out"] * bf,
+            "block": bf, "listing": None, "layout": dict(e3s_rule()["layout"]), "held_out": sh["use"]["held_out"],
+            "training": sh["use"]["training"], "e3s_training": sh["use"]["training"]}
+
+
+def digest(sched):
+    """The truth records' (SHA-256, count), by the arithmetic of model.records.digest("truth", ...) and of E3S's
+    docs/studies/e3/e3sets.py, written again here so that the three can be held to each other."""
+    h = hashlib.sha256(b"undertone-records" + bytes([0]) + b"truth" + bytes([0]))
+    for t in sched:
+        h.update(struct.pack("<QHiI", t["index"], t["pulse_id"], t["amplitude_num"], t["amplitude_den"]))
+    return h.hexdigest(), len(sched)
+
+
+def set_entry(st, num, den):
+    sched = schedule(st, num, den)
+    sha, count = digest(sched)
+    return {"sha256": sha, "records": count, "amplitude_num": num, "amplitude_den": den, "block_frames": st["block"],
+            "training_blocks": st["training"], "held_out_blocks": st["held_out"], "E": st["E"], "H": st["H"],
+            "training_records": sum(1 for t in sched if t["index"] < st["E"]),
+            "held_out_injections": sum(1 for t in sched if t["index"] >= st["H"]),
+            "first_index": sched[0]["index"], "last_index": sched[-1]["index"]}
+
+
+def injection_sets(short_num, r=None):
+    """vectors/e3w/injection_sets.json's content: each station's set on E3W's stream (E3S's amplitude, its records
+    E3S's committed ones on these blocks), and the short form's at `short_num` / 65,536."""
+    r = rule() if r is None else r
+    e3s = read_json(os.path.join(ROOT, "vectors", "e3s", "injection_sets.json"))
+    out = {"what": "E3W's injection sets, committed before any run (rule 1): each station's truth records on E3W's "
+                   "stream, and the short form's. hw/e3w/cut.py's `sets` writes them.",
+           "how_worked": "Arithmetic on the rule and E3S's committed amplitudes; nothing of model/. A station's records are "
+                         "E3S's committed set's on training blocks 96 to 127 and the held-out blocks, moved to E3W's "
+                         "indexes (tests/test_e3w_cut.py). The short form's amplitude is E3S's rule on its own "
+                         "calibration blocks, worked by the experiment and held there.",
+           "stations": {}}
+    for station in r["stations"]:
+        src = e3s["stations"][station]
+        out["stations"][station] = dict(set_entry(stream(station, r), src["amplitude_num"], src["amplitude_den"]),
+                                        e3s_sha256=src["sha256"])
+    out["short"] = set_entry(short_layout(r), short_num, 65536)
+    return out
+
+
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description="write vectors/e3w/injection_sets.json")
+    ap.add_argument("command", choices=["sets"])
+    ap.add_argument("--short-amplitude", type=int, required=True, help="the short form's amplitude numerator, of 65,536")
+    a = ap.parse_args(argv)
+    path = os.path.join(ROOT, "vectors", "e3w", "injection_sets.json")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(injection_sets(a.short_amplitude), f, indent=1)
+        f.write("\n")
+    print("wrote %s" % path)
+    return 0
 
 
 def in_e3s(st, index):
@@ -265,3 +338,7 @@ def sizes(stations_runs):
     return {"runs": count, "frames": frames, "records_bytes": frames * RECORD_BYTES, "kept_bytes": kept,
             "largest_removed_bytes": largest, "traces_bytes": traces, "recordings_bytes": recordings,
             "box_needs_bytes": FREE_FLOOR + (kept + largest + traces + recordings) * 5 // 4}
+
+
+if __name__ == "__main__":
+    sys.exit(main())
