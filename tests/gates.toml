@@ -177,3 +177,21 @@ kind = "pytest"
 name = "statistics-coloured"
 d0 = "statistics"
 kind = "pytest"
+
+# LRN-W, round 10: D0's gate "learner", the learner that whitens, in the model (model/whiten.py, model/learner.py;
+# docs/model/lrn-w.md). Each channel's law of order p, set by the host up to order_max, estimated from the taken
+# label-0 windows' lag sums, each lag over its own count, solved exactly by Levinson-Durbin and rounded once to
+# 2^-law_frac_bits; D through the window's band, corners included, weighted per channel, then v1.0's quantising.
+# The band is held exact against the window's covariance worked in the test and against stats.coloured.precision;
+# the law against the fabric's closed forms; W1 is worked by hand (tests/test_lrn_w_whiten.py). The vector's five
+# cases are run whole (tests/test_lrn_w_vector.py), and order 0 is v1.0's learner word for word on LRN-B's and
+# LRN-D's vectors (tests/test_lrn_w_learner.py). Its controls: a lag's sum a frame short, a lag taken at the next
+# lag, one count for every lag, a corner of the band dropped, D changed at order 0, the positive-definite test or
+# the step-down removed, the reset leaving the lag sums, the weights dropped or inverted, the order latched at the
+# making, each check of the order removed alone, D's zero checked before the law.
+# What it cannot hold: each channel's law alone, no covariance between channels; order 2 at most; the per-lag
+# estimate is not always positive definite, and a law within 2^-(F+1) of the edge is refused.
+[[gate]]
+name = "learner-whitens"
+d0 = "learner"
+kind = "pytest"
