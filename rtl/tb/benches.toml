@@ -1496,7 +1496,7 @@ kind = ""
 [[bench.mutant]]
 name = "access"
 file = "rtl/learn/learn.sv"
-edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
+edits = [["x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs || w_ord) || (w_rfs && (reg_wdata != 0)));", "x_access     = 1'b0;"]]
 must_fail = ["refuses_what_the_model_cannot"]
 kind = ""
 
@@ -2989,3 +2989,479 @@ file = "rtl/krnl/undertone_krnl.sv"
 edits = [["if (on && (sent != n_frames) && hold_v && (since == PERIOD)) begin", "if (on && (sent != n_frames) && (since == PERIOD)) begin"]]
 must_fail = ["learned_on_a_replay_through_the_library"]
 kind = "WORD"
+
+# Round 10, parcel RTL-W: the learner that whitens (docs/rtl/rtlw.md). rtlw-o0-* hold v1.0's learner with the
+# whitening absent (learn_small_o0, order_max 0) to the model at order_max 0; rtlw-learn-* hold the whitening on
+# learn_small_w (6 taps, count_bits 32, an update time of 3 frames, order_max 2) to the model, LRN-W's vectors as
+# written under their own profile. Each mutant's evidence is read against the record or the register its fault
+# predicts (rtlw.md, section 11).
+
+[[bench]]
+name = "rtlw-o0-s16x1"
+toplevel = "learn_small_o0"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_rtlw.sv"]
+module = "bench_rtlw_o0"
+profiles = ["s16x1"]
+identity = ["lrn_b_cases", "lrn_d_case", "the_order_rows_at_0"]
+limit = 120
+
+# M1: order 0 is not v1.0's: each D one more at order 0 (upd_p is 0 at order_max 0 too). Predicted: the first record
+# after the tie case's last commit, at 32, the first coefficient read by impulse, a WORD.
+[[bench.mutant]]
+name = "rtlw-m1-order-0-not-v1"
+file = "rtl/learn/learn.sv"
+edits = [["dc_d  <= db_p1 - db_p0;", "dc_d  <= db_p1 - db_p0 + (upd_p == '0);"]]
+must_fail = ["lrn_b_cases"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlw-o0-s24x3"
+toplevel = "learn_small_o0"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_rtlw.sv"]
+module = "bench_rtlw_o0"
+profiles = ["s24x3"]
+identity = ["lrn_b_cases", "lrn_d_case", "the_order_rows_at_0"]
+limit = 120
+
+# M1, as under s16x1: the first record after the ties case's last commit, at 29, a WORD (by the faults' emulation in
+# the model; the next case's at 28).
+[[bench.mutant]]
+name = "rtlw-m1-order-0-not-v1"
+file = "rtl/learn/learn.sv"
+edits = [["dc_d  <= db_p1 - db_p0;", "dc_d  <= db_p1 - db_p0 + (upd_p == '0);"]]
+must_fail = ["lrn_b_cases"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlw-learn-s16x1"
+toplevel = "learn_small_w"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_rtlw.sv"]
+module = "bench_rtlw_learn"
+profiles = ["s16x1"]
+identity = ["the_order_rows", "w1_order_1_by_hand", "w2_order_2_and_a_tie", "w3_the_refusals", "an_unmade_update_then_a_commit", "the_triangles_edges", "w3b_three_taps", "w4_the_reset_and_the_latch", "zero_divisors", "order_0_after_order_2"]
+limit = 600
+
+# The mutants of RTL-W's design, section 9, as built (docs/rtl/rtlw.md, section 11, has each with its prediction and
+# what was seen). Each WORD is the first record after the commit that follows the update the fault reaches.
+# M1: order 0 not v1.0's (D one more at order 0 alone): order_0_after_order_2's order-0 set, after its second commit,
+# record 121 (s16x1) and 135 (s24x3) by the faults' emulation in the model.
+[[bench.mutant]]
+name = "rtlw-m1-order-0-not-v1"
+file = "rtl/learn/learn.sv"
+edits = [["dc_d  <= db_p1 - db_p0;", "dc_d  <= db_p1 - db_p0 + (upd_p == '0);"]]
+must_fail = ["order_0_after_order_2"]
+kind = "WORD"
+
+# M2a: lag 1's products taken two back (lag 1 becomes lag 2's): W1's law, its set after the commit at 19.
+[[bench.mutant]]
+name = "rtlw-m2a-lag-1-from-two-back"
+file = "rtl/learn/learn.sv"
+edits = [["xl = (l == 0) ? sa_x0 : ((l == 1) ? sa_x1 : sa_x2);", "xl = (l == 0) ? sa_x0 : ((l == 1) ? sa_x2 : sa_x2);"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+# M2b: stage A's zero before tap 0 removed: the second label-0 window's lag 1 gains its tap 0 times the first
+# window's last tap. W1's law, its set after the commit at 19.
+[[bench.mutant]]
+name = "rtlw-m2b-lag-across-windows"
+file = "rtl/learn/learn.sv"
+edits = [["sa_x1 <= (acc_k == '0) ? '0 : sa_x0;", "sa_x1 <= sa_x0;"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+# M3a: the band's near corner dropped (min(i, j) left out of M): W1's first coefficient, -73727 where -65536.
+[[bench.mutant]]
+name = "rtlw-m3a-band-near-corner"
+file = "rtl/learn/learn.sv"
+edits = [["mm = (ii < jj) ? ii : jj;", "mm = tm;"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+# M3b: the band's far corner dropped (min(T-1-i, T-1-j) left out of M): W1's last coefficient, 53248 where 49152.
+[[bench.mutant]]
+name = "rtlw-m3b-band-far-corner"
+file = "rtl/learn/learn.sv"
+edits = [["if (tm - ii < mm) mm = tm - ii;\n                if (tm - jj < mm) mm = tm - jj;", ""]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+# M4a: the solve's ties toward zero (the law's and the weights'): the triangle's edges, A = 2^24 - 1 where 2^24, a
+# law made where WHITEN_LAW; the set after each commit.
+[[bench.mutant]]
+name = "rtlw-m4a-law-tie-toward-zero"
+file = "rtl/learn/learn.sv"
+edits = [["((zw == {1'b0, zd}) && zq[0])) ? 1 : 0);", "((zw == {1'b0, zd}) && zq[0] && (ph != P_SOLVE))) ? 1 : 0);"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+# M4b: pass B's ties toward zero: W1's first coefficient, -65535 where -65536 (its tie to the even).
+[[bench.mutant]]
+name = "rtlw-m4b-pass-tie-toward-zero"
+file = "rtl/learn/learn.sv"
+edits = [["((zw == {1'b0, zd}) && zq[0])) ? 1 : 0);", "((zw == {1'b0, zd}) && zq[0] && (ph != P_B))) ? 1 : 0);"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+# M5: the positive-definite check's failure taken as the zero law (white), not WHITEN_LAW: the unmade update of
+# (1, -1, 1, -1) at order 1 makes a set, and the commit after it makes that set active where the model's makes the
+# start's: the records after that commit.
+[[bench.mutant]]
+name = "rtlw-m5-singular-taken-as-white"
+file = "rtl/learn/learn.sv"
+edits = [["if (chk) ss <= S_DA1;", "if (1'b1) begin ss <= chk ? S_DA1 : S_AA11; if (!chk) begin a1 <= '0; a2 <= '0; end end"]]
+must_fail = ["an_unmade_update_then_a_commit"]
+kind = "WORD"
+
+# M6a, M6b, M6c: one inequality of the triangle removed each: |A_2| < 2^F (order 2's edge), A_1 + A_2 < 2^F (order
+# 1's, sign +1), A_2 - A_1 < 2^F (order 1's, sign -1). A set made where WHITEN_LAW: the records after that run's commit.
+[[bench.mutant]]
+name = "rtlw-m6a-triangle-a2"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m6b-triangle-sum"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (a2 > -ONE_A) && (d12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m6c-triangle-difference"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+# M7: the reset not clearing the lag sums: W4's update at 20 made with record 4's label-0 window in its law; its set
+# after the commit at 23.
+[[bench.mutant]]
+name = "rtlw-m7-reset-keeps-lags"
+file = "rtl/learn/learn.sv"
+edits = [["if (rc_on) lr[l*CHANNELS + c] <= '0;", "if (1'b0) lr[l*CHANNELS + c] <= '0;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+# M8: the order taken at the make, not the naming: W4's update named at 12 at order 1 made at order 2; its set
+# after the commit at 23.
+[[bench.mutant]]
+name = "rtlw-m8-order-at-the-make"
+file = "rtl/learn/learn.sv"
+edits = [["if (named) upd_p <= ord;", "if (make) upd_p <= ord;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+# M9: a write of an order past order_max taken: the write of 3, lrn_refusal 0 where 61 (LEARN_ORDER) and lrn_order
+# 3 where 2. A register, seen in the test's message.
+[[bench.mutant]]
+name = "rtlw-m9-order-past-the-bound"
+file = "rtl/learn/learn.sv"
+edits = [["x_ordw       = w_ord && (reg_wdata > B_ORDER_MAX);", "x_ordw       = w_ord && (reg_wdata > B_ORDER_MAX + 1);"]]
+must_fail = ["the_order_rows"]
+kind = ""
+
+# M10: lrn_cap_order reads another value: 1 where 2. A register.
+[[bench.mutant]]
+name = "rtlw-m10-cap-order"
+file = "rtl/learn/learn.sv"
+edits = [["else if (reg_addr == REG_LRN_CAP_ORDER_OFFSET)           reg_rdata <= B_ORDER_MAX;", "else if (reg_addr == REG_LRN_CAP_ORDER_OFFSET)           reg_rdata <= B_ORDER_MAX - 1;"]]
+must_fail = ["the_order_rows"]
+kind = ""
+
+# M11: LEARN_ORDER at the naming removed: W3b's update at order 2 on 3 taps named, lrn_refusal 0 where 61. A register.
+[[bench.mutant]]
+name = "rtlw-m11-no-learn-order-at-naming"
+file = "rtl/learn/learn.sv"
+edits = [["x_order      = w_uhi && (2 * ord > T);", "x_order      = 1'b0;"]]
+must_fail = ["w3b_three_taps"]
+kind = ""
+
+# M12: lrn_order cleared by the learner's own reset: W4's reset at 8 leaves order 0, its update at 20 made at order
+# 0 where 1; its set after the commit at 23.
+[[bench.mutant]]
+name = "rtlw-m12-reset-clears-order"
+file = "rtl/learn/learn.sv"
+edits = [["rc_on   <= rs_now;", "rc_on   <= rs_now; if (rs_now) ord <= '0;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+# M14: WHITEN_LAW latched as QUANTISE_INPUT: W3's first finish, lrn_refusal 26 where 62. A register.
+[[bench.mutant]]
+name = "rtlw-m14-law-latched-as-quantise"
+file = "rtl/learn/learn.sv"
+edits = [["if (ref_n == '0) ref_n = C_WHITEN; else again_n = 1'b1;", "if (ref_n == '0) ref_n = C_QUANTISE; else again_n = 1'b1;"]]
+must_fail = ["w3_the_refusals"]
+kind = ""
+
+# M15: with no label-0 window, the peak's zero answered before the law: W3's first update QUANTISE_INPUT where
+# WHITEN_LAW, lrn_refusal 26 where 62 at its finish. A register.
+[[bench.mutant]]
+name = "rtlw-m15-zero-before-the-law"
+file = "rtl/learn/learn.sv"
+edits = [["if (wh_refuse) begin", "if (wh_refuse && (n0s != '0)) begin"], ["end else if (wh_zero) begin", "end else if (wh_zero || wh_refuse) begin"]]
+must_fail = ["w3_the_refusals"]
+kind = ""
+
+[[bench]]
+name = "rtlw-learn-s24x3"
+toplevel = "learn_small_w"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_rtlw.sv"]
+module = "bench_rtlw_learn"
+profiles = ["s24x3"]
+identity = ["the_order_rows", "w1_order_1_by_hand", "w2_order_2_and_a_tie", "w3_the_refusals", "an_unmade_update_then_a_commit", "the_triangles_edges", "w3b_three_taps", "w4_the_reset_and_the_latch", "zero_divisors", "order_0_after_order_2"]
+limit = 720
+
+# The same mutants under s24x3, where W1, W3 and W4 are their frames' counterparts on three channels (x, 3x, -2x)
+# and W2 is as written; and M16, the channels' weights, which one channel has not.
+[[bench.mutant]]
+name = "rtlw-m1-order-0-not-v1"
+file = "rtl/learn/learn.sv"
+edits = [["dc_d  <= db_p1 - db_p0;", "dc_d  <= db_p1 - db_p0 + (upd_p == '0);"]]
+must_fail = ["order_0_after_order_2"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m2a-lag-1-from-two-back"
+file = "rtl/learn/learn.sv"
+edits = [["xl = (l == 0) ? sa_x0 : ((l == 1) ? sa_x1 : sa_x2);", "xl = (l == 0) ? sa_x0 : ((l == 1) ? sa_x2 : sa_x2);"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m2b-lag-across-windows"
+file = "rtl/learn/learn.sv"
+edits = [["sa_x1 <= (acc_k == '0) ? '0 : sa_x0;", "sa_x1 <= sa_x0;"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m3a-band-near-corner"
+file = "rtl/learn/learn.sv"
+edits = [["mm = (ii < jj) ? ii : jj;", "mm = tm;"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m3b-band-far-corner"
+file = "rtl/learn/learn.sv"
+edits = [["if (tm - ii < mm) mm = tm - ii;\n                if (tm - jj < mm) mm = tm - jj;", ""]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m4a-law-tie-toward-zero"
+file = "rtl/learn/learn.sv"
+edits = [["((zw == {1'b0, zd}) && zq[0])) ? 1 : 0);", "((zw == {1'b0, zd}) && zq[0] && (ph != P_SOLVE))) ? 1 : 0);"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+# M4b under s24x3: W1's counterpart on three channels, whose pass keeps W1's tie: the commit at 19. (W2's set has no
+# tie in its pass: the mutants' emulation in the model saw no record differ there.)
+[[bench.mutant]]
+name = "rtlw-m4b-pass-tie-toward-zero"
+file = "rtl/learn/learn.sv"
+edits = [["((zw == {1'b0, zd}) && zq[0])) ? 1 : 0);", "((zw == {1'b0, zd}) && zq[0] && (ph != P_B))) ? 1 : 0);"]]
+must_fail = ["w1_order_1_by_hand"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m5-singular-taken-as-white"
+file = "rtl/learn/learn.sv"
+edits = [["if (chk) ss <= S_DA1;", "if (1'b1) begin ss <= chk ? S_DA1 : S_AA11; if (!chk) begin a1 <= '0; a2 <= '0; end end"]]
+must_fail = ["an_unmade_update_then_a_commit"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m6a-triangle-a2"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m6b-triangle-sum"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (a2 > -ONE_A) && (d12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m6c-triangle-difference"
+file = "rtl/learn/learn.sv"
+edits = [["if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A) && (d12 < ONE_A)) ss <= S_AA11;", "if ((a2 < ONE_A) && (a2 > -ONE_A) && (s12 < ONE_A)) ss <= S_AA11;"]]
+must_fail = ["the_triangles_edges"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m7-reset-keeps-lags"
+file = "rtl/learn/learn.sv"
+edits = [["if (rc_on) lr[l*CHANNELS + c] <= '0;", "if (1'b0) lr[l*CHANNELS + c] <= '0;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m8-order-at-the-make"
+file = "rtl/learn/learn.sv"
+edits = [["if (named) upd_p <= ord;", "if (make) upd_p <= ord;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m9-order-past-the-bound"
+file = "rtl/learn/learn.sv"
+edits = [["x_ordw       = w_ord && (reg_wdata > B_ORDER_MAX);", "x_ordw       = w_ord && (reg_wdata > B_ORDER_MAX + 1);"]]
+must_fail = ["the_order_rows"]
+kind = ""
+
+[[bench.mutant]]
+name = "rtlw-m10-cap-order"
+file = "rtl/learn/learn.sv"
+edits = [["else if (reg_addr == REG_LRN_CAP_ORDER_OFFSET)           reg_rdata <= B_ORDER_MAX;", "else if (reg_addr == REG_LRN_CAP_ORDER_OFFSET)           reg_rdata <= B_ORDER_MAX - 1;"]]
+must_fail = ["the_order_rows"]
+kind = ""
+
+[[bench.mutant]]
+name = "rtlw-m11-no-learn-order-at-naming"
+file = "rtl/learn/learn.sv"
+edits = [["x_order      = w_uhi && (2 * ord > T);", "x_order      = 1'b0;"]]
+must_fail = ["w3b_three_taps"]
+kind = ""
+
+[[bench.mutant]]
+name = "rtlw-m12-reset-clears-order"
+file = "rtl/learn/learn.sv"
+edits = [["rc_on   <= rs_now;", "rc_on   <= rs_now; if (rs_now) ord <= '0;"]]
+must_fail = ["w4_the_reset_and_the_latch"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m14-law-latched-as-quantise"
+file = "rtl/learn/learn.sv"
+edits = [["if (ref_n == '0) ref_n = C_WHITEN; else again_n = 1'b1;", "if (ref_n == '0) ref_n = C_QUANTISE; else again_n = 1'b1;"]]
+must_fail = ["w3_the_refusals"]
+kind = ""
+
+[[bench.mutant]]
+name = "rtlw-m15-zero-before-the-law"
+file = "rtl/learn/learn.sv"
+edits = [["if (wh_refuse) begin", "if (wh_refuse && (n0s != '0)) begin"], ["end else if (wh_zero) begin", "end else if (wh_zero || wh_refuse) begin"]]
+must_fail = ["w3_the_refusals"]
+kind = ""
+
+# M16: the channels' weights dropped (w = 2^F on every channel): W2's set, three laws of three energies, after the
+# commit at 51.
+[[bench.mutant]]
+name = "rtlw-m16-no-channel-weights"
+file = "rtl/learn/learn.sv"
+edits = [["wt[wc] <= zres[QWT:0];", "wt[wc] <= 1 << F;"]]
+must_fail = ["w2_order_2_and_a_tie"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlw-rtle-s16x1"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtlw_rtle"
+profiles = ["s16x1"]
+identity = ["a_frame_a_clock", "no_update_beside_it", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back", "an_add_judged_after_the_make", "a_label_0_window_at_the_make"]
+limit = 480
+
+# M17, restated on the rule as built (rtlw.md, section 4, the DECISION against the design's item 2): the snapshot
+# leaves out the rest of the window being added at the copy's first read. Label 0 of 24, the update's, is part in the
+# lag sums' snapshot: the first update's law, its set after the commit at 2,024.
+[[bench.mutant]]
+name = "rtlw-m17-snapshot-drops-the-window-being-added"
+file = "rtl/learn/learn.sv"
+edits = [["sa_q    <= snap_w ? sa_wl : sa_wq;", "sa_q    <= snap_w ? 1'b0 : sa_wq;"], ["if (snap_w) sa_wq <= sa_wl;", "if (snap_w) sa_wq <= 1'b0;"]]
+must_fail = ["a_label_0_window_at_the_make"]
+kind = "WORD"
+
+# M18: the window being added at the reset stays live for the lag sums after the clear: with the reset at 24, the
+# rest of label 0 of 24 reaches the lag sums after it, so the second update's law has part of a window it must not;
+# its set after the commit at 4,054.
+[[bench.mutant]]
+name = "rtlw-m18-kept-window-live-after-the-clear"
+file = "rtl/learn/learn.sv"
+edits = [["if (rc_on)  sa_wl <= 1'b0;", "if (1'b0)  sa_wl <= 1'b0;"]]
+must_fail = ["a_label_0_window_at_the_make"]
+kind = "WORD"
+
+[[bench]]
+name = "rtlw-rtle-s24x3"
+toplevel = "learn_small"
+sources = ["spec/undertone_pkg.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_small.sv"]
+module = "bench_rtlw_rtle"
+profiles = ["s24x3"]
+identity = ["a_frame_a_clock", "no_update_beside_it", "reset_at_the_copys_last_tap", "a_window_at_the_resets_edge", "two_resets_back_to_back", "an_add_judged_after_the_make", "a_label_0_window_at_the_make"]
+limit = 600
+
+[[bench.mutant]]
+name = "rtlw-m17-snapshot-drops-the-window-being-added"
+file = "rtl/learn/learn.sv"
+edits = [["sa_q    <= snap_w ? sa_wl : sa_wq;", "sa_q    <= snap_w ? 1'b0 : sa_wq;"], ["if (snap_w) sa_wq <= sa_wl;", "if (snap_w) sa_wq <= 1'b0;"]]
+must_fail = ["a_label_0_window_at_the_make"]
+kind = "WORD"
+
+[[bench.mutant]]
+name = "rtlw-m18-kept-window-live-after-the-clear"
+file = "rtl/learn/learn.sv"
+edits = [["if (rc_on)  sa_wl <= 1'b0;", "if (1'b0)  sa_wl <= 1'b0;"]]
+must_fail = ["a_label_0_window_at_the_make"]
+kind = "WORD"
+
+# The whitened update at the definition's 128 taps in the seam's chain, at the chain's rate: inside F at orders 1
+# and 2, its clocks logged (LEARN-MARGIN-W).
+[[bench]]
+name = "rtlw-chain-s16x1"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtlw_chain"
+profiles = ["s16x1"]
+identity = ["inside_f_at_order_1", "inside_f_at_order_2"]
+limit = 300
+
+[[bench]]
+name = "rtlw-chain-s24x3"
+toplevel = "learn_chain"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/learn/learn_chain.sv"]
+module = "bench_rtlw_chain"
+profiles = ["s24x3"]
+identity = ["inside_f_at_order_1", "inside_f_at_order_2"]
+limit = 600
+
+# The order's rows and a whitened update through the kernel's port.
+[[bench]]
+name = "rtlw-krnl-s16x1"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlw_krnl"
+profiles = ["s16x1"]
+identity = ["whitened_through_the_kernel"]
+limit = 360
+
+# M13: lrn_order kept through krn_reset (left off the learner's reset): lrn_order 2 where 0 after krn_reset, or
+# unknown at the first read. A register, seen in the test's message.
+[[bench.mutant]]
+name = "rtlw-m13-order-kept-through-krn-reset"
+file = "rtl/learn/learn.sv"
+edits = [["ord <= '0; upd_p <= '0; upd_law <= 1'b0;", "upd_p <= '0; upd_law <= 1'b0;"]]
+must_fail = ["order_rows_through_the_kernel"]
+kind = ""
+
+[[bench]]
+name = "rtlw-krnl-s24x3"
+toplevel = "undertone_krnl"
+sources = ["spec/undertone_pkg.sv", "rtl/source/source_mulc.sv", "rtl/source/source.sv", "rtl/inject/inject.sv", "rtl/core/core_head.sv", "rtl/core/core.sv", "rtl/learn/learn.sv", "rtl/learn/learn_port.sv", "rtl/krnl/undertone_krnl.sv"]
+module = "bench_rtlw_krnl"
+profiles = ["s24x3"]
+identity = ["whitened_through_the_kernel"]
+limit = 480
+
+[[bench.mutant]]
+name = "rtlw-m13-order-kept-through-krn-reset"
+file = "rtl/learn/learn.sv"
+edits = [["ord <= '0; upd_p <= '0; upd_law <= 1'b0;", "upd_p <= '0; upd_law <= 1'b0;"]]
+must_fail = ["order_rows_through_the_kernel"]
+kind = ""

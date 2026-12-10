@@ -1,0 +1,220 @@
+# The learner that whitens, in RTL
+
+Written by parcel RTL-W in round 10, 2026-12-10, on the round's plan ([R10-v1.1-the-learner-that-whitens.md](../plans/R10-v1.1-the-learner-that-whitens.md)), which Logan approved that day ("Approved, along with longer training windows if needed"). It puts LRN-W's learner that whitens ([lrn-w.md](../model/lrn-w.md)) in the fabric, beside v1.0's learner ([learn.md](learn.md)) and its reset ([rtle.md](rtle.md), parts 2 and 5). Its design was ruled by the lead on 2026-12-10 at 07:20 (the round's ledger, `RTL-W.md`, the entries headed 07:17 and 07:20), with nine questions, RQ1 to RQ9, each answered as recommended except where this file says otherwise. Labels are D0's: MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure has a row in the register at the end (section 13).
+
+**What a pass here is evidence of:**
+- that the learner's records, refusals, counts and registers are the model's learner's with an order, word for word, under both profiles, in simulation, at orders 0, 1 and 2, on the streams the benches drive;
+- that at order 0 the learner is v1.0's on those streams, with the whitening built beside it (order_max 2) and with it absent (order_max 0);
+- that a whitened update at the definition's 128 taps finishes inside F at the chain's rate, on the stream that bench drives.
+
+**It is not evidence about sensitivity, and nothing here is synthesised.** The costs of section 9 are ESTIMATEs until the lead's out-of-context runs, and whether the kernel closes with this in it is a link's to say (CLAUDE.md, trap 31).
+
+## 1. What it does
+
+v1.0's learner makes the difference set D[c][k] = S1[k][c] n0 - S0[k][c] n1 and quantises it. In coloured noise that set is not the best one: round 9's colour try put the whitened filter 0.37616 above the frozen model, and the reset learner nowhere near it ([E2K-software.md](../studies/E2K-software.md)). LRN-W's learner estimates each channel's autoregressive law of order p from the label-0 windows it takes, and quantises the set whitened by that law. The fabric's learner now does the same, word for word:
+
+- **The order is the host's,** written in `lrn_order`, 0 to the build's order_max (2 by the definition), at any time. An update takes the order in force when it is named.
+- **The lag sums.** Every label-0 window taken adds its in-window lag products, lags 0 to order_max, to a sum a lag and a channel, whatever the order. The reset clears them with the sums.
+- **At order 1 or 2 the update solves each channel's law** from a snapshot of the lag sums, in exact integers, and refuses WHITEN_LAW where the estimate is not positive definite or the rounded law not stationary. Otherwise it makes the whitened set Y, quantises it, and writes it to the core's shadow as v1.0 writes D.
+- **At order 0 the update is v1.0's,** line for line (section 7).
+
+## 2. Where things are
+
+| file | what changed |
+|---|---|
+| `rtl/learn/learn.sv`, module `learn` | the parameter `B_ORDER_MAX`; the order's row (`ord`), its write and both reads; LEARN_ORDER at a write and at a naming; `upd_p`, the order at the naming; stage A of the lag products, beside the add; the engine's one new state, E_W; `upd_law` and WHITEN_LAW's latch at the finish. Four existing lines change: `x_access`, E_COPY's and E_BEGIN's next states, and `qlatch` |
+| `rtl/learn/learn.sv`, module `learn_lags` (new, after `learn`) | the lag sums, their snapshot and their clear |
+| `rtl/learn/learn.sv`, module `learn_whiten` (new) | the solve, the weights, pass A's peak and pass B's division |
+| `rtl/learn/learn_rtlw.sv` (new) | two tops for the benches: `learn_small_w` and `learn_small_o0` (section 10) |
+| `rtl/krnl/undertone_krnl.sv` | one line: `.B_ORDER_MAX(LEARN_ORDER_MAX)` on `u_learn` (RQ9). The default gives the same; the line says it |
+| `rtl/tb/learn_host.py` | the latch takes every unmade update's name, WHITEN_LAW as well as QUANTISE_INPUT; `op_writes` and `expected_codes` know the order; `model_run` and `small_case` pass `order_max` through, and `small_case` a frame spacing |
+| `rtl/tb/bench_krnl_learn.py` | `reset_words` knows `lrn_order` and `lrn_cap_order` |
+| `rtl/tb/bench_rtlw_*.py` (new) | the benches of section 10 |
+| `rtl/tb/benches.toml` | the `access` mutant re-expressed (section 11), and the new rows appended |
+| `tests/test_rtlw_solve.py` (new) | the solve's finding of section 5, held in plain Python |
+
+**The two new modules are in `learn.sv` (RQ1),** so that no existing row's `sources`, `hw/package_kernel.tcl` or `tests/test_krnl_packaging.py` changes. `learn` instances them under `generate if (B_ORDER_MAX > 0)`; with order_max 0 neither is built.
+
+## 3. The rows
+
+| row | what the fabric does |
+|---|---|
+| `lrn_order`, 0xD58, write | A word of 0 to `B_ORDER_MAX`, compared as 32 bits unsigned, is taken into `ord` at its edge. Any other is refused LEARN_ORDER (61), latched in `lrn_refusal`, and `ord` keeps its value: 3 and 0xFFFFFFFF (the model's -1) among them. Taken at any time, an update unfinished and the core stopped included: no other check applies to it, as the model's `order` has none |
+| `lrn_order`, read | `ord`: the order the next update named takes, the model's `order_in_force` |
+| its value at reset | 0 at `rst`. In the kernel `rst` is the chain's reset, so `krn_reset` clears it. The learner's own reset (`lrn_reset_at`) does not |
+| the order at the naming | `upd_p` takes `ord` at the edge `lrn_update_at`'s upper word is taken. An update named at order p with 2p > T, T the running taps there, is refused LEARN_ORDER. It is checked after CORE_STOPPED, UPDATE_UNFINISHED, SWAP_SHAPE, SWAP_PENDING and SWAP_INDEX, as the model's `update` checks it last, and before v1.0's WEIGHT_COUNT (the `wcode` chain, read upward) |
+| `lrn_cap_order`, 0xD5C | reads `B_ORDER_MAX`; a write is REGISTER_ACCESS |
+| WHITEN_LAW (62) at the finish | latched in `lrn_refusal` at the finish, u + F with no write outstanding, as QUANTISE_INPUT is; `lrn_unmade` and `last_unmade` count it through v1.0's own lines |
+
+## 4. The lag sums and the reset
+
+**What.** For each taken label-0 window and each channel c, R_l[c] += sum_{k=l..T-1} x[k][c] x[k-l][c], for l = 0 to the build's order_max: the in-window products only, `model.whiten.lag_products`. The per-lag counts are not registers: lag l's is n0 (T - l), carried by u_l in r'_l = R_l u_l (section 5).
+
+**How they are made, in the add's own clocks.** v1.0's add reads one tap of a taken window a clock, every channel at once. Stage A, in `learn`, latches the label-0 tap the add reads at an edge as x[k], with x[k-1] and x[k-2] behind it, zeroed at tap 0, so that no product crosses windows. `learn_lags` multiplies each lag and channel, holds the product a clock, and adds it to R at the next edge: three edges from stage A to R. The sums are registers, 3 x 3 x 86 bits under s24x3, with as many again for the snapshot (section 13, W6), so a clear is one synchronous reset on every bit.
+
+**Each product carries two flags,** so that the scalar sums meet the rules v1.0's per-tap sums meet:
+- **live,** the product may reach R. The reset's clear, `rc_on` (a register of `learn`, set from `rs_now` at E_r, the edge that takes frame r), makes every product in flight not live, and the window being added there not live past its tap 0. R is 0 after that edge whatever lands at it. So no product of a window begun before the clear reaches the cleared sums, a window v1.0 keeps for its copy among them.
+- **q,** the product belongs to the update's snapshot.
+
+**The snapshot Q is taken at the copy's first read, X**: `snap_w = (eng == E_COPY) && !cp_wait && (cp_k == 0)`. At X, Q is R as it stood before that edge, with the live product landing there. Every product in flight at X, and every later product of the window then being added, takes `q` from its live flag as it stood before that edge, and lands in Q after it. So Q holds the label-0 windows whose add began before the copy's first read, which is exactly what v1.0's copy holds of the sums; and a reset before that read clears them as it clears v1.0's sums. The solve waits until no product with `q` is in flight (`busy`).
+
+**A DECISION against the design's item 2: q is decided at X, from the learner's own registers.** The design (ledger 07:17, item 2) set `q` a clock after the make, from the make, the on-time flag, `rs_now` and `rc_on` as they stood at the make's edge, applied one stage on. As built, `q` is decided at X, from `eng`, `cp_wait` and `cp_k` alone. The lead accepted the departure on 2026-12-10, between 07:56 and 08:32 (the ledger's entry of 08:32).
+- **Why:** it is v1.0's own rule for the copy (the windows whose add began before the first read are the update's), so the lag sums and the sums cannot disagree about which windows an update holds; and it reads nothing of the core's next index, so no path runs from SLR0's views into the lag sums at all (rtle.md, section 16; CLAUDE.md, trap 31).
+- **What holds it:** RTL-E's same-edge placements of the make, the reset and the add (rtle.md, sections 15 and 16), run again at orders 1 and 2 in `bench_rtlw_rtle.py`, and one placement of round 10's own, `a_label_0_window_at_the_make`: label 0 of u, the update's own window, being added at X, with and without a reset at u made while it is added. Each run is held whole against the model, so the law each update makes, and with it the snapshot, is the model's.
+- **M17 restated on it:** the snapshot drops the window being added at X (`sa_q` and `sa_wq` given 0 at `snap_w`, where they take its live flag). M18: that window kept live after the clear (`rc_on`'s clear of `sa_wl` removed). Both must fail `a_label_0_window_at_the_make` (section 11).
+- **What is not proved:** that rule against every placement. It is held on the placements the benches drive (section 12, limit 4).
+
+**The clear crosses no SLR boundary.** `rc_on` and the stage-A flags are registers of `learn`, and `learn_lags` is under `u_learn`, in SLR1 by `hw/floorplan_split.tcl`. Stage A reads the same `dbuf` word the add reads at the same edge, so it adds no crossing either.
+
+## 5. The solve
+
+For each channel in turn, with T and p latched at the make (`learn_whiten`, in exact integers):
+
+1. **r'_l = R_l u_l,** u_l = prod_{m=0..p, m != l} (T - m) (`model.whiten.scale`).
+2. **The positive-definite check.** At p = 1, |r'_1| < r'_0. At p = 2, Delta = r'_0^2 - r'_1^2 > 0 and |N_2| < Delta, with N_1 = r'_1 (r'_0 - r'_2) and N_2 = r'_0 r'_2 - r'_1^2. Each is Levinson's E > 0 and |k_i| < 1 at its step, the common factor cancelling.
+3. **One rounding:** A_1 = rhe(r'_1 2^F, r'_0) at p = 1, A_m = rhe(N_m 2^F, Delta) at p = 2, F = 24, half to even, made on the magnitude and then the sign.
+4. **The triangle:** |A_2| < 2^F, A_1 + A_2 < 2^F, A_2 - A_1 < 2^F (A_2 = 0 at p = 1).
+5. **The band's entries** G(l, M) = sum_{m=0..M} Alpha_m Alpha_{m+l}, l + M <= p, Alpha = (2^F, -A_1, -A_2).
+6. **Under more than one channel,** E_c = r'_0 G(0,p) + 2 sum_{l>=1} r'_l G(l, p-l); w_c = rhe(E_min 2^F, E_c); and each entry is folded into w_c G, so that Y = w_c D_w with no multiplication more a value.
+
+A failure at step 2 or 4, at any channel, is WHITEN_LAW: the engine stops, nothing is written, and the name is latched at the finish. An r'_0 of 0 (no label-0 window, or a channel's frames all zero) fails step 2 at once, so at p >= 1 with n0 = 0 the name is WHITEN_LAW and not QUANTISE_INPUT, as the model has it.
+
+**The arithmetic units** are one iterative multiplier (an operand of at most 101 bits times a 17-bit limb of the other a clock) and one restoring divider (a quotient bit a clock), each used in turn, and shared by the law, the weights and pass B (RQ4). v1.0's 81/89-bit divider and its `peak` are left as they are, for order 0: widening them would have changed the search texts of existing mutants (`dividend-narrower`, `peak-narrower`).
+
+**A finding, held by code: at p <= 2 the triangle on the rounded law refuses every estimate the positive-definite check refuses.** So in the fabric the check removed alone changes no output; the design keeps it, to stop before the divisions.
+- **The argument** (the design's item 3, COMPUTED): where Delta > 0 and |N_2| >= Delta, |a_2| >= 1; where |r'_1| >= r'_0 at p = 1, |a_1| >= 1; where Delta < 0, the exact law is the step-up of a |k_1| > 1, outside the triangle by more than two roundings of a half can make up; and a zero divisor is answered by the restoring divider as all ones and one more, 2^26 in magnitude, which the triangle refuses.
+- **The test,** `tests/test_rtlw_solve.py` (the lead's ruling on RQ6): every triple of lag sums in a small range at several T, and a seeded sample at the real widths (count_bits 32, T up to 128, both profiles) drawn uniformly, at the check's edges, near the triangle's edges and around a zero divisor. On each, the fabric's outcome equals `model.whiten.law`'s, and wherever the check refuses, the same divisions without it fail the triangle. Three controls each plant one fault in the same search and find counterexamples. **7 passed** (W4). The cases reached are W5.
+- **The model's side of the same finding is LRN-W's:** [lrn-w.md](../model/lrn-w.md), limit 12, as restated there: at p <= 2 the positive-definite test refuses nothing the rounded law's triangle would let through, except where a divisor is zero. Its control 4, `test_control_learner_whitens__the_positive_definite_test_removed_is_seen_only_where_a_divisor_is_zero`, sees the check removed only where a divisor is zero, as a ZeroDivisionError in the model. In the fabric there is no exception: the divider answers, and the triangle refuses. `bench_rtlw_learn.py`'s `zero_divisors` drives both zero divisors at order 2, r'_0 = 0 and Delta = 0, each WHITEN_LAW by the model.
+- **So the fault "the singular estimate not refused" is planted as M5,** the check's failure taken as the zero law (white) instead of WHITEN_LAW (RQ6, section 11).
+
+## 6. The pass
+
+**Pass A** (E_W, from the copy): `learn_whiten` asks the engine for each value of D as v1.0's issue counters make it, and makes each value of the whitened set, D_w[i] = sum_{j} B[i][j] D[j] with B[i][j] = G(|i-j|, M), M = min(i, j, T-1-i, T-1-j, p-|i-j|), one product a clock (RQ3), so 2p + 1 clocks a value. Under more than one channel the entry is w_c G, and the value is Y = w_c D_w. It keeps the peak of |Y|. A peak of 0 is QUANTISE_INPUT, as v1.0's; otherwise the engine goes on to E_BEGIN, v1.0's `shadow_begin`.
+
+**Pass B** (E_W again, from E_BEGIN): each value of Y is made again (RQ5: no memory for Y), and divided, |Y| COEFF_MAX by the peak, rounded half to even, then the sign. Each word is written through v1.0's write registers, on v1.0's waits. Then E_HEAD and E_END are v1.0's.
+
+**A DECISION (RQ7): under one channel no weight is made, and D_w itself is quantised.** The model makes w = 2^F for a lone channel (E_min = E_c), so its set is 2^F D_w; the fabric quantises D_w. The sets are the same word for word: `quantise` compares twice the remainder with the peak, and the dividend and the peak both scale by 2^F (COMPUTED from `model.weights.round_half_even`). So the fabric's registers under one channel are narrower than the model's set and peak by F bits:
+- **The model's widths** (`model.whiten.law_widths`, s16x1, count_bits 32, 128 taps, order 2): the set 157 bits signed, its peak 156, D_w ("whitened") 133.
+- **The fabric's,** `learn_whiten`'s closed forms: Y = D_w in W_Y = 2F + 2L + 2N + S + 1 = 133 bits signed, the peak W_Y - 1 = 132, the quotient's dividend W_PK + 17 = 149. Under three channels W_Y gains F, and is the model's set, 165 under s24x3.
+- `bench_rtlw_learn.py`'s `widths_are_the_models` reads both cases back from the design: under one channel against the model's `whitened` and `whitened - 1`, under three against its `set` and `peak`.
+- No bench compares the fabric's Y with the model's 2^F D_w; only the sets, which are compared word for word (section 12, limit 10).
+
+## 7. Order 0
+
+**At order 0 every line of v1.0's engine runs as it is.** E_COPY, E_PEAK, E_BEGIN, E_DIVIDE, E_HEAD and E_END keep their text; only the next state out of E_COPY and out of E_BEGIN reads `upd_p`. What runs beside it at order 0 is stage A and `learn_lags`, whose sums no output reads at order 0, and which the reset clears. `learn_whiten` is idle: it starts only from E_W.
+
+**The only differences a bench can see at order 0** are the two rows, and that a write of 0xD58 is taken where v1.0 refused it REGISTER_ACCESS. That is the definition's change. `bench_learn.py`'s HOLE moves from 0xD58 to 0xD60 by its own arithmetic, with no edit.
+
+**How it is held, under both profiles:**
+- **Every existing learner row, its expectations untouched.** They already are v1.0's cases on an order_max 2 build at order 0: `learn_small`, `learn_chain` and the kernel take the default order_max 2, and `lrn_order` is 0 from `rst`. **A failure of any of them at order 0 is a stop and a report, never a change to its expectation** (the lead's ruling). The only change to an existing bench file is `bench_krnl_learn.py`'s `reset_words`, taught the two rows.
+- **`rtlw-o0-*`,** on `learn_small_o0`, a build at order_max 0: no lag sums, no whitening. LRN-B's four cases and LRN-D's two, by `bench_learn.py`'s and `bench_rtle_learn.py`'s own case lists, each held word for word against `Learner(..., order_max=0)`; and the rows at order_max 0, `lrn_cap_order` 0 and a write of 1 refused LEARN_ORDER.
+- **`order_0_after_order_2`** in `rtlw-learn-*`: an update at order 2 made and committed, then order 0 and an update with the lag sums full, whose set is v1.0's (a learner at order_max 0 on the stream, asserted of the model).
+
+## 8. Time
+
+**The whitened update's clocks over v1.0's, at 128 taps** (the design's item 6, ESTIMATE): 320 to 450 under s16x1 at order 1, 650 to 780 at order 2; 1,085 to 1,470 under s24x3 at order 1, 2,130 to 2,520 at order 2. With v1.0's 2,699 and 7,819 ([learn.md](learn.md), row L2), the totals are 3,020 to 3,480 against 5,100 clocks in F - 1 frames under s16x1, and 8,900 to 10,340 against 15,300 under s24x3 (W12).
+
+**Measured by `bench_rtlw_chain.py`** at the definition's bounds, the learner in the seam's chain at the chain's rate: `inside_f_at_order_1` and `inside_f_at_order_2`, each v1.0's `update_finishes_within_f` at that order, a commit at the last clock of u + F - 1 refused UPDATE_UNFINISHED and one at the first of u + F taken, the update asserted made by the model, and its clocks logged, LEARN-MARGIN-W, and asserted under F - 1 frames. *Not yet run* (W13).
+
+Every unit is fixed-iteration, so the clocks do not depend on the data but for a refusal, which stops early, and the host's own accesses to the core's port, which delay the writes exactly as in v1.0. A bench's measure at 128 taps is therefore the worst case for its order and profile (BELIEVED).
+
+## 9. Area
+
+**ESTIMATE until the lead's out-of-context runs** (`hw/ooc.sh`, the learner under each profile; the design's item 7): the whitening adds about 5,500 LUTs, 4,700 registers and 19 DSP slices under s16x1, and about 8,400 LUTs, 8,400 registers and 42 DSP slices under s24x3; no BRAM or URAM (W14). Under s16x1 that is about 1.3 points of SLR1's LUTs in round 8's image. **The concern is s24x3:** its placement already had SLR1 at 80.94% of its CLBs ([krnl.md](krnl.md), K48), and this adds about 1.9 points. Whether s24x3 routes with it is a link's to say.
+
+An out-of-context pass will read "no register-to-register path inside the learner fails", never "it closes in the kernel" (CLAUDE.md, trap 31). The widest single-clock steps are the divider's compare and subtract, 199 bits under s24x3 and 167 under s16x1, and the multiplier's accumulate, 202 and 169 bits; that each meets 100 MHz is BELIEVED until that run (W15).
+
+## 10. The benches
+
+**Every expectation is the model's:** LRN-W's `Learner` with the order in the script, run by `model.run`'s own loop on the stream the bench drives, and where a row drives LRN-W's vectors as written, the vector's own figures as well. Never this RTL. Each test's stream is made by a plain function, so the model's side of every test can be run without a simulator.
+
+**Two new tops,** in `rtl/learn/learn_rtlw.sv` (RQ8), each `learn_small` line for line with the learner at other bounds:
+- **`learn_small_w`:** 6 taps, count_bits 32, an update time of 3 frames, order_max 2: the bounds LRN-W's vectors were made at (`vectors/lrn-w/cases.json`), so their scripts and outcomes drive as written, and the registers are their real widths at N = 32.
+- **`learn_small_o0`:** `learn_small`'s learner at order_max 0.
+
+**The frame spacing, a stated limit.** A whitened update is not made inside 3 frames at the chain's rate on 6 taps. So `bench_rtlw_learn.py` drives a frame every FAST = 20 x C clocks, the chain's rate, except from u - 1 to u + F + 1 of each update its script names, where a frame comes every SLOW = 1,500 clocks (`spacing_for`; the design had 600 throughout, ESTIMATE). The update inside F at the chain's rate is `bench_rtlw_chain.py`'s alone, at 128 taps. `bench_rtlw_rtle.py` drives a frame a clock, as RTL-E's placements were written, with each commit LATE = 2,000 frames after its update.
+
+| row | top | tests |
+|---|---|---|
+| `rtlw-o0-s16x1`, `-s24x3` | `learn_small_o0` | `lrn_b_cases`, `lrn_d_case`, `the_order_rows_at_0` (section 7) |
+| `rtlw-learn-s16x1`, `-s24x3` | `learn_small_w` | `the_order_rows`; LRN-W's vectors W1 to W4 (`w1_order_1_by_hand`, `w2_order_2_and_a_tie`, `w3_the_refusals`, `w3b_three_taps`, `w4_the_reset_and_the_latch`), each as written under its own profile and with a counterpart under the other; `an_unmade_update_then_a_commit`; `the_triangles_edges`; `zero_divisors`; `order_0_after_order_2`; `widths_are_the_models` |
+| `rtlw-rtle-s16x1`, `-s24x3` | `learn_small` (order_max 2) | RTL-E's six same-edge placements at orders 1 and 2, and `a_label_0_window_at_the_make` (section 4) |
+| `rtlw-chain-s16x1`, `-s24x3` | `learn_chain` (order_max 2) | `inside_f_at_order_1`, `inside_f_at_order_2` (section 8) |
+| `rtlw-krnl-s16x1`, `-s24x3` | `undertone_krnl` | `order_rows_through_the_kernel`: the two rows through the kernel's port, and `krn_reset` clearing `lrn_order`; `whitened_through_the_kernel`: `bench_rtle_krnl.py`'s reset flow at orders 1 and 2, held whole |
+
+**An unmade update, then a commit** (EW's finding, passed on by the lead at about 08:20). After an update that makes no set, the store's shadow holds the set that was active before the last swap, so a commit then makes that set active again, not the last one made. On the card the host refuses that commit by name, but a bench drives the fabric directly. `an_unmade_update_then_a_commit` makes an update at order 1 (order 0 in the last run) and commits it, resets, names an update that makes no set, then commits again. The unmade update is WHITEN_LAW at order 1, WHITEN_LAW at order 2, QUANTISE_INPUT at order 1, and QUANTISE_INPUT at order 0. The records after the second commit are held word for word, and the model is asserted to make the start's set active at the end. v1.0's `quantise_input` (rows `learn-*`) commits after an unmade update too, but with no swap before it.
+
+**The triangle's edges,** by streams worked by hand (`stream_triangle_edge`), not by a search: four odd squares, 8191, 8193, 8009 and 8371, sum to 2^28 - 4. From a_i = (o_i - 1) / 2, four label-0 windows give lag sums whose law lies 2^-25 inside an edge, and its one rounding is a tie onto the edge, to the even. One run each for A_1 + A_2 < 2^F (order 1, windows (a, a + 1)), A_2 - A_1 < 2^F (order 1, (a, -(a + 1))) and |A_2| < 2^F (order 2, (a, 0, -(a + 1), 0)). Each is WHITEN_LAW by the triangle alone, the positive-definite check passing; the stream asserts its lag sums.
+
+## 11. The mutants
+
+Each is planted in `rtl/learn/learn.sv` only, each search text in its file once. Each is read against the record or register its fault predicts, never its verdict alone (CLAUDE.md, trap 16). WORD is the first score record after the commit that follows the update the fault reaches.
+
+**The `access` mutant of `learn-s16x1`, re-expressed** (RQ2, the lead's word). `x_access` must now name the order's row, so its line changed, and that line is the mutant's search text. As RTL-E's part 2 did, the search text moves to the new line and the replacement, `x_access     = 1'b0;`, and `must_fail` are unchanged:
+- old: `x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs) || (w_rfs && (reg_wdata != 0)));`
+- new: `x_access     = w_blk && (!(w_ulo || w_uhi || w_rlo || w_rhi || w_rfs || w_ord) || (w_rfs && (reg_wdata != 0)));`
+
+**The new mutants,** 47 runs over the ten rows: M1 on each `rtlw-o0` row and on each `rtlw-learn` row; M2a to M16 on the `rtlw-learn` rows (M16 under s24x3 alone); M17 and M18 on the `rtlw-rtle` rows; M13 on the `rtlw-krnl` rows.
+
+| # | fault | must fail | predicted |
+|---|---|---|---|
+| M1 | order 0 not v1.0's: each D one more at order 0 | `lrn_b_cases`; `order_0_after_order_2` | WORD after the order-0 update's commit |
+| M2a | lag 1's products taken two back | `w1_order_1_by_hand` | WORD: another law |
+| M2b | stage A's zero before tap 0 removed: lag products across windows | `w1_order_1_by_hand` | WORD: another law |
+| M3a | the band's near corner dropped | `w1_order_1_by_hand` | WORD: W1's first coefficient, -73727 where -65536 (LRN-W's control 3) |
+| M3b | the band's far corner dropped | `w1_order_1_by_hand` | WORD: W1's last coefficient, 53248 where 49152 |
+| M4a | the solve's ties toward zero | `the_triangles_edges` | a law made (A = 2^24 - 1) where WHITEN_LAW: WORD after the commit |
+| M4b | pass B's ties toward zero | `w1_order_1_by_hand` | WORD: a coefficient one nearer zero, W1's tie (under s24x3 its counterpart on three channels keeps it; W2's set has none in its pass) |
+| M5 | the check's failure taken as the zero law, not WHITEN_LAW | `an_unmade_update_then_a_commit` | a set made where none: WORD after the second commit |
+| M6a, M6b, M6c | one inequality of the triangle removed each | `the_triangles_edges` | a set made where WHITEN_LAW, in that inequality's run: WORD |
+| M7 | the reset not clearing the lag sums | `w4_the_reset_and_the_latch` | WORD: a law of the windows before the reset too |
+| M8 | the order taken at the make, not the naming | `w4_the_reset_and_the_latch` | WORD: the update named at order 1 made at order 2 |
+| M9 | a write of 3 taken | `the_order_rows` | a register: `lrn_refusal` 0 where 61, `lrn_order` 3 where 2 |
+| M10 | `lrn_cap_order` reads 1 | `the_order_rows` | a register: 1 where 2 |
+| M11 | LEARN_ORDER at the naming removed | `w3b_three_taps` | a register: the update named, `lrn_refusal` 0 where 61 |
+| M12 | the learner's reset clearing `lrn_order` | `w4_the_reset_and_the_latch` | WORD: the update after the reset made at order 0 where 1 |
+| M13 | `lrn_order` not on the chain's reset | `order_rows_through_the_kernel` | a register: 2 where 0 after `krn_reset` |
+| M14 | WHITEN_LAW latched as QUANTISE_INPUT | `w3_the_refusals` | a register: 26 where 62 at the first finish |
+| M15 | with no label-0 window, the peak's zero answered before the law | `w3_the_refusals` | a register: QUANTISE_INPUT (26) where WHITEN_LAW (62) |
+| M16 | under s24x3, every weight 2^F | `w2_order_2_and_a_tie` | WORD: three laws, one weight |
+| M17 | the snapshot drops the window being added at the copy's first read (section 4) | `a_label_0_window_at_the_make` | WORD: the update's law without part of its own window |
+| M18 | that window kept live after the reset's clear | `a_label_0_window_at_the_make` | WORD: the next update's law with part of a cleared window |
+
+**Each WORD prediction was first tried in the model** (W16): a script of the parcel's own puts each fault into the model's learner, by a subclass or by replacing one function of `model.whiten`, runs the streams of the tests it must fail, and finds the first score record that differs from the plain model's. That run found two mutants planted where their fault could not show, and each was moved before any container ran: M1's `order_0_after_order_2` drove full-scale noise, whose D was too large for one more to move the set (now noise of at most 3, and the set moves at record 121 under s16x1 and 135 under s24x3); and M4b under s24x3 named W2, whose pass has no tie (now W1's counterpart, record 19). M17 and M18 are tried there only roughly, the whole window where the RTL's fault takes the part of it after the copy's first read.
+
+**Kinds:** WORD for those seen in score records; none (`kind = ""`) for those seen only in a register, M9, M10, M11, M13, M14 and M15, which `learn_host`'s checks raise after the records are held. *Where each one's evidence fell is not yet recorded: no container has run.*
+
+## 12. Limits
+
+1. **Clocks and area are ESTIMATEs** until `bench_rtlw_chain` and the lead's out-of-context runs measure them. A bench measures one stream's update; the units are fixed-iteration, so that is the worst case for its taps and order (BELIEVED), at the chain's rate only.
+2. **Out of context nothing is seen across the SLR boundary** (trap 31). Whether s24x3 routes with this added is a link's to say.
+3. **The positive-definite check cannot be told from the triangle by any output** (section 5). Only M5's form of the fault is held.
+4. **The same-edge rules of `live` and `q` are held only on the placements the benches drive:** RTL-E's at orders 1 and 2, `a_label_0_window_at_the_make`, and W4. They were case-checked by hand against the model's order, which is BELIEVED, not proved.
+5. **A triangle's edge is held only where a stream reaches it:** one stream an inequality.
+6. **The sums at count_bits 32 are not driven near their bound** (2^32 - 1 windows). The widths are the closed forms, read back from the design against `whiten.law_widths`.
+7. **Each single-clock wide step meeting 100 MHz is BELIEVED** until the out-of-context run.
+8. **Order 0 identical to v1.0's** is held on the streams the existing rows and `rtlw-o0-*` drive, not proved for every stream.
+9. **`learn_small_w` runs at a slow frame rate around each update,** a frame every 1,500 clocks (section 10). The update inside F at the chain's rate is held only by `bench_rtlw_chain` at 128 taps.
+10. **Under one channel the fabric quantises D_w, not 2^F D_w** (the RQ7 DECISION). Equal sets by the rounding's scaling (COMPUTED); no bench compares the two Y's, only the sets.
+11. **The truth port is the bench's,** as in v1.0's learner benches; a register check is an assertion, and a mutant seen only there names no kind of mismatch.
+
+## 13. Register
+
+| # | claim | basis | source or command | falsified by |
+|---|---|---|---|---|
+| W1 | `lrn_order` is at 0xD58 and `lrn_cap_order` at 0xD5C; LEARN_ORDER is 61, WHITEN_LAW 62 and QUANTISE_INPUT 26; order_max is 2 and law_frac_bits 24 | READ | `spec/undertone_pkg.sv`: `REG_LRN_ORDER_OFFSET` 3416, `REG_LRN_CAP_ORDER_OFFSET` 3420, `REFUSAL_LEARN_ORDER`, `REFUSAL_WHITEN_LAW`, `LEARN_ORDER_MAX`, `LEARN_LAW_FRAC_BITS`; `spec/undertone.toml`, QUANTISE_INPUT | the package |
+| W2 | The lag sums' snapshot is decided at the copy's first read, from `eng`, `cp_wait` and `cp_k`, against the design's item 2 | DECISION | the lead's acceptance, 2026-12-10, between 07:56 and 08:32 (the round's ledger, `RTL-W.md`, 08:32); `rtl/learn/learn.sv`, `snap_w` and stage A | a run of `rtlw-rtle-*` or `rtlw-learn-*` where a law differs from the model's |
+| W3 | Under one channel no weight is made and D_w is quantised: Y 133 bits signed, its peak 132, the quotient's dividend 149 under s16x1, where the model's set and peak are 157 and 156 | DECISION | RQ7, the lead's ruling, 2026-12-10 07:20; the closed forms in `learn_whiten`, W_Y = 2F + 2L + 2N + S + 1; the model's from `model.whiten.law_ranges` at count_bits 32, 128 taps, order 2, COMPUTED | `widths_are_the_models` |
+| W4 | `tests/test_rtlw_solve.py`: 7 passed in 17.02 s, in the tree after LRN-W's merge | MEASURED | `python -m pytest -q -p no:cacheprovider tests/test_rtlw_solve.py`, 2026-12-10 07:55:54 to 07:56:13, the TimeSheet's answer FREE | a rerun |
+| W5 | The test's cases: 242,011 in the small range and 74,400 drawn at the real widths; the check refusing and the triangle passing 0 times in each; the triangle refusing a law the check passed 14,993 times in the draws and never in the small range | MEASURED | a script of the parcel's own over the test's own generators, against LRN-W's `6a28e64`, 2026-12-10 07:23:17 (the ledger, 07:23) | a rerun |
+| W6 | Each lag sum is N + 2S + 6 bits signed: 70 under s16x1 and 86 under s24x3 at count_bits 32; with three lags, the sums and their snapshot are 2 x 210 and 2 x 774 bits | COMPUTED | `learn_lags`' `W_RL`; 3 x 70 x 1 and 3 x 86 x 3 | `widths_are_the_models` |
+| W7 | The four odd squares 8191, 8193, 8009 and 8371 sum to 2^28 - 4, so the edge streams' R_0 is 2^27 and R_1 (or R_2) is 2^26 - 2 in magnitude, and the law is 1 - 2^-25 in magnitude | COMPUTED | by hand; asserted in `stream_triangle_edge` | that assertion |
+| W8 | The `access` mutant's old search text was in `learn.sv` once at `4c21eeb`, and none of the design's three other changed lines is any mutant's search text | MEASURED | a script of the parcel's own over the uncut manifest, 2026-12-10 07:00 and 07:52 (the ledger, 07:17 and 07:56): 86 mutants of 12 rows edit `learn.sv`, by 97 search texts | `MUTANT-DOES-NOT-APPLY` in the gate |
+| W9 | The new rows hold 47 mutant runs over ten rows | READ | `rtl/tb/benches.toml`, the rows from `rtlw-o0-s16x1` on | the stage's count |
+| W10 | `learn_small_w` drives a frame every 1,500 clocks around each update, and every 20 x C elsewhere; `bench_rtlw_rtle` commits 2,000 frames after each update at a frame a clock | DECISION | `rtl/tb/bench_rtlw_learn.py`, FAST and SLOW; `rtl/tb/bench_rtlw_rtle.py`, LATE | a run whose update is unfinished at its commit |
+| W11 | A whitened update at 6 taps needs about 500 clocks under s24x3 at order 2 | ESTIMATE | the design's item 8 | the LEARN-CLOCKS lines of `rtlw-learn-*` |
+| W12 | At 128 taps the whitened update takes 3,020 to 3,480 clocks under s16x1 and 8,900 to 10,340 under s24x3, against 5,100 and 15,300 in F - 1 frames | ESTIMATE | the design's item 6, from v1.0's L2 and the units' clocks | the LEARN-MARGIN-W lines of `rtlw-chain-*` |
+| W13 | The update finishes inside F at orders 1 and 2 at 128 taps, under both profiles | BELIEVED | W12 | `inside_f_at_order_1`, `inside_f_at_order_2` |
+| W14 | The whitening adds about 5,500 LUTs, 4,700 registers and 19 DSP slices under s16x1, about 8,400, 8,400 and 42 under s24x3, and no BRAM or URAM | ESTIMATE | the design's item 7 | the lead's out-of-context runs of `learn` under each profile |
+| W15 | The divider's step, 199 bits under s24x3 and 167 under s16x1, and the multiplier's accumulate, 202 and 169 bits, each meet 100 MHz in one clock | BELIEVED | the widths COMPUTED from `learn_whiten`'s `W_DVS` + 1 and `W_MP` at count_bits 32; a carry chain of about 26 CARRY8 at the widest | the out-of-context run's timing |
+| W16 | Each WORD mutant's fault, put into the model, changes a score record of a test it must fail, under both profiles: M1 at records 32 and 27 (s16x1) and 29 and 28 (s24x3) of `lrn_b_cases`, and at 121 (s16x1) and 135 (s24x3) of `order_0_after_order_2`; M2a, M2b, M3a and M4b at 19 and M3b at 20 of W1; M4a and M6a to M6c at 40 (order 1) and 72 (order 2) of the triangle's edges, each inequality's mutant in its own run alone; M5 at 49 (s16x1) and 59 (s24x3) in both WHITEN_LAW runs of `an_unmade_update_then_a_commit`; M7, M8 and M12 at 23 of W4; M16 at 51 of W2; M17 at 2024 in all four runs of `a_label_0_window_at_the_make` and M18 at 4054 in the two with the reset (both roughly) | MEASURED | a script of the parcel's own (`<scratch>/mutant_model.py`), 2026-12-10 09:25:46 to 09:26:35, the TimeSheet's answer FREE | the mutant's evidence in the container |
