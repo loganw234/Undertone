@@ -241,7 +241,8 @@ stage() {
     [ "$expect_fail" = 1 ] || was=$(grep -c '^SKIPPED ' "$RUNDIR/$name.log" 2>/dev/null)
     if [ "${was:-0}" -ne 0 ]; then
       INNER=$((INNER+was))
-      grep '^SKIPPED ' "$RUNDIR/$name.log" | head -n 20 | sed "s/^/      $name: /"
+      # Every one is named: the verdict line says "skipped by name above" (round 10; a cut at 20 hid 6 of 26).
+      grep '^SKIPPED ' "$RUNDIR/$name.log" | sed "s/^/      $name: /"
     fi
     echo "{\"stage\":\"$name\",\"verdict\":\"ok-cached\"}" >> "$JSONL"
     return 0
@@ -287,7 +288,8 @@ stage() {
     local inner; inner=$(grep -c '^SKIPPED ' "$RUNDIR/$name.log")
     if [ "$inner" -ne 0 ]; then
       INNER=$((INNER+inner))
-      grep '^SKIPPED ' "$RUNDIR/$name.log" | head -n 20 | sed "s/^/      $name: /"
+      # Every one is named: the verdict line says "skipped by name above" (round 10; a cut at 20 hid 6 of 26).
+      grep '^SKIPPED ' "$RUNDIR/$name.log" | sed "s/^/      $name: /"
     fi
     note "$(printf '%-17s %-5s %ss  %s' "$name" "ok" "$((t1-t0))" "$(grep -m1 "^OK $name: " "$RUNDIR/$name.log")")"
     echo "{\"stage\":\"$name\",\"verdict\":\"ok\",\"seconds\":$((t1-t0))}" >> "$JSONL"

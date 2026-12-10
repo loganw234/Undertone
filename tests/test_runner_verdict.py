@@ -9,8 +9,12 @@ The gate cannot run itself from inside its own tests: so this test runs A COPY o
 every stage's command is replaced by one that prints what that stage prints when it passes. Everything
 else in the copy is the runner's own text: its options, its counting, its verdict line.
 
-What this cannot see: any stage's own check, and the wording for a failing run. It holds five
-invocations and no others. It takes about eight seconds, which is why it is in a file of its own:
+Since round 10 it also holds that every check skipped inside a stage is named on the console, on a fresh
+run and on a resumed one: the runner cut the list at 20 while its verdict line said "skipped by name
+above", and on 2026-12-10 a first size with 26 skips named 20 of them (found by parcel LRN-W).
+
+What this cannot see: any stage's own check, and the wording for a failing run. It holds seven
+invocations and no others. It takes about twelve seconds, which is why it is in a file of its own:
 the `model-tests` control keeps the files named test_p0_* in its copies and would run it again in each.
 
 This file is the lead's.
@@ -75,3 +79,30 @@ def test_runner_a_selection_or_a_skip_is_never_the_bare_line(tmp_path):
     code, line = verdict(tree, tmp_path / "all", "--with", "rtl", "--only", "rtl-image,rtl-spec", "--skip", "rtl-spec",
                          "--require-all")
     assert code == 1 and line == "== VERDICT: FAIL"
+
+
+def test_runner_every_inner_skip_is_named_on_a_fresh_run_and_on_a_resumed_one(tmp_path):
+    tree, _n, _n_rtl = stand_in_runner(tmp_path)
+    # The copy's `links` stage passes with 25 checks skipped inside it, more than the 20 the runner once printed.
+    path = os.path.join(tree, "verify", "run.sh")
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    stand_in = '-- echo "OK links: 1 stand-in"'
+    assert text.count(stand_in) == 1, "the stand-in's links stage changed"
+    many = ("-- sh -c 'i=0; while [ $i -lt 25 ]; do i=$((i+1)); echo \"SKIPPED STAND-IN-$i: one of 25\"; done; "
+            "echo \"OK links: 1 stand-in\"'")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write(text.replace(stand_in, many))
+    # --resume needs a committed, clean tree: the copy is made one, with no configuration changed.
+    git = ["git", "-c", "user.name=stand-in", "-c", "user.email=stand-in@invalid", "-c", "commit.gpgsign=false"]
+    for args in (["init", "-q"], ["add", "-A"], ["commit", "-q", "-m", "stand-in"]):
+        subprocess.run(git + args, cwd=tree, check=True, capture_output=True)
+    state = tmp_path / "state"
+    for args in (["--only", "links"], ["--resume", "--only", "links"]):
+        r = subprocess.run([the_gates_own_bash(), "verify/run.sh"] + args, cwd=tree, capture_output=True, text=True,
+                           env=dict(os.environ, STATEROOT=state.as_posix()), timeout=300)
+        named = [line.strip() for line in r.stdout.split("\n") if line.strip().startswith("links: SKIPPED STAND-IN-")]
+        assert named == ["links: SKIPPED STAND-IN-%d: one of 25" % i for i in range(1, 26)], (args, r.stdout)
+        lines = [line for line in r.stdout.split("\n") if line.startswith("== VERDICT")]
+        assert r.returncode == 0 and len(lines) == 1, r.stdout + r.stderr
+        assert ", with 0 stage(s) and 25 inner check(s) skipped by name above" in lines[0], lines[0]
