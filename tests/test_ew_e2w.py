@@ -23,7 +23,9 @@ THE EXPERIMENT, fixed before any run (the round's ledger, 2026-12-10: EW's desig
               blocks 4 and 12; commit 8,192 after its update; each placed at its window's lo + 1,024. 90 operations.
               The learner that whitens runs the same script with ("order", 2) first, at next index 0.
   the models  the whitening learner's set made at u_43 = 720,896, committed at c_43 = 729,088, epoch 44: NAMED
-              BEFORE THE RUN; v1.0's reset learner, the same learner at order 0 on the same recordings and script;
+              BEFORE THE RUN; v1.0's reset learner, the same learner at order 0 on the same recordings and script,
+              whose set at each u_t is v1.0's two calls on the run's own D at u_t (`order0_blob`: the sums, counts
+              and D are the order's neither), held to a second learning pass at order 0 on the small plan;
               the frozen model, weights.matched_filter(profile, e0); the whitened filter, the window's exact
               C^-1 e0 (E2K's `facts`); and the curve, both orders' sets made at u_t for t in CURVE, each a REPLAY
               of H, in software only
@@ -36,17 +38,21 @@ THE PREDICTION, committed before the full run (docs/model/ew.md): `prediction` a
 the law's integers. The whitening learner's named set near 0.3719 against the whitened filter's 0.374836 and the
 frozen model's 0.153507; v1.0's learner near 0.1530.
 
-WHAT IS BUILT SO FAR: the plan, the injection sets (rule 1), the prediction and the recordings' cut. The run, its
-part and its judge need LRN-W's learner, and follow it.
+WHAT IS BUILT SO FAR: the plan, the injection sets (rule 1), the prediction, the recordings, and the run, its part,
+its instruments, its plan's check and the named model (`measure`, `evaluate`, `instruments`, `not_as_stated`,
+`report`; the judge is tests/test_ew_judge.py). The run takes ("order", p), which only LRN-W's learner makes: the
+tests that run it follow that learner into this branch.
 
 WHAT THIS DOES NOT SHOW: anything about the fabric's clocks, or on the card; anything at another colour, amplitude,
 noise level or profile. It is evidence about sensitivity, by the statistics' authority (stats/coloured.py), in
 software, for the learner the fabric holds, and bit identity of nothing. Its limits are docs/model/ew.md's.
 """
+import hashlib
 import json
 import math
 import os
 import sys
+import tempfile
 from fractions import Fraction
 
 import numpy as np
@@ -58,7 +64,9 @@ for _path in (ROOT, HERE):              # run as a script: the tree, and E1's, E
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from model import records, source  # noqa: E402
+from spec import constants as C  # noqa: E402
+from model import records, source, weights  # noqa: E402
+from model import run as MRun  # noqa: E402
 from model.refusal import Refusal  # noqa: E402
 from stats import theory  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
@@ -81,6 +89,11 @@ FULL_M_CAL, FULL_N, FULL_SEED = K.FULL_M_CAL, K.FULL_N, 2026121002
 SHORT_M_CAL, SHORT_N, SHORT_SEED = K.SHORT_M_CAL, K.SHORT_N, 2026121003
 HELD_BLOCK = K.HELD_BLOCK               # a held-out recording's frames; a training recording is one block's
 VECTORS = os.path.join(ROOT, "vectors", "ew")
+COUNT_BITS, CORE_CHECK = K.COUNT_BITS, K.CORE_CHECK
+NAMED = {"whitening": NAMED_T}          # rule 5: the reported model, named before the run
+LAW_FRAC_BITS = 24                      # the definition's law_frac_bits (ruled 06:04): a law's A_m is a_m in 2^-24
+LAW_SD = (0.00686, 0.00661)             # the named set's a1 and a2 over 400 training draws, their sd (ew.md, EW9)
+LAW_Z = 5                               # V1: the named set's law within this many of those sd of the ruled law
 
 
 # ------------------------------------------------------------ the experiment's parts
@@ -282,10 +295,376 @@ def record_form(form, folder):
     return 0 if same else 1
 
 
+# ------------------------------------------------------------ the run: the learner that whitens, and v1.0's sets beside it
+
+def ordered(p, order, ops=None, placed=None):
+    """E2F's script over the plan's blocks at its canonical placements (or `ops` at `placed`), with ("order", `order`)
+    first at next index 0: (ops, placed). The first update is also placed at 0, after it in the host's order, so the
+    order is in force when every update is named."""
+    if ops is None:
+        ops, _wins, placed = E2F.the_script(p)
+    return [{"op": "order", "arg": order}] + [dict(o) for o in ops], [0] + list(placed)
+
+
+def law_of(u):
+    """An update's law on its one channel, [A_1, .., A_p] in units of 2^-LAW_FRAC_BITS, or None (order 0, or none
+    made)."""
+    law = u.get("law")
+    return None if law is None else [int(v) for v in law[0]]
+
+
+def pack_set(coeffs):
+    """A set's blob as v1.0's learner and the experiment pack one channel's set: the matched filter's configuration
+    (hw/e2k/e2k.py's `pack_set`, `model.learner`'s `_pack`)."""
+    return weights.pack(PROFILE, [{0: tuple(coeffs)}], (1,), C.RECTIFIERS["pass"], 1, 0)
+
+
+def order0_blob(u):
+    """v1.0's set from an update's own difference of means D: `model.weights.quantise`, then the matched filter's
+    packing (`pack_set`), the two calls v1.0's learner makes on the values it holds. LRN-W's learner at order 0
+    is these calls on these values (its design, item 4), and its sums, counts and D do not depend on the order, so this
+    is the set v1.0's reset learner makes at the same update on the same frames: held so against a second learning
+    pass at order 0 on the small plan (`test_ew_e2w_on_small_v10s_sets_are_a_second_pass_at_order_0`). None when D
+    is all zero."""
+    if u.get("difference") is None:
+        return None
+    try:
+        return pack_set(weights.quantise(list(u["difference"])))
+    except Refusal:
+        return None
+
+
+def measure(p, folder, listing, schedule=None, committed=None, ops=None, placed=None, update_frames=None,
+            progress=None):
+    """Run one part through the model (E2K's `measure`, `test_e2k_drift.measure`): the recordings replayed, the
+    injector, the learner with the script at ORDER, then the core alone on H. Rule 1 is checked before a frame is
+    read. `schedule`, `committed`, `ops`, `placed` and `update_frames` are for the controls; the experiment passes
+    none."""
+    if ops is None:
+        ops, placed = ordered(p, ORDER)
+    return K.measure(p, folder, listing, schedule=schedule_for(p) if schedule is None else schedule,
+                     committed=committed_sets() if committed is None else committed, ops=ops, placed=placed,
+                     update_frames=update_frames, progress=progress)
+
+
+def learn_again(p, got, order, ops=None, placed=None):
+    """The same frames [0, H) learned again from the frozen set at `order` (`model.run.learning`): the learner."""
+    a = p["A"]
+    head = [r for r in schedule_for(p) if r["index"] < a]
+    ops, placed = ordered(p, order, ops, placed)
+    _recs, _truth, outcomes, learner = MRun.learning(((int(v),) for v in got["noise"][:a]), head, a,
+                                                     E2.facts()["frozen_blob"], E2F.placed_script(ops, placed),
+                                                     p["update_frames"], COUNT_BITS)
+    return learner, outcomes
+
+
+def added_counts(p, got):
+    """E2K's `added_counts` on this plan's trials: at each trial, the samples the stream holds less its noise, and
+    elsewhere whether anything was added."""
+    js = np.array(trial_indexes(p), dtype=np.int64)
+    delta = np.concatenate([got["train"], got["held"]]).astype(np.int64) - got["noise"].astype(np.int64)
+    windows = js[:, None] + np.arange(TAPS)
+    pulse = np.array(K.facts()["injected"], dtype=np.int64)
+    e0 = int(np.all(delta[windows] == pulse, axis=1).sum())
+    outside = np.ones(delta.size, dtype=bool)
+    outside[windows.ravel()] = False
+    return {"trials": int(js.size), "e0": e0, "not_e0": int(js.size) - e0,
+            "added_outside_trials": int(np.count_nonzero(delta[outside]))}
+
+
+def run_facts(p, got):
+    """What the run's script, learner and records did, as the part records it (E2F's `run_facts`, over the plan's
+    blocks, with each update's order, name and law)."""
+    learner = got["learner"]
+    starts = {}
+    for r in got["records"]:
+        starts.setdefault(r["epoch"], r["index"])
+    return {"outcomes": [[i, op, arg, name] for i, op, arg, name in got["outcomes"]],
+            "updates": [[u["u"], u["counts"][0], u["counts"][1], u["outcome"], u.get("order"), u.get("name")]
+                        for u in learner.updates],
+            "laws": [law_of(u) for u in learner.updates],
+            "resets_made": [[x["r"], x["made"]] for x in learner.resets],
+            "epoch_starts": [starts.get(e) for e in range(1, p["blocks"] + 1)],
+            "last_window_judged_at": max([n for n, _j, _label, outcome in learner.log if outcome == "taken"] or [None]),
+            "held_out_epochs": got["held_out_epochs"]}
+
+
+def run_reasons(p, facts):
+    """Why a run's script, learner and epochs are not the plan's: a list, empty when they are."""
+    ops, placed = ordered(p, ORDER)
+    counts = [p["block_trials"] * len(held_blocks(t, p["blocks"])) for t in range(p["blocks"])]
+    want = {"outcomes": [[at, o["op"], o["arg"], None] for o, at in zip(ops, placed)],
+            "updates": [[u, n, n, "made", ORDER, None] for u, n in zip(p["updates"], counts)],
+            "resets_made": [[r, r + 1] for r in p["resets"]],
+            "epoch_starts": list(p["commits"]),
+            "last_window_judged_at": p["training_end"],
+            "held_out_epochs": [p["blocks"]]}
+    reasons = ["the run: %s is %r, the plan's is %r" % (k, facts.get(k, "missing"), v)
+               for k, v in want.items() if facts.get(k, "missing") != v]
+    laws = facts.get("laws")
+    if not isinstance(laws, list) or len(laws) != p["blocks"] or \
+            any(not isinstance(x, list) or len(x) != ORDER or any(type(v) is not int for v in x) for x in laws):
+        reasons.append("the run: its laws are %r, not one of %d integers for each of %d updates" % (laws, ORDER,
+                                                                                                p["blocks"]))
+    return reasons
+
+
+# ------------------------------------------------------------ the part
+
+def evaluate(p, got, extra=None):
+    """One part's record: everything the judge reads, from the run (E2K's `evaluate`, both orders). For each t of the
+    curve and the named t: the whitening learner's set at u_t (the core's own reads at the named t, else a replay of
+    H) and v1.0's from the same update's D (`order0_blob`, a replay of H); each compared with the frozen model and the
+    whitened filter, and the whitening learner's with v1.0's at the same t, each at an equal false-alarm rate."""
+    f = K.facts()
+    frozen = K.entry_of(p, got, "frozen", None, f["frozen_blob"], 0)
+    whitened = K.entry_of(p, got, "whitened", None, f["whitened_blob"], 0)
+    frozen["pairs"], whitened["pairs"] = {}, {"frozen": K.pair_counts(frozen, whitened)}
+    curve = []
+    for t in CURVE + (NAMED_T,):           # one t at a time: a full part's records are many
+        u = got["learner"].updates[t]
+        blocks = held_blocks(t, p["blocks"])
+        common = {"t": t, "u": u["u"], "counts": list(u["counts"]), "held_blocks": blocks,
+                  "records": p["block_trials"] * len(blocks)}
+        zero = order0_blob(u)
+        reset = K.entry_of(p, got, "reset", t, zero, t + 1)
+        reset.update(common, order=0, law=None)
+        live = t == NAMED_T
+        whit = K.entry_of(p, got, "whitening", t, u["blob"], t + 1, got["reads"] if live else None)
+        whit.update(common, order=u.get("order"), law=law_of(u))
+        reset["pairs"] = {"frozen": K.pair_counts(frozen, reset), "whitened": K.pair_counts(whitened, reset)}
+        whit["pairs"] = {"frozen": K.pair_counts(frozen, whit), "whitened": K.pair_counts(whitened, whit),
+                         "reset": K.pair_counts(reset, whit)}
+        del reset["_entry"], whit["_entry"]
+        curve += [whit, reset]
+    del frozen["_entry"], whitened["_entry"]
+    stream = hashlib.sha256(got["train"].tobytes() + got["held"].tobytes()).hexdigest()
+    part = {"stage": "e2w", "name": p["name"], "seed": p["seed"], "profile": PROFILE, "white": list(WHITE),
+            "law": list(LAW), "start": list(START), "pfa": PFA, "amplitude": list(AMPLITUDE), "taps": TAPS,
+            "spacing": SPACING, "blocks": p["blocks"], "block_trials": p["block_trials"], "change": p["change"],
+            "training_end": p["training_end"], "A": p["A"], "B": p["B"], "length": p["length"], "m_cal": p["m_cal"],
+            "n": p["n"], "m": p["m"], "delay": p["delay"], "guard": p["guard"], "update_frames": p["update_frames"],
+            "count_bits": COUNT_BITS, "order": ORDER, "law_frac_bits": LAW_FRAC_BITS, "resets": list(p["resets"]),
+            "probe_stretch": list(p["probe"]), "held_block": p["held_block"], "spec_sha256": C.SPEC_SHA256,
+            "injection_sha256": got["injection_sha256"], "stream_sha256": stream,
+            "noise_sha256": hashlib.sha256(got["noise"].tobytes()).hexdigest(), "recordings": got["recordings"],
+            "flags": got["flags"], "training_replay_differ": E2F.training_replay(p, got),
+            "probe": E2F.probe_of(p, got), "epoch_ranks": E2F.epoch_ranks(p, got), "added": added_counts(p, got),
+            "rate_floor": E1.rate_floor(p["m"]), "rate_label": E1.rate_label(PFA, p["m"]), "named": dict(NAMED),
+            "peak_offsets": {"frozen on e0": E2.peak_offset(f["frozen_blob"], "e0"),
+                             "whitened on e0": E2.peak_offset(f["whitened_blob"], "e0")},
+            "entries": [frozen, whitened] + curve}
+    part.update(run_facts(p, got))
+    part.update(extra or {})
+    return part
+
+
+# ------------------------------------------------------------ the instruments, the plan, and the named model
+
+def find(part, model, g=None):
+    return E2.find(part, model, g)
+
+
+def law_limits():
+    """V1's band on the named set's law: the ruled law, and LAW_Z of its standard deviations over training draws."""
+    return [(Fraction(LAW[0], LAW[2]), LAW_Z * LAW_SD[0]), (Fraction(LAW[1], LAW[2]), LAW_Z * LAW_SD[1])]
+
+
+def instruments(part):
+    """Why the part's instruments do not hold: a list, empty when they do (E2K's `instruments`, over the plan's
+    blocks, and the named set's law). None of it is a figure of the statistics'."""
+    reasons = []
+    if part.get("flags") != 0:
+        reasons.append("a record carries flags %r" % (part.get("flags"),))
+    if part.get("training_replay_differ") != 0:
+        reasons.append("%r of the training stretch's records are not the statistics' filter of its frames"
+                       % (part.get("training_replay_differ"),))
+    want_probe = {"records": part["probe_stretch"][1] - part["probe_stretch"][0], "rank": TAPS, "exact": True,
+                  "equals_named": True}
+    if part.get("probe") != want_probe:
+        reasons.append("the probe is %r, not %r" % (part.get("probe"), want_probe))
+    live = [e for e in part.get("entries", []) if e.get("in_stream")]
+    if len(live) != 1 or live[0].get("scores_identical_to_stats") is not True:
+        reasons.append("the core's own reads are not one entry's, each the statistics' filter of its frames")
+    for e in part.get("entries", []):
+        if e.get("core_agrees") is not True:
+            reasons.append("%s g=%s: the core is not its replay on the first %d test trials" % (e.get("model"), e.get("g"),
+                                                                                               CORE_CHECK))
+    trials = part["blocks"] * part["block_trials"] + part["n"]
+    want_added = {"trials": trials, "e0": trials, "not_e0": 0, "added_outside_trials": 0}
+    if part.get("added") != want_added:
+        reasons.append("what was added is %r, not e0 at every trial and nothing elsewhere: %r" % (part.get("added"),
+                                                                                                  want_added))
+    for e in part.get("recordings", []):
+        if e.get("replayed_sha256") != e.get("payload_sha256"):
+            reasons.append("%s: replayed %r, listed %r" % (e.get("file"), e.get("replayed_sha256"), e.get("payload_sha256")))
+    named = find(part, "whitening", NAMED_T)
+    law = None if named is None else named.get("law")
+    if not isinstance(law, list) or len(law) != ORDER:
+        reasons.append("the named set's law is %r, not %d coefficients" % (law, ORDER))
+    else:
+        for k, ((want, band), got) in enumerate(zip(law_limits(), law)):
+            if abs(Fraction(got, 2 ** part.get("law_frac_bits", LAW_FRAC_BITS)) - want) > band:
+                reasons.append("the named set's a%d is %.6f, more than %d sd (%.4f) from the ruled %.6f" % (
+                    k + 1, got / 2 ** LAW_FRAC_BITS, LAW_Z, band, float(want)))
+    return reasons
+
+
+def wanted_entries():
+    return [("frozen", None, 0), ("whitened", None, 0)] + [(m, t, t + 1) for t in CURVE + (NAMED_T,) for m in MODELS]
+
+
+PAIRS = {"frozen": [], "whitened": ["frozen"], "reset": ["frozen", "whitened"],
+         "whitening": ["frozen", "reset", "whitened"]}
+
+
+def not_as_stated(parts, parts_wanted=("full",)):
+    """Why these parts are not the experiment this file states: a list of reasons, empty when they are (E2K's
+    `not_as_stated`, both orders). Each part is held to what `plan` and E2K's `facts` give for it now, and to itself:
+    every entry's blob hash worked again from its coefficients, every set's blocks, counts and order against the
+    plan's, every pair's counts adding up, the injection set's digest the committed one, each recording the committed
+    one, and the run's operations, updates, laws, resets and epochs the plan's. What it takes on trust: the counts
+    themselves, as E1's, E2's, E2F's and E2K's judges do."""
+    f = K.facts()
+    reasons = []
+    if sorted(str(p.get("name")) for p in parts) != sorted(parts_wanted):
+        reasons.append("the parts are %s, not exactly %s" % (sorted(str(p.get("name")) for p in parts),
+                                                             sorted(parts_wanted)))
+    for part in parts:
+        name = part.get("name")
+        if name not in parts_wanted or name not in ("short", "full"):
+            continue
+        p = plan(name)
+        k = int(Fraction(PFA) * p["m"])
+        for field, want in (("stage", "e2w"), ("seed", p["seed"]), ("profile", PROFILE), ("white", list(WHITE)),
+                            ("law", list(LAW)), ("start", list(START)), ("pfa", PFA), ("amplitude", list(AMPLITUDE)),
+                            ("taps", TAPS), ("spacing", SPACING), ("blocks", p["blocks"]),
+                            ("block_trials", p["block_trials"]), ("change", p["change"]),
+                            ("training_end", p["training_end"]), ("A", p["A"]), ("B", p["B"]),
+                            ("length", p["length"]), ("m_cal", p["m_cal"]), ("n", p["n"]), ("m", p["m"]),
+                            ("delay", p["delay"]), ("guard", p["guard"]), ("update_frames", p["update_frames"]),
+                            ("count_bits", COUNT_BITS), ("order", ORDER), ("law_frac_bits", LAW_FRAC_BITS),
+                            ("resets", p["resets"]), ("probe_stretch", p["probe"]), ("held_block", p["held_block"]),
+                            ("spec_sha256", C.SPEC_SHA256), ("injection_sha256", committed_sets()[name]["sha256"]),
+                            ("named", NAMED), ("rate_label", E1.rate_label(part.get("pfa", PFA), p["m"]))):
+            if part.get(field, "missing") != want:
+                reasons.append("part %s: %s is %r, the experiment's is %r" % (name, field, part.get(field, "missing"),
+                                                                             want))
+        if part.get("rate_label") == "COUNTED" and part.get("pfa", PFA) * p["m"] < E1.FLOOR_CROSSINGS:
+            reasons.append("part %s: a false-alarm probability of %r is below the floor of %d crossings in %d scores, "
+                           "and is called counted" % (name, part.get("pfa"), E1.FLOOR_CROSSINGS, p["m"]))
+        listed = [{x: e.get(x) for x in ("file", "first", "frames", "payload_sha256")} for e in part.get("recordings", [])]
+        if listed != committed_recordings(name):
+            reasons.append("part %s: its recordings are not the %d committed ones" % (name, len(committed_recordings(name))))
+        reasons += ["part %s: %s" % (name, x) for x in run_reasons(p, part)]
+        if part.get("epoch_ranks") != [TAPS] * (p["blocks"] + 1):
+            reasons.append("part %s: the epochs' first windows have ranks %r, not all %d" % (name, part.get("epoch_ranks"),
+                                                                                           TAPS))
+        if part.get("peak_offsets", {}).get("frozen on e0") != TAPS - 1:
+            reasons.append("part %s: the frozen model peaks at %r, not at the truth index + 63"
+                           % (name, part.get("peak_offsets")))
+        got = [(e.get("model"), e.get("g"), e.get("epoch")) for e in part.get("entries", [])]
+        if got != wanted_entries():
+            reasons.append("part %s: its entries are %r, the experiment's are %r" % (name, got, wanted_entries()))
+            continue
+        live = [(e["model"], e["g"]) for e in part["entries"] if e.get("in_stream")]
+        if live != [("whitening", NAMED_T)]:
+            reasons.append("part %s: the entries from the core's own records are %r, not the named model's" % (name, live))
+        for e in part["entries"]:
+            label = "part %s, %s g=%s" % (name, e["model"], e["g"])
+            for field, want in (("k", k), ("above", k), ("m", p["m"]), ("threshold_epoch", e["epoch"])):
+                if e.get(field) != want:
+                    reasons.append("%s: %s is %r, the experiment's is %r" % (label, field, e.get(field), want))
+            coeffs = e.get("coefficients")
+            try:
+                sha = weights.unpack(pack_set(coeffs))["sha256"]
+            except (Refusal, TypeError):
+                sha = None
+            if sha is None or len(coeffs) != TAPS or e.get("blob_sha256") != sha:
+                reasons.append("%s: its blob hash is not the hash of the coefficients it carries" % label)
+            for model, blob in (("frozen", f["frozen_blob"]), ("whitened", f["whitened_blob"])):
+                if e["model"] == model and e.get("blob_sha256") != weights.unpack(blob)["sha256"]:
+                    reasons.append("%s: it is not the %s blob" % (label, model))
+            if e["model"] in MODELS:
+                t = e["g"]
+                blocks = held_blocks(t, p["blocks"])
+                n = p["block_trials"] * len(blocks)
+                order = ORDER if e["model"] == "whitening" else 0
+                if (e.get("t"), e.get("u"), e.get("held_blocks"), e.get("records"), e.get("counts"), e.get("order")) != \
+                        (t, p["updates"][t], blocks, n, [n, n], order):
+                    reasons.append("%s: made at %r from blocks %r (%r records, counts %r) at order %r; the plan's are "
+                                   "%d, %r, order %d" % (label, e.get("u"), e.get("held_blocks"), e.get("records"),
+                                                         e.get("counts"), e.get("order"), p["updates"][t], blocks, order))
+            if sorted(e.get("pairs", {})) != PAIRS.get(e["model"]):
+                reasons.append("%s: compared against %r, the experiment's are %r" % (label, sorted(e.get("pairs", {})),
+                                                                                    PAIRS.get(e["model"])))
+                continue
+            for ref, counts in sorted(e["pairs"].items()):
+                other = find(part, ref, e["g"] if ref == "reset" else None)
+                c = [counts.get(x) for x in ("ref_only", "other_only", "noise_ref_only", "noise_other_only", "noise_both")]
+                if counts.get("refused") is not None or other is None or not all(type(v) is int and v >= 0 for v in c) \
+                        or e["found"] != other["found"] - c[0] + c[1] or c[2] != c[3] or c[2] + c[4] != k:
+                    reasons.append("%s: against %s, its counts are not an equal-rate comparison that adds up: %r"
+                                   % (label, ref, counts))
+    return reasons
+
+
+def report(part, model="whitening", g=None):
+    """The reported model's entry. Rule 5: only the model named before the run; any other, v1.0's set at the same t
+    among them, is refused by name."""
+    g = NAMED.get(model) if g is None else g
+    if NAMED.get(model) != g or g is None:
+        raise LearnRefusal("NOT_THE_NAMED_MODEL", "%s at t = %r was asked for; the model named before the run is %r"
+                           % (model, g, NAMED))
+    e = find(part, model, g)
+    if e is None:
+        raise LearnRefusal("NOT_THE_NAMED_MODEL", "the part has no single entry for %s at t = %d" % (model, g))
+    return e
+
+
+# ------------------------------------------------------------ the commands
+
+def full_part(folder, out, form="full"):
+    """A form's part from its recordings in `folder`, written to `out`: the full run, or with form "short" the short
+    form's part, which the card's cases are made from."""
+    p = plan(form)
+    print("E2W %s run: %d frames, seed %d, the colour from %d, order %d, the last commit at %d, held out from %d; "
+          "recordings in %s" % (form, p["length"], p["seed"], p["change"], ORDER, p["commits"][-1], p["A"], folder),
+          flush=True)
+    part = evaluate(p, measure(p, folder, committed_recordings(form), progress=SPACING * 20000))
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(part, fh, indent=1)
+        fh.write("\n")
+    print("wrote %s; the instruments: %s" % (out, instruments(part) or "they hold"))
+    return part
+
+
+_short = {}
+
+
+def short():
+    """The short form, run once a session: its recordings written in a folder of the system's temporary space, the
+    committed listing replayed from it, the folder removed."""
+    if not _short:
+        p = plan("short")
+        with tempfile.TemporaryDirectory(prefix="ew-e2w-short-") as folder:
+            written = write_recordings(p, folder)
+            got = measure(p, folder, committed_recordings("short"))
+        _short.update(got=got, part=evaluate(p, got), written=written)
+    return _short["got"], _short["part"]
+
+
 def main(argv):
     if len(argv) == 3 and argv[0] == "--record" and argv[1] in ("short", "full"):
         return record_form(argv[1], argv[2])
-    print("usage: python tests/test_ew_e2w.py --record short|full <folder>", file=sys.stderr)
+    for form in ("full", "short"):
+        if len(argv) >= 2 and argv[0] == "--" + form:
+            out = argv[argv.index("--out") + 1] if "--out" in argv else "ew-e2w-%spart.json" % (
+                "" if form == "full" else "short-")
+            full_part(argv[1], out, form)
+            return 0
+    print("usage: python tests/test_ew_e2w.py --record short|full <folder>\n"
+          "       python tests/test_ew_e2w.py --full|--short <recordings folder> [--out <part.json>]", file=sys.stderr)
     return 2
 
 

@@ -14,7 +14,7 @@ THE EXPERIMENT, fixed before any run (the round's ledger, 2026-12-10: EW's desig
               8,192 later, the probe to H), its held-out sizes and its card cut. Its injection sets are E1F's byte
               for byte, since a set is its plan's and not its seed's; vectors/ew/injection_sets.json holds them again
   the learner LRN-W's, with ("order", 2) before the update's naming; and the same learner at order 0, v1.0's, on the
-              same frames: a second pass, paired with the named set
+              same frames: its set is v1.0's two calls on the update's own D, paired with the named set
   the named   the order-2 learner's set at u = E, committed at c, epoch 1 (E1F's named model, at order 2)
   full run    16,384 windows a label, m1 = 200,000, n = 100,000, seed 2026121000: 27,713,536 frames
   short form  1,024 windows a label, m1 = 8,000, n = 4,000, seed 2026121001: 1,171,456 frames
@@ -24,8 +24,11 @@ costs order 2 almost nothing against order 0 here. By 100 draws (the design, EW1
 within +- 0.0037 of 0 in the short form and +- 0.0009 in the full; order 2 costs 1.2e-5 against order 0 in the short
 form and -7e-8 in the full, on average; a correct learner fails "reaches" 4.9e-4 and 8.7e-5 of the time.
 
-WHAT IS BUILT SO FAR: the plan, the injection sets (rule 1) and the prediction. The run, its part and its judge need
-LRN-W's learner, and follow it.
+WHAT IS BUILT SO FAR: the plan, the injection sets (rule 1), the prediction, and the run, its part, its instruments
+and its plan's check (`measure`, `evaluate`, `instruments`, `holds`, `not_as_stated`; the judge is
+tests/test_ew_judge.py). v1.0's set beside the named one is the same update's D through v1.0's two calls
+(`test_ew_e2w.order0_blob`), not a second pass. The run takes ("order", p), which only LRN-W's learner makes: the tests
+that run it follow that learner into this branch.
 
 WHAT THIS DOES NOT SHOW: E1W cannot see a fault that matters only where the law is not zero (the window inverse's
 corners, the lags' counts): only E2W can. Nothing about the fabric's clocks or the card; nothing at another count,
@@ -36,6 +39,7 @@ import json
 import math
 import os
 import sys
+from fractions import Fraction
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -43,12 +47,14 @@ for _path in (ROOT, HERE):              # run as a script: the tree, and E1's, E
     if _path not in sys.path:
         sys.path.insert(0, _path)
 
-from model import records, source  # noqa: E402
+from model import records, source, weights  # noqa: E402
 from stats import theory, tolerance  # noqa: E402
+from learn.errors import LearnRefusal  # noqa: E402
 import test_lrn_a_e1 as E1  # noqa: E402
 import test_e1f_learn as E1F  # noqa: E402
 import test_e2f_drift as E2F  # noqa: E402
 import test_e2k_drift as K  # noqa: E402
+import test_ew_e2w as W2  # noqa: E402  E2W's law reader and v1.0's set from an update's D
 
 PROFILE, SIGMA, PFA, TAPS = E1F.PROFILE, E1F.SIGMA, E1F.PFA, E1F.TAPS
 ORDER = 2                               # the named learner's order, LRN-W's order_max (ruled 06:04)
@@ -100,6 +106,197 @@ def colour_law_in_white():
     f = E1.facts()
     d = theory.deflection(K.facts()["whitened_coeffs"], f["injected"], f["sigma"])
     return d, theory.pd_matched(PFA, d)
+
+
+# ------------------------------------------------------------ the run: E1F's, the learner at ORDER
+
+def ordered(p, order, ops=None, placed=None):
+    """E1F's script at its canonical placements (or `ops` at `placed`), with ("order", `order`) first at next index 0,
+    before the update E1F also places at 0: (ops, placed)."""
+    if ops is None:
+        ops, _wins, placed = E1F.the_script(p)
+    return [{"op": "order", "arg": order}] + [dict(o) for o in ops], [0] + list(placed)
+
+
+def measure(p, schedule=None, committed=None, ops=None, placed=None, update_frames=None, progress=None):
+    """E1F's run (`test_e1f_learn.measure`) of E1W's plan, the learner at ORDER: the noise, the injector, the learner
+    with its script over [0, H), then the core alone on H. Rule 1 is checked before a frame is drawn, against E1W's
+    committed sets. The arguments but `p` are for the controls; the experiment passes none."""
+    if ops is None:
+        ops, placed = ordered(p, ORDER)
+    return E1F.measure(p, schedule=schedule, committed=committed_sets() if committed is None else committed, ops=ops,
+                       placed=placed, update_frames=update_frames, progress=progress)
+
+
+def law_of(u):
+    return W2.law_of(u)
+
+
+def order0(p, got):
+    """v1.0's set beside the named one: the same update's D through v1.0's two calls (`test_ew_e2w.order0_blob`), its
+    reads a replay of H by the statistics' filter, its own threshold, and its counts against the named set's at an
+    equal false-alarm rate (E1's functions). The paired comparison is V3's, reported."""
+    f = E1.facts()
+    a = p["A"]
+    blob = W2.order0_blob(got["learner"].updates[0])
+    coeffs = E1F.coefficients_of(blob)
+    free0, at0 = E1.split(p, E1.records_from(p, E1.stat_scores_at_reads(got["held"], coeffs), E1F.LEARNED_EPOCH))
+    zero = E1.entry("order 0", free0, at0, a)
+    free, at = E1.split(p, got["reads"])
+    named = E1.entry(E1F.MODEL, free, at, a)
+    d0 = theory.deflection(coeffs, f["injected"], f["sigma"]) if any(coeffs) else None
+    d2 = theory.deflection(E1F.coefficients_of(E1F.named_blob(got)), f["injected"], f["sigma"])
+    out = {"blob_sha256": weights.unpack(blob)["sha256"] if blob is not None else None, "coefficients": coeffs,
+           "d": d0, "found": int(zero["hits"].sum()), "k": zero["threshold"]["k"], "above": zero["threshold"]["above"],
+           "threshold": zero["threshold"]["threshold"], "pairs": None, "refused": None}
+    try:
+        pe = zero["threshold"]["pfa_effective"]
+        pr = E1.compare_at_equal_rate(zero, named, tolerance.roc_slope(pe, d0 if d0 is not None else 0.0),
+                                      tolerance.roc_slope(pe, d2))
+        out["pairs"] = {"ref_only": pr["a_only"], "other_only": pr["b_only"], "noise_ref_only": pr["noise_a_only"],
+                        "noise_other_only": pr["noise_b_only"], "noise_both": pr["noise_both"]}
+    except LearnRefusal as e:
+        out["refused"] = e.name
+    return out
+
+
+def evaluate(p, got):
+    """One part's record: E1F's (`test_e1f_learn.evaluate`), whose fields E1's and E1F's judges read, with the named
+    update's order, name and law, and v1.0's set beside it (`order0`). E1F's "named_equals_trainer" is E1's trainer
+    against the order-2 set, which whitens, and is reported; the instrument is v1.0's set against the trainer,
+    "order0_equals_trainer"."""
+    part = E1F.evaluate(p, got)
+    u = got["learner"].updates[0]
+    zero = order0(p, got)
+    part.update(stage="e1w", order=ORDER, law_frac_bits=W2.LAW_FRAC_BITS, update_order=u.get("order"),
+                update_name=u.get("name"), law=law_of(u), order0=zero,
+                order0_equals_trainer=zero["blob_sha256"] == part["trainer_sha256"])
+    return part
+
+
+# ------------------------------------------------------------ the verdict's conditions, the plan, and the named model
+
+E1F_RUN_REASONS = E1F.run_reasons      # E1F's own, kept: `not_as_stated` puts `run_reasons` in its place while it runs
+
+
+def run_reasons(p, facts):
+    """E1F's `run_reasons`, the script with the order first."""
+    ops, placed = ordered(p, ORDER)
+    want = [[at, o["op"], o["arg"], None] for o, at in zip(ops, placed)]
+    reasons = [] if facts.get("outcomes") == want else \
+        ["the run: outcomes is %r, the plan's is %r" % (facts.get("outcomes", "missing"), want)]
+    ops1, _wins, placed1 = E1F.the_script(p)            # E1F's own, without the order: the rest is E1F's to judge
+    fixed = dict(facts, outcomes=[[at, o["op"], o["arg"], None] for o, at in zip(ops1, placed1)])
+    return reasons + E1F_RUN_REASONS(p, fixed)
+
+
+def instruments(part):
+    """Why the instruments beyond E1's do not hold: a list, empty when they do. The records before H, the probe, v1.0's
+    set against E1's trainer on the same windows, the named update's order and name, and its law within LAW_BOUND of 0
+    (V1)."""
+    reasons = []
+    if part.get("training_replay_differ") != 0:
+        reasons.append("%r of the records before H are not the statistics' filter of their frames"
+                       % (part.get("training_replay_differ"),))
+    want_probe = {"records": part["probe_stretch"][1] - part["probe_stretch"][0], "rank": TAPS, "exact": True,
+                  "equals_named": True}
+    if part.get("probe") != want_probe:
+        reasons.append("the probe is %r, not %r" % (part.get("probe"), want_probe))
+    if part.get("order0_equals_trainer") is not True:
+        reasons.append("v1.0's set from the update's D is not E1's trainer's on the same windows")
+    if (part.get("update_order"), part.get("update_name")) != (ORDER, None):
+        reasons.append("the named update is at order %r and named %r, not order %d and made" % (
+            part.get("update_order"), part.get("update_name"), ORDER))
+    law, bound = part.get("law"), LAW_BOUND.get(part.get("name"))
+    if not isinstance(law, list) or len(law) != ORDER or bound is None:
+        reasons.append("the named set's law is %r, not %d coefficients" % (law, ORDER))
+    else:
+        for k, (a, b) in enumerate(zip(law, bound)):
+            if abs(a) > b * 2 ** W2.LAW_FRAC_BITS:
+                reasons.append("the named set's a%d is %.6f, outside +- %.4f" % (k + 1, a / 2 ** W2.LAW_FRAC_BITS, b))
+    return reasons
+
+
+def holds(part, r=None):
+    """V1 and V2: E1's verdict (the flags, every read the statistics', the core equal to the baseline, the named set
+    and the baseline inside their own D8, and check 3, the named set inside E0's efficiency) and `instruments`."""
+    r = E1.result(part) if r is None else r
+    return bool(E1.holds(part, r)) and not instruments(part)
+
+
+def not_as_stated(parts, parts_wanted=("full",)):
+    """Why these parts are not the experiment this file states: E1F's `not_as_stated` held to E1W's plan and committed
+    sets, the script with the order first, and E1W's own fields."""
+    reasons = []
+    saved = (E1F.plan, E1F.committed_sets, E1F.run_reasons)
+    try:
+        E1F.plan, E1F.committed_sets, E1F.run_reasons = plan, committed_sets, run_reasons
+        reasons += E1F.not_as_stated(parts, parts_wanted)
+    finally:
+        E1F.plan, E1F.committed_sets, E1F.run_reasons = saved
+    for part in parts:
+        name = part.get("name")
+        if name not in parts_wanted or name not in FORMS:
+            continue
+        p = plan(name)
+        k = int(Fraction(PFA) * p["m"])
+        for field, want in (("stage", "e1w"), ("order", ORDER), ("law_frac_bits", W2.LAW_FRAC_BITS)):
+            if part.get(field, "missing") != want:
+                reasons.append("part %s: %s is %r, the experiment's is %r" % (name, field, part.get(field, "missing"),
+                                                                             want))
+        z = part.get("order0") or {}
+        c = [(z.get("pairs") or {}).get(x) for x in ("ref_only", "other_only", "noise_ref_only", "noise_other_only",
+                                                       "noise_both")]
+        if z.get("refused") is not None or not all(type(v) is int and v >= 0 for v in c) or \
+                part.get("found") != z.get("found", -1) - c[0] + c[1] or c[2] != c[3] or c[2] + c[4] != k or \
+                (z.get("k"), z.get("above")) != (k, k):
+            reasons.append("part %s: v1.0's set's counts against the named set's are not an equal-rate comparison that "
+                           "adds up: %r" % (name, z))
+    return reasons
+
+
+def report(part):
+    """The reported model's part and result (E1F's `report`, rule 5): the order-2 learner's set made at E,
+    committed as epoch 1; any other is refused."""
+    return E1F.report(part)
+
+
+# ------------------------------------------------------------ the commands
+
+def full_part(out, form="full"):
+    """A form's part, written to `out`: the full run, the lead's, or the short form's."""
+    p = plan(form)
+    print("E1W %s run: %d frames, seed %d, %d training records, order %d, the update at %d, the commit at %d, held out "
+          "from %d" % (form, p["length"], p["seed"], p["trained_on"], ORDER, p["update"], p["commit"], p["A"]),
+          flush=True)
+    part = evaluate(p, measure(p, progress=E1F.SPACING * 20000))
+    with open(out, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(part, fh, indent=1)
+        fh.write("\n")
+    print("wrote %s; the instruments: %s" % (out, instruments(part) or "they hold"))
+    return part
+
+
+_short = {}
+
+
+def short():
+    """The short form, run once a session."""
+    if not _short:
+        p = plan("short")
+        got = measure(p)
+        _short.update(got=got, part=evaluate(p, got))
+    return _short["got"], _short["part"]
+
+
+def main(argv):
+    for form in FORMS:
+        if argv[:1] == ["--" + form]:
+            full_part(argv[argv.index("--out") + 1] if "--out" in argv else "ew-e1w-%spart.json" % (
+                "" if form == "full" else "short-"), form)
+            return 0
+    print("usage: python tests/test_ew_e1w.py --full|--short [--out <part.json>]", file=sys.stderr)
+    return 2
 
 
 # ------------------------------------------------------------ the tests
@@ -156,3 +353,7 @@ def test_ew_e1w_the_prediction_is_the_ledgers():
     for n, m in ((4000, 12000), (100000, 300000)):  # E1's check refuses it at both forms' sizes, all but surely
         pe = (int(PFA * m) + 1) / (m + 1)
         assert tolerance.rejection_probability(theory.pd_matched(pe, dc), pe, d, n, m) > 0.999999
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
