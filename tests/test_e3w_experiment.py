@@ -43,19 +43,24 @@ for _p in (ROOT, HERE, E3DIR):
     if _p not in sys.path:
         sys.path.insert(0, _p)
 
-from model import colour, records, source  # noqa: E402
+from model import colour, records, source, weights  # noqa: E402
 from stats import coloured as SC  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 from viz.svg import worked  # noqa: E402
 import e3prep  # noqa: E402
 import e3sets  # noqa: E402
-import test_lrn_a_e1 as E1  # noqa: E402  E1's independent digest, by arithmetic that uses nothing of model/
+import test_lrn_a_e1 as E1  # noqa: E402  E1's rule functions and its independent digest
+import test_e3s_experiment as E3S  # noqa: E402  E3S's experiment, whose layout, split and judge E3W keeps
 
 from hw.e3w import cut as W  # noqa: E402
+from hw.e3w.errors import E3WRefusal  # noqa: E402
 
 RULE = W.rule()
 SHORT_RULE = RULE["short"]
 PROFILE = W.PROFILE
+LAYOUT = W.e3s_rule()["layout"]
+TAPS = E3S.TAPS
+LEARNED_EPOCH = E3S.LEARNED_EPOCH
 SETS_PATH = os.path.join(ROOT, "vectors", "e3w", "injection_sets.json")
 SHORT_AMPLITUDE = (118120, 65536)
 # The short form's known answer, the statistics' (stats.coloured.figure at the short form's injected samples and E2K's
@@ -129,6 +134,55 @@ def short_blocks():
 
 def short_schedule(num, den):
     return W.schedule(W.short_layout(), num, den)
+
+
+# ------------------------------------------------------------------ the order step's rule (A2), on any sets
+
+def order_plan(blocks, block_frames):
+    """The stretch the order rule judges on, laid out as the held-out stretch is: its own indexes from 0."""
+    trials = block_frames // LAYOUT["held_trial"]
+    return {"name": "order", "station": None, "A": 0, "length": blocks * block_frames, "held_out": blocks,
+            "block_frames": block_frames, "trials_per_block": trials, "reads_per_block": block_frames // TAPS,
+            "n": blocks * trials, "m": 3 * blocks * trials}
+
+
+def check_order_rows(rows):
+    """Rule 2 for the order step: it reads training blocks 64 to 127 and nothing else. TRAINED_ON otherwise."""
+    lo, hi = RULE["order"]["reads_training_blocks"]
+    for r in rows:
+        if r.get("role") != "training" or not lo <= r.get("n", -1) <= hi:
+            raise LearnRefusal("TRAINED_ON", "the order step was handed %s block %r; it reads training blocks %d to %d "
+                               "only" % (r.get("role"), r.get("n"), lo, hi))
+    return len(rows)
+
+
+def held_layout_injected(x, injected):
+    """The samples with the pulse's injected integers added at frame held_first of every trial of held_trial frames,
+    as the held-out stretch carries them. SAMPLE_RANGE for a sum outside 16 bits."""
+    y = np.array(x, dtype=np.int64)
+    starts = np.arange(LAYOUT["held_first"], len(y), LAYOUT["held_trial"])
+    for k, v in enumerate(injected):
+        y[starts + k] += int(v)
+    if y.size and (int(y.min()) < -32768 or int(y.max()) > 32767):
+        raise E3WRefusal("SAMPLE_RANGE", "an injected sample outside 16 bits on the order step's stretch")
+    return y.astype(np.int16)
+
+
+def found_on(p, y, coeffs):
+    """(found, its threshold record): a set's injections found on the stretch `y` at its own threshold, by E1's
+    functions on the statistics' exact scores, as the judge counts them."""
+    scores = E1.stat_scores_at_reads(y, coeffs)
+    free, at = E3S.split(p, E1.records_from(p, scores, LEARNED_EPOCH))
+    e = E1.entry("candidate", free, at, p["A"])
+    return int(e["hits"].sum()), e["threshold"]
+
+
+def choose_order(found):
+    """The rule's choice: the order whose set finds the most; a tie goes to the smaller order."""
+    if not found or any(o not in RULE["order"]["candidates"] for o in found):
+        raise LearnRefusal("NOT_THE_NAMED_MODEL", "orders %s are not the rule's candidates %s"
+                           % (sorted(found), RULE["order"]["candidates"]))
+    return max(sorted(found), key=lambda o: (found[o], -o))
 
 
 # ------------------------------------------------------------------ the setup
@@ -208,3 +262,59 @@ def test_e3w_experiment_the_short_forms_known_answer_is_the_statistics_figure():
     x = short_noise()
     print("E3W short form's samples: %d frames, min %d, max %d, sd %.1f" % (len(x), x.min(), x.max(), x.std()))
     assert abs(float(x.std()) - float(SC.marginal_variance(SC.NAMED.colour)) ** 0.5) < 15
+
+
+# ------------------------------------------------------------------ the order step's rule
+
+def test_e3w_experiment_the_order_rule_counts_as_the_judge_does_and_takes_the_set_that_finds_more():
+    """The rule's machinery on the short form's 64 calibration blocks of colour, standing for blocks 64 to 95 (m 12,288,
+    so that the threshold has its 100 crossings), with two sets whose order is known: the whitened filter (the
+    colour's best) against the matched filter."""
+    used, figures = short_blocks()
+    bf = SHORT_RULE["block_frames"]
+    p = order_plan(len(used["calibration"]), bf)
+    y = held_layout_injected(np.concatenate([e["x"] for e in used["calibration"]]), figures["injected"])
+    injected = [int(v) for v in figures["injected"]]
+    sets = {"matched": e3prep.matched_coefficients(),
+            "whitened": weights.quantise(SC.whitened_coefficients(injected, [SC.NAMED.colour], exact=True))}
+    found = {}
+    for name, h in sets.items():
+        f, thr = found_on(p, y, h)
+        w = y.astype(np.int64)
+        ends = np.arange(TAPS - 1, len(w), TAPS)
+        scores = np.stack([w[ends - (TAPS - 1) + k] for k in range(TAPS)], axis=1) @ np.array(h, dtype=np.int64)
+        free, at = scores.reshape(-1, 4)[:, :3].ravel(), scores.reshape(-1, 4)[:, 3]
+        assert int((free > thr["threshold"]).sum()) == thr["k"] == p["m"] // 100, "k of the m free reads above it"
+        assert int((at > thr["threshold"]).sum()) == f, "the judge's count, in integers by other code"
+        found[name] = f
+    print("E3W order rule on %d coloured blocks (n %d, m %d): found %s" % (p["held_out"], p["n"], p["m"], found))
+    assert found["whitened"] > found["matched"]
+    assert choose_order({1: found["whitened"], 2: found["matched"]}) == 1
+    assert choose_order({1: found["matched"], 2: found["whitened"]}) == 2
+    assert choose_order({1: 300, 2: 300}) == 1, "a tie goes to the smaller order"
+
+
+def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_does_not_read_is_refused():
+    blocks = W.read_json(W.BLOCKS_PATH)
+    rows = [u for s in blocks["stations"] if s["station"] == "HDH" for u in s["blocks_used"]]
+    allowed = [u for u in rows if u["role"] == "training" and 64 <= u["n"] <= 127]
+    assert check_order_rows(allowed) == 64
+    planted = {
+        "a held-out block": [u for u in rows if u["role"] == "held_out" and u["n"] == 0],
+        "training block 63": [u for u in rows if u["role"] == "training" and u["n"] == 63],
+        "the gap's calibration block": [u for u in rows if u["role"] == "calibration" and u["n"] == 15],
+    }
+    seen = {}
+    for name, extra in planted.items():
+        assert len(extra) == 1
+        with pytest.raises(LearnRefusal) as e:
+            check_order_rows(allowed + extra)
+        seen[name] = e.value.name
+    for name, found in (("order 0, v1.0's learner", {0: 9, 1: 5}), ("order 3, above the bound", {1: 5, 3: 9})):
+        with pytest.raises(LearnRefusal) as e:
+            choose_order(found)
+        seen[name] = e.value.name
+    print("E3W order step's refusals: %s" % seen)
+    assert seen == {"a held-out block": "TRAINED_ON", "training block 63": "TRAINED_ON",
+                    "the gap's calibration block": "TRAINED_ON", "order 0, v1.0's learner": "NOT_THE_NAMED_MODEL",
+                    "order 3, above the bound": "NOT_THE_NAMED_MODEL"}
