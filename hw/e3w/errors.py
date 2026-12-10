@@ -19,6 +19,8 @@ E3W_NAMES = (
                        # into the stream's set
     "CASE_SET",        # a station, a rule or a cases folder that is not what the cut was handed or wrote
     "ORDER_SET",       # an order that is not one of the rule's candidates, or a station's order not committed
+    "RECORDING_SET",   # rule 6: a recording whose payload's SHA-256, or whose frames, are not blocks.json's for its
+                       # file, refused before any of its frames is handed on
 )
 
 NAMES = tuple(C.REFUSALS) + E3W_NAMES

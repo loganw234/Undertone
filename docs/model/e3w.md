@@ -49,7 +49,7 @@ Ruled (A1, A2): the candidates are orders 1 and 2, `order_max`. Order 0 is v1.0'
 3. give each set its own threshold, k = floor(0.01 m) of its signal-free reads above it;
 4. the set that finds the most injections wins; a tie goes to the smaller order.
 
-The scores and counts are integers, so the choice is exact. The step reads training blocks 64 to 127 and nothing else. **It is E3W's, on the lead's word, in a FREE window after LRN-W's model is merged** (A8); its `order.json` is committed with its sum before any full run, and its output is kept in the ledger. *Not yet made: it waits for LRN-W's model.*
+The scores and counts are integers, so the choice is exact. The step reads training blocks 64 to 127 and nothing else. **It is E3W's, on the lead's word, in a FREE window after LRN-W's model is merged** (A8); its `order.json` is committed with its sum before any full run, and its output is kept in the ledger. *Not yet made: it waits for LRN-W's model.* *Built:* the rule's counting, choice and refusals (`tests/test_e3w_experiment.py`: `found_on`, `choose_order`, `check_order_rows`). The count is held there to an integer count made by other code. It was tried on the short form's 64 calibration blocks, where the whitened filter found 3,693 of 4,096 against the matched filter's 2,033 (MEASURED, 06:42).
 
 ## The prediction, committed before any run
 
@@ -99,7 +99,7 @@ E3S's five rules, under E3W's name, and three more. Tests named `test_gate_compa
 3. Each model has its own threshold at pfa 0.01; a comparison at an equal threshold is refused.
 4. A rate below the floor is labelled.
 5. The reported model is the named one at every station: the learner at `order.json`'s order, made at E and committed at c by the learner's run, its set held to the probe and to the part.
-6. *(new)* Every recording read is the committed one: each payload's SHA-256 is `blocks.json`'s, for the training blocks, the gap and the held-out blocks alike.
+6. *(new)* Every recording read is the committed one: each payload's SHA-256 is `blocks.json`'s, for the training blocks, the gap and the held-out blocks alike. *Built:* the experiment's reader replays each recording by the model's source and refuses it, RECORDING_SET with the file named, before any of its frames is handed on, unless its payload's SHA-256 and its frames are the cut's listing's (`tests/test_e3w_experiment.py`, on recordings it makes; the full run reads E3's recordings in place).
 7. *(new)* The order is fixed before the run from the training stretch alone, `order.json` committed with its sum; the full run refuses any other order.
 8. *(new)* The prediction is committed before the run, with its script, which imports nothing of `model/`, `learn/` or `stats/`. *Built:* `tests/test_e3w_prediction.py`, whose control plants seven imports and refuses each.
 
@@ -121,12 +121,12 @@ Each names the fault it plants; what each prints is recorded here at the build.
 
 | control | fault planted | refused as | state |
 |---|---|---|---|
-| C1 | a training block's file carrying another committed block's payload | its payload hash against `blocks.json`, the file named | waits for the experiment |
+| C1 | a training block's file carrying another committed block's payload | its payload hash against `blocks.json`, the file named | **built:** RECORDING_SET, the file named, no frame of it handed on (`tests/test_e3w_experiment.py`) |
 | C2 | the training stretch one block short | NOT_THE_NAMED_MODEL: 15,872 pairs, not 16,384 | waits |
-| C3 | a recording with one sample changed: (a) header hash as it was, (b) made again, (c) on the card, s-changed | (a) REPLAY_HASH; (b) `blocks.json`'s hash; (c) the first differing record, SEEN | waits |
+| C3 | a recording with one sample changed: (a) header hash as it was, (b) made again, (c) on the card, s-changed | (a) REPLAY_HASH; (b) `blocks.json`'s hash; (c) the first differing record, SEEN | **(a) and (b) built:** REPLAY_HASH by the model's parse, and RECORDING_SET; a recording one frame short, RECORDING_SET. (c) waits for the card side |
 | C4 | a piece cut off its bound, each condition alone | PIECE_CUT, PIECE_LENGTH, PIECE_SET by name | **built:** eleven plants in `tests/test_e3w_cut.py`, each refused by its name |
 | C5 | a named model changed after its hash: a coefficient, `order.json`'s order, the prediction | NOT_THE_NAMED_MODEL; the sums check; the full run's refusal | waits |
-| C6 | the order step handed a held-out block | TRAINED_ON | waits |
+| C6 | the order step handed a held-out block | TRAINED_ON | **built:** a held-out block, training block 63 and the gap's calibration block, each TRAINED_ON; orders 0 and 3 offered to the rule, each NOT_THE_NAMED_MODEL |
 | C7 | an update named after H | rule 2's refusal | waits |
 | C8 | a comparison at an equal threshold | rule 3's refusal | waits |
 | C9 | the probe: 63 records; a score moved; the set moved | rank 63; not exact; the moved set | waits |

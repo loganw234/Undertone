@@ -30,6 +30,7 @@ WHAT THIS DOES NOT SHOW: anything in fabric; another pulse, rate, profile or sea
 blind. A reading is evidence about sensitivity, on these records, by the statistics' authority; not evidence that
 any fabric is correct.
 """
+import hashlib
 import os
 import sys
 
@@ -44,6 +45,7 @@ for _p in (ROOT, HERE, E3DIR):
         sys.path.insert(0, _p)
 
 from model import colour, records, source, weights  # noqa: E402
+from model.refusal import Refusal  # noqa: E402
 from stats import coloured as SC  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 from viz.svg import worked  # noqa: E402
@@ -134,6 +136,26 @@ def short_blocks():
 
 def short_schedule(num, den):
     return W.schedule(W.short_layout(), num, den)
+
+
+# ------------------------------------------------------------------ rule 6: every recording read is the committed one
+
+def replayed_checked(rows, data, hashes=None):
+    """The frames of the listing's rows, in order, each recording replayed by the model's source and refused before
+    any of its frames is handed on unless its payload, as e3prep.py's `payload` writes it, has the row's SHA-256 and
+    the row's frames. The model's own parse refuses first a file whose payload is not its header's (REPLAY_HASH).
+    `hashes`, when handed, gains each payload's SHA-256 as it is checked."""
+    for row in rows:
+        path = os.path.join(data, row["file"])
+        block = source.Replay(PROFILE, path)
+        got = hashlib.sha256(e3prep.payload([f[0] for f in block])).hexdigest()
+        if got != row["payload_sha256"] or ("frames" in row and block.frames != row["frames"]):
+            raise E3WRefusal("RECORDING_SET", "%s: payload SHA-256 %s and %d frames; blocks.json holds %s%s"
+                             % (row["file"], got, block.frames, row["payload_sha256"],
+                                " and %d frames" % row["frames"] if "frames" in row else ""))
+        if hashes is not None:
+            hashes.append(got)
+        yield from block
 
 
 # ------------------------------------------------------------------ the order step's rule (A2), on any sets
@@ -318,3 +340,89 @@ def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_d
     assert seen == {"a held-out block": "TRAINED_ON", "training block 63": "TRAINED_ON",
                     "the gap's calibration block": "TRAINED_ON", "order 0, v1.0's learner": "NOT_THE_NAMED_MODEL",
                     "order 3, above the bound": "NOT_THE_NAMED_MODEL"}
+
+
+# ------------------------------------------------------------------ rule 6, on recordings made here
+
+RECORDING_FRAMES = 2048
+
+
+def made_recordings(folder, count=3):
+    """`count` recordings of the short form's colour, RECORDING_FRAMES frames each, written under `folder` as E3's
+    recordings are (station/role-nnn.und), and their rows as blocks.json and the cut's listing hold them."""
+    x = short_noise()
+    rows = []
+    os.makedirs(os.path.join(folder, "TST"), exist_ok=True)
+    for i in range(count):
+        samples = [int(v) for v in x[i * RECORDING_FRAMES:(i + 1) * RECORDING_FRAMES]]
+        name = "TST/held_out-%03d.und" % i
+        with open(os.path.join(folder, name), "wb") as f:
+            f.write(source.recording(PROFILE, [(v,) for v in samples]))
+        rows.append({"file": name, "payload_sha256": hashlib.sha256(e3prep.payload(samples)).hexdigest(),
+                     "frames": RECORDING_FRAMES, "samples": samples})
+    return rows
+
+
+def rewrite(folder, row, samples, keep_header=False):
+    """Write `samples` into `row`'s file: made again whole, or with the old header kept over the new payload."""
+    path = os.path.join(folder, row["file"])
+    data = source.recording(PROFILE, [(v,) for v in samples])
+    if keep_header:
+        with open(path, "rb") as f:
+            data = f.read()[:source.HEADER_BYTES] + data[source.HEADER_BYTES:]
+    with open(path, "wb") as f:
+        f.write(data)
+
+
+def test_gate_comparison_rules__e3w_rule_6_every_recording_read_is_blocks_jsons(tmp_path):
+    rows = made_recordings(str(tmp_path))
+    for r in rows:
+        with open(os.path.join(str(tmp_path), r["file"]), "rb") as f:
+            assert hashlib.sha256(f.read()[source.HEADER_BYTES:]).hexdigest() == r["payload_sha256"], \
+                "the payload's hash, as blocks.json holds it, is the hash of the file's bytes after its header"
+    hashes = []
+    frames = list(replayed_checked(rows, str(tmp_path), hashes))
+    assert [f[0] for f in frames] == [v for r in rows for v in r["samples"]]
+    assert hashes == [r["payload_sha256"] for r in rows]
+    for station in RULE["stations"]:
+        listing = W.stream(station)["listing"]
+        assert all(set(e) >= {"file", "payload_sha256", "frames"} and e["file"].startswith(station + "/")
+                   for e in listing), "the reader takes the cut's listing as it is"
+    print("E3W rule 6: %d recordings of %d frames read, each payload blocks.json's" % (len(rows), RECORDING_FRAMES))
+
+
+def test_control_comparison_rules__e3w_rule_6_a_recording_not_blocks_jsons_is_refused_before_a_frame(tmp_path):
+    seen, handed = {}, {}
+
+    def plant(name, change):
+        folder = str(tmp_path / ("p%d" % len(seen)))
+        rows = made_recordings(folder)
+        target = change(folder, rows)
+        got = []
+        with pytest.raises((E3WRefusal, Refusal)) as e:
+            for f in replayed_checked(rows, folder):
+                got.append(f)
+        seen[name] = e.value.name
+        handed[name] = len(got)
+        assert target in str(e.value) or e.value.name == "REPLAY_HASH", "the refusal names the file"
+        assert len(got) == RECORDING_FRAMES * rows.index([r for r in rows if r["file"] == target][0]), \
+            "no frame of the refused recording, nor of any after it, is handed on"
+
+    # C1: a training block's file carrying another committed block's payload.
+    plant("C1, the file carries the next block's payload",
+          lambda d, rows: rewrite(d, rows[1], rows[2]["samples"]) or rows[1]["file"])
+    # C3 (a): one sample changed, the header's hash as it was.
+    plant("C3 (a), one sample changed, the header as it was",
+          lambda d, rows: rewrite(d, rows[0], rows[0]["samples"][:9] + [rows[0]["samples"][9] + 1] +
+                                  rows[0]["samples"][10:], keep_header=True) or rows[0]["file"])
+    # C3 (b): one sample changed, the recording made again.
+    plant("C3 (b), one sample changed, made again",
+          lambda d, rows: rewrite(d, rows[2], rows[2]["samples"][:1000] + [rows[2]["samples"][1000] - 1] +
+                                  rows[2]["samples"][1001:]) or rows[2]["file"])
+    plant("the recording one frame short, made again",
+          lambda d, rows: rewrite(d, rows[1], rows[1]["samples"][:-1]) or rows[1]["file"])
+    print("E3W rule 6's control: %s; frames handed on before each refusal %s" % (seen, handed))
+    assert seen == {"C1, the file carries the next block's payload": "RECORDING_SET",
+                    "C3 (a), one sample changed, the header as it was": "REPLAY_HASH",
+                    "C3 (b), one sample changed, made again": "RECORDING_SET",
+                    "the recording one frame short, made again": "RECORDING_SET"}
