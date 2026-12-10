@@ -441,7 +441,8 @@ module undertone_krnl #(
         .CHANNELS(CHANNELS),
         .B_TAPS(B_TAPS),
         .B_COUNT_BITS(LEARN_COUNT_BITS),
-        .B_UPDATE_FRAMES(LEARN_UPDATE_FRAMES)
+        .B_UPDATE_FRAMES(LEARN_UPDATE_FRAMES),
+        .B_ORDER_MAX(LEARN_ORDER_MAX)
     ) u_learn (
         .clk(ap_clk),
         .rst(chain_rst),

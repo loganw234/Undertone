@@ -7,7 +7,7 @@
 #define UNDERTONE_H
 
 /* the SHA-256 of the definition this header was generated from */
-#define UNDERTONE_SPEC_SHA256 "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+#define UNDERTONE_SPEC_SHA256 "2f704b5f82811ab009d8ae3b4849bfe8a266f893e01756f6c35133bb76d93fa1"
 
 /* the definition */
 #define UNDERTONE_SPEC_VERSION 1
@@ -42,6 +42,10 @@
 /* the learner's two bounds: the bits of a label's count of windows, and the update's time in frames */
 #define UNDERTONE_LEARN_COUNT_BITS 32
 #define UNDERTONE_LEARN_UPDATE_FRAMES 256
+
+/* the whitening learner's two bounds: the most order of its law, and the fraction bits of the law's coefficients and the channels' weights */
+#define UNDERTONE_LEARN_ORDER_MAX 2
+#define UNDERTONE_LEARN_LAW_FRAC_BITS 24
 
 /* the rectifier's codes */
 #define UNDERTONE_RECTIFIER_PASS 0
@@ -297,6 +301,8 @@
 #define UNDERTONE_REFUSAL_REPLAY_SIZE 58
 #define UNDERTONE_REFUSAL_REPLAY_OVERLAP 59
 #define UNDERTONE_REFUSAL_MEMORY_READ 60
+#define UNDERTONE_REFUSAL_LEARN_ORDER 61
+#define UNDERTONE_REFUSAL_WHITEN_LAW 62
 
 /* the register map's frame: one register is one word at a byte offset */
 #define UNDERTONE_BUS_WORD_BITS 32
@@ -521,6 +527,14 @@
 #define UNDERTONE_REG_LRN_RESET_AT_WORDS 2
 #define UNDERTONE_REG_LRN_RESET_AT_READABLE 1
 #define UNDERTONE_REG_LRN_RESET_AT_WRITABLE 1
+#define UNDERTONE_REG_LRN_ORDER_OFFSET 3416
+#define UNDERTONE_REG_LRN_ORDER_WORDS 1
+#define UNDERTONE_REG_LRN_ORDER_READABLE 1
+#define UNDERTONE_REG_LRN_ORDER_WRITABLE 1
+#define UNDERTONE_REG_LRN_CAP_ORDER_OFFSET 3420
+#define UNDERTONE_REG_LRN_CAP_ORDER_WORDS 1
+#define UNDERTONE_REG_LRN_CAP_ORDER_READABLE 1
+#define UNDERTONE_REG_LRN_CAP_ORDER_WRITABLE 0
 #define UNDERTONE_REG_KRN_BUFFER_OFFSET 3584
 #define UNDERTONE_REG_KRN_BUFFER_WORDS 2
 #define UNDERTONE_REG_KRN_BUFFER_READABLE 1

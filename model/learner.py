@@ -50,8 +50,12 @@ published then: `lrn_made` or `lrn_unmade` counts it and `status()` says it. A w
 and the finish goes into the sums for the next update: the update at u is of the sums at u.
 
 UNTIL AN UPDATE IS FINISHED, from its naming, these are refused UPDATE_UNFINISHED: a commit (counted,
-`lrn_early`), a shadow write, another update. After it the shadow holds the last set written, by the
-learner or the host, and a commit takes what it holds.
+`lrn_early`), a shadow write, another update. After it a commit makes active what the core's shadow holds,
+by the store's rule (`model.weights`): the last set written since the last swap, by the learner or the
+host; if none was written since, the set that swap made inactive, so the commit exchanges back to it
+(before any swap, a copy of the start's set). So after an update that made no set, QUANTISE_INPUT and
+WHITEN_LAW alike, the shadow is what it was: if the last set made has since been committed, the shadow
+holds the set active before it, and a commit goes back to that set, not to the last set made.
 
 THE RESET (round 7, parcel LRN-D; docs/model/lrn-d.md). `reset(r)` names one. It is MADE in the step
 that takes frame r: when the core's next index becomes r + 1, before any window judged there. Then both
@@ -66,19 +70,37 @@ length, after its last frame, is never made: there is no frame r.
 At one next index n, in this order: a reset at the index n - 1 is made; the windows judged at n; an update
 at n is made; an update finishing at n is finished.
 
+THE WHITENING (round 10, parcel LRN-W; docs/model/lrn-w.md, `model/whiten.py`). `order(p)` writes the order
+the next update named whitens by, 0 to order_max; 0 when the learner is made. A write is taken at any
+time, an update unfinished included; an update takes the order in force at its NAMING, so a later write
+changes the next update and never the one named. Each taken label-0 window also adds its LAG SUMS,
+
+    R_l[c] += sum_{k=l}^{T-1} x[k][c] x[k-l][c]          l = 0 .. order_max, each channel c
+
+whatever the order in force; the reset clears them with the sums, and an update snapshots them at u. An
+update at order 0 is v1.0's, word for word: `quantise(D)`, the same two calls on the same D. At order p of
+1 or more, each channel's law is made from its own lag sums, D is whitened through the window's band and
+weighted per channel (`whiten.whitened`), and that set is quantised and packed as D is at order 0. A law
+that cannot be made is WHITEN_LAW: the update makes no set and the shadow is left as it was, as for
+QUANTISE_INPUT. At order 1 or more the law is decided before the set's peak, so with no label-0 window
+the name is WHITEN_LAW, not QUANTISE_INPUT.
+
 Each host operation is refused in this order:
 
     update(u)          UPDATE_UNFINISHED, SWAP_SHAPE (the running shape is not the matched-filter
                        configuration of its profile and taps), SWAP_PENDING (a commit is scheduled),
                        SWAP_INDEX (u not an int, below the next index, or u + update_frames past the
-                       index field's most)
+                       index field's most), LEARN_ORDER (the order in force p with 2p > T: the band is
+                       the window's inverse only for T >= 2p)
+    order(p)           LEARN_ORDER (p not an int, a bool, or outside 0..order_max)
     commit(at)         UPDATE_UNFINISHED, then the core's own: SWAP_PENDING, SWAP_INDEX, SWAP_EPOCH
     write_shadow(blob) UPDATE_UNFINISHED, then the core's own
     reset(r)           RESET_PENDING (a reset is named and not made), SWAP_INDEX (r not an int, below the
                        next index, or past the index field's most)
 
 Made: LEARN_BOUND (count_bits outside 1..LEARN_COUNT_BITS, update_frames outside
-0..LEARN_UPDATE_FRAMES: smaller values are a small build's), after the core's own refusals of the blob;
+0..LEARN_UPDATE_FRAMES, order_max outside 0..LEARN_ORDER_MAX: smaller values are a small build's), after
+the core's own refusals of the blob;
 then RECORD_FIELD and RECORD_ORDER for the truth's indexes.
 
 What is counted, under the definition's register names: `lrn_count0`, `lrn_count1` (windows taken),
@@ -105,12 +127,13 @@ Limits, each by what it concedes (docs/model/lrn-b.md has them all):
 from collections import deque
 
 from spec import constants as C
-from model import stream, weights
+from model import stream, weights, whiten
 from model.detector import Core, bits_for
 from model.refusal import Refusal
 
 PASS = C.RECTIFIERS["pass"]
 INDEX_MAX = weights.INDEX_MAX
+FRAC = C.LEARN_LAW_FRAC_BITS        # each coefficient of a law, and each channel's weight, a multiple of 2^-FRAC
 
 # The counts and counters, by the names the definition gives their registers.
 COUNTS = ("lrn_count0", "lrn_count1")
@@ -124,7 +147,7 @@ RESET_BITS = ("reset_named",)                              # the reset's bit of 
 for _name in STATUS_BITS + RESET_BITS:
     if _name not in C.REGISTER_BITS.get("lrn_status", {}):
         raise ImportError("model/learner.py reports the bit %s of lrn_status, which the definition does not declare" % _name)
-for _name in ("lrn_reset_at",):
+for _name in ("lrn_reset_at", "lrn_order", "lrn_cap_order"):
     if _name not in C.REGISTERS:
         raise ImportError("model/learner.py names the register %s, which the definition does not declare" % _name)
 
@@ -165,10 +188,12 @@ def widths(profile_name, count_bits=C.LEARN_COUNT_BITS):
 class Learner:
     """One core and the learner beside it. See the top of this file."""
 
-    def __init__(self, blob, truth, update_frames=C.LEARN_UPDATE_FRAMES, count_bits=C.LEARN_COUNT_BITS, epoch=0):
+    def __init__(self, blob, truth, update_frames=C.LEARN_UPDATE_FRAMES, count_bits=C.LEARN_COUNT_BITS, epoch=0,
+                 order_max=C.LEARN_ORDER_MAX):
         self.core = Core(blob, epoch)
         self.update_frames = _bound(update_frames, 0, C.LEARN_UPDATE_FRAMES, "update_frames")
         self.count_bits = _bound(count_bits, 1, C.LEARN_COUNT_BITS, "count_bits")
+        self.order_max = _bound(order_max, 0, C.LEARN_ORDER_MAX, "order_max")
         self.count_max = (1 << count_bits) - 1
         config = self.core.store.config
         self.profile = config["profile"]
@@ -178,6 +203,8 @@ class Learner:
         self._matched = weights.shape(weights.unpack(self._pack([0] * (self.channels * self.taps))))
         self._line = deque([(0,) * self.channels] * self.taps, maxlen=self.taps)
         self.sums = [[[0] * self.channels for _ in range(self.taps)] for _ in (0, 1)]    # [label][tap][channel]
+        self.lags = [[0] * self.channels for _ in range(self.order_max + 1)]           # [lag][channel], label 0's
+        self._order = 0             # the order the next update named takes: lrn_order
         self.counts = [0, 0]
         self._counters = dict.fromkeys(COUNTERS, 0)
         self.log = []               # every judgement: (next index, record index, label, outcome)
@@ -286,7 +313,15 @@ class Learner:
         for k, frame in enumerate(window):
             for c, v in enumerate(frame):
                 s[k][c] += v
+        if label == 0:
+            self._take_lags(window)
         self.counts[label] += 1
+
+    def _take_lags(self, window):
+        """Add a label-0 window's in-window lag products, lags 0..order_max, to the lag sums."""
+        for l, row in enumerate(whiten.lag_products(window, self.order_max)):
+            for c, v in enumerate(row):
+                self.lags[l][c] += v
 
     def _difference(self):
         n0, n1 = self.counts
@@ -301,16 +336,26 @@ class Learner:
         d = self._difference()
         u["counts"], u["difference"] = tuple(self.counts), tuple(d)
         u["sums"] = tuple(tuple(tuple(row) for row in s) for s in self.sums)     # [label][tap][channel], at u
+        u["lags"] = tuple(tuple(row) for row in self.lags)                       # [lag][channel], at u
         try:
-            u["blob"] = self._pack(self._quantise(d))
+            u["blob"] = self._pack(self._quantise(self._set(u, d)))
         except Refusal as e:
-            if e.name != "QUANTISE_INPUT":
+            if e.name not in ("QUANTISE_INPUT", "WHITEN_LAW"):
                 raise
             u["blob"], u["name"] = None, e.name           # no set: the shadow is left as it was
         else:
             self.core.write_shadow(u["blob"])
         u["made"] = True
         self.updates.append(u)
+
+    def _set(self, u, d):
+        """What is quantised: at order 0, D itself (v1.0's); at order p of 1 or more, D through each channel's
+        law and band, weighted per channel. Each step is a method or a call of its own, for the controls."""
+        if u["order"] == 0:
+            return d
+        out = whiten.whitened(d, u["lags"], self.taps, self.channels, u["order"], FRAC)
+        u["law"], u["weights"], u["whitened"] = out["law"], out["weights"], out["set"]
+        return out["set"]
 
     def _finish(self):
         u = self._update
@@ -326,18 +371,23 @@ class Learner:
         return n == self._reset["r"] + 1
 
     def _clear(self):
-        """The reset made: both sums and both counts to zero, and nothing else. What it cleared is kept."""
+        """The reset made: both sums, the lag sums and both counts to zero, and nothing else. What it cleared of
+        the sums and counts is kept; of the lag sums nothing, since the reset's record keeps v1.0's keys."""
         r = self._reset
         r["made"] = self.next_index
         r["counts"] = tuple(self.counts)
         r["sums"] = tuple(tuple(tuple(row) for row in s) for s in self.sums)     # [label][tap][channel]
         self._clear_sums()
+        self._clear_lags()
         self._clear_counts()
         self.resets.append(r)
         self._reset = None
 
     def _clear_sums(self):
         self.sums = [[[0] * self.channels for _ in range(self.taps)] for _ in (0, 1)]
+
+    def _clear_lags(self):
+        self.lags = [[0] * self.channels for _ in range(self.order_max + 1)]
 
     def _clear_counts(self):
         self.counts = [0, 0]
@@ -355,8 +405,10 @@ class Learner:
         self._update_shape()
         self._update_pending()
         self._update_index(at)
+        self._update_order()
         self._update = {"u": at, "finish": self._finish_index(at), "made": False, "counts": None, "sums": None,
-                        "difference": None, "blob": None, "name": None, "outcome": None}
+                        "difference": None, "blob": None, "name": None, "outcome": None,
+                        "order": self._order, "lags": None, "law": None, "weights": None, "whitened": None}
         self._at_now()
 
     def _update_unfinished(self):
@@ -376,8 +428,25 @@ class Learner:
             raise Refusal("SWAP_INDEX", "an update at %r; the next index is %d and an update finishes %d frames on, "
                           "inside 0..%d" % (at, self.next_index, self.update_frames, INDEX_MAX))
 
+    def _update_order(self):
+        if 2 * self._order > self.taps:
+            raise Refusal("LEARN_ORDER", "an update at order %d needs %d taps or more; the running shape has %d"
+                          % (self._order, 2 * self._order, self.taps))
+
     def _finish_index(self, at):
         return at + self.update_frames
+
+    def order(self, p):
+        """Write the order the next update named whitens by: what `lrn_order` takes. Taken at any time, an
+        update unfinished included; an update takes the order in force at its naming."""
+        if type(p) is not int or not 0 <= p <= self.order_max:
+            raise Refusal("LEARN_ORDER", "an order of %r; this learner whitens at 0..%d" % (p, self.order_max))
+        self._order = p
+
+    @property
+    def order_in_force(self):
+        """The order the next update named takes: what `lrn_order` reads."""
+        return self._order
 
     def _at_now(self):
         """An update named at the next index itself is made at once, and with no update time finished at once."""

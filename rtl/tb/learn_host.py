@@ -18,7 +18,7 @@ operation's writes land is its `placement`:
 After each operation the two refusal registers, the learner's and the core's, are read and cleared, and
 each is held to what this design latches for the model's outcome (`expected_codes`): every name the learner
 raises, UPDATE_UNFINISHED among them, in `lrn_refusal`; a commit's or a shadow write's own names in the
-core's `refusal`. An unmade update's QUANTISE_INPUT, latched at its finish, is counted in.
+core's `refusal`. An unmade update's QUANTISE_INPUT or WHITEN_LAW, latched at its finish, is counted in.
 
 THE CHECKS COLLECT AND DO NOT RAISE until the end (`Checks`): the score records are held first, through
 `harness.hold`, so a fault of the records is reported as the harness's mismatch, and only then is any
@@ -90,10 +90,12 @@ def impulses(profile, taps):
 # ------------------------------------------------------------------ the model's side
 
 def model_run(blob, indexes, frames, script, update_frames, count_bits, epoch=0, learner_class=L.Learner,
-              before=None):
+              before=None, order_max=None):
     """(the learner, its records, its outcomes): the model's own loop over the frames with the script.
-    `before` is called with the learner before the first frame, to write a state into it."""
-    learner = learner_class(blob, [{"index": j} for j in indexes], update_frames, count_bits, epoch)
+    `before` is called with the learner before the first frame, to write a state into it. `order_max` is the
+    learner's bound on the order (round 10); None leaves the class's own, the definition's."""
+    more = {} if order_max is None else {"order_max": order_max}
+    learner = learner_class(blob, [{"index": j} for j in indexes], update_frames, count_bits, epoch, **more)
     if before is not None:
         before(learner)
     records, outcomes = R._learning_run(learner, list(frames), script)
@@ -112,6 +114,8 @@ def expected_codes(op, name, words=0):
         return code(name), 1, 0
     if op == "reset":                                   # round 7, RTL-E: a reset's names are the learner's, as an update's
         return code(name), 1, 0
+    if op == "order":                                   # round 10, RTL-W: LEARN_ORDER is the learner's
+        return code(name), 1, 0
     return 0, 0, code(name)
 
 
@@ -126,6 +130,8 @@ def op_writes(op, argument):
         return [(offset("shadow_begin"), len(words))] + host.stream_pairs(words)
     if op == "reset":                                   # round 7, RTL-E: lrn_reset_at, the lower word first
         return [(offset("lrn_reset_at", 0), argument & WORD_MASK), (offset("lrn_reset_at", 1), argument >> WORD_BITS)]
+    if op == "order":                                   # round 10, RTL-W: one word of lrn_order; -1 is 0xFFFFFFFF
+        return [(offset("lrn_order"), argument & WORD_MASK)]
     raise ValueError("no operation %r" % (op,))
 
 
@@ -224,12 +230,12 @@ class Latch:
 
     def __init__(self, learner):
         self.latched = []
-        self.quantise = sorted(u["finish"] for u in learner.updates if u.get("name") == "QUANTISE_INPUT")
+        self.unmade = sorted((u["finish"], u["name"]) for u in learner.updates if u.get("name") is not None)
         self.seen = 0
 
     def finishes_to(self, index):
-        while self.seen < len(self.quantise) and self.quantise[self.seen] <= index:
-            self.latched.append("QUANTISE_INPUT")
+        while self.seen < len(self.unmade) and self.unmade[self.seen][0] <= index:
+            self.latched.append(self.unmade[self.seen][1])
             self.seen += 1
 
 
@@ -297,7 +303,8 @@ class Small:
         `raws` maps a next index to writes the model has no operation for, made after the model's ones, each
         (writes, the name lrn_refusal latches or None, how many times, the name the core latches or None),
         which this design states and the model does not. `spacing` is at least the clocks from one frame's
-        edge to the next. Returns the Latch.
+        edge to the next: a number, or (round 10, RTL-W) a function of the next index giving that index's.
+        Returns the Latch.
         """
         dut = self.dut
         placement = placement or {}
@@ -359,7 +366,8 @@ class Small:
             if pre:
                 await host.write_many(dut, pre)
             # the slots: idle clocks, the "last" write, then the frame with the "with" write and push
-            for _ in range(max(0, spacing - 1 - (1 if last is not None else 0))):
+            gap = spacing(index) if callable(spacing) else spacing
+            for _ in range(max(0, gap - 1 - (1 if last is not None else 0))):
                 await FallingEdge(dut.clk)
             if last is not None:
                 at, word = op_writes(*ops[last])[-1]
@@ -392,13 +400,15 @@ class Small:
 
 async def small_case(bench, test, label, blob, indexes, frames, script, *, update_frames=16, count_bits=3,
                      spacing=None, placement=None, pushes=None, with_push=None, probes=None, raws=None,
-                     learner_class=L.Learner, before=None, before_rtl=None, model=None, load=True):
+                     learner_class=L.Learner, before=None, before_rtl=None, model=None, load=True, order_max=None):
     """One whole run on learn_small, held to the model: every record, each operation's refusals, and the
     eight counts and lrn_status at the end. Returns the model's learner. The design is reset and loaded here;
-    `before_rtl` is a coroutine function called with the dut after the load, to write a state into it."""
+    `before_rtl` is a coroutine function called with the dut after the load, to write a state into it.
+    `order_max` is the model's learner's bound (round 10), None for the definition's."""
     dut, profile = bench.dut, bench.profile
     learner, records, outcomes = model if model is not None else model_run(
-        blob, indexes, frames, script, update_frames, count_bits, learner_class=learner_class, before=before)
+        blob, indexes, frames, script, update_frames, count_bits, learner_class=learner_class, before=before,
+        order_max=order_max)
     await bench.reset()
     if load:
         await host.load(dut, blob)

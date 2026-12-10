@@ -135,6 +135,7 @@ async def learning_on_the_kernel(dut):
 def reset_words(learner, first, end):
     """The words of [first, end) as the model's learner at next index 0 and the definition's build give them."""
     caps = {"lrn_cap_count_bits": C.LEARN_COUNT_BITS, "lrn_cap_update_frames": C.LEARN_UPDATE_FRAMES}
+    caps["lrn_cap_order"] = C.LEARN_ORDER_MAX           # round 10, RTL-W: the kernel's learner at the definition's bound
     counters = learner.counters()
     status = dict(learner.status())
     status.update(learner.reset_status())               # round 7, RTL-E: the reset's bit, reset_named
@@ -152,6 +153,8 @@ def reset_words(learner, first, end):
             value = 0
         elif name == "lrn_reset_at":                    # round 7, RTL-E: r while a reset is named and not made
             value = 0 if learner.reset_at is None else learner.reset_at
+        elif name == "lrn_order":                       # round 10, RTL-W: the order the next update named takes
+            value = learner.order_in_force
         else:
             raise AssertionError("the learner's block has a row %s this bench does not know" % name)
         for w in range(n):

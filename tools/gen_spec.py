@@ -53,7 +53,9 @@ make sense is REFUSED by name. What is checked, exactly:
   - the memory's slot_bytes is a power of two, and at least the score
     record's bytes (round 3, parcel KRNL);
   - the learner's two bounds are ints in their ranges: count_bits from 1 to
-    32, update_frames from 0 to 2^20 (round 5, parcel LRN-B);
+    32, update_frames from 0 to 2^20 (round 5, parcel LRN-B); and the
+    whitening's two, order_max from 0 to 16 and law_frac_bits from 1 to 32
+    (round 10, parcel LRN-W);
   - a register that has named bits is declared, is one word and can be read;
     a bit is inside the word, and no bit of a register is used twice;
   - a pulse's file is under spec/pulses/, names itself as the definition names
@@ -94,7 +96,7 @@ KEYS = {
     "bus": {"word_bits", "address_bits", "first_offset", "magic"},
     "fabric": {"max_noise_table", "max_inject_pending"},
     "memory": {"slot_bytes"},
-    "learn": {"count_bits", "update_frames"},
+    "learn": {"count_bits", "update_frames", "order_max", "law_frac_bits"},
 }
 TOP = set(KEYS) | {"profile", "flags", "rectifier", "pulses", "pulse_ids", "refusal_codes", "registers",
                    "blocks", "register_bits"}
@@ -105,7 +107,7 @@ RANGE = {"spec_version": (1, 10 ** 6), "sample_bits": (2, 32), "channels": (1, 1
          "max_hist_bins": (1, 65536), "max_hidden": (1, 1024), "max_hidden_shift": (0, 63),
          "word_bits": (32, 32), "address_bits": (4, 16), "first_offset": (0, 65532), "magic": (1, 2 ** 31 - 1),
          "max_noise_table": (1, 2 ** 20), "max_inject_pending": (1, 65536), "slot_bytes": (1, 4096),
-         "count_bits": (1, 32), "update_frames": (0, 2 ** 20)}
+         "count_bits": (1, 32), "update_frames": (0, 2 ** 20), "order_max": (0, 16), "law_frac_bits": (1, 32)}
 LOWER = re.compile(r"[a-z][a-z0-9_]*\Z")
 UPPER = re.compile(r"[A-Z][A-Z0-9_]*\Z")
 
@@ -357,6 +359,8 @@ def render(d, pulses, digest):
           "MEMORY_SLOT_BYTES = %d" % d["memory"]["slot_bytes"],
           "LEARN_COUNT_BITS = %d" % d["learn"]["count_bits"],
           "LEARN_UPDATE_FRAMES = %d" % d["learn"]["update_frames"],
+          "LEARN_ORDER_MAX = %d" % d["learn"]["order_max"],
+          "LEARN_LAW_FRAC_BITS = %d" % d["learn"]["law_frac_bits"],
           "",
           "RECTIFIERS = {"]
     for name in sorted(d["rectifier"], key=lambda n: d["rectifier"][n]):
@@ -448,6 +452,10 @@ def numbers(d, pulses):
     groups.append(("the learner's two bounds: the bits of a label's count of windows, and the update's time in frames",
                    [("LEARN_COUNT_BITS", d["learn"]["count_bits"]),
                     ("LEARN_UPDATE_FRAMES", d["learn"]["update_frames"])]))
+    groups.append(("the whitening learner's two bounds: the most order of its law, and the fraction bits of the law's "
+                   "coefficients and the channels' weights",
+                   [("LEARN_ORDER_MAX", d["learn"]["order_max"]),
+                    ("LEARN_LAW_FRAC_BITS", d["learn"]["law_frac_bits"])]))
     groups.append(("the rectifier's codes", [
         ("RECTIFIER_%s" % n.upper(), d["rectifier"][n])
         for n in sorted(d["rectifier"], key=lambda n: d["rectifier"][n])]))
