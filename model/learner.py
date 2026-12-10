@@ -50,8 +50,12 @@ published then: `lrn_made` or `lrn_unmade` counts it and `status()` says it. A w
 and the finish goes into the sums for the next update: the update at u is of the sums at u.
 
 UNTIL AN UPDATE IS FINISHED, from its naming, these are refused UPDATE_UNFINISHED: a commit (counted,
-`lrn_early`), a shadow write, another update. After it the shadow holds the last set written, by the
-learner or the host, and a commit takes what it holds.
+`lrn_early`), a shadow write, another update. After it a commit makes active what the core's shadow holds,
+by the store's rule (`model.weights`): the last set written since the last swap, by the learner or the
+host; if none was written since, the set that swap made inactive, so the commit exchanges back to it
+(before any swap, a copy of the start's set). So after an update that made no set, QUANTISE_INPUT and
+WHITEN_LAW alike, the shadow is what it was: if the last set made has since been committed, the shadow
+holds the set active before it, and a commit goes back to that set, not to the last set made.
 
 THE RESET (round 7, parcel LRN-D; docs/model/lrn-d.md). `reset(r)` names one. It is MADE in the step
 that takes frame r: when the core's next index becomes r + 1, before any window judged there. Then both
