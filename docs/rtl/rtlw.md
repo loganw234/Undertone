@@ -114,7 +114,23 @@ A failure at step 2 or 4, at any channel, is WHITEN_LAW: the engine stops, nothi
 
 **The whitened update's clocks over v1.0's, at 128 taps** (the design's item 6, ESTIMATE): 320 to 450 under s16x1 at order 1, 650 to 780 at order 2; 1,085 to 1,470 under s24x3 at order 1, 2,130 to 2,520 at order 2. With v1.0's 2,699 and 7,819 ([learn.md](learn.md), row L2), the totals are 3,020 to 3,480 against 5,100 clocks in F - 1 frames under s16x1, and 8,900 to 10,340 against 15,300 under s24x3 (W12).
 
-**Measured by `bench_rtlw_chain.py`** at the definition's bounds, the learner in the seam's chain at the chain's rate: `inside_f_at_order_1` and `inside_f_at_order_2`, each v1.0's `update_finishes_within_f` at that order, a commit at the last clock of u + F - 1 refused UPDATE_UNFINISHED and one at the first of u + F taken, the update asserted made by the model, and its clocks logged, LEARN-MARGIN-W, and asserted under F - 1 frames. *Not yet run* (W13).
+**Measured by `bench_rtlw_chain.py`** at the definition's bounds, the learner in the seam's chain at the chain's rate: `inside_f_at_order_1` and `inside_f_at_order_2`, each v1.0's `update_finishes_within_f` at that order, a commit at the last clock of u + F - 1 refused UPDATE_UNFINISHED and one at the first of u + F taken, the update asserted made by the model, and its clocks logged, LEARN-MARGIN-W, and asserted under F - 1 frames. **MEASURED** (step 3c, 2026-12-10 10:36:24 to 10:37:18; W12, W13):
+
+| profile | order 1 | order 2 | F - 1 frames | the design's ESTIMATE |
+|---|---|---|---|---|
+| s16x1 | 3,140 clocks | 3,462 | 5,100 | 3,020 to 3,480 |
+| s24x3 | 9,277 | 10,291 | 15,300 | 8,900 to 10,340 |
+
+Each is counted from the edge the update was made at to the edge its last write was taken, as v1.0's L2 was. The order-2 runs leave 1,638 clocks (s16x1) and 5,009 (s24x3) of F - 1 frames.
+
+**The margin's first reading at order 2 was void, and the assert now has a floor** (W19).
+- In step 3a both order-2 lines read "made at next index 830, edge 1; done at next index 830, edge 1: 0 clocks", and the test passed.
+- `inside_f_at_order_2` runs second in its simulation. Its watcher started on the first test's last state, with `upd_made` and `upd_done` both 1. Index 830 is that test's last frame, so the watcher took them for a make and a finish at its first edge.
+- What still held then: the update inside F at order 2. The commit at u + F - 1 was refused UPDATE_UNFINISHED and the one at u + F was taken, with every record IDENTICAL. Only the count was void.
+- The fix, two parts (the lead's ruling, 10:35):
+  - The watcher is armed only once `upd_made` is seen low. `Chain.start` resets the design, so it falls there.
+  - The assert also fails by name any count under a floor.
+- **The floor's basis:** v1.0's update at 128 taps, 2,699 clocks under s16x1 and 7,819 under s24x3 ([learn.md](learn.md), row L2, MEASURED). A whitened update runs v1.0's units whole and then the solve and the band (section 6), so a count under that timed no update (BELIEVED, from the design). Every count measured since is above it.
 
 Every unit is fixed-iteration, so the clocks do not depend on the data but for a refusal, which stops early, and the host's own accesses to the core's port, which delay the writes exactly as in v1.0. A bench's measure at 128 taps is therefore the worst case for its order and profile (BELIEVED).
 
@@ -203,11 +219,33 @@ Each is planted in `rtl/learn/learn.sv` only, each search text in its file once.
 
 **Each WORD prediction was first tried in the model** (W16): a script of the parcel's own puts each fault into the model's learner, by a subclass or by replacing one function of `model.whiten`, runs the streams of the tests it must fail, and finds the first score record that differs from the plain model's. That run found two mutants planted where their fault could not show, and each was moved before any container ran: M1's `order_0_after_order_2` drove full-scale noise, whose D was too large for one more to move the set (now noise of at most 3, and the set moves at record 121 under s16x1 and 135 under s24x3); and M4b under s24x3 named W2, whose pass has no tie (now W1's counterpart, record 19). M17 and M18 are tried there only roughly, the whole window where the RTL's fault takes the part of it after the copy's first read.
 
-**Kinds:** WORD for those seen in score records; none (`kind = ""`) for those seen only in a register, M9, M10, M11, M13, M14 and M15, which `learn_host`'s checks raise after the records are held. *Where each one's evidence fell is not yet recorded: no container has run.*
+**Kinds:** WORD for those seen in score records. None (`kind = ""`) for those seen only in a register, M9, M10, M11, M13, M14 and M15, which `learn_host`'s checks raise after the records are held. M13's evidence came as a WORD mismatch from `core_host.hold_words` all the same. Its kind is left empty, which asks less of it.
+
+**Where each one's evidence fell** (step 3b, 2026-12-10 10:31:09 to 10:34:03, on ef83dd6; W18). All 47 fell where W16 and the table predicted:
+
+| mutant | where its evidence fell |
+|---|---|
+| M1 | `lrn_b_cases` at record 32 (s16x1) and 29 (s24x3), 1 where 0, the tie; `order_0_after_order_2` at 121 (s16x1) and 135 (s24x3) |
+| M2a, M2b, M3a, M4b | W1 (as written under s16x1, its counterpart under s24x3), record 19; M4b's score 3 off, -1073142 where -1073145 |
+| M3b | W1, record 20 |
+| M4a, M6b | the order-1 edge of sign +1, record 40: a set made where the model has none |
+| M6c | the order-1 edge of sign -1, record 40 |
+| M6a | the order-2 edge, record 72 |
+| M5 | `an_unmade_update_then_a_commit`'s first WHITEN_LAW run, record 49 (s16x1) and 59 (s24x3) |
+| M7, M8, M12 | W4, record 23 |
+| M16 | W2 as written, record 51 |
+| M17 | `a_label_0_window_at_the_make` at order 1, record 2024, under both profiles |
+| M18 | its run with the reset beside it, record 4054, under both profiles |
+| M9 | `lrn_refusal` 0 where 61 after `order(3)` |
+| M10 | `lrn_cap_order` 1 where 2 |
+| M11 | `lrn_refusal` 0 where 61 after `update(6)` at three taps |
+| M14 | `lrn_refusal` 26 where 62 at each of W3's four WHITEN_LAW finishes |
+| M15 | 26 where 62 at W3's one finish with no label-0 window |
+| M13 | through the kernel, word 10: `lrn_order` 2 where 0 after `krn_reset` |
 
 ## 12. Limits
 
-1. **Clocks are ESTIMATEs until `bench_rtlw_chain` measures them; the area is the kernel's out of context** (W14). A bench measures one stream's update. The units are fixed-iteration, so that is the worst case for its taps and order (BELIEVED), at the chain's rate only.
+1. **The clocks are one stream's, at the chain's rate** (W12), **and the area is the kernel's out of context** (W14). A bench measures one stream's update. The units are fixed-iteration, so that is the worst case for its taps and order (BELIEVED), at the chain's rate only.
 2. **Out of context nothing is seen across the SLR boundary** (trap 31). Whether s24x3 routes with this added is a link's to say.
 3. **The positive-definite check cannot be told from the triangle by any output** (section 5). Only M5's form of the fault is held.
 4. **The same-edge rules of `live` and `q` are held only on the placements the benches drive:** RTL-E's at orders 1 and 2, `a_label_0_window_at_the_make`, and W4. They were case-checked by hand against the model's order, which is BELIEVED, not proved.
@@ -233,10 +271,12 @@ Each is planted in `rtl/learn/learn.sv` only, each search text in its file once.
 | W8 | The `access` mutant's old search text was in `learn.sv` once at `4c21eeb`, and none of the design's three other changed lines is any mutant's search text | MEASURED | a script of the parcel's own over the uncut manifest, 2026-12-10 07:00 and 07:52 (the ledger, 07:17 and 07:56): 86 mutants of 12 rows edit `learn.sv`, by 97 search texts | `MUTANT-DOES-NOT-APPLY` in the gate |
 | W9 | The new rows hold 47 mutant runs over ten rows | READ | `rtl/tb/benches.toml`, the rows from `rtlw-o0-s16x1` on | the stage's count |
 | W10 | `learn_small_w` drives a frame every 1,500 clocks around each update, and every 20 x C elsewhere; `bench_rtlw_rtle` commits 2,000 frames after each update at a frame a clock | DECISION | `rtl/tb/bench_rtlw_learn.py`, FAST and SLOW; `rtl/tb/bench_rtlw_rtle.py`, LATE | a run whose update is unfinished at its commit |
-| W11 | A whitened update at 6 taps needs about 500 clocks under s24x3 at order 2 | ESTIMATE | the design's item 8 | the LEARN-CLOCKS lines of `rtlw-learn-*` |
-| W12 | At 128 taps the whitened update takes 3,020 to 3,480 clocks under s16x1 and 8,900 to 10,340 under s24x3, against 5,100 and 15,300 in F - 1 frames | ESTIMATE | the design's item 6, from v1.0's L2 and the units' clocks | the LEARN-MARGIN-W lines of `rtlw-chain-*` |
-| W13 | The update finishes inside F at orders 1 and 2 at 128 taps, under both profiles | BELIEVED | W12 | `inside_f_at_order_1`, `inside_f_at_order_2` |
+| W11 | At 6 taps the learner's engine was out of E_IDLE for at most 1,020 clocks an update under s24x3 (W2 at order 2; 868 at order 2 in W4's counterpart, 598 at order 1) and at most 291 under s16x1, inside the 2 x 1,500 clocks of `learn_small_w`'s slow frames. The design's ESTIMATE had been about 500 under s24x3 at order 2 | MEASURED | the LEARN-CLOCKS lines of `rtlw-learn-s16x1` and `-s24x3`, step 3a, 2026-12-10 10:23:36 to 10:25:43, on 5013df8 | a LEARN-CLOCKS line past 3,000 |
+| W12 | At 128 taps in the chain the whitened update took 3,140 clocks at order 1 and 3,462 at order 2 under s16x1, and 9,277 and 10,291 under s24x3, against 5,100 and 15,300 in F - 1 frames (the design's ESTIMATE was 3,020 to 3,480 and 8,900 to 10,340) | MEASURED | the LEARN-MARGIN-W lines of `rtlw-chain-s16x1` and `-s24x3`, step 3c, 2026-12-10 10:36:24 to 10:37:18, on the worktree at ef83dd6 with the watcher's fix | that line in the gate's run |
+| W13 | The update finishes inside F at orders 1 and 2 at 128 taps, under both profiles, on the stream `inside_f` drives | MEASURED | `inside_f_at_order_1` and `inside_f_at_order_2` passing under both profiles in step 3c: a commit at the last clock of u + F - 1 refused UPDATE_UNFINISHED and one at the first of u + F taken, every record IDENTICAL | those tests in the gate's run |
+| W19 | The first order-2 margin, in step 3a, read 0 clocks under both profiles: the second test's watcher started on the first's last state. The watcher is now armed once `upd_made` is low, and a count under v1.0's L2 (2,699 under s16x1, 7,819 under s24x3) fails by name | MEASURED | the LEARN-MARGIN-W lines of step 3a (10:23:36 to 10:25:43) and step 3c; the floor READ from [learn.md](learn.md), row L2 | a LEARN-MARGIN-W line under the floor in a passing run |
 | W14 | The kernel out of context on 5013df8: s16x1 86,347 LUTs, 69,322 registers, 764 DSP slices; s24x3 195,583, 143,056 and 833; BRAM 58 and URAM 48 under both. Against round 9's on 3fb2ff5 that is +9,462 LUTs, +5,180 registers and +26 DSP slices under s16x1, and +18,280, +9,204 and +47 under s24x3 (the design's ESTIMATE was 5,500, 4,700 and 19, and 8,400, 8,400 and 42) | MEASURED | `hw/ooc.sh undertone_krnl 100 <profile>` run by the lead on amd-arc-box (`box_ooc10.sh`, B1046), 2026-12-10 09:55:44 to 10:27:31, sources_sha256 a075498a3b16...df13b1; the run's folder `Data/runs/2026-12-10-r10/box/ooc10-back-5013df8/` (1,225 files, each SHA-256 matched), round 9's `Data/runs/2026-12-07-r9/box/ooc9-back-3fb2ff5/` | a run of the same tool on the same commit that gives other figures |
 | W15 | Out of context at 100 MHz no register-to-register path of the kernel fails: WNS +4.012 ns under s16x1 (round 9 +4.002) and +3.991 ns under s24x3 (round 9 +3.991), 0 failing of 302,099 and 527,755 endpoints, WHS +0.014 ns. The divider's step (199 and 167 bits) and the multiplier's accumulate (202 and 169 bits) are among those paths. Whether the kernel closes with them is a link's to say (trap 31) | MEASURED | the same runs as W14 | a link's timing, which judges what this cannot see |
+| W18 | Each of the 47 new mutant runs failed its tests with its evidence on the record or register this document predicts (section 11's second table); and the 154 mutant runs of the 28 existing rows that build `learn.sv`, run against 5013df8, gave evidence identical to round 9's last gate, digests included | MEASURED | `check_rtl.py rtl-benches` on cut copies: steps 2b-i (10:05:02 to 10:09:40) and 2b-ii (10:12:49 to 10:23:35) on 5013df8, step 3b (10:31:09 to 10:34:03) on ef83dd6, 2026-12-10; each mutant's first evidence read by `<scratch>/read_mutants.py`, and each run set against `verify/state/20261208-173306-8236baa` by `<scratch>/compare_runs.py`, the TimeSheet's answer FREE each time | a mutant whose evidence falls elsewhere in the gate |
 | W17 | `bench_rtlw_krnl.py` with each commit 4 frames past its update's finish, as `bench_rtle_krnl.py` has: under s16x1 `order(2)` landed at next index 837, past its window [832, 836], five frames past the update's finish; under s24x3 it passed. Since then each commit comes 24 frames past, as `bench_krnl_learn.py`'s does, and the model's side reads 0 differences under both profiles | MEASURED | step 3a, `check_rtl.py rtl-benches` on a cut copy of 5013df8, 2026-12-10 10:23:36 to 10:25:43, its one finding; the model's side by `<scratch>/model_side.py`, 10:28:02, the TimeSheet's answer FREE each time | a run of `rtlw-krnl-s16x1` with the fix that lands an operation outside its window |
 | W16 | Each WORD mutant's fault, put into the model, changes a score record of a test it must fail, under both profiles: M1 at records 32 and 27 (s16x1) and 29 and 28 (s24x3) of `lrn_b_cases`, and at 121 (s16x1) and 135 (s24x3) of `order_0_after_order_2`; M2a, M2b, M3a and M4b at 19 and M3b at 20 of W1; M4a and M6a to M6c at 40 (order 1) and 72 (order 2) of the triangle's edges, each inequality's mutant in its own run alone; M5 at 49 (s16x1) and 59 (s24x3) in both WHITEN_LAW runs of `an_unmade_update_then_a_commit`; M7, M8 and M12 at 23 of W4; M16 at 51 of W2; M17 at 2024 in all four runs of `a_label_0_window_at_the_make` and M18 at 4054 in the two with the reset (both roughly) | MEASURED | a script of the parcel's own (`<scratch>/mutant_model.py`), 2026-12-10 09:25:46 to 09:26:35, the TimeSheet's answer FREE | the mutant's evidence in the container |
