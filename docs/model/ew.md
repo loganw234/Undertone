@@ -1,0 +1,184 @@
+# Stages E1 and E2's colour try for the learner that whitens: `tests/test_ew_*.py`
+
+Written by parcel EW in round 10, 2026-12-10, from its design as the lead ruled it. The design is in the round's ledger, EW.md, the entry of 05:59. The ruling, R1 to R10 as recommended, is the lead's entry of 06:04 in the same folder. The learner's interface is LRN-W's ruled design, item 7 of its ledger (06:01). The ledgers are not in the tree. Labels are those of [the design D0](../studies/D0-rough-design.md): MEASURED, READ, COMPUTED, ESTIMATE, BELIEVED, SURVEY, DECISION. Every figure on this page is in the register at the end, with the command or test that prints or holds it, or the file it is read from.
+
+**This page is written in parts, as the parcel builds.** This first part has the layouts, the injection sets and recordings, the prediction, the verdicts and controls as ruled, and the card's side as far as it needs neither the definition's new rows nor LRN-W's learner. What waits for them is marked WAITS.
+
+## What this is, and what it is not
+
+Round 10's plan ([R10](../plans/R10-v1.1-the-learner-that-whitens.md)) takes v1.1's learner from the model to the card: a learner that estimates the noise's law from its own label-0 windows and whitens its set by it, at an order the host sets, 0 to 2. At order 0 it is v1.0's learner, word for word. This parcel casts two of the plan's stages for it:
+- **E1W:** stage E1 in white noise, E1F's layout ([e1f.md](e1f.md)) at new seeds, the learner at order 2. **What it asks:** does whitening cost anything where there is no colour?
+- **E2W:** the colour try's stream ([e2k.md](e2k.md)), white until frame 131,072 and from there the ruled two-pole law, with a longer training stretch. **What it asks:** does the learner that whitens, reset at the change, reach the whitened filter, where v1.0's reset learner gained nothing (E2K's T1 to T4, [E2K-software.md](../studies/E2K-software.md))?
+
+**What a pass here will be evidence of.** Sensitivity, by D8's authority, in software, for the learner the fabric is to hold: one colour, one pulse, one noise level, `s16x1`. **It is not evidence that the fabric is correct.** The card's result will be bit identity against these runs, and adds nothing about sensitivity to them. **Nothing of either experiment has run yet** but its injection sets, its recordings and its layouts. Every figure here about a run is COMPUTED or an ESTIMATE, and says so.
+
+## Where it sits
+
+| file | what | imports |
+|---|---|---|
+| `tests/test_ew_e1w.py` | E1W's plan (E1F's, the seeds new), its injection set, its prediction and control C6's figure | the model's records and source, `stats.theory`, `stats.tolerance`, E1's, E1F's, E2F's and E2K's scripts |
+| `tests/test_ew_e2w.py` | E2W's plan, its injection set, its recordings and their writer, its first-order prediction at every set of the curve, both orders; controls C2 and C3 | the model, `stats.theory`, `learn/`'s refusals, E3C's cut, E1's, E2's, E2F's and E2K's scripts |
+| `vectors/ew/injection_sets.json` | each stage's and form's injection set, hashed before any run | written by code that imports nothing of the project |
+| `vectors/ew/recordings.json` | E2W's recordings of each form: file, first frame, frames, payload SHA-256 | written by the experiment's own writer |
+| `hw/ew/ew.py` | the card's side on the desktop, its first part: the layouts, the scripts with the order, the cut, the runs, the learner's run loop | the model's learner, the experiments, E1F's, E2C's and E2K's card code |
+| `tests/test_ew_card.py` | the stated layouts and cut, control C5, the scripts' checks, the loop against E2K's and the model's | the above |
+
+Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw/` folder is changed by this parcel. `host/` gains the order's lines once the definition is in the branch (WAITS). The tests claim the gate `comparison-rules`, which has a row already, so `tests/gates.toml` gains none (R10).
+
+## E1W: white noise
+
+**The layout is E1F's, whole** (R2; `tests/test_e1f_learn.py`, `make_plan`): `s16x1`, amplitude 1/1, sigma 1477, pfa 0.01; a trial every 128 frames, its pulse at 64; one update at E, its commit at E + 8,192, the probe's 8,192 records to H; then m1 calibration reads at stride 64, and n test trials.
+
+| form | seed | N a label | E | commit | H | B | L | m1 | n |
+|---|---|---|---|---|---|---|---|---|---|
+| short | 2026121001 | 1,024 | 131,072 | 139,264 | 147,456 | 659,456 | 1,171,456 | 8,000 | 4,000 |
+| full | 2026121000 | 16,384 | 2,097,152 | 2,105,344 | 2,113,536 | 14,913,536 | 27,713,536 | 200,000 | 100,000 |
+
+**The injection sets are E1F's, byte for byte,** because a set is the plan's and not the seed's: committed again in `vectors/ew/injection_sets.json` with E1F's SHA-256, and held equal to `vectors/e1f/`'s.
+
+**The models:** the learner's named set at order 2, made at E and committed at E + 8,192, epoch 1; E0's matched filter; and v1.0's learner, the same learner at order 0, a second learning pass over the same frames, paired with the named set and reported.
+
+**The claim:** the named set reaches the matched filter within E1's tolerance, `check_efficiency` at d = 2.3268642, E1F's check 3. E0's figure is 0.500206.
+
+**The verdict:** V1, instruments, E1F's, and the law at the commit within 5 predicted standard deviations of 0 (short |a1| < 0.0184 and |a2| < 0.0199; full |a1| < 0.0045 and |a2| < 0.0049); V2, REACHES; V3, the paired comparison with order 0, reported and not gated.
+
+## E2W: the colour try's stream
+
+**The stream is E2K's:** white noise of sigma 1477 to K = 131,072, then the ruled law (a1 367/200, a2 -361/400, sigma_w 167,943/1,000) from its start (734/761, sigma' 19,497/50), by `model/colour.py`. Each form's noise is written as recordings and read back through `model.source.Replay`: 16,384 frames each for [0, H), 64,000 each for the held stretch. Their payloads' SHA-256 are committed in `vectors/ew/recordings.json`.
+
+**The layout (R1): E2K's, with 44 blocks** of 128 trials, 16,384 frames each, every trial `e0`. The change is at block 8 (K) and the resets go with the updates before blocks 4 and 12 (65,536 and 196,608), as in E2K. The updates are at u_t = 16,384 (t + 1), t = 0 to 43, each commit at u_t + 8,192: 90 operations at their windows' lo + 1,024. E = 720,896; the probe's 8,192 records end at H = 737,280. After the second reset the learner holds 32 coloured blocks, N = 4,096 windows a label, where E2K's held 4.
+
+| form | seed | m1 | n | B | L | truth records | recordings |
+|---|---|---|---|---|---|---|---|
+| short | 2026121003 | 8,000 | 4,000 | 1,249,280 | 1,761,280 | 9,632 | 45 + 16 = 61 |
+| full | 2026121002 | 100,000 | 50,000 | 7,137,280 | 13,537,280 | 55,632 | 45 + 200 = 245 |
+
+**The script of the learner that whitens** is E2F's, with ("order", 2) first at next index 0, before the first update's naming. The order is latched when an update is named, so every update of the run whitens at order 2. **v1.0's reset learner** is the same script with ("order", 0) first, a second pass over the same recordings.
+
+**The models,** each at its own threshold at pfa 0.01, from its own m1 calibration reads (rule 3):
+- **(a) frozen:** e0's matched filter, epoch 0;
+- **(b) the whitened filter:** the window's exact C^-1 e0, packed as E2K's `facts` packs it, epoch 0;
+- **(c) the named set:** the learner's at u_43, committed at 729,088, epoch 44, named before the run (rule 5); its reads are the core's own in the stream;
+- **(d) v1.0's reset learner:** its set at u_43, order 0;
+- **(e) the curve, both orders:** the sets made at t = 7, 11, 12, 13, 15, 19, 27 and 35, each a replay of H by the statistics' filter.
+
+**The claim:** (c) gains over (a), and reaches (b)'s figure within STW's tolerance.
+
+**The verdict (R4):**
+- **V1, instruments:** E2K's list, and the law at the named set within 5 predicted standard deviations of the ruled law;
+- **V2:** the whitened filter reaches its STW figure (E2K's T3);
+- **V3, GAINS:** (c) over (a), paired, by more than 4 paired standard errors;
+- **V4, REACHES:** `check_whitened` on (c), the claim d_w, the rival d_f;
+- **V5, POWER:** (d), on the same layout and records, fails V4's check. If it passed, the check could not tell the two apart, and the verdict is FAIL, NO_POWER;
+- **V6:** (a), (d) and the curve reported with their gains and paired z, not gated.
+
+## The prediction, committed before any run
+
+**E2W, first order** (`prediction` in `tests/test_ew_e2w.py`, held by `test_ew_e2w_the_prediction_is_the_ledgers` to the ledger's 06:09). E2K's first order, generalised: the set is B (s + e), B the window's band for the limit law, the limit law Yule-Walker from each lag's mean over the held blocks' autocovariances. At order 0 B is the identity, and the function gives E2K's own PREDICTED again.
+
+| t | blocks held | N a label | the limit law (a1, a2) | order 2 | order 0 |
+|---|---|---|---|---|---|
+| 7 | 4 white | 512 | (0, 0) | 0.151298 | 0.151298 |
+| 11 | 4 white, 4 coloured | 1,024 | (0.35587, 0.26207) | 0.201206 | 0.147772 |
+| 12 | 1 coloured | 128 | the ruled law | 0.298165 | 0.099933 |
+| 13 | 2 coloured | 256 | the ruled law | 0.332468 | 0.120354 |
+| 15 | 4 coloured | 512 | the ruled law | 0.352496 | 0.134716 |
+| 19 | 8 coloured | 1,024 | the ruled law | 0.363356 | 0.143443 |
+| 27 | 16 coloured | 2,048 | the ruled law | 0.369015 | 0.148290 |
+| 35 | 24 coloured | 3,072 | the ruled law | 0.370937 | 0.149986 |
+| **43, named** | 32 coloured | 4,096 | the ruled law | **0.371905** | **0.150850** |
+
+- **The references:** the frozen model 0.153507 (d 1.3048382084) and the whitened filter 0.374836 (d 2.0072752146).
+- **The named set (c) is predicted to reach:** 0.371905, 0.0029 short of the whitened figure against a full tolerance of 0.0170. Over 400 training draws its mean was 0.3718, P10 0.3711, P90 0.3725; a correct learner fails REACHES with probability about 0.0005 full and 0.0001 short (ESTIMATE).
+- **v1.0's learner (d) is predicted to fail REACHES** with probability 1.0000 at both forms, its set 0.150850: V5 has its power.
+- **The law at the named set:** a1 1.8348 +- 0.0069 and a2 -0.9023 +- 0.0066 over the draws, against 1.835 and -0.9025.
+
+**E1W** (E1F's own first order, and 100 training draws): the named set 0.4897 short and 0.4995 full; what the law's noise costs against order 0 on the same windows, 1.2e-5 short and under 1e-7 full, under one detection in 100,000 test trials. A correct learner fails REACHES with probability 4.9e-4 short and 8.7e-5 full, the same at order 0 (ESTIMATE). **The whitening is predicted to add nothing measurable in white noise.**
+
+**What these figures cannot see:** LRN-W's integer arithmetic. They are floats, for an idealised learner whose law is estimated lag by lag over its own count of products and whose band carries its corners. The two hazards found while predicting (the ledger, 05:46) were handed to LRN-W's design: without the band's corners the named set's figure falls to about 0.149; Yule-Walker over one common count gives about 0.282. Each would fail E2W's REACHES, and neither shows in white noise.
+
+## The comparison rules, and the controls
+
+**Rule 1.** Every injection set is committed in `vectors/ew/injection_sets.json` before any run that draws a frame (`a626da1`), and held by two implementations, `model.records.digest` and E1's `independent_digest`. A layout one window short is refused, INJECTION_SET, before a frame is read (control C2).
+
+**The recordings.** E2W's 306 recordings' SHA-256 are committed before any run reads them (`10bd0b8`). One sample of one recording changed is refused by the model's replay, REPLAY_HASH, whether the file is written again whole or changed in its payload alone (control C3).
+
+**The controls, as ruled.** Each is built at the step that can hold it; the table says which are in the tree.
+
+| control | the fault | what must see it | in the tree |
+|---|---|---|---|
+| C1 | order 0 named as E2W's named model | V4 fails | WAITS: the learner |
+| C2 | E2W's layout one window short | rule 1, INJECTION_SET, before a frame | yes |
+| C3 | one sample of one recording changed | the replay, REPLAY_HASH; on the card, s-changed seen at its record | the replay, yes; the card WAITS |
+| C4 | a reset one frame late, on the small plan | the sets differ from that reset on; the instrument fails | WAITS: the learner |
+| C5 | a piece cut off its bound | PIECE_CUT off the grid or inside a recording; PIECE_LENGTH past one segment | yes |
+| C6 | E1W: the colour's law held in white noise, d 1.661879, P_D 0.253195 | REACHES fails, with probability above 0.999999 at both forms | its figure, yes; the run WAITS |
+| C7 | E2W: the law's sums not cleared at the reset, limit 0.2471 | V4 fails | WAITS: the learner |
+| C8 | E2W: the band without its corners | reported, not gated: it fails V4 with probability 0.94 full and 0.86 short | WAITS: the learner |
+| C9 | E2K's rule controls, carried over | each by its own line | WAITS: the judge |
+| C10 | E1F's controls for E1W | each by its own line | WAITS: the judge |
+
+## The card's side, its first part
+
+`hw/ew/ew.py` imports the functions of E2K's, E1F's and E2C's card code that take their layout as an argument, and edits none of them (R7). What is its own: the layouts with the order, the runs, and the learner's run loop.
+
+**The order on the card.** Every learner script begins with ("order", p) at next index 0, its window [0, the first update's placement]. It is written in both orders, 2 for the named learner and 0 for v1.0's, because `lrn_order` is not cleared by the learner's own reset, and a run that followed another on the card would otherwise take the last order written. A learner the model makes starts at order 0, so ("order", 0) first changes nothing of a v1.0 run.
+
+**The stated cut.** No recording is read to make it.
+
+| stage, form | run | frames | first | recordings | truth records |
+|---|---|---|---|---|---|
+| E2W short | s-learner, order 2 | 1,761,280 | 0 | 61 | 9,632 |
+| | s-frozen, s-whitened, s-changed | 1,024,000 each | 737,280 | 16 | 4,000 |
+| E2W full | f-learner-p0, order 2 | 7,137,280 | 0 | 145 | 5,632 |
+| | f-named-p1, epoch 44 | 6,400,000 | 7,137,280 | 100 | 50,000 |
+| | f-frozen and f-whitened at p0 | 6,400,000 each | 737,280 | 100 | 0 |
+| | f-frozen and f-whitened at p1 | 6,400,000 each | 7,137,280 | 100 | 50,000 |
+| | f-learner0-p0, order 0 (R6) | 7,137,280 | 0 | 145 | 5,632 |
+| E1W short, full | E1F's runs, the learner's at order 2 | E1F's | | none: the fabric's source | E1F's |
+
+- E2W's short form is 4,833,280 frames in all, and its full form 46,274,560.
+- Each E2W piece is under one segment's bound beside its replay, 7,894,923 frames under `s16x1`. The full form's learner piece is 757,643 under it.
+- **Control C5:** the full form's second bound moved to H + 112 x 64,000 = 7,905,280, a recording's first frame on the grid, is refused PIECE_LENGTH; moved off the grid by 32, or onto it but inside a recording, PIECE_CUT.
+
+**E1W's layouts are E1F's,** held so by a test: each form's layout, its seed and the order's operation taken out, equals E1F's layout of the same form.
+
+**The run loop.** `learner_run` is E2K's loop with the order: ("order", p) made by `learner.order`, and an unmade update latched under its own name, QUANTISE_INPUT or WHITEN_LAW, read from `updates[i]["name"]`. The earlier loops (`hw/e2k/e2k.py`, `hw/lrnc/windows.py`) know no "order" and latch every unmade update as QUANTISE_INPUT, so a whitening run goes through none of them, and none of them is edited. On v1.0's learner, a script without the order is E2K's loop's run record for record and outcome for outcome, and the model's own `run.learning` gives the same records. A script with the order, on a learner that does not make it, is refused CASE_SET before a frame is read.
+
+**What waits for the definition and LRN-W's learner:** the cases, the model's expectations, the stand-in card answering `lrn_order` and `lrn_cap_order`, the host's call that writes the order, the box's script, and the judge.
+
+## Limits
+
+1. **Nothing of either experiment has run** but its layouts, its sets and its recordings. Every figure about a run is COMPUTED or an ESTIMATE.
+2. **The predictions are floats for an idealised learner.** LRN-W's integer arithmetic, its law on a grid of 2^-24, is not modelled. A law on a grid of 2^-8 would cost at most 2.3e-4.
+3. **The failure probabilities are ESTIMATEs:** Gaussian held-out counts averaged over 100 to 400 training draws. The 0.0005 rests on the tail of 400 draws.
+4. **E1W cannot see either hazard,** nor any fault that matters only when the law is not zero.
+5. **Its scope:** one colour, one pulse, one level, `s16x1`. Nothing of E3W.
+6. **The card's side has run only its layouts and its loop on v1.0's learner.** The loop's order operation has not met a learner that makes it.
+
+## Register
+
+"The parcel's tests" is `python -m pytest -q -p no:cacheprovider tests/test_ew_e1w.py tests/test_ew_e2w.py tests/test_ew_card.py`. Scratch scripts are in the round's scratch folder, `scratch/EW/`, not in the tree.
+
+| # | claim | basis | source or command | falsified by |
+|---|---|---|---|---|
+| EW1 | E1W's layout is E1F's: the figures of its table; its injection sets E1F's SHA-256, 9f6e1f9f... (5,024 records) and 59043120... (116,384) | COMPUTED | `test_ew_e1w_the_setup_is_e1fs_under_new_seeds` and `test_gate_comparison_rules__ew_e1w_rule_1_every_injection_set_is_the_committed_one_by_two_implementations` | those tests |
+| EW2 | The seeds 2026121000 to 2026121003, the tree's seeds with them at least 2^54.20 words apart, these at least 2^56.20 | COMPUTED | `test_ew_e2w_the_setup_is_the_one_stated`, through `test_e2f_drift.tree_seeds` | a seed added nearer |
+| EW3 | E2W's layout: E 720,896, H 737,280, B and L of each form, 90 operations, 9,632 and 55,632 truth records, 61 and 245 recordings | COMPUTED | `test_ew_e2w_the_setup_is_the_one_stated` | that test |
+| EW4 | E2W's injection sets 99486f18... (short) and e0c519a2... (full), worked at 06:06 by a script that imports nothing of the project, before any frame | READ | the round's ledger, EW.md, 06:06; `vectors/ew/injection_sets.json`; `test_gate_comparison_rules__ew_e2w_rule_1_every_injection_set_is_the_committed_one_by_two_implementations` | a digest that differs |
+| EW5 | The recordings: 61 in 7.4 s, 245 in 63.5 s, 13,537,280 frames | MEASURED | `make_recordings.py` (scratch), 2026-12-10 06:11, recorded in the round's ledger at 06:13 | a rerun; the times move with the desktop's load |
+| EW6 | C2 refused INJECTION_SET and C3 refused REPLAY_HASH, written whole and in the payload alone | MEASURED | `test_control_comparison_rules__ew_e2w_rule_1_a_layout_one_window_short_is_refused` and `test_control_comparison_rules__ew_e2w_a_recording_with_one_sample_changed_is_refused`, 2026-12-10 06:13 | a rerun |
+| EW7 | E2W's first-order table, both orders; at order 0 E2K's PREDICTED again | COMPUTED | `test_ew_e2w_the_prediction_is_the_ledgers`, to the ledger's 06:09 | the formula worked again |
+| EW8 | The whitened filter d 2.0072752146, P_D 0.374836; the frozen model d 1.3048382084, P_D 0.153507 | READ | e2k.md, K13 | E2K's figures changed |
+| EW9 | The named set's draws at N 4,096: mean 0.3718, P10 0.3711, P90 0.3725; the law a1 1.8348 +- 0.0069, a2 -0.9023 +- 0.0066 | COMPUTED | `ew_predict.py` (scratch), `e2wfine_400.out`, 400 draws, the ledger's 05:59 | the simulation run again with another seed, within its own spread |
+| EW10 | A correct learner fails E2W's REACHES with probability about 0.0005 full and 0.0001 short; v1.0's with 1.0000 at both | ESTIMATE | the same, through `stats.tolerance.rejection_probability` | the full runs |
+| EW11 | E1W's named set 0.4897 short and 0.4995 full; the law's cost 1.2e-5 short and under 1e-7 full; fails REACHES 4.9e-4 short and 8.7e-5 full | ESTIMATE | `ew_predict.py` (scratch), `e1w_100.out`, 100 draws, the ledger's 05:59; the first order E1F's | the full runs |
+| EW12 | Without the band's corners the named set's figure is about 0.149 at N 4,096; Yule-Walker over one common count about 0.282 | COMPUTED | `ew_corners.py` and `ew_predict.py` (scratch), `e2wfine_400.out`, the ledger's 05:46 and 05:59 | the simulation run again |
+| EW13 | C6: the colour's whitened filter in white noise, d 1.661879, P_D 0.253195, refused with probability above 0.999999 at both forms | COMPUTED | `test_ew_e1w_the_prediction_is_the_ledgers` | that test |
+| EW14 | The tolerances: E1's 0.06276 short, 0.01258 full; STW's at the whitened figure 0.05999 short, 0.01699 full | READ | e1f.md; e2k.md, K18 | either page's figures changed |
+| EW15 | The stated cut: E2W's short form 4 runs, 4,833,280 frames; its full form 7 runs, 46,274,560; each run's frames, first frame, recordings and truth records as in the table | COMPUTED | `test_ew_card_e2w_the_short_form_is_one_learner_piece_and_three_held_runs_of_1024000_frames` and its full form's twin | those tests |
+| EW16 | One segment holds 7,894,923 frames beside a replay under `s16x1` | READ | `hw/e3c/cut.py`, `most_frames`, through `hw/e2k/e2k.py`'s `MOST` | E3C's figure changed |
+| EW17 | C5: a bound at 7,905,280 refused PIECE_LENGTH; at B + 32 and B + 64 PIECE_CUT | MEASURED | `test_ew_card_control_c5_a_bound_moved_past_the_segment_or_off_the_cut_is_refused`, 2026-12-10 06:19 | a rerun |
+| EW18 | E1W's layouts are E1F's but for the seed and the order | MEASURED | `test_ew_card_e1w_each_form_is_e1fs_layout_with_e1ws_seed_and_the_order_2_first`, 2026-12-10 06:19 | a rerun |
+| EW19 | On v1.0's learner, EW's loop is E2K's and the model's on the small plan, 90 operations taken | MEASURED | `test_ew_card_the_loop_on_v10s_learner_is_e2ks_loop_and_the_models_run`, 2026-12-10 06:19; `tests/test_ew_card.py` 11 passed in 3.98 s | a rerun |
+| EW20 | The order and the run loop, the verdict's lines, R1 to R10 | DECISION | the lead's ruling, 06:04, in the round's folder | the lead deciding otherwise |
