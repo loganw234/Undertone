@@ -26,7 +26,9 @@ Round 10, parcel EW. The design is in the round's ledger, `ledger/EW.md` (05:59)
 
   A learner that does not whiten reads 0 there, so a case that needs order 2 is refused on such an image before the reset. `lrn_registers` then reads `lrn_order` and `lrn_cap_order` after `lrn_reset_at`.
 
-**This is narrower than the design's section 5,** which had `lrn_open` read the cap for every case. Read so, every learner case's trace would grow by one read, and `lrn_registers`' answer by two rows. That would change round 5's and round 7's tests of the read order, and the form of every record made again this round. The narrower form gives a whitening case everything the design gives it, and leaves an earlier case as it was. **It is a choice for the lead to rule** (EH4).
+**This is narrower than the design's section 5,** which had `lrn_open` read the cap for every case. Read so, every learner case's trace would grow by one read, and `lrn_registers`' answer by two rows. That would change round 5's and round 7's tests of the read order, and the form of every record made again this round. The narrower form gives a whitening case everything the design gives it, and leaves an earlier case as it was.
+
+**The lead ruled it as proposed** (the coordinator's message, received between 06:53:21 and 06:54:01, EH4). The reason given: the records made again keep their form. And a learner at an order other than 0 could not hide in them, since they are judged word for word against the model at order 0. What it concedes is limit 4. E1W's and E2W's cases pass `order_max`, so v1.1's card day reads both rows.
 
 ## 3. The library's call that writes the order
 
@@ -48,15 +50,15 @@ The core's refusal is neither read nor written: the row is the learner's own. Th
 
 **No C++ change:** `host/slot_parse.cpp` parses the core's records, which are unchanged (BELIEVED, EH5).
 
-## 5. A docstring proposed, not made
+## 5. A docstring changed
 
-`host/library.py`, `lrn_clear`: *"an unmade update's QUANTISE_INPUT is latched at its finish, between calls, and this is how the host reads it."* That stays true at order 0. With the whitening, an update at order 1 or more may also latch WHITEN_LAW at its finish.
+`host/library.py`, `lrn_clear`, said: *"an unmade update's QUANTISE_INPUT is latched at its finish, between calls, and this is how the host reads it."* That stays true at order 0. With the whitening, an update at order 1 or more may also latch WHITEN_LAW at its finish.
 
-**Proposed, for the lead to rule** (the coordinator asked for it by name when the lead accepted EW's own run loop):
+It now says, as proposed and ruled (the coordinator's message, received between 06:53:21 and 06:54:01, EH6):
 
 > an unmade update's QUANTISE_INPUT, or at order 1 or more its WHITEN_LAW (round 10), is latched at its finish, between calls, and this is how the host reads it.
 
-The code needs no change: `lrn_clear` reads any code by name.
+The docstring alone changed. The code needs no change: `lrn_clear` reads any code by name.
 
 ## 6. The tests
 
@@ -77,6 +79,7 @@ The code needs no change: `lrn_clear` reads any code by name.
 1. **Nothing here is held against a kernel.** The fake card models no refusal, and answers what it holds. The stand-in day, the model behind the box's path, holds the calls against the model next, and the card's day against the fabric. Both wait for LRN-W's learner and RTL-W's kernel.
 2. **The fabric's answers to a write of `lrn_order`** (LEARN_ORDER latched in `lrn_refusal`, and the order kept) are the definition's text, as read. RTL-W's design states them for the RTL.
 3. **A case that writes ("order", p) without `--order-max`** is held to the definition's bound alone, not to the build's. The fabric then refuses an order above its cap, and the outcome reads LEARN_ORDER by name. Every case of EW's names its order.
+4. **A case without `order_max` does not read `lrn_order` or `lrn_cap_order`** (EH4, ruled). On v1.1's image, such a case shows the order only through its records. That is every case of rounds 5 to 9, and each record made again from one. Those records are judged word for word against the model at order 0, so a learner whitening at another order would show there as a difference, but no register says which order it ran at. E1W's and E2W's cases pass `order_max`, so their card day reads both rows.
 
 ## 8. Register
 
@@ -87,6 +90,6 @@ The code needs no change: `lrn_clear` reads any code by name.
 | EH1 | The rows: `lrn_order` 0xD58 rw one word, `lrn_cap_order` 0xD5C ro one word, LEARN_ORDER 61, WHITEN_LAW 62, order_max 2, law_frac_bits 24 | READ | `spec/undertone.toml` at 4c21eeb, through `spec/constants.py`; held by `test_ew_the_definitions_rows_are_the_ones_the_host_writes_and_reads` | a change to the definition |
 | EH2 | Section 2's and 3's operations, refusals and reads are as stated | MEASURED | EW's host tests, 2026-12-10 06:48:50 to 06:49:14, among 230 passed with round 5's and round 7's library and run_case tests | a rerun |
 | EH3 | No earlier host test changes and each passes: round 5's and round 7's library tests; the host's suites but the C++ build's (`tests/test_hostp_cxx.py`, not run); and the run_case and stand-in suites of LRN-C, E2C, E3C and S24C | MEASURED | 21 files, 256 passed in 101.59 s, 2026-12-10 06:49:26 to 06:51:11; and the 6 files of EH2 | a rerun |
-| EH4 | The order's rows are read only for a case that names its order | DECISION | this parcel's, 2026-12-10, put to the lead for a ruling | the lead ruling otherwise |
+| EH4 | The order's rows are read only for a case that names its order | DECISION | the lead's ruling, the coordinator's message received between 06:53:21 and 06:54:01 | a later ruling of the lead's |
 | EH5 | `host/slot_parse.cpp` needs no change: the core's records are unchanged | BELIEVED | the definition's diff at 4c21eeb adds no record field | RTL-W's design |
-| EH6 | The proposed docstring of section 5 | DECISION | for the lead to rule; not made | the lead's ruling |
+| EH6 | `lrn_clear`'s docstring names WHITEN_LAW beside QUANTISE_INPUT; the docstring alone changed | DECISION | the lead's ruling, the same message | a later ruling of the lead's |

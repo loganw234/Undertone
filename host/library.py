@@ -1014,8 +1014,8 @@ class Library:
 
     def lrn_clear(self):
         """lrn_refusal read, and a code cleared (a write of 0). Returns its name, or None. It reads a state and does
-        not raise, as `refusals` does not: an unmade update's QUANTISE_INPUT is latched at its finish, between
-        calls, and this is how the host reads it."""
+        not raise, as `refusals` does not: an unmade update's QUANTISE_INPUT, or at order 1 or more its WHITEN_LAW
+        (round 10), is latched at its finish, between calls, and this is how the host reads it."""
         yield from self._lrn()
         code = yield Read(offset("lrn_refusal"))
         if code:

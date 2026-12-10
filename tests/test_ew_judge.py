@@ -95,22 +95,24 @@ def result(part):
 
 
 def verdicts(part, r):
-    """[(V, held, what it rests on)] for V1 to V5 on one part."""
-    why = list(W2.instruments(part))  # clause: instruments
+    """[(V, held, what it rests on)] for V1 to V5 on one part. Each V's condition is one statement, marked as a
+    clause, so that a copy of this file with the clause taken out holds it whatever the part says."""
+    why = list(W2.instruments(part))
     w = r[("whitened", None)]
     named = r[("whitening", W2.NAMED_T)]
     zero = r[("reset", W2.NAMED_T)]
     g = named["gain"]
-    return [
-        ("V1", not why, "the instruments hold" if not why else "; ".join(why)),
-        ("V2", w["reaches"] is not None and w["reaches"]["inside"],  # clause: whitened
-         KJ.said(w["reaches"], w["reaches_refused"])),
-        ("V3", g is not None and g["z_zero"] > GAIN_Z, "gain " + KJ.gained(g)),  # clause: gains
-        ("V4", named["reaches"] is not None and named["reaches"]["inside"],  # clause: reaches
-         KJ.said(named["reaches"], named["reaches_refused"])),
-        ("V5", zero["reaches"] is not None and not zero["reaches"]["inside"],  # clause: power
-         "v1.0's set: " + KJ.said(zero["reaches"], zero["reaches_refused"])),
-    ]
+    held = dict.fromkeys(("V1", "V2", "V3", "V4", "V5"), True)
+    held["V1"] = not why  # clause: instruments
+    held["V2"] = w["reaches"] is not None and w["reaches"]["inside"]  # clause: whitened
+    held["V3"] = g is not None and g["z_zero"] > GAIN_Z  # clause: gains
+    held["V4"] = named["reaches"] is not None and named["reaches"]["inside"]  # clause: reaches
+    held["V5"] = zero["reaches"] is not None and not zero["reaches"]["inside"]  # clause: power
+    rests = {"V1": "the instruments hold" if not why else "; ".join(why),
+             "V2": KJ.said(w["reaches"], w["reaches_refused"]), "V3": "gain " + KJ.gained(g),
+             "V4": KJ.said(named["reaches"], named["reaches_refused"]),
+             "V5": "v1.0's set: " + KJ.said(zero["reaches"], zero["reaches_refused"])}
+    return [(v, held[v], rests[v]) for v in ("V1", "V2", "V3", "V4", "V5")]
 
 
 STATEMENTS = {"V1": "instruments", "V2": "the whitened filter reaches its own figure",
@@ -215,6 +217,7 @@ def judge_e1w(parts, parts_wanted=("full",), out=print):
                        and part["core_equals_baseline_on_first_trials"] and r["own"] is not None and r["own"]["inside"]
                        and r["baseline"] is not None and r["baseline"]["inside"])
         why = W1.instruments(part)
+        v1 = v2 = True
         v1 = e1_held and not why  # clause: e1w-instruments
         v2 = r["e0"] is not None and r["e0"]["inside"]  # clause: e1w-reaches
         ok = ok and v1 and v2
