@@ -49,7 +49,11 @@ Ruled (A1, A2): the candidates are orders 1 and 2, `order_max`. Order 0 is v1.0'
 3. give each set its own threshold, k = floor(0.01 m) of its signal-free reads above it;
 4. the set that finds the most injections wins; a tie goes to the smaller order.
 
-The scores and counts are integers, so the choice is exact. The step reads training blocks 64 to 127 and nothing else. **It is E3W's, on the lead's word, in a FREE window after LRN-W's model is merged** (A8); its `order.json` is committed with its sum before any full run, and its output is kept in the ledger. *Not yet made: it waits for LRN-W's model.* *Built:* the rule's counting, choice and refusals (`tests/test_e3w_experiment.py`: `found_on`, `choose_order`, `check_order_rows`). The count is held there to an integer count made by other code. It was tried on the short form's 64 calibration blocks, where the whitened filter found 3,693 of 4,096 against the matched filter's 2,033 (MEASURED, 06:42).
+The scores and counts are integers, so the choice is exact. The step reads training blocks 64 to 127 and nothing else. **It is E3W's, on the lead's word** (A8). It runs from E3W's tree once LRN-W's model is merged and this file's code committed, so that its result is the tree's by commit. It runs at 11:30 or later on 2026-12-10, under a booking the lead makes, as E3W's only run then (the lead's ruling, recorded in the round's ledger, E3W.md, 07:35). Its `order.json` is committed with its sum before any full run, and its output is kept in the ledger.
+
+*Built:*
+- the rule's counting, choice and refusals (`tests/test_e3w_experiment.py`: `found_on`, `choose_order`, `check_order_rows`). The count is held there to an integer count made by other code. It was tried on the short form's 64 calibration blocks, where the whitened filter found 3,693 of 4,096 against the matched filter's 2,033 (MEASURED, 06:42);
+- the step itself, `order_step`, and its command, `python tests/test_e3w_experiment.py --order MPP CDM HDH SRN --data <recordings> --out <file>`. At each candidate it runs the model's learner over frames 0 to E - 1 alone, the order written at 0 and the update named at E, with no commit. On the short form those runs make, at orders 1 and 2, the sets the whole learner run makes (`test_e3w_experiment_the_order_steps_runs_over_the_training_alone_make_the_full_runs_sets`). Its time is an ESTIMATE of about 26 s an order a station, from the learner's 79,674 frames a second (MEASURED, 06:50).
 
 ## The prediction, committed before any run
 
@@ -89,21 +93,25 @@ The scores and counts are integers, so the choice is exact. The step reads train
 
 ## Beyond the bound, measured in software for the record
 
-Ruled (lead.md 06:14): orders 3, 4, 6 and 8 at each station on the named blocks, made by `model.whiten`'s own law and pass, on lag sums the experiment takes over the named label-0 windows. Those sums are held equal to the learner's own `updates[i]["lags"]` at orders 1 and 2 before any higher lag is used. Each set is quantised by the learner's own `quantise`, read on the held-out stretch as the named model is, at its own threshold, and reported in a table of its own. The named model, the readings and the judge are unchanged. **If `model.whiten` cannot take p above 2 without a change to `model/`, the extension is dropped and that is written here as a limit;** a WHITEN_LAW at a higher order is reported, not refused around. *Waits for LRN-W's model.*
+Ruled (lead.md 06:14): orders 3, 4, 6 and 8 at each station on the named blocks, made by `model.whiten`'s own law and pass, on lag sums the experiment takes over the named label-0 windows. Those sums are held equal to the learner's own `updates[i]["lags"]` at orders 1 and 2 before any higher lag is used. Each set is quantised by the learner's own `quantise`, read on the held-out stretch as the named model is, at its own threshold, and reported in a table of its own. The named model, the readings and the judge are unchanged. **If `model.whiten` cannot take p above 2 without a change to `model/`, the extension is dropped and that is written here as a limit;** a WHITEN_LAW at a higher order is reported, not refused around.
+
+**It needs no change to `model/`:** `model.whiten.whitened(d, lags, taps, channels, order, frac_bits)` is general in p (2p at most T), and its docstring names E3W's orders. *Built:* `sums_of` takes D and the label-0 lags 0 to 8 over the named windows. At the named blocks they are held to the learner's own update: its counts, D, and lags 0 to `order_max`. `set_at` then makes each set by `whiten.whitened` and the learner's `quantise`. In the full run the rows are the part's `curve` rows with `beyond_the_bound` true; the judge prints them and judges none.
+
+On the short form, orders 3, 4, 6 and 8 each made a set. They found 7,376, 7,377, 7,381 and 7,383 of 8,192 against order 2's 7,387, each AHEAD of the matched filter, and there was no WHITEN_LAW (MEASURED, 07:03 in E3W's scratch copy with LRN-W's model, and in the gate). In that colour, whose law is of order 2, nothing above order 2 adds anything.
 
 ## The comparison rules, as a gate
 
 E3S's five rules, under E3W's name, and three more. Tests named `test_gate_comparison_rules__e3w_...` and their controls `test_control_comparison_rules__e3w_...` hold them under the gate row E3S's tests already hold; **no new gate row** (A9).
 1. Every injection set is the committed one, before a frame is drawn. *Built:* `vectors/e3w/injection_sets.json` holds each station's set on E3W's stream and the short form's, each digest worked by four codes that agree (the cut's, E3S's `e3sets.py`, E1's independent digest and the model's `records.digest`); a station's set, moved back to E3S's stream, is E3S's committed set on those blocks (`tests/test_e3w_cut.py`); its control plants six schedules that are not the committed one, each refused INJECTION_SET (`tests/test_e3w_experiment.py`).
-2. Every figure is read from the held-out stretch: the learner is handed frames below E and their truth records; the order step, training blocks 64 to 127.
-3. Each model has its own threshold at pfa 0.01; a comparison at an equal threshold is refused.
-4. A rate below the floor is labelled.
-5. The reported model is the named one at every station: the learner at `order.json`'s order, made at E and committed at c by the learner's run, its set held to the probe and to the part.
+2. Every figure is read from the held-out stretch: the learner is handed frames below E and their truth records; the order step, training blocks 64 to 127. *Built:* E3S's `split` refuses a read before H, TRAINED_ON; the run's facts hold the one update at E and the last window judged at E. Its control: a record moved to H - 1 is TRAINED_ON, and an update named after E gives two reasons.
+3. Each model has its own threshold at pfa 0.01; a comparison at an equal threshold is refused. *Built:* E1's recount, `compare_at_equal_rate`, before the judge. Its control: the named model at the matched filter's threshold is UNEQUAL_FALSE_ALARM_RATE.
+4. A rate below the floor is labelled. *Built:* `not_as_stated` holds the part's label to E1's for its m.
+5. The reported model is the named one at every station: the learner at `order.json`'s order, made at E and committed at c by the learner's run, its set held to the probe and to the part. *Built:* `not_as_stated` holds the plan, the order, the named model, every model's set to its blob hash, the run's facts, the training replay (0 records differ) and the probe (rank 64, exact, the named set). v1.0's set is held to E3S's committed coefficients, and v1.0's and the matched filter's counts to E3S's own. `report` refuses a station left out and v1.0 reported in the named model's place, NOT_THE_NAMED_MODEL.
 6. *(new)* Every recording read is the committed one: each payload's SHA-256 is `blocks.json`'s, for the training blocks, the gap and the held-out blocks alike. *Built:* the experiment's reader replays each recording by the model's source and refuses it, RECORDING_SET with the file named, before any of its frames is handed on, unless its payload's SHA-256 and its frames are the cut's listing's (`tests/test_e3w_experiment.py`, on recordings it makes; the full run reads E3's recordings in place).
-7. *(new)* The order is fixed before the run from the training stretch alone, `order.json` committed with its sum; the full run refuses any other order.
+7. *(new)* The order is fixed before the run from the training stretch alone, `order.json` committed with its sum; the full run refuses any other order. *Built:* `committed_order` reads `vectors/e3w/order.json` and refuses, ORDER_SET, a missing file, a missing station, and an order that is not an int of the candidates. `--full` reads nothing before it. Its control plants five such faults, each ORDER_SET; a committed order of 1 reads 1.
 8. *(new)* The prediction is committed before the run, with its script, which imports nothing of `model/`, `learn/` or `stats/`. *Built:* `tests/test_e3w_prediction.py`, whose control plants seven imports and refuses each.
 
-Rules 2 to 7 wait for LRN-W's model, except where marked built.
+Every rule is built. The tests of rules 2 to 5 run on the short form's part, made once a session (about 50 s with LRN-W's model; MEASURED in E3W's scratch copy, 07:03).
 
 ## The short form, in the gate
 
@@ -113,7 +121,21 @@ Ruled (A7): E3S's short plan with the learner's run at its scale and **the noise
 - **the amplitude:** E3S's rule on the short form's own calibration blocks, **118,120 / 65,536** (H 1,748), committed in `vectors/e3w/injection_sets.json` and worked again in the gate;
 - **its seeds:** 2026121014 against the matched filter, 2026121024 against v1.0, 2026121034 for the carry.
 
-**Its known answer is the statistics'** (`stats.coloured.figure`, worked at 06:35 before any run; held at nine digits): at this amplitude in this colour **the matched filter's d is 2.35147541, P_D 0.510; the whitened filter's 3.61748687, P_D 0.902.** E2K's first-order formula for a learner's error at 4,096 windows a label (COMPUTED, an ESTIMATE of what a learner reaches): v1.0's learner d 2.345, P_D 0.508; a learner that whitens by the law known exactly, d 3.613, P_D 0.901. So the named model at order 2 is expected to reach the whitened filter and to be AHEAD of the matched filter and of v1.0, and v1.0 to REACH the matched filter. *The run itself waits for LRN-W's model.* Its time is an ESTIMATE of under 2 minutes; the colour's 3,670,016 frames took 11.4 s (MEASURED, 06:35).
+**Its known answer is the statistics'** (`stats.coloured.figure`, worked at 06:35 before any run; held at nine digits): at this amplitude in this colour **the matched filter's d is 2.35147541, P_D 0.510; the whitened filter's 3.61748687, P_D 0.902.** E2K's first-order formula for a learner's error at 4,096 windows a label (COMPUTED, an ESTIMATE of what a learner reaches): v1.0's learner d 2.345, P_D 0.508; a learner that whitens by the law known exactly, d 3.613, P_D 0.901. So the named model at order 2 is expected to reach the whitened filter and to be AHEAD of the matched filter and of v1.0, and v1.0 to REACH the matched filter.
+
+**What the run gives** (MEASURED with LRN-W's model; `test_gate_statistics__e3w_the_short_form_whitens_in_e2ks_colour_and_v1_reaches_the_matched_filter`):
+
+| model | found of 8,192 | P_D | the statistics' figure, `check_whitened` |
+|---|---|---|---|
+| the matched filter | 4,229 | 0.5162 | inside d_matched's, z 0.55 |
+| v1.0's learner | 4,297 | 0.5245 | inside d_matched's, z 1.31 |
+| **the named model, order 2** | **7,387** | **0.9017** | inside d_whitened's: 0.90173 against 0.90173, z 0.00006 |
+
+- **The comparisons:** named against matched -0.3855, se 0.0118, AHEAD; named against v1.0 -0.3772, se 0.0108, AHEAD; v1.0 against matched -0.0083, se 0.0044, REACHES.
+- **The learned law** is (30,696,628, -15,056,422) / 2^24 = (1.8297, -0.8974), against the colour's (1.835, -0.903).
+- **Each run is the plan's:** one update [524,288, 4,096 pairs a label, made], the training replay 0 records differing, the probe rank 64, exact, the named set.
+
+The colour's 3,670,016 frames took 11.4 s (MEASURED, 06:35).
 
 ## The controls
 
@@ -122,17 +144,18 @@ Each names the fault it plants; what each prints is recorded here at the build.
 | control | fault planted | refused as | state |
 |---|---|---|---|
 | C1 | a training block's file carrying another committed block's payload | its payload hash against `blocks.json`, the file named | **built:** RECORDING_SET, the file named, no frame of it handed on (`tests/test_e3w_experiment.py`) |
-| C2 | the training stretch one block short | NOT_THE_NAMED_MODEL: 15,872 pairs, not 16,384 | waits |
+| C2 | the training stretch one block short | NOT_THE_NAMED_MODEL: 15,872 pairs, not 16,384 | **built, on the short form:** the update named a block early holds 3,968 pairs a label, not 4,096; the run's outcomes and updates are not the plan's (two reasons) |
 | C3 | a recording with one sample changed: (a) header hash as it was, (b) made again, (c) on the card, s-changed | (a) REPLAY_HASH; (b) `blocks.json`'s hash; (c) the first differing record, SEEN | **(a) and (b) built:** REPLAY_HASH by the model's parse, and RECORDING_SET; a recording one frame short, RECORDING_SET. (c) waits for the card side |
 | C4 | a piece cut off its bound, each condition alone | PIECE_CUT, PIECE_LENGTH, PIECE_SET by name | **built:** eleven plants in `tests/test_e3w_cut.py`, each refused by its name |
-| C5 | a named model changed after its hash: a coefficient, `order.json`'s order, the prediction | NOT_THE_NAMED_MODEL; the sums check; the full run's refusal | waits |
+| C5 | a named model changed after its hash: a coefficient, `order.json`'s order, the prediction | NOT_THE_NAMED_MODEL; the sums check; the full run's refusal | **built:** in a part after its run, a coefficient of the named set moved gives 2 reasons, and another order reported gives 1; `order.json` without the station, or naming order 0, 3 or "2", is ORDER_SET (rule 7's control); the prediction is held by its sum in `vectors/e3w/SHA256SUMS` |
 | C6 | the order step handed a held-out block | TRAINED_ON | **built:** a held-out block, training block 63 and the gap's calibration block, each TRAINED_ON; orders 0 and 3 offered to the rule, each NOT_THE_NAMED_MODEL |
-| C7 | an update named after H | rule 2's refusal | waits |
-| C8 | a comparison at an equal threshold | rule 3's refusal | waits |
-| C9 | the probe: 63 records; a score moved; the set moved | rank 63; not exact; the moved set | waits |
+| C7 | an update named after H | rule 2's refusal | **built:** an update named after E: the run's updates and its last window judged are not the plan's (two reasons); a read moved to H - 1, TRAINED_ON |
+| C8 | a comparison at an equal threshold | rule 3's refusal | **built:** UNEQUAL_FALSE_ALARM_RATE |
+| C9 | the probe: 63 records; a score moved; the set moved | rank 63; not exact; the moved set | **built:** 63 records rank 63 and solve no set; one score moved by one is not exact; v1.0's set's records solve to v1.0's set and not to the named one |
 | C10 | one record of a card run moved by one | DIFFERENT at that record, its field and values | waits |
 | C11 | `predict.py` importing what it predicts | the import test | **built:** seven planted imports, each refused |
-| C12 | order 0's set with one tap moved | its hold against E3S's coefficients | waits |
+| C12 | order 0's set with one tap moved | its hold against E3S's coefficients | **built:** HDH's committed part with one tap of v1.0's set moved: "v1.0's set is not E3S's named set"; one of v1.0's counts moved: "v1.0 and the matched filter do not count E3S's own found" |
+| C13 | a part changed after its run in a judge's field: the gap's block read, a judge's count, the probe on 63 records, a counted rate labelled an extrapolation | NOT AS STATED | **built:** each 1 reason (rules 4, 5 and 7's control) |
 
 ## The full run, which is the lead's
 
@@ -140,7 +163,14 @@ Each names the fault it plants; what each prints is recorded here at the build.
     python tests/test_e3w_experiment.py --full <S> --data <recordings> --out <part>
     python tests/test_e3w_experiment.py --judge <the four parts>
 
-The order step first, then a part a station, then the judge. Its time is an ESTIMATE of 5 to 10 minutes a station. *The commands wait for LRN-W's model.* `E3W-software.md` is written by E3W after the lead's run, on his word (A10).
+The order step first, then a part a station, then the judge. `--full` reads `order.json` first and refuses a station without a committed order, ORDER_SET, before any recording is opened.
+
+**Its time, an EXTRAPOLATION of about 5 to 6 minutes a station,** 20 to 25 one after another:
+- two learner runs over [0, H), about 1 minute, at 79,674 frames a second (MEASURED, 06:50);
+- the judge, about 214 s of a part's 17 model reads, 17 comparisons and 3 carries. One read took 1.0 s, one comparison with its joins 10.2 s and one carry 7.8 s, on synthetic reads of HDH's sizes with no recording opened (MEASURED, 07:08; `e3w_judge_cost.py` in the round's scratch);
+- the replay of 433 recordings and E3S's 128 training blocks.
+
+`E3W-software.md` is written by E3W after the lead's run, on his word (A10).
 
 ## Limits
 
