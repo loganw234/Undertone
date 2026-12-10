@@ -59,6 +59,7 @@ for _path in (ROOT, HERE):              # run as a script: the tree, and E1's, E
         sys.path.insert(0, _path)
 
 from model import records, source  # noqa: E402
+from model.refusal import Refusal  # noqa: E402
 from stats import theory  # noqa: E402
 from learn.errors import LearnRefusal  # noqa: E402
 from hw.e3c import cut as E3CUT  # noqa: E402
@@ -253,6 +254,41 @@ def write_recordings(p, folder):
     return out
 
 
+_recordings = {}
+
+
+def committed_recordings(form):
+    """vectors/ew/recordings.json's listing of a form."""
+    if not _recordings:
+        with open(os.path.join(VECTORS, "recordings.json"), encoding="utf-8") as fh:
+            _recordings.update(json.load(fh)["forms"])
+    return _recordings[form]
+
+
+def record_form(form, folder):
+    """Write a form's recordings in `folder` and hold them to the committed listing. Returns 0 when they are it."""
+    p = plan(form)
+    os.makedirs(folder, exist_ok=True)
+    written = write_recordings(p, folder)
+    try:
+        want = committed_recordings(form)
+    except (OSError, KeyError):
+        want = None
+    print(json.dumps(written, indent=1))
+    same = written == want
+    print("E2W %s: %d recordings written in %s, %d frames; %s" % (
+        form, len(written), folder, sum(e["frames"] for e in written),
+        "each the committed one" if same else "NOT the committed listing"))
+    return 0 if same else 1
+
+
+def main(argv):
+    if len(argv) == 3 and argv[0] == "--record" and argv[1] in ("short", "full"):
+        return record_form(argv[1], argv[2])
+    print("usage: python tests/test_ew_e2w.py --record short|full <folder>", file=sys.stderr)
+    return 2
+
+
 # ------------------------------------------------------------ the tests
 
 def tree_seeds():
@@ -352,3 +388,59 @@ def test_control_comparison_rules__ew_e2w_rule_1_a_layout_one_window_short_is_re
         with pytest.raises(LearnRefusal) as e:          # and a plan whose name no set is committed for
             check_injection_set(dict(p, name="other"), schedule_for(p))
         assert e.value.name == "INJECTION_SET"
+
+
+# ------------------------------------------------------------ the recordings
+
+@pytest.fixture(scope="module")
+def short_folder(tmp_path_factory):
+    """The short form's recordings, written once for this file's tests in a temporary folder."""
+    folder = tmp_path_factory.mktemp("ew-e2w-short")
+    written = write_recordings(plan("short"), str(folder))
+    return str(folder), written
+
+
+def test_ew_e2w_the_recordings_are_the_committed_ones(short_folder):
+    folder, written = short_folder
+    assert written == committed_recordings("short"), "the short form's files are the committed ones"
+    for form in ("short", "full"):
+        listing = committed_recordings(form)
+        assert [(e["first"], e["first"] + e["frames"]) for e in listing] == recording_blocks(plan(form)), form
+        assert [e["file"] for e in listing] == [recording_name(plan(form), k) for k in range(len(listing))], form
+        assert len({e["payload_sha256"] for e in listing}) == len(listing), "no two files the same noise"
+    assert (len(committed_recordings("short")), len(committed_recordings("full"))) == (61, 245)
+    # the first two files replayed are the stream's first frames
+    head = list(K.replayed(folder, committed_recordings("short")[:2], []))
+    frames = iter(drift(plan("short")))
+    assert head == [next(frames) for _ in range(2 * 16384)]
+
+
+def test_control_comparison_rules__ew_e2w_a_recording_with_one_sample_changed_is_refused(short_folder, tmp_path):
+    """Control C3: one sample of one recording after the change, changed by one, written again with its own header
+    (so the file is a good recording of other noise), is refused against the listing, REPLAY_HASH; the same change
+    made in the payload alone, the header left, is refused by the model's replay itself."""
+    folder, written = short_folder
+    k = 9                                          # frames 147,456 .. 163,839: after the change, before the reset at 12
+    e = written[k]
+    frames = list(K.replayed(folder, [e], []))
+    changed = list(frames)
+    changed[100] = tuple(v + 1 for v in changed[100])
+    path = str(tmp_path / e["file"])
+    source.record(PROFILE, changed, path)
+    with pytest.raises(Refusal) as got:
+        list(K.replayed(str(tmp_path), [e], []))
+    assert got.value.name == "REPLAY_HASH"
+    with open(os.path.join(folder, e["file"]), "rb") as fh:
+        data = bytearray(fh.read())
+    data[source.HEADER_BYTES + 200] ^= 1           # one bit of one sample, the header's hash left as it was
+    with open(path, "wb") as fh:
+        fh.write(bytes(data))
+    with pytest.raises(Refusal) as got:
+        list(K.replayed(str(tmp_path), [e], []))
+    assert got.value.name == "REPLAY_HASH"
+    print("CONTROL E2W recordings: file %d with one sample changed refused, REPLAY_HASH, written again whole and "
+          "changed in its payload alone" % k)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
