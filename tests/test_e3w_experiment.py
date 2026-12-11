@@ -991,10 +991,10 @@ def test_e3w_experiment_the_short_forms_noise_is_its_own_stream_far_from_every_k
 def test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator():
     """Every seed a part's plan hands a draw: its comparisons' (one against the matched filter, which every comparison
     against it takes, the curve's among them; one against v1.0) and its six carries'; and the short form's noise. Each
-    is one of E3W's (tests/test_e3w_prediction.py's ALL_SEEDS, which no other file of the tree holds). A seed two
-    draws share is either two parts' (numpy's generator on two stations' own blocks: the same block positions drawn in
-    each, and no figure joins stations) or, once, the short form's noise (the model's generator) and its named
-    model's carry by halves (numpy's): the generators differ."""
+    is one of E3W's (tests/test_e3w_prediction.py's ALL_SEEDS, which no other file under its SEED_TOPS holds). A seed
+    two draws share is either two parts' (numpy's generator on two stations' own blocks: the same block positions
+    drawn in each, and no figure joins stations) or, once, the short form's noise (the model's generator) and its
+    named model's carry by halves (numpy's): the generators differ."""
     import test_e3w_prediction as P
     noise = SHORT_RULE["noise"]["seed"]
     uses = {noise: [("short", "noise, the model's generator")]}
