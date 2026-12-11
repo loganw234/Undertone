@@ -108,6 +108,14 @@ LRN_STATUS = C.REGISTER_BITS["lrn_status"]
 for _name in LRN_CAPS + LRN_COUNTS + ("lrn_update_at", "lrn_status", "lrn_refusal", "lrn_reset_at"):
     if _name not in C.REGISTERS:
         raise ImportError("host/library.py reads the learner's register %s, which the definition does not declare" % _name)
+# The learner that whitens (round 10, parcel EW; docs/host/ew.md): `lrn_set_order` writes lrn_order, and lrn_open
+# reads lrn_cap_order. Both rows are read only for a case that names the order it needs (`lrn_open`'s `order_max`),
+# so a case of rounds 5 to 9 makes the same operations and reads the same rows as before, on any image. Not in
+# LEARNER_PROCEDURES, whose seven names tests/test_lrn_c_library.py and tests/test_e2c_library.py hold.
+WHITEN_PROCEDURES = ("lrn_set_order",)
+for _name in ("lrn_order", "lrn_cap_order"):
+    if _name not in C.REGISTERS:
+        raise ImportError("host/library.py reads the learner's register %s, which the definition does not declare" % _name)
 
 
 def offset(name, word=0):
@@ -872,28 +880,42 @@ class Library:
     learner_caps = None          # what lrn_open read: {"count_bits", "update_frames"}; a class default, so that
                                  # Library.__init__ stays as it was
 
-    def lrn_open(self, count_bits=None, update_frames=None):
+    def lrn_open(self, count_bits=None, update_frames=None, order_max=None):
         """Read the learner's two capability registers and refuse, LEARN_BOUND, a build whose learner is outside
         the definition's bounds (count_bits 1..LEARN_COUNT_BITS, update_frames 0..LEARN_UPDATE_FRAMES), a kernel
         with no learner among them (it reads 0 at 0xD00 to 0xDFF), or one that is not what the case names.
-        Runs `open` first if it has not run. Writes nothing. Returns {"count_bits", "update_frames"}."""
+        Runs `open` first if it has not run. Writes nothing. Returns {"count_bits", "update_frames"}.
+
+        With `order_max` (round 10, parcel EW; docs/host/ew.md), the order the case's model learner is made with: it
+        must be an int 0..LEARN_ORDER_MAX, else LEARN_BOUND before any read; lrn_cap_order is read third, refused
+        LEARN_BOUND outside 0..LEARN_ORDER_MAX or when it is not `order_max`, and the answer gains "order_max". A
+        learner that does not whiten reads 0 there. Without it, lrn_cap_order is not read."""
+        if order_max is not None and not _is_int(order_max, 0, C.LEARN_ORDER_MAX):
+            raise Refusal("LEARN_BOUND", "the case's model run needs order_max %r, outside 0..%d"
+                          % (order_max, C.LEARN_ORDER_MAX))
         yield from self._ident()
         bits = yield from self._value("lrn_cap_count_bits")
         frames = yield from self._value("lrn_cap_update_frames")
+        orders = None if order_max is None else (yield from self._value("lrn_cap_order"))
         wrong = []
         if not 1 <= bits <= C.LEARN_COUNT_BITS:
             wrong.append("lrn_cap_count_bits reads %d, outside 1..%d" % (bits, C.LEARN_COUNT_BITS))
         if not 0 <= frames <= C.LEARN_UPDATE_FRAMES:
             wrong.append("lrn_cap_update_frames reads %d, outside 0..%d" % (frames, C.LEARN_UPDATE_FRAMES))
+        if orders is not None and not 0 <= orders <= C.LEARN_ORDER_MAX:
+            wrong.append("lrn_cap_order reads %d, outside 0..%d" % (orders, C.LEARN_ORDER_MAX))
         if wrong:
             if bits == 0 and frames == 0:
                 wrong.append("no learner answers at 0x%X to 0x%X: a kernel without the learner reads 0 there"
                              % (C.BLOCKS["learner"][0], C.BLOCKS["learner"][1] - 1))
             raise Refusal("LEARN_BOUND", "; ".join(wrong))
-        for asked, have, what in ((count_bits, bits, "count_bits"), (update_frames, frames, "update_frames")):
+        for asked, have, what in ((count_bits, bits, "count_bits"), (update_frames, frames, "update_frames"),
+                                  (order_max, orders, "order_max")):
             if asked is not None and asked != have:
                 raise Refusal("LEARN_BOUND", "the case's model run needs %s %r; the build's is %d" % (what, asked, have))
         self.learner_caps = {"count_bits": bits, "update_frames": frames}
+        if orders is not None:
+            self.learner_caps["order_max"] = orders
         return dict(self.learner_caps)
 
     def _lrn(self):
@@ -953,6 +975,23 @@ class Library:
         yield from self._lrn_after(False, "the reset at %d" % at)
         return {"at": at}
 
+    def lrn_set_order(self, order):
+        """Write lrn_order (round 10, parcel EW; docs/host/ew.md): the order the next update named whitens by. The
+        learner latches it at an update's naming, takes a write at any time, and keeps it over its own reset; it is 0
+        when the learner is made and after krn_reset. LEARN_ORDER before any write for an order that is not an int
+        0..the build's lrn_cap_order, as `lrn_open` read it with `order_max`, or 0..LEARN_ORDER_MAX when it was not
+        read (a bool is not an int here). A code already latched in lrn_refusal is raised with nothing written. Then
+        lrn_refusal read back: the fabric's LEARN_ORDER (the order above the build's), cleared and raised. The core's
+        refusal is not read: the row is the learner's own."""
+        caps = yield from self._lrn()
+        top = caps.get("order_max", C.LEARN_ORDER_MAX)
+        if not _is_int(order, 0, top):
+            raise Refusal("LEARN_ORDER", "an order of %r; this build's learner takes 0..%d" % (order, top))
+        yield from self._lrn_latched(False, "lrn_set_order")
+        yield Write(offset("lrn_order"), order)
+        yield from self._lrn_after(False, "the order %d" % order)
+        return {"order": order}
+
     def lrn_commit(self, at):
         """`commit`'s writes, read back from the learner as well as the core: UPDATE_UNFINISHED (the learner held
         the commit back, and counted it lrn_early), or the core's SWAP_PENDING, SWAP_INDEX, SWAP_EPOCH."""
@@ -975,8 +1014,8 @@ class Library:
 
     def lrn_clear(self):
         """lrn_refusal read, and a code cleared (a write of 0). Returns its name, or None. It reads a state and does
-        not raise, as `refusals` does not: an unmade update's QUANTISE_INPUT is latched at its finish, between
-        calls, and this is how the host reads it."""
+        not raise, as `refusals` does not: an unmade update's QUANTISE_INPUT, or at order 1 or more its WHITEN_LAW
+        (round 10), is latched at its finish, between calls, and this is how the host reads it."""
         yield from self._lrn()
         code = yield Read(offset("lrn_refusal"))
         if code:
@@ -989,7 +1028,9 @@ class Library:
         last lrn_reset_at (round 7, parcel E2C: r while a reset is named and not made, else 0), so that every earlier
         read keeps its place. Each 64-bit counter is read lower word then upper word, one after the other: the lower
         read holds that counter's upper word for the next. lrn_reset_at's two words are read the same way, and nothing
-        holds them: a reset made between the two reads would read r's lower word and 0 (docs/host/e2c.md, limits)."""
+        holds them: a reset made between the two reads would read r's lower word and 0 (docs/host/e2c.md, limits).
+        When `lrn_open` was given `order_max` (round 10, parcel EW; docs/host/ew.md), lrn_order and lrn_cap_order
+        are read after lrn_reset_at, "lrn_order" and "lrn_cap_order" in the answer; otherwise neither is read."""
         yield from self._lrn()
         out = {"lrn_update_at": (yield from self._value("lrn_update_at"))}
         word = yield Read(offset("lrn_status"))
@@ -1004,6 +1045,9 @@ class Library:
         for name in LRN_CAPS:
             out["caps"][name] = yield from self._value(name)
         out["lrn_reset_at"] = yield from self._value("lrn_reset_at")
+        if "order_max" in self.learner_caps:     # round 10, parcel EW: a case that names its order reads its rows last
+            out["lrn_order"] = yield from self._value("lrn_order")
+            out["lrn_cap_order"] = yield from self._value("lrn_cap_order")
         return out
 
     # -------------------------------------------------------------- the replay (round 8, parcel E3C)
