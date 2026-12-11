@@ -1,0 +1,38 @@
+identity: id 0x554E4454, spec_version 1, spec_hash 7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85, profile s24x3
+caps: {"cap_blob_versions": 6, "cap_channels": 3, "cap_coeff_bits": 18, "cap_filters": 4, "cap_hidden": 12, "cap_hidden_shift": 31, "cap_inject_pending": 1024, "cap_noise_table": 32767, "cap_pool": 65536, "cap_record_queue": 512, "cap_rectifiers": 3, "cap_rows": 4, "cap_sample_bits": 24, "cap_score_shift": 31, "cap_taps": 128}
+ok   cap_blob_versions      the image says 6, the build's file 6
+ok   cap_channels           the image says 3, the build's file 3
+ok   cap_coeff_bits         the image says 18, the build's file 18
+ok   cap_filters            the image says 4, the build's file 4
+ok   cap_hidden             the image says 12, the build's file 12
+ok   cap_hidden_shift       the image says 31, the build's file 31
+ok   cap_inject_pending     the image says 1024, the build's file 1024
+ok   cap_noise_table        the image says 32767, the build's file 32767
+ok   cap_pool               the image says 65536, the build's file 65536
+ok   cap_record_queue       the image says 512, the build's file 512
+ok   cap_rectifiers         the image says 3, the build's file 3
+ok   cap_rows               the image says 4, the build's file 4
+ok   cap_sample_bits        the image says 24, the build's file 24
+ok   cap_score_shift        the image says 31, the build's file 31
+ok   cap_taps               the image says 128, the build's file 128
+ok   lrn_cap_count_bits     the image says 32, the build's file 32
+ok   lrn_cap_update_frames  the image says 256, the build's file 256
+ok   cap_filters      at     refusal  0 none                 
+ok   cap_filters      past   refusal  4 SHAPE_FILTERS        
+ok   cap_taps         at     refusal  0 none                 
+ok   cap_taps         past   refusal  5 SHAPE_TAPS           
+ok   cap_pool         at     refusal  0 none                 
+ok   cap_pool         past   refusal 14 SHAPE_POOL           
+ok   cap_score_shift  at     refusal  0 none                 
+ok   cap_score_shift  past   refusal 15 SHAPE_SHIFT          
+ok   cap_hidden       at     refusal  0 none                 
+ok   cap_hidden       past   refusal 38 SHAPE_HIDDEN         
+ok   cap_hidden_shift at     refusal  0 none                 
+ok   cap_hidden_shift past   refusal 39 SHAPE_HIDDEN_SHIFT   
+ok   cap_sample_bits  at     refusal  0 none                 
+ok   cap_sample_bits  past   refusal  1 PROFILE_UNKNOWN      
+ok   cap_channels     at     refusal  0 none                 
+ok   cap_channels     past   refusal  1 PROFILE_UNKNOWN      
+ok   cap_rows         at     refusal  0 none                 
+ok   cap_rows         past   refusal 12 SHAPE_ROWS           
+PASS s24c.shapes: the image is s24x3, its 17 capability registers the build's, every shape at a capability taken and every one past it refused by its name

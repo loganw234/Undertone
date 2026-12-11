@@ -1,0 +1,66 @@
+[
+ {
+  "op": "update",
+  "arg": 1048576,
+  "after": 0
+ },
+ {
+  "op": "clear",
+  "after": 1052928
+ },
+ {
+  "op": "update",
+  "arg": 3145728,
+  "after": 1052928
+ },
+ {
+  "op": "commit",
+  "arg": 4194304,
+  "after": 1052928
+ },
+ {
+  "op": "write_shadow",
+  "blob": "blank.blob",
+  "after": 1052928
+ },
+ {
+  "op": "update",
+  "arg": 3146240,
+  "after": 1052928
+ },
+ {
+  "op": "commit",
+  "arg": 4194304,
+  "after": 3150080
+ },
+ {
+  "op": "update",
+  "arg": 6291456,
+  "after": 3150080
+ },
+ {
+  "op": "write_shadow",
+  "blob": "blank.blob",
+  "after": 3150080
+ },
+ {
+  "op": "commit",
+  "arg": 1,
+  "after": 4198401
+ },
+ {
+  "op": "update",
+  "arg": 1,
+  "after": 4198401
+ },
+ {
+  "op": "update",
+  "arg": 5242880,
+  "after": 4198401
+ },
+ {
+  "op": "commit",
+  "arg": 6291456,
+  "after": 5247232
+ }
+]

@@ -1,0 +1,21 @@
+{
+ "kind": "replay",
+ "case": "replay_order",
+ "profile": "s24x3",
+ "frames": 1048640,
+ "seed": 2026120711,
+ "sigma": [
+  3579,
+  1
+ ],
+ "epoch": 0,
+ "truth_records": 4095,
+ "blob_sha256": "f93f744dd07ae57d93a5cc7c45c906cc08bbef6211b3f495dceae33a2d6bf55f",
+ "recordings": 64,
+ "frames_each": 16385,
+ "baked_pulses": 4095,
+ "blob": "e0's matched filter, gains (3, -2, 1)",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "control_of": "replay/replay",
+ "expected_is": "its own list's run; the run must DIFFER from replay/replay's at the predicted record"
+}

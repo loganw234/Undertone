@@ -1,0 +1,105 @@
+== 08:01:13 s24x3 on the card at /data/undertone-r9/s24c/run-080113; host tree /data/undertone-r10/s24c/host-cb17547; image /data/undertone-r10/img-s24a/out/undertone_hw.xclbin; cases /data/undertone-r10/s24c/cases-s24c-cb17547; runs: all
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, cb1754774aa1139d4f07bc4c4c5d13efe67f474a, and its profile, s24x3, is the packaging's and the link's
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is c7e4c9a992149515c0abdb9c391a8ab47b5d8d04f5ae45a7d899d304c6bc86f0; the manifest says 07e4c9a992149515c0abdb9c391a8ab47b5d8d04f5ae45a7d899d304c6bc86f0
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+control: the manifest with its profile changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=24 CHANNELS=3, not s16x1's 16 and 1
+control: the manifest with its hdl_params changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=16 CHANNELS=1, not s24x3's 24 and 3
+CONTROL-DETECTED all 4 planted manifests refused by name, and the right one accepted
+/data: 26004127744 bytes free; the day needs 14884901888; a record is 21 bytes
+c7e4c9a992149515c0abdb9c391a8ab47b5d8d04f5ae45a7d899d304c6bc86f0  /data/undertone-r10/img-s24a/out/undertone_hw.xclbin
+eccc095c69aa738d15cb35143f362f2e6e89d1a8ffddcd800368a717c1aae15d  /data/undertone-r10/img-s24a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r10/s24c/host-cb17547/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r10/s24c/host-cb17547/hw/e0c/run_piece.py
+228e899fc10d689deecb6f73ef19c670d052d10d76189882887b64f4ec4f6929  /data/undertone-r10/s24c/host-cb17547/host/run_case.py
+68a5eb018280ad96c6cd171777998f0ca6a52b27ab67c238883e947001f70ea1  /data/undertone-r10/s24c/host-cb17547/host/library.py
+c95855185855ef4aad8995d9b2e36cc2f8258a10e87031a072791b8f055a8a9f  /data/undertone-r10/s24c/host-cb17547/host/backend_xrt.py
+2d5de1dc0d5008633d94046854e74248e51b251ea4ab4a54d0c70617bb66f750  /data/undertone-r10/s24c/host-cb17547/hw/s24c/shapes.py
+5aede0bf0cc3d31dcb1fcf01c2744babeb2f9c437896d6d46810ec30f3e90b7d  /data/undertone-r10/s24c/host-cb17547/hw/manifest.py
+f24193d1ff0242ca643ad77c4ee2683eb57267138e7151f25a0564576117e1df  /data/undertone-r10/s24c/host-cb17547/hw/s24c/caps-s24x3.json
+5ae36b41ce36fe87da3839ed7e4a7f936d68d1b8914e6a187bbc0ff9c8c592ad  /data/undertone-r10/s24c/host-cb17547/hw/s24c/box_s24c.sh
+2397a16892f3fe6a406d84a2095998e7529fb66ec426edac264f9e91c1fc3fa1  /data/undertone-r10/s24c/cases-s24c-cb17547/order.txt
+eab542559e1c02b06f39ce7a8a42008336aef8d6d7fb179cf7752e053e78752c  /data/undertone-r10/s24c/cases-s24c-cb17547/cases.json
+3262407e05b1868eec0b00234d33fbbded790e11bd6385e00aabf8fbf0479ce3  /data/undertone-r10/s24c/cases-s24c-cb17547/box.sha256
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r10/l-s24a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r10/l-s24a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r10/l-s24a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r10/l-s24a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 08:01:16 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 16658FE4-F5E9-1E70-F20C-041145575AC8
+  Power                  : 21.997728 Watts
+  |FPGA           |32       |
+== 08:01:16 shapes: the identity, the 17 caps against /data/undertone-r10/s24c/host-cb17547/hw/s24c/caps-s24x3.json, a shape at and past each capability
+shapes exit 0
+PASS s24c.shapes: the image is s24x3, its 17 capability registers the build's, every shape at a capability taken and every one past it refused by its name
+== 08:01:20 e0_1477: first/e0_1477, 12 arguments from its argv.txt
+e0_1477 run_piece exit 0
+PASS host.run_case: 16384 records of 16384 frames written to /data/undertone-r9/s24c/run-080113/e0_1477
+e0_1477 records the order's SHA-256, 344064 bytes of records of 21
+== 08:01:20 e0: first/e0, 12 arguments from its argv.txt
+e0 run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r9/s24c/run-080113/e0
+e0 records the order's SHA-256, 2752512 bytes of records of 21
+== 08:01:21 e0_flip: first/e0_flip, 12 arguments from its argv.txt
+e0_flip run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r9/s24c/run-080113/e0_flip
+e0_flip records the order's SHA-256, 2752512 bytes of records of 21
+== 08:01:22 e0_swap: first/e0_swap, 18 arguments from its argv.txt
+e0_swap run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r9/s24c/run-080113/e0_swap
+e0_swap records the order's SHA-256, 2752512 bytes of records of 21
+== 08:01:23 hidden: first/hidden, 12 arguments from its argv.txt
+hidden run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r9/s24c/run-080113/hidden
+hidden records the order's SHA-256, 2752512 bytes of records of 21
+== 08:01:24 hidden_swap: first/hidden_swap, 18 arguments from its argv.txt
+hidden_swap run_piece exit 0
+PASS host.run_case: 131072 records of 131072 frames written to /data/undertone-r9/s24c/run-080113/hidden_swap
+hidden_swap records the order's SHA-256, 2752512 bytes of records of 21
+== 08:01:24 replay: replay/replay, 16 arguments from its argv.txt
+replay run_piece exit 0
+PASS host.run_case: 1048640 records of 1048640 frames written to /data/undertone-r9/s24c/run-080113/replay
+replay records the order's SHA-256, 22021440 bytes of records of 21
+== 08:01:29 replay_order: replay/replay_order, 16 arguments from its argv.txt
+replay_order run_piece exit 0
+PASS host.run_case: 1048640 records of 1048640 frames written to /data/undertone-r9/s24c/run-080113/replay_order
+replay_order records the order's SHA-256, 22021440 bytes of records of 21
+== 08:01:33 flow: lrnc/flow, 18 arguments from its argv.txt
+flow run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r9/s24c/run-080113/flow; 2 learner operation(s), 0 refused by name
+flow records the order's SHA-256, 88080384 bytes of records of 21
+== 08:01:49 rich: lrnc/rich, 18 arguments from its argv.txt
+rich run_piece exit 0
+PASS host.run_case: 7340032 records of 7340032 frames written to /data/undertone-r9/s24c/run-080113/rich; 13 learner operation(s), 7 refused by name
+rich records the order's SHA-256, 154140672 bytes of records of 21
+== 08:02:16 moved: lrnc/moved, 18 arguments from its argv.txt
+moved run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r9/s24c/run-080113/moved; 2 learner operation(s), 0 refused by name
+moved records the order's SHA-256, 88080384 bytes of records of 21
+== 08:02:32 flow-again: lrnc/flow, 18 arguments from its argv.txt
+flow-again run_piece exit 0
+PASS host.run_case: 4194304 records of 4194304 frames written to /data/undertone-r9/s24c/run-080113/flow-again; 2 learner operation(s), 0 refused by name
+flow-again records the order's SHA-256, 88080384 bytes of records of 21
+== 08:02:48 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: D5F830CE-016F-7119-D0BE-624F436B4F8C
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.830929 Watts
+  |FPGA           |35       |
+  |FPGA HBM       |30       |
+processes holding the card's device files:
+SHA256SUMS: 69 files
+the run folder: 681406122 bytes, every file of it to copy back; then remove it, /data/undertone-r10/s24c/cases-s24c-cb17547 and /data/undertone-r10/s24c/host-cb17547
+/data after: 25322233856 bytes free
+== 08:02:50 end

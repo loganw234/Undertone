@@ -1,0 +1,26 @@
+{
+ "kind": "first",
+ "case": "e0_flip",
+ "profile": "s24x3",
+ "frames": 131072,
+ "seed": 2026112302,
+ "sigma": [
+  3579,
+  1
+ ],
+ "epoch": 0,
+ "truth_records": 1023,
+ "blob_sha256": "cf47fce5ce3da3b859ae5df649715a78ada0bbcce06cdc6e75fee6443738c523",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "blob": "e0's matched filter with filter 0 channel 2 tap 28 bit 12 flipped: -43690 to -47786",
+ "flip": {
+  "filter": 0,
+  "channel": 2,
+  "tap": 28,
+  "bit": 12,
+  "before": -43690,
+  "after": -47786
+ },
+ "control_of": "first/e0",
+ "expected_is": "the flipped blob's own run; the run must DIFFER from first/e0's at the predicted record"
+}

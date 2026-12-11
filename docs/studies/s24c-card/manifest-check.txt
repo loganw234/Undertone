@@ -1,0 +1,1 @@
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, cb1754774aa1139d4f07bc4c4c5d13efe67f474a, and its profile, s24x3, is the packaging's and the link's

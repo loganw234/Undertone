@@ -1,0 +1,39 @@
+{
+ "verdict": "PASS",
+ "runs": {
+  "flow": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "operations": true,
+   "registers": true,
+   "sha256": "32f6bb5578d7b82e14f4d521a597126ac0a73f3aea0762f0de789b8dc27e82e4"
+  },
+  "rich": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "operations": true,
+   "registers": true,
+   "sha256": "d4b9ff498416dbae83b4a4404c4daf3d14ef4b4481ccd47ac7d752890041f93e"
+  },
+  "moved": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "operations": true,
+   "registers": true,
+   "sha256": "a6e44fb01c4bbe444075556558e9d1a12af42f044bb8ea632cdbe3d844ca8aee"
+  },
+  "flow-again": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "operations": true,
+   "registers": true,
+   "sha256": "32f6bb5578d7b82e14f4d521a597126ac0a73f3aea0762f0de789b8dc27e82e4"
+  }
+ },
+ "failed": [],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

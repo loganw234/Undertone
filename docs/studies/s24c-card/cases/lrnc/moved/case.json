@@ -1,0 +1,23 @@
+{
+ "name": "moved",
+ "profile": "s24x3",
+ "taps": 64,
+ "sigma": [
+  3579,
+  1
+ ],
+ "epoch": 0,
+ "M": 1048576,
+ "G": 4096,
+ "count_bits": 32,
+ "update_frames": 256,
+ "frames": 4194304,
+ "seed": 2026112601,
+ "blob": "blank.blob",
+ "intended": [
+  null,
+  null
+ ],
+ "kind": "lrnc",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

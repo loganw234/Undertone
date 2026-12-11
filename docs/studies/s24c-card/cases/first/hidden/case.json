@@ -1,0 +1,27 @@
+{
+ "kind": "first",
+ "case": "hidden",
+ "profile": "s24x3",
+ "frames": 131072,
+ "seed": 2026112302,
+ "sigma": [
+  3579,
+  1
+ ],
+ "epoch": 0,
+ "truth_records": 1023,
+ "blob_sha256": "9eebc8b6e08f87201c0ced1996d8538dd36fe5c3b3f339f3e1e96ba637a36f2e",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "blob": "seeded 20261124 at the build's maxima, pool 3, abs and abs",
+ "hidden_shift": 0,
+ "score_shift": 16,
+ "filters": 4,
+ "taps": 128,
+ "hidden": 12,
+ "reads": [
+  2,
+  0,
+  1,
+  2
+ ]
+}

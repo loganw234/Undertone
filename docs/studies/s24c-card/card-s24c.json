@@ -1,0 +1,71 @@
+{
+ "verdict": "PASS",
+ "found": {
+  "shapes": true,
+  "e0_1477": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "b5b972760fafa80d9ea110cb48e3e466add22b02e37dead4a215cc6fc6612338",
+   "want": "b5b972760fafa80d9ea110cb48e3e466add22b02e37dead4a215cc6fc6612338"
+  },
+  "e0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "c77893976fb41d0f7f4ba8a7c5b1e4a64b638a3a86dfea04a8041c3e6452d510",
+   "want": "c77893976fb41d0f7f4ba8a7c5b1e4a64b638a3a86dfea04a8041c3e6452d510"
+  },
+  "e0_flip": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "0314bcd035eb417d0f13868a495f7aac4b28cfafbe6dffc0ff76e8e2774a236b",
+   "want": "0314bcd035eb417d0f13868a495f7aac4b28cfafbe6dffc0ff76e8e2774a236b",
+   "control": true
+  },
+  "e0_swap": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "9499eb64523e0ebe7905475a725c7969617c04d143f4eef77ba0603313921b1b",
+   "want": "9499eb64523e0ebe7905475a725c7969617c04d143f4eef77ba0603313921b1b",
+   "swap": true
+  },
+  "hidden": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "e16d03922dad2dc8aed2025536973e208590f96a2153c0fbc0c0b84ccf7c0d09",
+   "want": "e16d03922dad2dc8aed2025536973e208590f96a2153c0fbc0c0b84ccf7c0d09"
+  },
+  "hidden_swap": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "8179120fbb108eea8407c221d42fbc248021a73ac9e996f78912c6f76032776c",
+   "want": "8179120fbb108eea8407c221d42fbc248021a73ac9e996f78912c6f76032776c",
+   "swap": true
+  },
+  "replay": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "745e987d85c3a7b22059a595191d455b88dbb53c02caab836306842bcdc43a2f",
+   "want": "745e987d85c3a7b22059a595191d455b88dbb53c02caab836306842bcdc43a2f",
+   "replay": true
+  },
+  "replay_order": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "3ad7ce2e8eb6fffc9b2e6e390e893d5f6da4b8a9e6521f3c5cdfc373ac047063",
+   "want": "3ad7ce2e8eb6fffc9b2e6e390e893d5f6da4b8a9e6521f3c5cdfc373ac047063",
+   "control": true,
+   "replay": true
+  },
+  "lrnc": true
+ },
+ "failed": [],
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85"
+}

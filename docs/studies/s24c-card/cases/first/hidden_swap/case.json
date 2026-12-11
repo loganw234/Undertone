@@ -1,0 +1,31 @@
+{
+ "kind": "first",
+ "case": "hidden_swap",
+ "profile": "s24x3",
+ "frames": 131072,
+ "seed": 2026112302,
+ "sigma": [
+  3579,
+  1
+ ],
+ "epoch": 0,
+ "truth_records": 1023,
+ "blob_sha256": "9eebc8b6e08f87201c0ced1996d8538dd36fe5c3b3f339f3e1e96ba637a36f2e",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "blob": "the hidden case's",
+ "swap_to": "seeded 20261125, the same shape and shifts",
+ "swap_at": 98304,
+ "swap_after": 8192,
+ "hidden_shift": 0,
+ "score_shift": 16,
+ "filters": 4,
+ "taps": 128,
+ "hidden": 12,
+ "reads": [
+  2,
+  0,
+  1,
+  2
+ ],
+ "swap_blob_sha256": "9d0257fceec2d20c40f26ee3f7ed6a75a76426d2836ebb0e3b4f9556af633e7f"
+}

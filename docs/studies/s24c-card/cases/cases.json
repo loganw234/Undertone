@@ -1,0 +1,69 @@
+{
+ "profile": "s24x3",
+ "scale": "card",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "box_needs_bytes": 14884901888,
+ "record_bytes": 21,
+ "caps": {
+  "cap_sample_bits": 24,
+  "cap_channels": 3,
+  "cap_filters": 4,
+  "cap_taps": 128,
+  "cap_rows": 4,
+  "cap_pool": 65536,
+  "cap_score_shift": 31,
+  "cap_hidden": 12,
+  "cap_hidden_shift": 31,
+  "cap_record_queue": 512,
+  "cap_noise_table": 32767,
+  "cap_coeff_bits": 18,
+  "cap_inject_pending": 1024,
+  "cap_rectifiers": 3,
+  "cap_blob_versions": 6,
+  "lrn_cap_count_bits": 32,
+  "lrn_cap_update_frames": 256
+ },
+ "gains": [
+  3,
+  -2,
+  1
+ ],
+ "sigma": [
+  3579,
+  1
+ ],
+ "cycle": [
+  [
+   "e0",
+   1,
+   1
+  ],
+  [
+   "e0",
+   17227,
+   2
+  ],
+  [
+   "e0",
+   -17227,
+   2
+  ],
+  [
+   "e1",
+   13777,
+   2
+  ],
+  [
+   "e0",
+   3,
+   7
+  ]
+ ],
+ "sizes": {
+  "first": 131072,
+  "earlier": 16384,
+  "m": 1048576,
+  "recordings": 64,
+  "each": 16385
+ }
+}

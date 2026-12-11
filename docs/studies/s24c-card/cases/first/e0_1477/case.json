@@ -1,0 +1,17 @@
+{
+ "kind": "first",
+ "case": "e0_1477",
+ "profile": "s24x3",
+ "frames": 16384,
+ "seed": 2026112302,
+ "sigma": [
+  1477,
+  1
+ ],
+ "epoch": 0,
+ "truth_records": 127,
+ "blob_sha256": "f93f744dd07ae57d93a5cc7c45c906cc08bbef6211b3f495dceae33a2d6bf55f",
+ "spec_sha256": "7f0620d66862ff9721f96a32e5035f30da723874182d28bb9ba14803f10eee85",
+ "blob": "e0's matched filter, gains (3, -2, 1)",
+ "why": "the short case: only the profile changed from round 3's first light, on sigma 1477/1's table"
+}

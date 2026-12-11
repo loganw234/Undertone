@@ -1,0 +1,12 @@
+--blob
+@C@/first/hidden/case.blob
+--table
+@C@/first/hidden/table.json
+--seed
+2026112302
+--frames
+131072
+--schedule
+@C@/first/hidden/schedule.json
+--epoch
+0
