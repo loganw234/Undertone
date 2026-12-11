@@ -21,6 +21,10 @@ E3W_NAMES = (
     "ORDER_SET",       # an order that is not one of the rule's candidates, or a station's order not committed
     "RECORDING_SET",   # rule 6: a recording whose payload's SHA-256, or whose frames, are not blocks.json's for its
                        # file, refused before any of its frames is handed on
+    "NAMED_SET",       # the card's side: a software part that is not the station's, or whose sets do not pack to its
+                       # hashes; a model learn run whose set is not the part's
+    "PIECE_READS",     # the premise: a model's reads over its runs that are not the statistics' reads of the
+                       # continuous held-out stretch, each once
 )
 
 NAMES = tuple(C.REFUSALS) + E3W_NAMES

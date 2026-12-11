@@ -11,7 +11,9 @@ What is held here, in the gate, without the recordings (they are not in the tree
   - every field of prediction.json that docs/model/e3w.md quotes, at the page's digits; and the order step's counts in
     vectors/e3w/order.json, which are the prediction's found_64_95 at every station;
   - vectors/e3w/rule.json: E3S's vectors it keeps, by their SHA-256; the learner run's arithmetic; the card's 48 runs;
-  - the seeds: the ruling's, and every seed derived from them (ALL_SEEDS), held by no other file of the tree.
+  - the seeds: the ruling's, and every seed derived from them (ALL_SEEDS), held by no other file under the nine tops
+    the guard scans (SEED_TOPS). rtl/ is not scanned, by the lead's ruling of 2026-12-11 05:22: one bench there,
+    rtl/tb/bench_rtlw_rtle.py, keeps SEED = 2026121020 (docs/model/e3w.md, limit 10).
 
 `python vectors/e3w/predict.py --data <recordings> --check` works the prediction again from the recordings and holds
 the table's figures to prediction.json's; that is a run of about ten seconds, and not in the gate.
@@ -68,7 +70,7 @@ Z_READ = 4.0
 OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md")
 SEED_PATTERN = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
 SEED_TOPS = ("tests", "vectors", "hw", "model", "learn", "stats", "host", "docs", "tools")
-# The one holder of an E3W seed elsewhere in the tree, by the lead's ruling of 2026-12-10 (the round's ledger, E3W.md,
+# The one holder of an E3W seed elsewhere under SEED_TOPS, by the lead's ruling of 2026-12-10 (the round's ledger, E3W.md,
 # the entry headed 07:59): that file and that seed only, and only where every occurrence of the seed in it is inside
 # the phrase given. Any other holder of any E3W seed fails.
 EXEMPT = {
@@ -372,7 +374,7 @@ def test_e3w_rule_keeps_e3s_vectors_by_their_hashes_and_its_arithmetic_holds():
     assert r["stations"] == e3s["stations"]
 
 
-def test_e3w_seeds_are_the_rulings_and_no_other_file_of_the_tree_holds_them():
+def test_e3w_seeds_are_the_rulings_and_no_other_file_under_the_seed_tops_holds_them():
     r = read_json(RULE)
     pred = read_json(PREDICTION)
     assert {k: r["seeds"][k] for k in SEEDS} == SEEDS and pred["seed"] == PREDICTION_SEED
@@ -381,7 +383,7 @@ def test_e3w_seeds_are_the_rulings_and_no_other_file_of_the_tree_holds_them():
     ours = {SEEDS[k] + i for k in SEEDS for i in range(len(r["stations"]) + 1)} | {PREDICTION_SEED, SHORT_NOISE_SEED}
     assert len(ours) == 3 * (len(r["stations"]) + 1) + 2 and ours <= ALL_SEEDS and len(ALL_SEEDS) == 22
     found, exempted = holders(ROOT, ALL_SEEDS)
-    print("E3W's seeds %s; held elsewhere in the tree: %s; exempted by the lead's ruling: %s" % (sorted(ALL_SEEDS), found,
+    print("E3W's seeds %s; held elsewhere under the seed tops: %s; exempted by the lead's ruling: %s" % (sorted(ALL_SEEDS), found,
                                                                                                sorted(exempted)))
     assert found == {}
 
