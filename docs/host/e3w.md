@@ -81,7 +81,7 @@ E2K's, renamed, in `compare`:
 
 The small plan's part, which nothing judges beyond being the card's: found of 640, and its curve and the orders beyond the bound printed in the test's log. Its judge says NOT AS STATED by name, `CASE_SET: there is no station 'small'`, the same on both sides.
 
-The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,637,824 frames a learn run) is not in the gate. In E3W's scratch copy, with EW's files of 42e63b9 laid over before they were merged, it printed `== E3W VERDICT short: PASS` and took 13 min 31 s, one process (MEASURED, 2026-12-10 07:18:15 to 07:31:46, beside two gate runs of ours). Its lines:
+The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,637,824 frames a learn run) is not in the gate. In E3W's scratch copy, with EW's files of 42e63b9 laid over before they were merged, it printed `== E3W VERDICT short: PASS` and took 13 min 31 s, one process (MEASURED, 2026-12-10 07:18:15 to 07:31:46, beside two gate runs of ours). On the merged tree, `0bb3c09` (a59d222 with part 2, EW's code merged), it printed the same lines and took 7 min 43 s, beside one gate run of ours (MEASURED, 2026-12-11 08:19:45 to 08:27:28). Its lines, the same on both:
 - every run IDENTICAL; each learner's three operations taken, the model's, each inside its window, the order's and the update's brackets [37, 37] in [0, 524288] and the commit's [525585, 525585] in [524544, 532480];
 - registers 20 of 20 the model's; the order 2 and 0, lrn_cap_order 2;
 - each probe rank 64 and exact over records 532,480 to 540,671, the set the software part names;
@@ -94,7 +94,7 @@ The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,6
 
 - **W3, the update's length in the fabric: settled by the definition** (the lead, 06:40). An update named at u is finished at u + `update_frames`, 256 frames (`spec/undertone.toml`, [learn]; `docs/rtl/learn.md`, section 2.4), at every order; until then a commit is refused UPDATE_UNFINISHED. c = E + 8,192 is far past it. Meeting that inside T1's spare is RTL-W's requirement, and RTL-W's measured clocks are its evidence when they come.
 - **W7, the stand-in that whitens, and EW's host call for the order: settled.** These are EW's `OrderReplayCard` and `run_with` (`hw/ew/order.py`) and EW's host lines: `lrn_set_order`, `lrn_open`'s `order_max`, and run_case's "order" and `--order-max` (`docs/host/ew.md`). They are imported, not edited, and merged through r10.
-- **W8, the image:** v1.1's s16x1, and its clock, read from the image. RTL-W is merged into r10; no image is built yet.
+- **W8, the image:** v1.1's s16x1, and its clock, read from the image. RTL-W is merged into r10, and its s16x1 image, `img-v11a` of d12f8e5, was built on 2026-12-10. It has not been on the card.
 
 ## 7. Limits
 
@@ -112,5 +112,5 @@ The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,6
 | H3 | the box needs 8,016,032,920 bytes free on /data for the day: the traces an ESTIMATE, the arithmetic held to the byte | ESTIMATE | `hw/e3w/cut.py`, `sizes`; `tests/test_e3w_cut.py` | the box's own `df` across the day |
 | H4 | the box's time is about 20 minutes for 48 runs | ESTIMATE | E3C's 21 s a run (`docs/host/e3c.md`) | the day's own log |
 | H5 | 48 runs, self-contained, the order-0 learner run among them | DECISION | the lead's ruling of 2026-12-10 06:14 (A5) | another ruling |
-| H6 | the short form on the stand-in is every line the model's, and takes 13 min 31 s | MEASURED | `python hw/e3w/e3w.py short <folder>`, 2026-12-10 07:18:15 to 07:31:46, before EW's code was merged | a run of it on the merged tree that does not PASS |
+| H6 | the short form on the stand-in is every line the model's; it took 13 min 31 s beside two gates, and 7 min 43 s beside one | MEASURED | `python hw/e3w/e3w.py short <folder>`: 2026-12-10 07:18:15 to 07:31:46, before EW's code was merged; 2026-12-11 08:19:45 to 08:27:28, on `0bb3c09`, the merged tree | a run of it on a later tree that does not PASS |
 | H7 | `tests/test_e3w_card.py` takes 1 to 2 minutes, one process | MEASURED | 107.6 s for 8 of its 9 tests, 2026-12-10 07:33; all 9 in 70.28 s on `a59d222` with part 2, 2026-12-11 08:11:45 to 08:12:57 | the gate's own log |
