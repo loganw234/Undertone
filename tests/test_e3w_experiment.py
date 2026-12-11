@@ -1125,6 +1125,8 @@ def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_d
         "held-out block 100, numbered inside 64 to 127": [u for u in rows if u["role"] == "held_out" and u["n"] == 100],
         "training block 63": [u for u in rows if u["role"] == "training" and u["n"] == 63],
         "the gap's calibration block": [u for u in rows if u["role"] == "calibration" and u["n"] == 15],
+        # E3S has no training block above 127; this row is made for the plant, so that only the bound refuses it
+        "training block 128, above the bound": [dict(u, n=128) for u in allowed if u["n"] == 127],
     }
     seen = {}
     for name, extra in planted.items():
@@ -1140,6 +1142,7 @@ def test_control_comparison_rules__e3w_rule_2_the_order_step_handed_a_block_it_d
     print("E3W order step's refusals: %s" % seen)
     assert seen == {"a held-out block": "TRAINED_ON", "held-out block 100, numbered inside 64 to 127": "TRAINED_ON",
                     "training block 63": "TRAINED_ON", "the gap's calibration block": "TRAINED_ON",
+                    "training block 128, above the bound": "TRAINED_ON",
                     "order 0, v1.0's learner": "NOT_THE_NAMED_MODEL", "order 3, above the bound": "NOT_THE_NAMED_MODEL"}
 
 
