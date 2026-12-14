@@ -1,0 +1,8 @@
+E1W in software, E1 with the learner that whitens at order 2: profile s16x1, sigma 1477/1, Pfa 0.01, amplitude 1/1; the matched filter's d is 2.3269
+  part full, seed 2026121000: the learner's set at order 2 made at 2097152 from 16384 truth records, committed at 2105344; the law (0.001275, -0.000060); 100000 held-out injections, 300000 signal-free reads, k 3000
+  the named set: found 50241 of 100000 (0.50241); its d 2.3252; against its own D8 0.4996 +0.89 se INSIDE; against E0's D8 0.5003 +0.69 se INSIDE
+  v1.0's set (order 0, a second learning pass, equal to v1.0's two calls on the run's own D): found 50246 of 100000; its d 2.3252; E1's trainer's on the same windows: yes; the named set over it -0.00005, se 0.00007, z -0.68 (V3, reported)
+  V1 HELD: instruments (they hold)
+  V2 HELD: REACHES, the named set inside E0's efficiency (0.5003 +0.69 se INSIDE)
+  the parts against the experiment as stated: as stated
+== E1W SOFTWARE VERDICT: PASS

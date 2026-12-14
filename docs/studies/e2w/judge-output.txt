@@ -1,0 +1,32 @@
+E2W in software, the learner that whitens in the colour: profile s16x1, white sigma 1477/1 before the change, the law a1 367/200, a2 -361/400, sigma_w 167943/1000 from it; order 2; Pfa 0.01, amplitude 1/1, pulse e0
+  part full, seed 2026121002: 50000 held-out injections of e0 from 737280, 150000 signal-free reads, k 1500
+  v1.0's sets: a second learning pass at order 0, its sets each v1.0's two calls on the run's own D
+  the frozen model    d 1.304838 in the colour; found 7616 of 50000 (0.15232); against its own figure 0.1536 -0.45 se INSIDE
+  the whitened filter d 2.007275 in the colour; found 18920 of 50000 (0.37840); against its own figure 0.3749 +0.82 se INSIDE
+  the learners' sets at u_t, both orders, each against its own d in the colour (V6, reported; 0 of 9 of the whitening learner's points unmade):
+    whitening t  7, made at 131072 from 4 blocks, order 2, law (0.00802, 0.00479): d 1.240635; found 6848 (0.13696), own 0.1389 -0.72 se INSIDE; over the frozen model -0.01536, se 0.00148, z -10.40; against the whitened filter -0.24144, se 0.00445, z -54.26; over v1.0's +0.00038, se 0.00014, z +2.70
+    reset     t  7, made at 131072 from 4 blocks, order 0: d 1.239241; found 6829 (0.13658), own 0.1385 -0.75 se INSIDE; over the frozen model -0.01574, se 0.00148, z -10.65; against the whitened filter -0.24182, se 0.00445, z -54.35
+    whitening t 11, made at 196608 from 8 blocks, order 2, law (0.36613, 0.26464): d 1.520384; found 10469 (0.20938), own 0.2102 -0.25 se INSIDE; over the frozen model +0.05706, se 0.00216, z +26.36; against the whitened filter -0.16902, se 0.00436, z -38.79; over v1.0's +0.05656, se 0.00189, z +29.96
+    reset     t 11, made at 196608 from 8 blocks, order 0: d 1.310283; found 7641 (0.15282), own 0.1549 -0.73 se INSIDE; over the frozen model +0.00050, se 0.00158, z +0.32; against the whitened filter -0.22558, se 0.00443, z -50.89
+    whitening t 12, made at 212992 from 1 blocks, order 2, law (1.86828, -0.93319): d 1.850824; found 15934 (0.31868), own 0.3173 +0.34 se INSIDE; over the frozen model +0.16636, se 0.00437, z +38.03; against the whitened filter -0.05972, se 0.00363, z -16.43; over v1.0's +0.24326, se 0.00420, z +57.90
+    reset     t 12, made at 212992 from 1 blocks, order 0: d 0.910808; found 3771 (0.07542), own 0.0785 -1.66 se INSIDE; over the frozen model -0.07690, se 0.00240, z -32.02; against the whitened filter -0.30298, se 0.00439, z -68.94
+    whitening t 13, made at 229376 from 2 blocks, order 2, law (1.84825, -0.91424): d 1.912436; found 17157 (0.34314), own 0.3396 +0.87 se INSIDE; over the frozen model +0.19082, se 0.00442, z +43.20; against the whitened filter -0.03526, se 0.00323, z -10.93; over v1.0's +0.26180, se 0.00428, z +61.16
+    reset     t 13, made at 229376 from 2 blocks, order 0: d 0.958007; found 4067 (0.08134), own 0.0856 -2.19 se INSIDE; over the frozen model -0.07098, se 0.00240, z -29.64; against the whitened filter -0.29706, se 0.00440, z -67.52
+    whitening t 15, made at 262144 from 4 blocks, order 2, law (1.82907, -0.89565): d 1.959680; found 17986 (0.35972), own 0.3570 +0.64 se INSIDE; over the frozen model +0.20740, se 0.00446, z +46.51; against the whitened filter -0.01868, se 0.00278, z -6.72; over v1.0's +0.19352, se 0.00443, z +43.66
+    reset     t 15, made at 262144 from 4 blocks, order 0: d 1.365109; found 8310 (0.16620), own 0.1683 -0.71 se INSIDE; over the frozen model +0.01388, se 0.00162, z +8.58; against the whitened filter -0.21220, se 0.00442, z -48.01
+    whitening t 19, made at 327680 from 8 blocks, order 2, law (1.82467, -0.89189): d 1.980380; found 18296 (0.36592), own 0.3648 +0.27 se INSIDE; over the frozen model +0.21360, se 0.00445, z +47.95; against the whitened filter -0.01248, se 0.00245, z -5.08; over v1.0's +0.22042, se 0.00443, z +49.71
+    reset     t 19, made at 327680 from 8 blocks, order 0: d 1.283722; found 7275 (0.14550), own 0.1486 -1.14 se INSIDE; over the frozen model -0.00682, se 0.00168, z -4.07; against the whitened filter -0.23290, se 0.00444, z -52.44
+    whitening t 27, made at 458752 from 16 blocks, order 2, law (1.82679, -0.89443): d 1.993298; found 18581 (0.37162), own 0.3696 +0.47 se INSIDE; over the frozen model +0.21930, se 0.00444, z +49.38; against the whitened filter -0.00678, se 0.00204, z -3.32; over v1.0's +0.21722, se 0.00444, z +48.96
+    reset     t 27, made at 458752 from 16 blocks, order 0: d 1.313117; found 7720 (0.15440), own 0.1555 -0.40 se INSIDE; over the frozen model +0.00208, se 0.00140, z +1.49; against the whitened filter -0.22400, se 0.00445, z -50.30
+    whitening t 35, made at 589824 from 24 blocks, order 2, law (1.82862, -0.89618): d 1.998732; found 18779 (0.37558), own 0.3717 +0.92 se INSIDE; over the frozen model +0.22326, se 0.00445, z +50.19; against the whitened filter -0.00282, se 0.00178, z -1.58; over v1.0's +0.22562, se 0.00446, z +50.64
+    reset     t 35, made at 589824 from 24 blocks, order 0: d 1.301765; found 7498 (0.14996), own 0.1528 -1.03 se INSIDE; over the frozen model -0.00236, se 0.00111, z -2.13; against the whitened filter -0.22844, se 0.00445, z -51.30
+    whitening t 43, made at 720896 from 32 blocks, order 2, law (1.83206, -0.89948): d 1.999834; found 18767 (0.37534), own 0.3721 +0.76 se INSIDE; over the frozen model +0.22302, se 0.00446, z +50.03; against the whitened filter -0.00306, se 0.00172, z -1.78; over v1.0's +0.21876, se 0.00446, z +49.07
+    reset     t 43, made at 720896 from 32 blocks, order 0: d 1.328758; found 7829 (0.15658), own 0.1593 -0.95 se INSIDE; over the frozen model +0.00426, se 0.00094, z +4.53; against the whitened filter -0.22182, se 0.00444, z -49.91
+  THE REPORTED MODEL, named before the run: the whitening learner's set at t = 43, order 2: found 18767 of 50000, 0.37534; d 1.999834 in the colour
+  V1 HELD: instruments (the instruments hold)
+  V2 HELD: the whitened filter reaches its own figure (0.3749 +0.82 se INSIDE)
+  V3 HELD: GAINS: the named set over the frozen model by more than 4 paired standard errors (gain +0.22302, se 0.00446, z +50.03)
+  V4 HELD: REACHES: the named set inside the whitened filter's figure, the frozen model its rival (0.3749 +0.10 se INSIDE)
+  V5 HELD: POWER: v1.0's set at the same t not inside V4's check (v1.0's set: 0.3749 -51.41 se OUTSIDE)
+  the parts against the experiment as stated: as stated
+== E2W SOFTWARE VERDICT: PASS

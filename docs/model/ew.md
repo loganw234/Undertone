@@ -4,6 +4,8 @@ Written by parcel EW in round 10, 2026-12-10, from its design as the lead ruled 
 
 **This page is written in parts, as the parcel builds.** The first part has the layouts, the injection sets and recordings, the prediction, the verdicts and controls as ruled, and the card's side as far as it needs neither the definition's new rows nor LRN-W's learner. The second part is the card's day of each stage, written before LRN-W's learner was in the branch and run on it after its merge. What waits for the lead's full runs or the card is marked WAITS.
 
+*Restated after the lead's full runs (2026-12-14):* **both full runs have run, and both judges printed PASS:** E1W from 12:36:44 to 12:43:41 and E2W from 12:36:44 to 12:41:19 on 2026-12-14, at r10's `4f2a80f` under round 10's definition. Their records are [E1W-software.md](../studies/E1W-software.md) and [E2W-software.md](../studies/E2W-software.md). What is marked WAITS below for a full run alone no longer waits for it; what waits for the card still does. Each earlier sentence of this page stands as what was written before the runs.
+
 ## What this is, and what it is not
 
 Round 10's plan ([R10](../plans/R10-v1.1-the-learner-that-whitens.md)) takes v1.1's learner from the model to the card: a learner that estimates the noise's law from its own label-0 windows and whitens its set by it, at an order the host sets, 0 to 2. At order 0 it is v1.0's learner, word for word. This parcel casts two of the plan's stages for it:
@@ -16,6 +18,8 @@ Round 10's plan ([R10](../plans/R10-v1.1-the-learner-that-whitens.md)) takes v1.
 - each stage's card day **on the stand-in**, the model behind the box's path, on small plans of 16 trials a block, both forms, with its controls (EW28, EW30). That is limit 6, and "What has run of the second part" below. No run of EW's has been on a card.
 
 Each figure has its row and its basis. **Neither full run has run.** Every figure here about a full run is COMPUTED or an ESTIMATE, and says so.
+
+*Restated after the lead's full runs (2026-12-14):* both have run. **E1W PASS:** the named set at order 2 found 50,241 of 100,000 (0.50241), +0.69 se against E0's figure, its law (0.001275, -0.000060), and -0.00005 against v1.0's set on the same windows, z -0.68 ([E1W-software.md](../studies/E1W-software.md)). **E2W PASS:** the named set at t = 43 found 18,767 of 50,000 (0.37534), +0.10 se against the whitened filter's 0.3749, +0.22302 over the frozen model, z +50.03, v1.0's set -51.41 se outside, 0 of 9 points unmade ([E2W-software.md](../studies/E2W-software.md)). Those figures are MEASURED there. The figures on this page about a full run stay COMPUTED or ESTIMATE, as they were worked before it.
 
 ## Where it sits
 
@@ -147,6 +151,8 @@ Nothing of `spec/`, `model/`, `stats/`, `learn/`, `rtl/` or another parcel's `hw
 | C14 | E2W: an update unmade, WHITEN_LAW (ruled (a)) | on a run, a learner that refuses at t = 12: the part is made, the point "no set, WHITEN_LAW", the judge's every other line the run's without it, the training stretch the store's, and `expect` refuses the form, SCRIPT_WINDOW. On the short part, t = 12 changes no V; t = 43 fails V3 and V4 by that name. Nine records of an unmade update that do not agree, each not as stated | `tests/test_ew_e2w_card.py`, `tests/test_ew_judge.py` and `tests/test_ew_e2w.py`; the full run's own, WAITS |
 | C15 | each check of a card run planted alone (VEW's and VEW2's findings, not ruled): E2W's `check_run`, its 12 reasons by 35 plants on every condition of each (limit 9), four of them on the two runs `compare` leaves out of the part's read-back map and flags (s-changed and v1.0's learner), their read back and their flags; the order's two lines on each stage's learn run; E1W's run's ending, its records and its log three ways, and its flags; E2W's reads' line, which no file of a day fails alone, by a stand-in for E2K's `reads_lines` | the check's own reason, alone or with those named where it cannot come alone (limit 9); the day FAILs, and the run's line is among the lines the judge counts as failing | both card tests, on the stand-in (EW30, EW32) |
 
+*Restated after the lead's full runs (2026-12-14):* the full runs have run ([E1W-software.md](../studies/E1W-software.md), [E2W-software.md](../studies/E2W-software.md)), and **no control was planted on their parts**: the cells "the full run's, WAITS" of C1, C6, C7 and C8, and "the full run's own, WAITS" of C14, stand as not made. On the full run's own records, V5 is C1's check: v1.0's set at t = 43 fails V4's, -51.41 se. C14's case did not arise: 0 of the curve's 9 points were unmade.
+
 E1F's other card controls (a bracket outside its window, the probe's coefficient moved, a blank record, a later piece's seed, an end register, a matched read) are held by E1F's own tests on the same functions, which E1W imports unchanged. They are not repeated.
 
 ## The card's side, its first part
@@ -186,14 +192,18 @@ Each stage's card day is stated in [the host's side](../host/ew.md), sections 6 
 
 **What has run of the second part:** since LRN-W's merge (05d4293), each stage's day on the stand-in, on small plans of 16 trials a block, both forms, every run IDENTICAL and each judged PASS, with the controls C10 to C12, C14 and C15 (EW28, EW30). **WAITS:** the stated forms' days, which need the lead's full runs and RTL-W's kernel.
 
+*Restated after the lead's full runs (2026-12-14):* the full runs have run ([E1W-software.md](../studies/E1W-software.md), [E2W-software.md](../studies/E2W-software.md)). The stated forms' card days have not.
+
 ## Limits
 
 1. **Neither full run has run.** They are the lead's. The short forms run in the gate on LRN-W's learner since its merge (05d4293), and so do the small plans of the card tests. No figure of a full run is on this page: every figure about one is COMPUTED or an ESTIMATE, and E1W-software.md and E2W-software.md are written after the lead's full runs (R8).
+   *Restated after the lead's full runs (2026-12-14):* both have run, and both passed. Their records are [E1W-software.md](../studies/E1W-software.md) and [E2W-software.md](../studies/E2W-software.md), with their parts and judges' output, written by an agent of the lead's, since parcel EW's had gone, on Logan's word that day, "Yes record them". This page's figures about the runs stay as they were worked before them.
 2. **The predictions are floats for an idealised learner.** LRN-W's integer arithmetic, its law on a grid of 2^-24, is not modelled. A law on a grid of 2^-8 would cost at most 2.3e-4.
 3. **The failure probabilities are ESTIMATEs:** Gaussian held-out counts averaged over 100 to 400 training draws. The 0.0005 rests on the tail of 400 draws.
 4. **E1W cannot see either hazard,** nor any fault that matters only when the law is not zero.
 5. **Its scope:** one colour, one pulse, one level, `s16x1`. Nothing of E3W.
 6. **The card's side has run on the stand-in only,** the model behind the box's path, on small plans of 16 trials a block: each stage's two forms through every step, and their controls, on LRN-W's learner since its merge. A PASS there says the cases, the expectations, the box's path and the judge agree with each other and with the model; nothing about a card. The stated forms' card days wait for the lead's full runs and RTL-W's kernel.
+   *Restated after the lead's full runs (2026-12-14):* the full runs have run ([E1W-software.md](../studies/E1W-software.md), [E2W-software.md](../studies/E2W-software.md)). The stated forms' card days have not.
 7. **The box scripts are held to their parents by text, not by a run.** No box script of EW's has run anywhere; the lead's card day is their first run.
 8. **A form with an unmade update has no card day** (the coordinator's word, received after 07:55). The host latches the update's name, the next operation is refused, and `expect` refuses the form by name, SCRIPT_WINDOW, before any card time (C14). So that form's card day cannot run, and nothing wrong is claimed: the card is not asked to show what it would do there. EW has built no card-side path for it. If a full run's part has an unmade update, that form's card day is planned again then, and the lead decides it.
 9. **What C15 plants, by condition, and what it cannot plant from the card's side alone** (VEW's and VEW2's findings, 2026-12-10). E2W's `check_run` holds 12 reasons, by 35 plants, one or more on every condition of each reason:

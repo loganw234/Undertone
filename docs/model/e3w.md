@@ -2,6 +2,8 @@
 
 Round 10, parcel E3W. The design of 2026-12-10 06:13, ruled by the lead at 06:14, A1 to A10 as recommended (the round's ledger). **State:** LRN-W's model is merged (parcel/LRN-W at `b8a4f2c`, on the lead's word); every rule is built and held on the short form; the order step has run and `vectors/e3w/order.json` is committed. The full run and its judge are the lead's, and neither has run. The card form is built on r10, with EW's host call, and runs on the stand-in ([docs/host/e3w.md](../host/e3w.md)); it waits for an image.
 
+*Restated after the lead's full runs (2026-12-14):* **the full run and its judge have run,** from 12:36:44 to 12:57:23 on 2026-12-14, at r10's `4f2a80f` under round 10's definition: `== E3W SOFTWARE: the experiment held at every station`, the readings against the matched filter **MPP REACHES, CDM AHEAD, HDH SHORT, SRN SHORT**. Its record, with the four parts and the judge's output, is [E3W-software.md](../studies/E3W-software.md). The card form has not run.
+
 ## What this is, and what it is not
 
 Stage E3 asked, on real seismic noise at four SCSN stations, whether E1's learner reaches the matched filter (`docs/model/e3s.md`; its result [E3-software.md](../studies/E3-software.md)). Neither model whitened. **E3W asks the same of the whitening learner** (LRN-W's: a short autoregressive law learned from the label-0 windows, the learner's difference of means whitened by the window's inverse of that law), against two models: e0's matched filter, and v1.0's learner, which is the whitening learner at order 0.
@@ -108,6 +110,8 @@ The counts are on the training stretch and say nothing about the held-out stretc
 
 **The prediction judges nothing.** The verdict is the instruments'. The page will print the run's figures beside these.
 
+*Restated after the lead's full runs (2026-12-14):* the run's figures are printed beside these in [E3W-software.md](../studies/E3W-software.md), "The result". Two readings are as predicted, MPP REACHES (blind) and HDH SHORT. CDM is AHEAD where REACHES was predicted: the named model found 0.80903 against the forecast 0.7017. SRN, the least sure, is SHORT where REACHES was predicted: 0.09796 against 0.1369, and SHORT against v1.0 too. At HDH the named model is 0.025 below v1.0's learner, where this page forecast it 0.0161 above. The figures in this section stay what was forecast before the run.
+
 **Which of `prediction.json`'s fields are held** (`tests/test_e3w_prediction.py`). Held to the figures this page gives:
 - the committed table and the forecasts by order;
 - `resamples`, 400; `orders` and `curve_blocks`;
@@ -179,6 +183,7 @@ Ruled (DECISION, the lead's ruling of 06:14; `vectors/e3w/rule.json`): three bas
 - **Derived seeds are shared.** The carry's bases rise by one a station, so one derived seed can be several parts' carries. 2026121034 is MPP's matched-by-halves, HDH's named-alternate, SRN's v1-alternate and the short form's matched-alternate; every seed from 2026121031 to 2026121039 is two to four parts' (COMPUTED, `tests/test_e3w_experiment.py`).
 - **That is harmless, and held so.** A seed two parts share is numpy's generator on two stations' own blocks: the same block positions drawn in each, and no figure joins two stations. The one seed shared inside a part is the short form's named-by-halves carry, 2026121040, which is also its noise's seed. The generators differ there: the noise is the model's, the carry numpy's. `test_e3w_experiment_every_seed_a_part_draws_is_e3ws_and_a_shared_one_draws_other_blocks_or_another_generator` holds both cases, and fails on any other share inside a part. VE3W found the shares and judged them harmless; the seeds are not changed, since `rule.json` is committed before the run.
 - **No other file under the guard's nine tops holds any of the 22** (the 21 and the prediction's), but the one exemption of limit 9 (`tests/test_e3w_prediction.py`, `ALL_SEEDS` and `SEED_TOPS`: tests, vectors, hw, model, learn, stats, host, docs and tools). The guard does not read `rtl/`, where one bench holds 2026121020 and is not moved (limit 10).
+  *Restated after the lead's full runs (2026-12-14):* the run's four parts, committed under `docs/studies/e3w/` with [E3W-software.md](../studies/E3W-software.md), hold the seeds their judge drew, and the guard found them as holders. `docs/studies/e3w/` was added to the guard's own files (`OWN` in `tests/test_e3w_prediction.py`), with a comment saying why; the guard is otherwise unchanged.
 
 ## The controls
 
@@ -215,6 +220,8 @@ The order step first (it has run; `order.json` is committed), then a part a stat
 
 `E3W-software.md` is written by E3W after the lead's run, on his word (A10).
 
+*Restated after the lead's full runs (2026-12-14):* **the run took 20 minutes 39 seconds,** 12:36:44 to 12:57:23: MPP 5 min 26 s, CDM 5 min 14 s, HDH 4 min 57 s and SRN 5 min 01 s, one after another, and the judge 1 second. It ran beside E1W's and E2W's full runs on a desktop another project's compiles shared, so no timing is claimed beyond that load. Parcel E3W's agent had gone by then, so [E3W-software.md](../studies/E3W-software.md) was written by an agent of the lead's, on Logan's word that day, "Yes record them".
+
 ## Limits
 
 1. **The held-out stretch's noise.** The prediction opened no held-out recording. CDM's held-out stretch holds something its training does not, so the CDM forecast is weak.
@@ -230,6 +237,7 @@ The order step first (it has run; `order.json` is committed), then a part a stat
    - In `vectors/lrn-w/cases.json` it is named in a hand-worked vector's "worked" text. LRN-W's script drew that vector's channels 1 and 2 with Python's Mersenne Twister, `random.Random(2026121010)` (its `make_vector.py`, line 247, in the round's scratch, READ).
 
    They share no generator, frame, read or index, and nothing E3W measures reads that vector. The lead ruled the reuse harmless on 2026-12-10. `tests/test_e3w_prediction.py` exempts exactly that file and that seed, and only where every occurrence of the seed is inside that text. Any other holder of any E3W seed still fails, and a control plants three such holders.
+   *Restated after the lead's full runs (2026-12-14):* E3W's own files are not holders, and since the run's record they include `docs/studies/e3w/`, its four parts ("The seeds").
 10. **E3W's derived seeds are shared between parts** (2026121031 to 2026121039, two to four parts each), and the short form's noise seed is its named model's carry by halves ("The seeds"). Each share draws other blocks or another generator, and the gate holds that no share does neither. What it cannot see: a figure that one day joins two stations' resamples, which the shared draws would then correlate.
     - **One holder outside the guard: `rtl/tb/bench_rtlw_rtle.py`'s `SEED = 2026121020`**, MPP's against_v1 (RTL-W's bench, READ at `a59d222`). Its streams draw Python's Mersenne Twister, `random.Random`, at SEED + 10, 90, 100, 110, 120, 130 and 1020, each + the profile's channels. At SEED + 10 that is 2026121031 in s16x1 and 2026121033 in s24x3, two of E3W's carries, which are numpy's.
     - **It is not moved** (the lead's ruling of 2026-12-11 05:22), for three reasons. A move changes every case the bench draws. Its line 131 records a seed the model refuses under s24x3: at SEED + 20 + the channels, the model refuses the law of order 2 on that run's one window, WHITEN_LAW, so that stream draws at SEED + 1020 + the channels. A new seed would therefore be a new bench to read, not a rename. And the guard does not scan `rtl/`, while the bench trains nothing and selects nothing from E3W's stretch: its streams are its own noise on `learn_small`, held against `model.learner.Learner`.
