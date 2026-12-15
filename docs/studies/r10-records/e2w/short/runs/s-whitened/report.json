@@ -1,0 +1,62 @@
+{
+ "identity": {
+  "id": 1431192660,
+  "spec_version": 1,
+  "spec_hash": "2f704b5f82811ab009d8ae3b4849bfe8a266f893e01756f6c35133bb76d93fa1",
+  "caps": {
+   "cap_sample_bits": 16,
+   "cap_channels": 1,
+   "cap_coeff_bits": 18,
+   "cap_filters": 4,
+   "cap_taps": 128,
+   "cap_rows": 4,
+   "cap_pool": 65536,
+   "cap_score_shift": 31,
+   "cap_hidden": 12,
+   "cap_hidden_shift": 31,
+   "cap_rectifiers": 3,
+   "cap_blob_versions": 6,
+   "cap_record_queue": 512,
+   "cap_noise_table": 32767,
+   "cap_inject_pending": 1024
+  },
+  "profile": "s16x1"
+ },
+ "memory_group": 0,
+ "replay": {
+  "recordings": 16,
+  "frames": 1024000,
+  "bytes": 2048000,
+  "declared": 2048000,
+  "address": 4096,
+  "read_back_sha256": [
+   "2436a93378ad7d6ded751e8ec040b34c6d318e7dbf10ab5c71e907d0d17a24e0",
+   "9aa60fa6959cfc74191c818a4b7abc827419ab4e6120bc9db3baaac766c40edb",
+   "f3dbb20bbec7d9f4b9b9fddc06f237f4f9f96e760c1ed5d955da85ee87a17174",
+   "8f683940bd1a64f547bb04ef7acb33c40f3294997cdb5fdb850b8fdbb61a7261",
+   "4aa9be7872b8809e91a2b40495893f2d475920f1a827ad3ec8a95eb0ebc30c31",
+   "2f1c4c18d73058ead6ffad3841ee47fb8f6b5eda72c8991fddfe41bd3e95e88a",
+   "8a2fc36602d31140073d7d37ff563c60293d4bb5405ff4864fa72b8a520fef2c",
+   "5141bc481d06b256edf4fccf8d5c88b6e036800ab993a54fcf6c25ef5e4819e6",
+   "e0ce8a7bfc96df7ec8fcbe2ba1d2aa568d6ebc7b26d7e130322e060bbb960499",
+   "28edea31857322f982351444980ad28b84b029a7652c9e95867ef35337f802f1",
+   "24d54dbefacfe724f00b080b90929c9cc9f2d49350abc3fb57b996b349868e89",
+   "53aa3491a3cd0693989c15212c3ef0f37c9254470515d926c1388ce95757799e",
+   "45e13f06f83d39525eeb1b5aea0435c7aeb209233c3764b0cbf2945140d0dd52",
+   "93ce9abed781200e820f1cee5a03433118b65ed54dfffafb45baaf0f6411b84c",
+   "3b5cd2790a7cc9e80a97bdbf4b14ce478a6d3c9fc860f03d3f4bb02c0f093b40",
+   "e30f84641df5a09314e0cdba5187c7c12776e039597e4e62edd96540d5f9ed20"
+  ],
+  "guard_intact": true,
+  "late": 0
+ },
+ "run": {
+  "frames": 1024000,
+  "records": 1024000,
+  "queue_peak": 1,
+  "truth_before_start": 1024,
+  "truth_while_running": 2976,
+  "least_slack": 130426
+ },
+ "records": 1024000
+}

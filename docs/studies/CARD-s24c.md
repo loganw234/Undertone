@@ -1,5 +1,7 @@
 # s24x3 on the card: the first card day of the three-channel, 24-bit profile
 
+*Made again by the lead on 2026-12-15, round 10, on v1.1's s24x3 image img-v11b under the tree's definition, every run the model's ([CARD-v11.md](CARD-v11.md), D8). This page and its record, [s24c-card/](s24c-card/), made on img-s24a under v1.0's definition, are kept as they were. The record judged by the tree is round 10's.*
+
 Round 10's S24C card day, the lead's, on 2026-12-11, 08:01:13 to 08:02:50 by the box's clock (CS1).
 
 - **The image:** the first s24x3 image, `img-s24a`, round 10's plain full link `l-s24a` of cb17547, at DATA_CLK 100 MHz (CS2).

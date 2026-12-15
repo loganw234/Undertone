@@ -67,10 +67,15 @@ SHORT_NOISE_SEED = 2026121040     # the short form's colour (rule.json "short");
 ALL_SEEDS = {SEEDS[k] + i for k in ("against_matched", "against_v1") for i in range(5)} | \
     {SEEDS["carry"] + i for i in range(4 + 2 + 4 + 1)} | {PREDICTION_SEED}
 Z_READ = 4.0
-OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md", "docs/studies/e3w/")
+OWN = ("vectors/e3w/", "tests/test_e3w_", "hw/e3w/", "docs/model/e3w.md", "docs/host/e3w.md", "docs/studies/e3w/",
+       "docs/studies/r10-records/e3w/")
 # docs/studies/e3w/ was added on 2026-12-14 with the record of the lead's full run (docs/studies/E3W-software.md): its
 # four parts are E3W's own, byte for byte as the run wrote them, and each holds the seeds its judge drew (against the
 # matched filter, against v1.0, and a carry's), which the guard found there as holders until it was added.
+# docs/studies/r10-records/e3w/ was added on 2026-12-15 with the record of E3W's card day (docs/studies/CARD-v11.md,
+# D11): its cases/e3w/cases.json is E3W's own, byte for byte as `hw/e3w/e3w.py cases` wrote it at 4f2a80f, and holds
+# the twelve seeds its judge draws (against the matched filter, against v1.0, and the carries' 2026121030 to
+# 2026121033), which the gate's first run of that day found there as holders until it was added.
 SEED_PATTERN = re.compile(r"(?<![\w.-])(2026\d{4}(?:\d{2})?)(?![\w.-])")
 SEED_TOPS = ("tests", "vectors", "hw", "model", "learn", "stats", "host", "docs", "tools")
 # The one holder of an E3W seed elsewhere under SEED_TOPS, by the lead's ruling of 2026-12-10 (the round's ledger, E3W.md,

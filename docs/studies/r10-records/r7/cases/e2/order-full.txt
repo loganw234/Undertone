@@ -1,0 +1,12 @@
+f-learner-p0 full/learner frozen.blob 0 learn script-full.json
+f-learner-p1 full/held-p1 named-full.blob 16 load -
+f-learner-p2 full/held-p2 named-full.blob 16 load -
+f-learner-p3 full/held-p3 named-full.blob 16 load -
+f-frozen-p0 full/held-p0 frozen.blob 0 load -
+f-frozen-p1 full/held-p1 frozen.blob 0 load -
+f-frozen-p2 full/held-p2 frozen.blob 0 load -
+f-frozen-p3 full/held-p3 frozen.blob 0 load -
+f-e1-p0 full/held-p0 e1.blob 0 load -
+f-e1-p1 full/held-p1 e1.blob 0 load -
+f-e1-p2 full/held-p2 e1.blob 0 load -
+f-e1-p3 full/held-p3 e1.blob 0 load -

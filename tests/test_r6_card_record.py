@@ -2,32 +2,43 @@
 judges say of the record made under the tree's definition what they printed on its day, and each record says what
 its day's printed outputs say.
 
-Two records. The first card day was the lead's, on 2026-11-30, 07:50:16 to 07:56:37 on the box's U50
+Three records. The first card day was the lead's, on 2026-11-30, 07:50:16 to 07:56:37 on the box's U50
 (docs/studies/CARD-r6.md), from r6's host tree at e0177a9 (HOSTP's host: the C++ parse in the shim). Three images:
   - e67967d's (round 5's learner image, DATA_CLK 93.9 MHz): E0's ten timed generations, the device opened each
     generation, then kept open (F1);
   - 2ceb1ff0, the split's full link at 100 MHz: LRN-C's four runs, then the ten timed both ways (F2);
   - e9493a6c, the split's from-step image (its System Clocks blank): the ten timed both ways, then LRN-C's four.
 Round 9 made the day again, the lead's, on 2026-12-08, on one image, round 8's l-r8a (cd0a6078..., the full link of
-174246a, 100 MHz, the split floorplan), from the host tree at 8c074f6 (the same C++ parse in the shim), under the
-tree's definition (docs/studies/CARD-r9-records.md): LRN-C's four runs, 09:32:33 to 09:33:36, then the ten timed
-both ways, 09:34:25 to 09:34:42. Its record is under docs/studies/r9-records/r6/, in the first's layout with one
-image's folders, lrnc/l-r8a/ and timed/l-r8a/. The card already held l-r8a when that day began: round 9's LRN-C day
-had loaded it at 09:30 (docs/studies/r9-records/lrnc/), so no run of this day loaded an image. The first record is
-held by its files' hashes and by the agreement of its record and its outputs; the tree's judges do not judge it
-under another definition. The gate cannot run either day again: it needs the card, and the runs' records are not
-committed. What a reader has is, for each day, under its folder (docs/studies/r6-card/ for the first):
+174246a, 100 MHz, the split floorplan), from the host tree at 8c074f6 (the same C++ parse in the shim), under v1.0's
+definition (docs/studies/CARD-r9-records.md): LRN-C's four runs, 09:32:33 to 09:33:36, then the ten timed both ways,
+09:34:25 to 09:34:42. Its record is under docs/studies/r9-records/r6/, in the first's layout with one image's
+folders, lrnc/l-r8a/ and timed/l-r8a/. The card already held l-r8a when that day began: round 9's LRN-C day had
+loaded it at 09:30 (docs/studies/r9-records/lrnc/), so no run of this day loaded an image.
+Round 10 made it again, the lead's, on 2026-12-15 (D2 of v1.1's card day), on one image, img-v11a (4d33a6c9...,
+l-v11a, the s16x1 link of d12f8e5, 100 MHz), from the host tree at 4f2a80f (the same C++ parse in the shim), under
+the tree's definition (docs/studies/CARD-v11.md): LRN-C's four runs, 08:01:58 to 08:03:00 by the box's clock, then
+the ten timed both ways, 08:03:51 to 08:04:07. Its record is under docs/studies/r10-records/r6/, in round 9's layout
+with the image's folders named img-v11a. The card already held img-v11a when that day began: D1, round 10's LRN-C
+day, had loaded it at 08:00 (docs/studies/r10-records/lrnc/day-img-v11a.log, its UUID before F9F4E83A... and after
+2A187041...), so no run of this day loaded an image. The cases and expectations were made at 4f2a80f under the
+tree's definition, and the judges were run from a clean worktree at 4f2a80f; from there to 1ae3248 no file under
+hw/, host/, model/, learn/ or spec/ changed. The first record and round 9's are held by their files' hashes and by
+the agreement of each record and its outputs; the tree's judges do not judge either under another definition. The
+gate cannot run any of the days again: it needs the card, and the runs' records are not committed. What a reader has
+is, for each day, under its folder (docs/studies/r6-card/ for the first):
   - lrnc/<image>/: what `hw/lrnc/lrnc.py compare` printed (compare-output.txt, a Windows redirect whose committed
     bytes are the run's with each line end made a line feed) and wrote (card-lrnc.json); the box's SHA256SUMS of
     the run folder (records-sha256.txt); each run's report.json and log; the box's log of the run (day.log). The
     model's expectations are outside the folder. The first's are round 5's, committed under
     docs/studies/learn-card/expect/: the cases are round 5's cases-17a0d93, and nothing in model/, learn/, hw/lrnc/
     or spec/ had changed since LRN-C's 39c2061 (round 6's ledger, 2026-11-30 06:48). Round 9's are round 9's, made
-    at 8c074f6 under the tree's definition, committed under docs/studies/r9-records/lrnc/expect/. Both are held by
-    their hashes in tests/test_lrn_c_card_record.py;
+    at 8c074f6 under v1.0's definition, committed under docs/studies/r9-records/lrnc/expect/. Round 10's are round
+    10's, made at 4f2a80f under the tree's definition, committed under docs/studies/r10-records/lrnc/expect/. All
+    three are held by their hashes in tests/test_lrn_c_card_record.py;
   - timed/expected.json: the model's run of the ten timed sets. The first's is `e0c.py expect --timed` on e0177a9,
-    made on the desktop before the card ran (round 6's ledger, 2026-11-30 06:48); round 9's is under the tree's
-    definition, the same bytes as docs/studies/r9-records/e0/timed-expected.json;
+    made on the desktop before the card ran (round 6's ledger, 2026-11-30 06:48); round 9's is under v1.0's
+    definition, the same bytes as docs/studies/r9-records/e0/timed-expected.json; round 10's is under the tree's
+    definition, made at 4f2a80f, the same bytes as docs/studies/r10-records/e0/timed-expected.json;
   - timed/<image>/: for each way, `timed` (opened each generation) and `timed-kept`, what `hw/e0c/timed.py` wrote
     (<way>/timed.json) and printed (<way>.log) on the box, and what `e0c.py timed-judge` printed on the desktop
     (<way>-judge-output.txt, line ends made line feeds); the box's SHA256SUMS of the run folder; the day's log.
@@ -35,38 +46,40 @@ committed. What a reader has is, for each day, under its folder (docs/studies/r6
 So this file holds five things:
   - each file of each record has the SHA-256 it had when it was put in the tree, and each folder holds nothing
     else;
-  - the first record, and its expectations, name an earlier definition than round 9's, and are stale by name under
-    the tree's: why the judges read round 9's record. Reads no judge;
-  - the tree's judges, given only round 9's committed files and expectations, print its committed outputs:
+  - the first record and round 9's, and their expectations, name earlier definitions than round 10's, and are stale
+    by name under the tree's: why the judges read round 10's record. Reads no judge;
+  - the tree's judges, given only round 10's committed files and expectations, print its committed outputs:
     `e0c.timed_judge` each of its two timed outputs, byte for byte, returning 0; and LRN-C's own checks of each
     run's operations and registers, each run's lines of the committed compare output, word for word. Both skip by
     name, R6-CARD-STALE, once the definition has moved past the record's, until the day is made again. The first
     record has been an earlier definition's since round 7's `lrn_reset_at`, and these two tests read it and skipped
-    by that name from then until round 9;
+    by that name from then until round 9; round 9's has been since round 10's definition (`lrn_order`), and these
+    two tests read it and skipped by that name from then until round 10's card day;
   - for each record, the record and the printed outputs agree on what each verdict rests on, reading no definition
     and no judge: the committed reports, logs and timed.json are the bytes the box's sums name; every records hash
     the box took is the model's; each day's log names its image by its SHA-256, the card HEALTHY before and after,
     and the image's UUID on the card after, with the UUID before that its own day gives (round 9's card held l-r8a
-    before each of its two logs); the timed runs were read by the shim's C++ parse, the kept way in one buffer kept
-    after its first; each verdict is PASS;
+    before each of its two logs, and round 10's img-v11a); the timed runs were read by the shim's C++ parse, the
+    kept way in one buffer kept after its first; each verdict is PASS;
   - the control: one comment line of the definition changed makes both judges' tests skip by that name.
 
 This file is the lead's and is NOT named test_p0_*.
 
 What it cannot see:
-  - whether either record is what the card gave: no card runs here. A record with every file and its hash changed
+  - whether any record is what the card gave: no card runs here. A record with every file and its hash changed
     in step passes. Each round's ledger, the box's logs and the box's sums are the evidence of the records;
   - bit identity itself, block by block: the records are held only by their SHA-256, the box's against the
     model's;
   - the LRN-C control's first difference: it needs both models' records. Its line is held as printed;
-  - the times: each part is as timed.py measured it on a box held quiet (B0496 for the first); nothing here
-    measures again, and the rates are the judge's COMPUTED lines;
+  - the times: each part is as timed.py measured it on a box held quiet (B0496 for the first, B1581 for round
+    10's); nothing here measures again, and the rates are the judge's COMPUTED lines;
   - what is held only by a file's hash (the closing verifier, VCLOSE6, changed each with its hashes in step and
     the tests passed): each LRN-C report's truth records, least slack and queue peak, and each timed generation's
     parts and its truth records; the days' times (CR1 for the first) and the bookings (CR10 for the first);
-  - docs/studies/CARD-r6.md and docs/studies/CARD-r9-records.md themselves: no test reads either study, so a
-    figure miscopied there from a record is seen only by reading the two side by side;
-  - the first record under the tree's judges: it is not judged here; round 9's day, made again, is the one judged;
+  - docs/studies/CARD-r6.md, docs/studies/CARD-r9-records.md and docs/studies/CARD-v11.md themselves: no test
+    reads any study, so a figure miscopied there from a record is seen only by reading the two side by side;
+  - the first record and round 9's under the tree's judges: neither is judged here; round 10's day, made again, is
+    the one judged;
   - whether the model's expectations are the model's: they are held by their hash, not made again;
   - whether the judges are right: their own gates are E0C's and LRN-C's, in tests/test_e0c_*.py and
     tests/test_lrn_c_*.py.
@@ -86,11 +99,15 @@ from hw.lrnc import lrnc
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FIRST = "r6-card"          # round 6's card day, 2026-11-30, three images, round 5's definition
-AGAIN = "r9-records/r6"    # round 9's, 2026-12-08, round 8's image l-r8a, the tree's definition: the record judged
-# Each record's LRN-C expectations, the same cases: round 5's for the first; round 9's, at 8c074f6, for round 9's.
-EXPECT = {FIRST: "learn-card", AGAIN: "r9-records/lrnc"}
+NINTH = "r9-records/r6"    # round 9's, 2026-12-08, round 8's image l-r8a, v1.0's definition
+AGAIN = "r10-records/r6"   # round 10's, 2026-12-15, img-v11a, the tree's definition: the record judged
+EARLIER = (FIRST, NINTH)
+# Each record's LRN-C expectations, the same cases: round 5's for the first; round 9's, at 8c074f6, for round 9's;
+# round 10's, at 4f2a80f, for round 10's.
+EXPECT = {FIRST: "learn-card", NINTH: "r9-records/lrnc", AGAIN: "r10-records/lrnc"}
 # The SHA-256 of the committed files: the first's by `sha256sum`, taken by the lead when it was put in the tree,
-# 2026-11-30; round 9's by hashlib over each file's bytes when it was put in the tree, 2026-12-08.
+# 2026-11-30; round 9's and round 10's by hashlib over each file's bytes when each was put in the tree, 2026-12-08
+# and 2026-12-15.
 SHA256 = {
     FIRST: {
         "lrnc/split-full/compare-output.txt": "0f3dc2d7a8b7f2d9fe0e00a0831db1c6ddb4bedcb5ced6b716db9622301181e8",
@@ -152,7 +169,7 @@ SHA256 = {
         "timed/split-fromstep/timed-kept-judge-output.txt":
             "b5ca294e833634377ba087dbbf9cc7aa041a422a9b7282d4bf27c96714f16eca",
     },
-    AGAIN: {
+    NINTH: {
         "lrnc/l-r8a/compare-output.txt": "01bf0ae3eff40c2ef82dc86cc6d839b4e8438fb4b836cb26c43d0fcf1105a867",
         "lrnc/l-r8a/card-lrnc.json": "3d9a734082fc57d78e3e8a3cdc9282162873a95cc1ab7cdeffa7edae97e2f730",
         "lrnc/l-r8a/records-sha256.txt": "978619c6cd4653463f00da674a344679ac6c3a9056123e126e1ee2168694bf5e",
@@ -175,9 +192,36 @@ SHA256 = {
         "timed/l-r8a/timed-kept.log": "909fb1278d185e83e4ba87e8f79cab2f08abd65c768d0f0be4e30cbe76c2cfad",
         "timed/l-r8a/timed-kept-judge-output.txt": "644d836a3eac3132fbcfbcf5da71ceb4740fee2249e02f99e7c0c6b841318479",
     },
+    AGAIN: {
+        "lrnc/img-v11a/compare-output.txt": "1944ec15b25b2b85dfc7cc9cef19052f9944891e77987d62675942cd1d125c4d",
+        "lrnc/img-v11a/card-lrnc.json": "07bae97222fb899bc30d495577d6677789b4b8673e4fdc11395cc7d6b58103a5",
+        "lrnc/img-v11a/records-sha256.txt": "307862cad58eccdfed1cf30ca4c91831784a8930cbb63cc197af2028195c813b",
+        "lrnc/img-v11a/day.log": "37910f7cba68c09c9a812c845d307e99eeb125238ecb85b8a7924e431dbb0a68",
+        "lrnc/img-v11a/runs/flow/report.json": "a29c981e5a6749716d886740f22d20b436ad375fa38be08ec51b8fd551eb809b",
+        "lrnc/img-v11a/runs/flow.log": "b07ee57f71d5b2a41ed12a610ec0bad567849ad09a52cdbf2f92a6e68299e9fa",
+        "lrnc/img-v11a/runs/rich/report.json": "36db656fcaadaf01f036ca733274ac45806da6e7b7fcc2cf2763c7c4421fecb9",
+        "lrnc/img-v11a/runs/rich.log": "18d05021dd03851919636f0b62f7df8452a60690f7fd329825a4237caae90bc0",
+        "lrnc/img-v11a/runs/moved/report.json": "43f9fa4de35ef30ce5079b40bb1a1f4e23a9a023303c1c1b4752c0700293c02a",
+        "lrnc/img-v11a/runs/moved.log": "47afcecbc2f49ec9afb49a4493ed6f036f1c725ad9368f83bbdafe11cb3dc12e",
+        "lrnc/img-v11a/runs/flow-again/report.json":
+            "a443705692af1c4c78fe814528969b89290d45180b7242024db9fd7eaedaa334",
+        "lrnc/img-v11a/runs/flow-again.log": "568d884c6e3b9af50ef119457351d88173d5863ee97b3edc09a83a4f0826fe16",
+        "timed/expected.json": "26db2913985177fa7bc6edc98915c56c8b5d45d364d3f26675528eb101e312a2",
+        "timed/img-v11a/records-sha256.txt": "052380773ebdbc59a2ac11e26f9a97f2feedfab882ec82bb4a91f985e2a7b62d",
+        "timed/img-v11a/day.log": "ef467567ec58bb54e38f6fa8cdb7d09f6a5d48b28c6aeda284cf0ea53458c1b3",
+        "timed/img-v11a/timed/timed.json": "39c7d19620e0b8eb54e46d0017f2cd467b8c5991cb814414bc606e1b62624eb3",
+        "timed/img-v11a/timed.log": "7ca27cf826f1ad25c1f27fb6800dd7e28451f1079a65fbde176aa825cf4b7988",
+        "timed/img-v11a/timed-judge-output.txt": "33c6eab5f4606d837c1357a713652dd90b4968e52ff048d41b73e37b939d82ac",
+        "timed/img-v11a/timed-kept/timed.json": "f91c44b1d2368bf356bec1c7fe367aac2c617dfbb7430b93dd35288aecf702af",
+        "timed/img-v11a/timed-kept.log": "ee6e27d0d733e9e86625ec7222055099721af41fa38dc181c344366f19209dd3",
+        "timed/img-v11a/timed-kept-judge-output.txt":
+            "272f66331ab4f7411c8301ff26d645c1794d38a328cc3f3befb2f1dc4d94f1ba",
+    },
 }
-# Each record's images: each by its SHA-256 (round 6's ledger, 2026-11-30 07:58; for l-r8a, CARD-r8.md, CR9), the
-# path its timed day's log names it by, and its UUID on the card once loaded (CARD-r6.md, CR9; CARD-r8.md, CR9).
+# Each record's images: each by its SHA-256 (round 6's ledger, 2026-11-30 07:58; for l-r8a, CARD-r8.md, CR9; for
+# img-v11a, its manifest, Data/runs/2026-12-10-r10/box/v11a-back/l-v11a/out/undertone_hw.manifest.txt), the path its
+# timed day's log names it by, and its UUID on the card once loaded (CARD-r6.md, CR9; CARD-r8.md, CR9; for img-v11a,
+# the UUID after in the day log of D1, the start that loaded it, docs/studies/r10-records/lrnc/day-img-v11a.log).
 IMAGES = {
     FIRST: {
         "e67967d": ("0af21036a760ba40e1c9f73135c8a6b6cd5e38f1f6c8a07b0f09f56826f5a31b",
@@ -190,30 +234,40 @@ IMAGES = {
                            "/data/undertone-r6/keep-split/undertone_hw.xclbin",
                            "72D8C447-53F7-F9F7-79FF-22394D86177F"),
     },
-    AGAIN: {
+    NINTH: {
         "l-r8a": ("cd0a60785ec4e69c0787179b2dfac5605fa107afac05834664760b39dea10f04",
                   "/data/undertone-r9/image-l-r8a/undertone_hw.xclbin",
                   "A267C36F-9BB0-A846-B781-F0F43010B48C"),
+    },
+    AGAIN: {
+        "img-v11a": ("4d33a6c9b45587dca10bdf979eae3967eb8713345d3979150c9bdd872483f4f8",
+                     "/data/undertone-r10/img-v11a/out/undertone_hw.xclbin",
+                     "2A187041-3298-81E0-ADAE-2FF84F532955"),
     },
 }
 # The images LRN-C ran on, in each record, and the path its LRN-C day's log names each by.
 LINKS = {
     FIRST: {"split-full": "/data/undertone-r6/img-split-full/out/undertone_hw.xclbin",
             "split-fromstep": "/data/undertone-r6/img-split-fromstep/out/undertone_hw.xclbin"},
-    AGAIN: {"l-r8a": "/data/undertone-r9/img-r9/out/undertone_hw.xclbin"},
+    NINTH: {"l-r8a": "/data/undertone-r9/img-r9/out/undertone_hw.xclbin"},
+    AGAIN: {"img-v11a": "/data/undertone-r10/img-v11a/out/undertone_hw.xclbin"},
 }
 # The UUID the card held before each day log's runs, by its dynamic region; after them it is the image's own. On
 # round 6's day the first run on each image loaded it, so the log that began each image's runs found the image before
 # it on the card (cft-fp256's 16658FE4... before the first), and the next found its own. Round 9's card held l-r8a
 # before both of its logs: round 9's LRN-C day at 09:30 had loaded it (docs/studies/r9-records/lrnc/day-l-r8a.log).
+# Round 10's card held img-v11a before both of its logs: D1, round 10's LRN-C day, had loaded it at 08:00, its UUID
+# before F9F4E83A... and after 2A187041... (docs/studies/r10-records/lrnc/day-img-v11a.log).
 BEFORE = {
     FIRST: {"timed/e67967d": "16658FE4-F5E9-1E70-F20C-041145575AC8",
             "lrnc/split-full": "5048622F-FD2B-97BA-951C-04EE27801086",
             "timed/split-full": "37F14C31-8B17-C64A-BF25-BAF844688AC0",
             "timed/split-fromstep": "37F14C31-8B17-C64A-BF25-BAF844688AC0",
             "lrnc/split-fromstep": "72D8C447-53F7-F9F7-79FF-22394D86177F"},
-    AGAIN: {"lrnc/l-r8a": "A267C36F-9BB0-A846-B781-F0F43010B48C",
+    NINTH: {"lrnc/l-r8a": "A267C36F-9BB0-A846-B781-F0F43010B48C",
             "timed/l-r8a": "A267C36F-9BB0-A846-B781-F0F43010B48C"},
+    AGAIN: {"lrnc/img-v11a": "2A187041-3298-81E0-ADAE-2FF84F532955",
+            "timed/img-v11a": "2A187041-3298-81E0-ADAE-2FF84F532955"},
 }
 WAYS = ("timed", "timed-kept")
 ORDER = [("flow", "flow"), ("rich", "rich"), ("moved", "moved"), ("flow-again", "flow")]
@@ -277,7 +331,7 @@ def health(day):
             [line.split(":", 1)[1].strip() for line in day if "Xclbin UUID:" in line])
 
 
-@pytest.mark.parametrize("which", [FIRST, AGAIN])
+@pytest.mark.parametrize("which", [FIRST, NINTH, AGAIN])
 def test_r6_card_record_the_files_are_the_ones_each_card_day_left(which):
     for name, want in SHA256[which].items():
         assert hashlib.sha256(data(name, which)).hexdigest() == want, "%s is not the file the card day left" % name
@@ -290,24 +344,26 @@ def test_r6_card_record_the_files_are_the_ones_each_card_day_left(which):
         assert bytes([13]) not in data(name, which), name
 
 
-def test_r6_card_record_the_first_record_is_an_earlier_definitions_than_round_9s():
-    """Why the judges' tests below read round 9's record and not the first: every file of the first that a judge
-    would read, and each of its LRN-C expectations, names the one definition it was made under, an earlier one than
-    round 9's, which its files and expectations name in turn; and the first is stale by name under the tree's.
-    Reads no judge."""
-    first = {loaded(n, FIRST)["spec_sha256"] for n in timed_files(FIRST) + lrnc_files(FIRST)}
-    first |= {loaded(n, EXPECT[FIRST])["spec_sha256"] for n in expectations()}
-    again = {loaded(n)["spec_sha256"] for n in timed_files() + lrnc_files()}
-    again |= {loaded(n, EXPECT[AGAIN])["spec_sha256"] for n in expectations()}
-    assert len(first) == len(again) == 1, (first, again)
-    assert all(len(h) == 64 for h in first | again)
-    assert first != again
-    assert stale_reason(timed_files(FIRST), FIRST) is not None
-    assert stale_reason(lrnc_files(FIRST), FIRST) is not None
+def test_r6_card_record_the_earlier_records_are_earlier_definitions_than_round_10s():
+    """Why the judges' tests below read round 10's record and not the first or round 9's: every file of each record
+    that a judge would read, and each of its LRN-C expectations, names the one definition that record was made
+    under, the first's earlier than round 9's and round 9's earlier than round 10's; and each earlier record is
+    stale by name under the tree's. Reads no judge."""
+    named = []
+    for which in (FIRST, NINTH, AGAIN):
+        got = {loaded(n, which)["spec_sha256"] for n in timed_files(which) + lrnc_files(which)}
+        got |= {loaded(n, EXPECT[which])["spec_sha256"] for n in expectations()}
+        assert len(got) == 1, (which, got)
+        named += sorted(got)
+    assert all(len(h) == 64 for h in named)
+    assert len(set(named)) == 3, named
+    for which in EARLIER:
+        assert stale_reason(timed_files(which), which) is not None, which
+        assert stale_reason(lrnc_files(which), which) is not None, which
 
 
 def test_r6_card_record_the_trees_timed_judge_says_of_each_committed_run_what_it_printed_on_the_day(tmp_path):
-    """Round 9's timed runs, each way, their committed timed.json against the model's committed expectation: the
+    """Round 10's timed runs, each way, their committed timed.json against the model's committed expectation: the
     tree's timed judge prints that run's committed output, byte for byte, and returns 0. Skips by name,
     R6-CARD-STALE, once the definition has moved past the record's."""
     reason = stale_reason(timed_files())
@@ -329,8 +385,8 @@ def test_r6_card_record_the_trees_timed_judge_says_of_each_committed_run_what_it
 
 
 def test_r6_card_record_the_trees_lrnc_judge_says_of_each_images_reports_what_it_printed_on_the_day():
-    """LRN-C's own checks of each run's operations and of the learner's registers at the end, given round 9's
-    committed report and round 9's committed expectation of its case, print the committed output's lines for that
+    """LRN-C's own checks of each run's operations and of the learner's registers at the end, given round 10's
+    committed report and round 10's committed expectation of its case, print the committed output's lines for that
     run, word for word, and pass. Each run's head line is the one its records' hash against the model's, its
     report's record count and its log's PASS line give. Skips by name, R6-CARD-STALE, as above."""
     reason = stale_reason(lrnc_files())
@@ -360,7 +416,7 @@ def test_r6_card_record_the_trees_lrnc_judge_says_of_each_images_reports_what_it
         assert out[len(printed):] == [out[-2], LRNC_VERDICT] and out[-2].startswith("== LRN-C CONTROL moved: SEEN:")
 
 
-@pytest.mark.parametrize("which", [FIRST, AGAIN])
+@pytest.mark.parametrize("which", [FIRST, NINTH, AGAIN])
 def test_r6_card_record_the_record_and_the_printed_outputs_agree_on_what_each_verdict_rests_on(which):
     """Each record, against its own expectations. Reads no definition and no judge of the tree.
     Timed, for each image and way: timed.json and the way's log are the bytes the box's sums name; each

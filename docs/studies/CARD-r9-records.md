@@ -1,5 +1,7 @@
 # The five older card records made again on round 8's image
 
+*Made again by the lead on 2026-12-15, round 10, on v1.1's image img-v11a under the tree's definition, with every other card record and v1.1's three forms ([CARD-v11.md](CARD-v11.md), D1 to D5). This page and its records are kept as they were. The records judged by the tree are round 10's.*
+
 Round 9's records' card day, the lead's, on 2026-12-08, 09:30:18 to 10:16:09 on the box's U50 (RD1). It made again, one after another, the five card days whose records had been stale by name since the definition moved past theirs:
 - **D1:** LRN-C's (round 5's learner on the card, [CARD-learn.md](CARD-learn.md));
 - **D2:** round 6's ([CARD-r6.md](CARD-r6.md));

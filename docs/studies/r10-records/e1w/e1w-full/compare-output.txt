@@ -1,0 +1,93 @@
+== E1W RUN f-learner-p0: IDENTICAL, 8257536 records
+   f-learner-p0 op 0 order(2): taken, the model's taken; bracket [330, 610] inside [0, 2097152]; margin left 2096542
+   f-learner-p0 op 1 update(2097152): taken, the model's taken; bracket [741, 1244] inside [0, 2097152]; margin left 2095908
+   f-learner-p0 op 2 commit(2105344): taken, the model's taken; bracket [2098522, 2098801] inside [2097408, 2105344]; margin left 6543
+   f-learner-p0 registers at the end: 20 of 20 the model's
+   f-learner-p0: the order(2) landed by next index 610, the first update's write began at 741: the order in force at its naming
+   f-learner-p0 the order's rows at the end: lrn_order 2, lrn_cap_order 2, the model's
+== E1W RUN f-learner-p1: IDENTICAL, 6656000 records
+== E1W RUN f-learner-p2: IDENTICAL, 6400000 records
+== E1W RUN f-learner-p3: IDENTICAL, 6400000 records
+== E1W RUN f-matched-p0: IDENTICAL, 6144000 records
+== E1W RUN f-matched-p1: IDENTICAL, 6656000 records
+== E1W RUN f-matched-p2: IDENTICAL, 6400000 records
+== E1W RUN f-matched-p3: IDENTICAL, 6400000 records
+== E1W BLANK f-learner-p0: records 0 to 2105343 each epoch 0, flags 0, score 0: the blank set's
+== E1W PROBE f-learner-p0: records 2105344 to 2113535: the windows rank 64; the set solved from the card's own score words is the model's named set at all 64 taps; it gives the card's score at all 8192 records
+   tap  0: card 2488, model 2488
+   tap  1: card -791, model -791
+   tap  2: card 3284, model 3284
+   tap  3: card 7087, model 7087
+   tap  4: card 5642, model 5642
+   tap  5: card 7089, model 7089
+   tap  6: card 8747, model 8747
+   tap  7: card 4965, model 4965
+   tap  8: card -2503, model -2503
+   tap  9: card -10650, model -10650
+   tap 10: card -20267, model -20267
+   tap 11: card -38428, model -38428
+   tap 12: card -39440, model -39440
+   tap 13: card -47304, model -47304
+   tap 14: card -42206, model -42206
+   tap 15: card -25395, model -25395
+   tap 16: card -25, model -25
+   tap 17: card 27031, model 27031
+   tap 18: card 57382, model 57382
+   tap 19: card 77947, model 77947
+   tap 20: card 94622, model 94622
+   tap 21: card 93932, model 93932
+   tap 22: card 71311, model 71311
+   tap 23: card 44110, model 44110
+   tap 24: card 580, model 580
+   tap 25: card -48703, model -48703
+   tap 26: card -85484, model -85484
+   tap 27: card -120307, model -120307
+   tap 28: card -131071, model -131071
+   tap 29: card -124156, model -124156
+   tap 30: card -94085, model -94085
+   tap 31: card -49001, model -49001
+   tap 32: card 729, model 729
+   tap 33: card 49764, model 49764
+   tap 34: card 94076, model 94076
+   tap 35: card 121289, model 121289
+   tap 36: card 125905, model 125905
+   tap 37: card 115351, model 115351
+   tap 38: card 84725, model 84725
+   tap 39: card 41588, model 41588
+   tap 40: card -4006, model -4006
+   tap 41: card -43641, model -43641
+   tap 42: card -67960, model -67960
+   tap 43: card -88493, model -88493
+   tap 44: card -87349, model -87349
+   tap 45: card -80434, model -80434
+   tap 46: card -53241, model -53241
+   tap 47: card -28040, model -28040
+   tap 48: card -798, model -798
+   tap 49: card 21284, model 21284
+   tap 50: card 31591, model 31591
+   tap 51: card 43712, model 43712
+   tap 52: card 33767, model 33767
+   tap 53: card 26838, model 26838
+   tap 54: card 18767, model 18767
+   tap 55: card 8574, model 8574
+   tap 56: card 2484, model 2484
+   tap 57: card -2742, model -2742
+   tap 58: card -3386, model -3386
+   tap 59: card -7460, model -7460
+   tap 60: card -2064, model -2064
+   tap 61: card 1336, model 1336
+   tap 62: card 107, model 107
+   tap 63: card 750, model 750
+== E1W READS named: 400000 reads, each the continuous stream's, epoch 1, flags 0
+== E1W READS matched: 400000 reads, each the continuous stream's, epoch 0, flags 0
+== E1W JUDGE: every field of the part the software part's; E1W's verdict PASS, the software's
+== E1W JUDGE OUTPUT: E1W's judge (tests/test_ew_judge.py) on the card's part printed its output on the software part byte for byte, 8 lines, and returned 0, as it did there:
+   E1W in software, E1 with the learner that whitens at order 2: profile s16x1, sigma 1477/1, Pfa 0.01, amplitude 1/1; the matched filter's d is 2.3269
+     part full, seed 2026121000: the learner's set at order 2 made at 2097152 from 16384 truth records, committed at 2105344; the law (0.001275, -0.000060); 100000 held-out injections, 300000 signal-free reads, k 3000
+     the named set: found 50241 of 100000 (0.50241); its d 2.3252; against its own D8 0.4996 +0.89 se INSIDE; against E0's D8 0.5003 +0.69 se INSIDE
+     v1.0's set (order 0, a second learning pass, equal to v1.0's two calls on the run's own D): found 50246 of 100000; its d 2.3252; E1's trainer's on the same windows: yes; the named set over it -0.00005, se 0.00007, z -0.68 (V3, reported)
+     V1 HELD: instruments (they hold)
+     V2 HELD: REACHES, the named set inside E0's efficiency (0.5003 +0.69 se INSIDE)
+     the parts against the experiment as stated: as stated
+   == E1W SOFTWARE VERDICT: PASS
+== E1W CARD VERDICT full: PASS

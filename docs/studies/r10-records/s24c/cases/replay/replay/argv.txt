@@ -1,0 +1,16 @@
+--blob
+@C@/replay/replay/case.blob
+--table
+@C@/replay/replay/table.json
+--seed
+2026120711
+--frames
+1048640
+--schedule
+@C@/replay/replay/schedule.json
+--epoch
+0
+--replay
+@C@/replay/replay/replay.json
+--recordings
+@C@/replay/recordings

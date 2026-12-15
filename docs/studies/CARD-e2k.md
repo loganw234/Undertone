@@ -1,5 +1,7 @@
 # Stage E2's noise-colour form on the card: the fabric's learner on replayed coloured noise
 
+*Made again by the lead on 2026-12-15, round 10, on v1.1's image img-v11a under the tree's definition, every run the model's and E2K's judge's output byte for byte ([CARD-v11.md](CARD-v11.md), D7). This page and its record, [e2k-card/](e2k-card/), are the first day's and are kept as they were. The record judged by the tree is round 10's.*
+
 Round 9's colour try on the card, the lead's, on 2026-12-08, 14:00:21 to 14:03:40 (CK1). The image was round 8's, l-r8a, at DATA_CLK 100 MHz ([CARD-r8.md](CARD-r8.md), "The image"; CK8). The host was the tree's, exported at b43d5ea (CK9). The experiment is parcel E2K's ([e2k.md](../model/e2k.md)), whose full run in software is [E2K-software.md](E2K-software.md).
 
 Two steps ran on the U50, one after the other:

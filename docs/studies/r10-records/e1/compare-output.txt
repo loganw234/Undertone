@@ -1,0 +1,65 @@
+E1 on the card: profile s16x1, sigma 1477/1, Pfa 0.01, e0 at amplitude 1/1; parts 5, 4, 3, 2, 1, 0
+  bit identity, run by run (the model's authority), and each part from the card's own bytes:
+  c5-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c5-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c5-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130252 frames, queue peak 1
+  c5-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130370 frames, queue peak 1
+  c5-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c5-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c5-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130285 frames, queue peak 1
+  c5-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130354 frames, queue peak 1
+  part 5: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the card's swap-blank run, records 0 to 2097151; its records equal the desktop's blank run
+  c4-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c4-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c4-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130310 frames, queue peak 1
+  c4-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130344 frames, queue peak 1
+  c4-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c4-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c4-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130310 frames, queue peak 1
+  c4-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130366 frames, queue peak 1
+  part 4: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the desktop's model run
+  c3-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c3-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c3-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130370 frames, queue peak 1
+  c3-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130460 frames, queue peak 1
+  c3-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c3-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c3-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130378 frames, queue peak 1
+  c3-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130365 frames, queue peak 1
+  part 3: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the desktop's model run
+  c2-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c2-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c2-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130022 frames, queue peak 1
+  c2-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130296 frames, queue peak 1
+  c2-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c2-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c2-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130302 frames, queue peak 1
+  c2-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130056 frames, queue peak 1
+  part 2: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the desktop's model run
+  c1-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c1-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c1-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130244 frames, queue peak 1
+  c1-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130339 frames, queue peak 1
+  c1-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c1-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c1-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130267 frames, queue peak 1
+  c1-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130436 frames, queue peak 1
+  part 1: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the desktop's model run
+  c0-p0-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c0-p1-learned      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c0-p2-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130374 frames, queue peak 1
+  c0-p3-learned      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130401 frames, queue peak 1
+  c0-p0-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c0-p1-matched      IDENTICAL: 6400000 records, every word the model's; truth 0 before the start, 0 while it ran, least slack None frames, queue peak 1
+  c0-p2-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130353 frames, queue peak 1
+  c0-p3-matched      IDENTICAL: 6400000 records, every word the model's; truth 1024 before the start, 48976 while it ran, least slack 130382 frames, queue peak 1
+  part 0: EQUAL to E1's committed part, key for key; the card's baseline reads equal to the statistics'; flags 0; the blank stretch from the desktop's model run
+  E1's own judge on the six card parts: its output EQUAL to docs/studies/e1/judge-output.txt, byte for byte
+  == E1 SOFTWARE VERDICT: PASS, the reported model is inside the tolerance of E0's efficiency
+  swap-blank         IDENTICAL: 4194304 records, every word the model's; truth 1024 before the start, 15360 while it ran, least slack 129349 frames, queue peak 1
+== E1C SWAP blank: IDENTICAL; the first record of the new epoch at 2097152, the named index 2097152; the swap bracketed by next_index [1049614, 1050156]; SEEN
+  swap-matched       IDENTICAL: 4194304 records, every word the model's; truth 1024 before the start, 15360 while it ran, least slack 129448 frames, queue peak 1
+== E1C SWAP matched: IDENTICAL; the first record of the new epoch at 2097152, the named index 2097152; the swap bracketed by next_index [1049433, 1049942]; SEEN
+the flip control, flip-c5-p0: against the flipped set's own model run IDENTICAL; against the learned set's DIFFERENT, first {"record": 35, "field": "score", "card": 69605316, "model": 76883908}; predicted record 35
+== E1C FLIP CONTROL: SEEN, the flip reaches the records at the record predicted and the card ran the flipped set
+== E1 CARD VERDICT: PASS, every record of every run the model's, every part E1's key for key, E1's judge's output byte for byte

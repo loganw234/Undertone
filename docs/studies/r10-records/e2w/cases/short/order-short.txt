@@ -1,0 +1,4 @@
+s-learner short/learner frozen.blob 0 learn script-short.json
+s-frozen short/p0 frozen.blob 0 load -
+s-whitened short/p0 whitened.blob 0 load -
+s-changed short/changed whitened.blob 0 load -

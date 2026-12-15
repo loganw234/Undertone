@@ -1,5 +1,7 @@
 # Recorded noise and the fabric's learner on the card
 
+*Made again by the lead on 2026-12-15, round 10, on v1.1's image img-v11a under the tree's definition, every run the model's and E3's judge's output byte for byte ([CARD-v11.md](CARD-v11.md), D6). This page and its record, [r8-card/](r8-card/), are the first day's and are kept as they were. The record judged by the tree is round 10's.*
+
 Round 8's card day, the lead's, on 2026-12-03, 08:15:05 to 08:31:08 (CR1). The image was round 8's, l-r8a: a full link of 174246a, which holds the replay of recorded noise from the card's memory ([rtlr.md](../rtl/rtlr.md)) beside round 7's learner, built with the split floorplan, the build's default, no `--floorplan` given, at DATA_CLK 100 MHz (CR9). The host was r8's, exported at f209bd0, whose host, model and definition are d15c007's (CR13). Four steps ran on the U50, one at a time:
 - **C1:** stage E3's short form, 3 runs on recorded noise ([e3c.md](../host/e3c.md));
 - **C2:** E3's full form, 32 runs: four stations, four pieces each, each piece under the station's learned set and under E0's matched filter;

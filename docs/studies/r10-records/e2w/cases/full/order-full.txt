@@ -1,0 +1,7 @@
+f-learner-p0 full/learner frozen.blob 0 learn script-full.json
+f-named-p1 full/p1 named-full.blob 44 load -
+f-frozen-p0 full/p0 frozen.blob 0 load -
+f-frozen-p1 full/p1 frozen.blob 0 load -
+f-whitened-p0 full/p0 whitened.blob 0 load -
+f-whitened-p1 full/p1 whitened.blob 0 load -
+f-learner0-p0 full/learner frozen.blob 0 learn script0-full.json

@@ -2,6 +2,8 @@
 
 *Made again by the lead on 2026-12-08, round 9, on round 8's image under the tree's definition, every run the model's ([CARD-r9-records.md](CARD-r9-records.md), D1). This page and its record, [learn-card/](learn-card/), are the first day's and are kept as they were. The record judged by the tree is round 9's.*
 
+*Made again by the lead on 2026-12-15, round 10, on v1.1's image img-v11a under the tree's definition, every run the model's ([CARD-v11.md](CARD-v11.md), D1). This page's record, [learn-card/](learn-card/), and round 9's, [r9-records/lrnc/](r9-records/lrnc/), are kept as they were. The record judged by the tree is round 10's.*
+
 Round 5's second card day, the lead's, on 2026-11-27, 08:00:28 to 08:01:35, in a booked daytime window. LRN-C's four runs went on the U50: the kernel's own learner trained from the windows the card's own injector labels, made its set from the blank set, and the host committed it. Every record each run wrote, the outcome of every host operation on the learner, and the learner's registers at the end were then held to the reference model's run of the same case, by LRN-C's judge (`hw/lrnc/lrnc.py compare`, [lrn-c.md](../host/lrn-c.md)). **`== LRN-C CARD VERDICT: PASS`.**
 
 **What it rests on: bit identity, and its authority is the model** (D0, section 2):

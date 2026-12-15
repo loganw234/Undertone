@@ -1,0 +1,3 @@
+s-matched short/b0 matched.blob 0
+s-learned short/b0 SRN/learned.blob 1
+s-swapped short/b10 matched.blob 0

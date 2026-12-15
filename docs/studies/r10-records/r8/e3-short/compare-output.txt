@@ -1,0 +1,6 @@
+E3 on the card, the short form: profile s16x1
+== E3C RUN s-matched: IDENTICAL, 65536 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN s-learned: IDENTICAL, 65536 records, every kept record the model's, its replay read back blocks.json's
+== E3C RUN s-swapped: IDENTICAL, 131072 records, every kept record the model's, its replay read back blocks.json's
+== E3C CONTROL s-swapped: SEEN; predicted {"record": 1, "field": "score", "swapped": -132030, "ordered": -238680}, the card against the ordered model run: {"record": 1, "field": "score", "card": -132030, "model": -238680}
+== E3 CARD VERDICT short: PASS

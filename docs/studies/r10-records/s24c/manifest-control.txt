@@ -1,0 +1,6 @@
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is 71cdecbfcb052cae4e499a7983341c3f7665dabe615676df23649f3d702b25bd; the manifest says 01cdecbfcb052cae4e499a7983341c3f7665dabe615676df23649f3d702b25bd
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+control: the manifest with its profile changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=24 CHANNELS=3, not s16x1's 16 and 1
+control: the manifest with its hdl_params changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=16 CHANNELS=1, not s24x3's 24 and 3
+CONTROL-DETECTED all 4 planted manifests refused by name, and the right one accepted

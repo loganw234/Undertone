@@ -1,0 +1,56 @@
+{
+ "form": "full",
+ "verdict": "PASS",
+ "runs": {
+  "f-learner-p0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "7c97614d216e0ebe7c6056df6a0091e9ee612389695d2a8f6397bb41aa1e8fba"
+  },
+  "f-learner-p1": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "34881d8d6c7c87db06de8bf0b9dde796aa894650e212287f38aabf76c4b5ff9a"
+  },
+  "f-learner-p2": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "62e7a32083a7f213d3430a6677e92913d00e116a1148720f0d5f1aada70fa278"
+  },
+  "f-learner-p3": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "6434b840374fd0d346acab9e2daf64b8734fec29e8fa3fc8cec6a984872d5195"
+  },
+  "f-matched-p0": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "066a9c065be167b513fe4e6c69bdc80b27a646156b34ecc2c24b2841d3587297"
+  },
+  "f-matched-p1": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "558fb02830fdb6baa4957de8acc02644c2cac70ce6954f42b39f61b5d942daf4"
+  },
+  "f-matched-p2": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "d26371d3de33aca39d0adcb715a9a8959e79710e3f4469bb7fe5db4fa0872d64"
+  },
+  "f-matched-p3": {
+   "identical": true,
+   "first": null,
+   "ended": true,
+   "sha256": "51e8db12ba29e794b3ca40b2652f34415909058a7fc7f1cc1f305ca013f171aa"
+  }
+ },
+ "failed": [],
+ "spec_sha256": "2f704b5f82811ab009d8ae3b4849bfe8a266f893e01756f6c35133bb76d93fa1"
+}

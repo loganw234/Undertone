@@ -1,0 +1,100 @@
+== 09:20:36 E1W, the learner that whitens, on the card, the full form, at /data/undertone-r10/ew/e1w/run-full-092036; host tree /data/undertone-r10/v11/host-4f2a80f; image /data/undertone-r10/img-v11a/out/undertone_hw.xclbin; commit d12f8e58b5f78c4a3d052579f1b462a5e985ae66; manifest /data/undertone-r10/img-v11a/out/undertone_hw.manifest.txt; cases /data/undertone-r10/v11/cases-e1w; runs: all
+/data: 22690377728 bytes free; the form needs 6399480320; a record is 21 bytes
+4d33a6c9b45587dca10bdf979eae3967eb8713345d3979150c9bdd872483f4f8  /data/undertone-r10/img-v11a/out/undertone_hw.xclbin
+9d10e82b07b3f07f46985026f8057d133f6dcf7c0a9bcdd04399dd5ab3a7d784  /data/undertone-r10/img-v11a/out/undertone_hw.manifest.txt
+2217aa4136dbfeafdf51f2441ae2d77d05ef046aeacca78ab2e4d8c9e75e06ad  /data/undertone-r10/v11/host-4f2a80f/libundertone_xrt.so
+5b029e9018a2a341c21a5ad921898c3462bb9decf1e1d141555c6772897dbca1  /data/undertone-r10/v11/host-4f2a80f/hw/e0c/run_piece.py
+9e43507075e8c6553abc45bdbe4c5ead7170c68bd07874546e1d2e5029d83394  /data/undertone-r10/v11/host-4f2a80f/host/run_case.py
+871632832aed27de9b3db9e165b2f32d29632af1bf3cd8529b09c9507a27e8af  /data/undertone-r10/v11/host-4f2a80f/host/library.py
+5aede0bf0cc3d31dcb1fcf01c2744babeb2f9c437896d6d46810ec30f3e90b7d  /data/undertone-r10/v11/host-4f2a80f/hw/manifest.py
+e21e0f5afe0f76928815702c0a4b2706cb228721feb44be8c6085894bbca4619  /data/undertone-r10/v11/host-4f2a80f/hw/ew/box_e1w.sh
+f82c5ec8c2281c6697e98f56f5a0518cab5e5267b1c0913de34011de1f522c80  /data/undertone-r10/v11/cases-e1w/order-full.txt
+55e6e2319e08a32276516e226476850ba931d84677a7ad5998054876cf165c6a  /data/undertone-r10/v11/cases-e1w/cases.json
+the image against its manifest (the lead's ruling X2): hw/manifest.py's check, with the build's commit, then its control
+OK manifest: the image's SHA-256 and kernel clock are the manifest's, and it names the commit asked for, d12f8e58b5f78c4a3d052579f1b462a5e985ae66, and its profile, s16x1, is the packaging's and the link's
+control: the image with its own manifest: accepted
+control: the manifest with its hash changed: MANIFEST-HASH: the image's SHA-256 is 4d33a6c9b45587dca10bdf979eae3967eb8713345d3979150c9bdd872483f4f8; the manifest says 0d33a6c9b45587dca10bdf979eae3967eb8713345d3979150c9bdd872483f4f8
+control: the manifest with its clock changed: MANIFEST-CLOCK: the image carries a kernel clock of 100 MHz; the manifest says 101
+control: the manifest with its profile changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=16 CHANNELS=1, not s24x3's 24 and 3
+control: the manifest with its hdl_params changed: MANIFEST-PROFILE: the packaging carries SAMPLE_BITS=24 CHANNELS=3, not s16x1's 16 and 1
+CONTROL-DETECTED all 4 planted manifests refused by name, and the right one accepted
+the image's clocks (trap 20: the kernel's is DATA_CLK):
+   Frequency: 450 MHz
+   Name:      KERNEL_CLK
+   Frequency: 500 MHz
+   Name:      DATA_CLK
+   Frequency: 100 MHz
+   Command Line:  v++ --config hw/link.cfg --connectivity.nk undertone_krnl:1:undertone_krnl_1 --connectivity.sp undertone_krnl_1.m_axi_gmem:HBM[0] --input_files /data/undertone-r10/l-v11a/out/undertone_krnl.xo --kernel_frequency 100 --link --linkhook.do_first vpl.impl.place_design,/data/undertone-r10/l-v11a/hw/floorplan_split.tcl --optimize 0 --output /data/undertone-r10/l-v11a/out/undertone_hw.xclbin --platform xilinx_u50_gen3x16_xdma_5_202210_1 --report_level 0 --save-temps --target hw --temp_dir /data/undertone-r10/l-v11a/out/_x_hw --vivado.prop run.ulp_undertone_krnl_1_0_synth_1.STEPS.SYNTH_DESIGN.ARGS.CASCADE_DSP=tree --vivado.synth.jobs 8 
+                  --kernel_frequency 100
+== 09:20:38 health before
+before dynamic-regions exit 0
+before electrical exit 0
+before thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 2A187041-3298-81E0-ADAE-2FF84F532955
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.342577 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+== 09:20:39 f-learner-p0: full/learner, 8257536 frames, seed 2026121000, blob blank.blob, epoch 0, --learn /data/undertone-r10/v11/cases-e1w/script-full.json --count-bits 32 --update-frames 256 --order-max 2
+f-learner-p0 run_piece exit 0
+PASS host.run_case: 8257536 records of 8257536 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-learner-p0; 3 learner operation(s), 0 refused by name
+f-learner-p0 IDENTICAL by its SHA-256 7c97614d216e0ebe7c6056df6a0091e9ee612389695d2a8f6397bb41aa1e8fba
+f-learner-p0 SIZE 173408256 bytes, 8257536 records
+== 09:21:04 f-learner-p1: full/held-p1, 6656000 frames, seed 16810994756180649768, blob named-full.blob, epoch 1
+f-learner-p1 run_piece exit 0
+PASS host.run_case: 6656000 records of 6656000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-learner-p1
+f-learner-p1 IDENTICAL by its SHA-256 34881d8d6c7c87db06de8bf0b9dde796aa894650e212287f38aabf76c4b5ff9a
+f-learner-p1 SIZE 139776000 bytes, 6656000 records
+f-learner-p1 trace.json removed, 32417318 bytes
+== 09:21:24 f-learner-p2: full/held-p2, 6400000 frames, seed 2590755773934925608, blob named-full.blob, epoch 1
+f-learner-p2 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-learner-p2
+f-learner-p2 IDENTICAL by its SHA-256 62e7a32083a7f213d3430a6677e92913d00e116a1148720f0d5f1aada70fa278
+f-learner-p2 SIZE 134400000 bytes, 6400000 records
+f-learner-p2 trace.json removed, 16600096 bytes
+== 09:21:44 f-learner-p3: full/held-p3, 6400000 frames, seed 12330624230714621736, blob named-full.blob, epoch 1
+f-learner-p3 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-learner-p3
+f-learner-p3 IDENTICAL by its SHA-256 6434b840374fd0d346acab9e2daf64b8734fec29e8fa3fc8cec6a984872d5195
+f-learner-p3 SIZE 134400000 bytes, 6400000 records
+f-learner-p3 trace.json removed, 17309460 bytes
+== 09:22:04 f-matched-p0: full/held-p0, 6144000 frames, seed 1557762934085084968, blob matched.blob, epoch 0
+f-matched-p0 run_piece exit 0
+PASS host.run_case: 6144000 records of 6144000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-matched-p0
+f-matched-p0 IDENTICAL by its SHA-256 066a9c065be167b513fe4e6c69bdc80b27a646156b34ecc2c24b2841d3587297
+f-matched-p0 SIZE 129024000 bytes, 6144000 records
+f-matched-p0 trace.json removed, 28902518 bytes
+== 09:22:23 f-matched-p1: full/held-p1, 6656000 frames, seed 16810994756180649768, blob matched.blob, epoch 0
+f-matched-p1 run_piece exit 0
+PASS host.run_case: 6656000 records of 6656000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-matched-p1
+f-matched-p1 IDENTICAL by its SHA-256 558fb02830fdb6baa4957de8acc02644c2cac70ce6954f42b39f61b5d942daf4
+f-matched-p1 SIZE 139776000 bytes, 6656000 records
+f-matched-p1 trace.json removed, 30694718 bytes
+== 09:22:44 f-matched-p2: full/held-p2, 6400000 frames, seed 2590755773934925608, blob matched.blob, epoch 0
+f-matched-p2 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-matched-p2
+f-matched-p2 IDENTICAL by its SHA-256 d26371d3de33aca39d0adcb715a9a8959e79710e3f4469bb7fe5db4fa0872d64
+f-matched-p2 SIZE 134400000 bytes, 6400000 records
+f-matched-p2 trace.json removed, 16097649 bytes
+== 09:23:03 f-matched-p3: full/held-p3, 6400000 frames, seed 12330624230714621736, blob matched.blob, epoch 0
+f-matched-p3 run_piece exit 0
+PASS host.run_case: 6400000 records of 6400000 frames written to /data/undertone-r10/ew/e1w/run-full-092036/f-matched-p3
+f-matched-p3 IDENTICAL by its SHA-256 51e8db12ba29e794b3ca40b2652f34415909058a7fc7f1cc1f305ca013f171aa
+f-matched-p3 SIZE 134400000 bytes, 6400000 records
+f-matched-p3 trace.json removed, 16931197 bytes
+== 09:23:23 health after
+after dynamic-regions exit 0
+after electrical exit 0
+after thermal exit 0
+  Device Status: HEALTHY
+    Xclbin UUID: 2A187041-3298-81E0-ADAE-2FF84F532955
+      |0      |undertone_krnl:undertone_krnl_1  |0x1400000     |0      |(--)    |
+  Power                  : 14.329735 Watts
+  |FPGA           |34       |
+  |FPGA HBM       |29       |
+processes holding the card's device files:
+SHA256SUMS: 35 files
+the run folder: 1154263125 bytes, every file of it to copy back; then remove it, /data/undertone-r10/v11/cases-e1w and /data/undertone-r10/v11/host-4f2a80f
+/data after: 21535940608 bytes free
+== 09:23:26 end
