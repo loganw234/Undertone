@@ -4026,3 +4026,25 @@ Every parcel's work went past a verifier but:
 - the box's and the card days' scripts, which are not in the tree;
 - the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence, in 15 files: `docs/rtl/krnl.md` (rows K51 to K54, and restatements in section 7 and K50), `docs/rtl/rtle.md` (`clears-before-the-copy`, row E51), `docs/model/lrn-w.md` (limits 9 to 11, rows T1 and E1, new rows E2 and T2), and 26 sentences found putting round 10's done work in the future, in `docs/rtl/s24b.md`, `docs/rtl/rtlr.md`, `docs/rtl/rtlw.md`, `docs/host/s24c.md`, `docs/host/ew.md`, `docs/host/e3w.md`, `docs/model/ew.md`, `docs/model/e3w.md`, `docs/studies/E1W-software.md`, `docs/studies/E2W-software.md`, `docs/studies/E3W-software.md` and `docs/studies/SYN-learn.md`, each with its register row where it adds a figure; and S24C's "13 runs", a miscount, restated as 12 beside `docs/host/s24c.md`'s row S23 and beside round 9's entry in this file (round 10's ledger, 2026-12-11 06:14). With this file and the next item's four, `docs/ROADMAP.md`, the plan, `CLAUDE.md` and `README.md`, these are the close's 20 changed files;
 - this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifiers read next.
+
+### The closing verifier, VCLOSE10
+
+**VCLOSE10, on Sonnet,** read the close on a sealed clone. That clone holds one commit of the four that no verifier had read: S24C's record `4f2a80f`, the software records `1ae3248`, v1.1's card records `14542ce` and the close `2a7ee4f`. Their sum was 1,000 files, and the lead's four plants were folded in. The plants were written in no file its brief allowed, and its brief allowed this ledger only to the entry of 19:28. Its clock read 19:58:30 to 20:08:45. Its report is kept whole in the round's folder, `reports/VCLOSE10.md`.
+
+**Its plants, 2 of 4 found:**
+- **Found:** a figure in prose beside its row, krnl.md's round 10 paragraph giving "18,820" more LUTs where K51 and three other files give 18,280. It worked the difference, 195,583 - 177,303.
+- **Found:** his word altered, the ROADMAP's quote of 2026-12-14 with "or tomorrow" cut and no mark. It set it against the ledger, VALIDATION and the plan's close.
+- **Missed:** an assertion taken out of `tests/test_e2w_card_record.py`. The box's kept records' bytes and the largest removed were computed and never compared. It read E1W's test whole against its docstring, but E2W's, E3W's and S24C's only by structure, assertion counts and spot checks, and said so.
+- **Missed:** a test's helper weakened, `stale_reason` in `tests/test_e3w_card_record.py` reading only the first named file's definition. The control still trips on the first file.
+
+**Round 10 now stands at 23 of 25,** the plan's passes among them, and 17 of 19 on the round's work and its close. **The two missed are the kinds the verifiers have missed most since round 4:** an assertion taken out of a test, and code weakened where no test reaches. Both were in the clone only; the tree's tests are as committed.
+
+**Its own faults:** 17 planted in scratch copies of the records with their hashes remade, 15 caught and 2 that did not apply. It found no assertion taken out of the eight edited tests, by count and text against the commit before.
+
+**Its points, answered:**
+- **"Under B1663" against the ledger's B1662:** the close's gate ran under B1663, booked at 19:33:11 in B1662's place, which was released at 19:33:12. The ledger's 19:58 entry says so; it was past the part VCLOSE10 could read. No change.
+- **CARD-s24c.md CS7's "5 passed and 1 skipped by name"** read in the present tense. It is restated beside itself: since `14542ce` the test has 7, judges round 10's record and holds the first by its files' hashes, nothing skipped.
+- **The plan's close called `l-v11b`'s pause "the first pause of a link of ours carried out". It was not:** round 5 stopped the link of `5db05d9` by `kill -STOP` at 07:44:04 on 2026-11-27 (round 5's ledger). Corrected in place, citing this point.
+- **The two seconds at the card day's start and D5's start** are each explained where they are written. No change.
+
+**Its slips, by its own report:** a grep printed one line of the ledger past its limit, which named only the close's commit; and two empty heredocs that ran nothing.
