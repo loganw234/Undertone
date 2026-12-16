@@ -2,9 +2,9 @@
 
 The lead's file. It holds Logan's decisions as he gave them, the plan of record, and how rounds are held. A parcel does not edit it.
 
-## Where the project stands (2026-12-15)
+## Where the project stands (2026-12-16)
 
-- **Round 10 (2026-12-10 to 15), v1.1's first round, the learner that whitens from the model to the card, on the local branch `r10`. Closed on Logan's word of 2026-12-15, "Go ahead with the close tonight, nice work today". `main` has not moved: on his word of 2026-12-11, "Yes push the branch for a backup", `r10` alone was pushed as a backup at `4f2a80f`, and `origin/r10` is still there; the round's later commits are not pushed.** Approved by Logan on 2026-12-10, "Approved, along with longer training windows if needed": the learner that whitens, from the model through software, RTL and the kernel to the card; s24x3 on the card; every card record made again under v1.1's definition. The record is in [VALIDATION.md](VALIDATION.md), round 10's entry, and the plan's close ([plans/R10-v1.1-the-learner-that-whitens.md](plans/R10-v1.1-the-learner-that-whitens.md)).
+- **Round 10 (2026-12-10 to 15), v1.1's first round, the learner that whitens from the model to the card, on the local branch `r10`. Closed on Logan's word of 2026-12-15, "Go ahead with the close tonight, nice work today". `main` has not moved: on his word of 2026-12-11, "Yes push the branch for a backup", `r10` alone was pushed as a backup at `4f2a80f`, and `origin/r10` is still there; the round's later commits are not pushed.** *Then* released as v1.1 on his words of 2026-12-16, "Yes, go ahead with the release" and "Yes go ahead with all four". `main` and `r10` were pushed at `f6265a8`, the annotated tag `v1.1` was put there, and [the GitHub release "Undertone v1.1"](https://github.com/loganw234/Undertone/releases/tag/v1.1) was published (VALIDATION.md, 2026-12-16). Approved by Logan on 2026-12-10, "Approved, along with longer training windows if needed": the learner that whitens, from the model through software, RTL and the kernel to the card; s24x3 on the card; every card record made again under v1.1's definition. The record is in [VALIDATION.md](VALIDATION.md), round 10's entry, and the plan's close ([plans/R10-v1.1-the-learner-that-whitens.md](plans/R10-v1.1-the-learner-that-whitens.md)).
   - **Four parcels on Opus, verified on Sonnet:**
     - LRN-W, the learner that whitens, in the model: the host sets its order, 0 to 2, and at order 0 it is v1.0's learner word for word ([model/lrn-w.md](model/lrn-w.md));
     - RTL-W, its RTL, wired into the kernel and held to the model under both profiles ([rtl/rtlw.md](rtl/rtlw.md));
@@ -33,7 +33,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
     - a law above order 2 in the fabric: orders 3 to 8 are measured in software only, for the record (E3W);
     - covariance between channels, and live data;
     - an incremental link's time on a larger change (W9).
-    v1.1's release is still to run, each step asked of him: `--require-all` on both sizes, the README's "v1.1: what it claims", the push, the tag `v1.1` and the GitHub release.
+    v1.1's release is still to run, each step asked of him: `--require-all` on both sizes, the README's "v1.1: what it claims", the push, the tag `v1.1` and the GitHub release. *Restated on 2026-12-16:* each step is taken on his word, and v1.1 is released: the tag `v1.1` on `f6265a8`, and the GitHub release published at 10:50:44.
 - **Round 9 (2026-12-07 and 08), v1.0's two tries and the card records made again, on the local branch `r9`. Closed on Logan's word of 2026-12-08, "Start the close today", its two closing passes answered that evening. Not pushed: the lead asks him before `main` moves.** *Then* pushed on his word of 2026-12-08, "Push it", after v1.0's first two steps and two verifiers: `main` is `r9`'s tip. *Then* tagged `v1.0` on `199a382` and released on GitHub, on his words "Tag it" and "Publish it". The record is in [VALIDATION.md](VALIDATION.md), round 9's entry, and the plan's close.
   - **Four parcels on Opus, verified on Sonnet:**
     - S24B, the build's `--profile s16x1|s24x3`, s24x3 set at packaging and each HDL parameter read back, the manifest's profile and its check ([rtl/s24b.md](rtl/s24b.md));
@@ -183,7 +183,7 @@ Round 10 ran on the branch `r10`, at `14542ce` when its close began. What the ro
    - the tag `v1.1`;
    - the GitHub release.
    His word of 2026-12-15, "Go ahead with the close tonight, nice work today", is read as leave for the close and its two closing verifiers, not for any of these.
-   *Restated on 2026-12-16,* on his word "Yes, go ahead with the release": the first two steps are taken. The second size with `--require-all` on `95efdd0` passed, the bare `== VERDICT: PASS` with none skipped (run `20261216-093706-95efdd0`). The first size had passed on the same tree before its commit (run `20261215-201704-803ad52`). The README has the section "v1.1: what it claims" ([VALIDATION.md](VALIDATION.md), v1.1's first two steps). The push, the tag `v1.1` and the GitHub release are each still asked of him.
+   *Restated on 2026-12-16,* on his word "Yes, go ahead with the release": the first two steps are taken. The second size with `--require-all` on `95efdd0` passed, the bare `== VERDICT: PASS` with none skipped (run `20261216-093706-95efdd0`). The first size had passed on the same tree before its commit (run `20261215-201704-803ad52`). The README has the section "v1.1: what it claims" ([VALIDATION.md](VALIDATION.md), v1.1's first two steps). The push, the tag `v1.1` and the GitHub release are each still asked of him. *Then,* on his word "Yes go ahead with all four", each was taken: `main` and `r10` pushed at `f6265a8`, the tag `v1.1` on it, and the release published.
 2. **v1.1, as it stands at round 10's close,** item by item against the plan's "What v1.1 is":
    - **1. A learner that whitens, in the model:** done, LRN-W, merged as `366073f` ([model/lrn-w.md](model/lrn-w.md)). At order 0 it is v1.0's learner word for word.
    - **2. Its stages in software:** done, the full runs of 2026-12-14, recorded as `1ae3248`. E1W PASS, reaching the matched filter; E2W PASS, gaining over the frozen model and reaching the whitened filter; E3W, the try, held at every station: MPP REACHES, CDM AHEAD, HDH SHORT, SRN SHORT. Each is a sensitivity result in software.
@@ -1108,6 +1108,12 @@ He answered:
 > Yes, go ahead with the release
 
 *The lead's reading:* it starts the release and covers its work in the tree, on v1.0's pattern: `--require-all` on both sizes, the README's "v1.1: what it claims", a verifier pass on that section with plants, its answers, and the first size on the final tree. It is not taken as the push, the tag or the GitHub release. Each of those publishes, and each is put to him once the tree is ready, with the notes shown.
+
+**2026-12-16, before 10:49:58** (round 10's ledger, 10:50). Asked whether to fast-forward `main` to `f6265a8` and push `main` and `r10`, put the annotated tag `v1.1` on that commit, publish the GitHub release "Undertone v1.1" with the notes he was sent, then commit and push the record, with the buttons "Yes, all four" and "Not yet":
+
+> Yes go ahead with all four
+
+*The lead's reading:* the four steps as asked, in that order, and nothing more. No other branch is pushed, and the tag does not move with the record.
 
 ## Standing rules
 
