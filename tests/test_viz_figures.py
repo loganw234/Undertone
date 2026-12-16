@@ -36,6 +36,7 @@ from fractions import Fraction
 
 import pytest
 
+import test_viz2_figures as V2
 import viz
 from viz.records import Reader
 from stats.theory import pd_matched
@@ -45,7 +46,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NS = "{http://www.w3.org/2000/svg}"
 PX = 0.006
 NAMES = ["e0-efficiency.svg", "e1-learning.svg", "e2-recovery.svg", "card-timed.svg", "pulses.svg",
-         "launch-windows.svg"]
+         "launch-windows.svg", "e2w-whitening.svg", "e3w-stations.svg", "card-v11.svg"]
 CARD = "docs/studies/e0-card/card-e0.json"
 E2_PART = "docs/studies/e2/e2-part.json"
 E2_JUDGE = "docs/studies/e2/judge-output.txt"
@@ -415,7 +416,8 @@ def launch_findings(data, root):
 
 
 FINDINGS = {"e0-efficiency.svg": e0_findings, "e1-learning.svg": e1_findings, "e2-recovery.svg": e2_findings,
-            "card-timed.svg": timed_findings, "pulses.svg": pulses_findings, "launch-windows.svg": launch_findings}
+            "card-timed.svg": timed_findings, "pulses.svg": pulses_findings, "launch-windows.svg": launch_findings,
+            "e2w-whitening.svg": V2.e2w_findings, "e3w-stations.svg": V2.e3w_findings, "card-v11.svg": V2.card_findings}
 
 
 def committed(root, name):
@@ -426,7 +428,7 @@ def committed(root, name):
 # ---------------------------------------------------------------- 1. generated copies
 
 
-def test_viz_registry_is_the_six_figures():
+def test_viz_registry_is_the_nine_figures():
     assert [n for n, _ in viz.figures.FIGURES] == NAMES
 
 
@@ -570,13 +572,22 @@ def test_viz_timed_bars_add_to_each_generations_sum():
 # ---------------------------------------------------------------- 4. the named controls, on copies
 
 COPIED = ["vectors/e0c/round1", "docs/studies/e0-card", "docs/studies/e1", "docs/studies/e2", "docs/studies/d2",
-          "docs/studies/d3", "docs/figures"]
+          "docs/studies/d3", "docs/figures"] + V2.COPIED
+
+
+def copy_into(rel, to):
+    """A folder of the tree, or one file, copied to the same place under `to`."""
+    if os.path.isdir(path(ROOT, rel)):
+        shutil.copytree(path(ROOT, rel), path(to, rel))
+    else:
+        os.makedirs(os.path.dirname(path(to, rel)), exist_ok=True)
+        shutil.copy2(path(ROOT, rel), path(to, rel))
 
 
 @pytest.fixture
 def tree(tmp_path):
     for rel in COPIED:
-        shutil.copytree(path(ROOT, rel), path(str(tmp_path), rel))
+        copy_into(rel, str(tmp_path))
     os.makedirs(path(str(tmp_path), "spec"))
     shutil.copy2(path(ROOT, "spec/constants.py"), path(str(tmp_path), "spec/constants.py"))
     return str(tmp_path)
@@ -656,7 +667,7 @@ RECORD_CHANGES = [
     # E0's figure reads PULSES too, and its source line hashes PULSES' whole value (the lead's
     # ruling, 17:44): a change to e1 changes that line and nothing E0 draws
     ("pulses.svg", [("spec/constants.py", b"0, 2, 12, 24, 20, -9, -45, -49,", b"0, 3, 12, 24, 20, -9, -45, -49,")],
-     ["e0-efficiency.svg"], "main/e1"),
+     ["e0-efficiency.svg", "e2w-whitening.svg"], "main/e1"),
     ("launch-windows.svg", [(D2_OUT, b"| 2024-091 | CI.LOC | launch | 0 | 207 | 95 | yes |",
                              b"| 2024-091 | CI.LOC | launch | 0 | 207 | 95 | no |"),
                             (D2_OUT, b"| CI.LOC | 16.5 | 95 | 23 of 23 |", b"| CI.LOC | 16.5 | 95 | 22 of 23 |")],

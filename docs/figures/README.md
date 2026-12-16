@@ -71,7 +71,73 @@ The generator is `viz/`: the standard library, and `stats/` for a theory curve. 
 - **Authority:** neither. Each study's own rule and Fisher's exact test, on recorded seismic data; no detector was run (`docs/studies/D2-launch-experiment.md`, `docs/studies/D3-faint-launches.md`).
 - **Does not show:** the p values, the readings, the constants M, the values of S, or the windows without a record. It counts each window's hit as the output prints it, and does not work a hit again from S and M. A share of zero draws no bar. Nothing here is evidence about the detector, the model or the fabric.
 
+### Stage E2W: when the noise changes colour, the learner that whitens
+
+*Added by parcel VIZ2, 2026-12-16.*
+
+![Stage E2W: when the noise changes colour](e2w-whitening.svg)
+
+- **Shows:**
+  - each learner's set at each snapshot, at the snapshot's own training frame `u`: the learner that whitens (order 2) and v1.0's learner that resets (order 0);
+  - the frozen model and the filter whitened for the colour as lines;
+  - the whitened filter's own figure, dashed, with its tolerance as a band;
+  - the set named before the run, ringed;
+  - two vertical lines, in words: where the colour changes (the part's `change`) and where the learners' sums are reset after it (the part's one `resets` frame after `change`).
+- **Reads:** `docs/studies/e2w/ew-e2w-part.json`; `docs/studies/e2w/judge-output.txt` for the pulse and its amplitude, and to hold each count it prints to the part's (`VIZ-RECORD-PAIR`); and `PULSES`, for the pulse the judge names.
+- **The whitened filter's figure** is worked by `stats.coloured`, the judge's way (its V4):
+  - d in the colour of the whitened entry's own coefficients, against the pulse as added;
+  - the colour named by the part's `law`;
+  - `check_whitened` at the named entry's `(k + 1) / (m + 1)`, the frozen model its rival.
+  - Each is rounded to 9 digits, and is held by a test to the judge's printed d 2.007275 and figure 0.3749, and to the page's tolerance 0.01699 (row V21).
+- **Authority:** `stats/` (D8 in the colour). Software only ([E2W-software.md](../studies/E2W-software.md)); the card's records give the same counts again and add nothing.
+- **Does not show:** the paired gains and their standard errors, each set's own figure, the laws the learner estimated, or the thresholds.
+
+### Stage E3W: real seismic noise at four stations
+
+*Added by parcel VIZ2, 2026-12-16.*
+
+![Stage E3W: real seismic noise at four stations](e3w-stations.svg)
+
+- **Shows:** at each station, in the judge's order, the share of the held-out injections that three detectors found: the matched filter of `e0`, v1.0's learner, and the learner that whitens (its named set). It also shows:
+  - each station's label, with the judge's reading of the learner that whitens against the matched filter;
+  - a dashed line at the parts' `pfa`, the false-alarm rate: what a detector that sees nothing finds.
+- **The axis is linear, from 0 to 1** (the lead's ruling, 2026-12-16): at MPP the three bars and the dashed line sit together at the floor, which is the reading. MPP's REACHES is a reading of three blind detectors ([E3W-software.md](../studies/E3W-software.md)), and the subtitle says so.
+- **Reads:** `docs/studies/e3w/judge-output.txt`, its station lines and its readings line, and each station's `e3w-<station>-part.json`. The figure is refused `VIZ-RECORD-PAIR` when the judge's order, n or counts differ from a part's, or when its reading differs from the part's `comparisons.named_vs_matched.judge.reading`. It is refused `VIZ-PARSE` when a line begins as a station's or the readings' and is not in that shape.
+- **Authority:** `stats/` (E3W's judge). Software only; the card adds nothing.
+- **Does not show:** the costs and their standard errors, the carry and density checks, the curve of training blocks, or orders 3 to 8.
+
+### The card under v1.1: every run compared with the model's
+
+*Added by parcel VIZ2, 2026-12-16.*
+
+![The card under v1.1: every run compared with the model's](card-v11.svg)
+
+- **Shows:** for each card day of v1.1's record ([CARD-v11.md](../studies/CARD-v11.md), its day table, in its order), the runs whose score words a judge compared word for word, after the run, with the model's run of the same case; and beneath, how many of them differed, a row of zeros.
+- **The rule:** a run is one line, in any judge's printed output under `docs/studies/r10-records/`, of one of four shapes. The outputs are each `compare-output.txt`, `judge-output.txt`, `timed-judge-output.txt` and `timed-kept-judge-output.txt`. Each shape names IDENTICAL or DIFFERENT:
+  - a form's `== <FORM> RUN <name>: <verdict>`;
+  - E0's and E1's piece lines `  <name> <verdict>: ...`, E1's swaps among them;
+  - the timed generations' `  gen N <blob> <verdict>; ...`;
+  - the flip control's line against the flipped blob's or set's own model run.
+
+  Not counted:
+  - `== E1C SWAP` lines, which repeat a piece's line;
+  - lines that name no verdict.
+
+  Refused `VIZ-PARSE`:
+  - a line that names IDENTICAL or DIFFERENT in no shape;
+  - a run's line whose verdict is neither.
+
+  Refused `VIZ-RECORD-PAIR`: a record folder in no day of the table.
+
+  A control's run counts as one run, against its own model run.
+- **Why runs:** runs are the one unit the judges print for every form. A count of records is printed for some forms only: not for E2K's, E2W's and E3W's runs, the timed generations or the flips.
+- **Reads:** CARD-v11.md for the days and their folders, and every judge's output under `docs/studies/r10-records/`, each named on the figure's source lines.
+- **Authority:** the model. Bit identity on one card, not a measurement: nothing about sensitivity. D8 ran in s24x3, every other day in s16x1 (CARD-v11.md).
+- **Does not show:** the records' hashes, the timings, the controls seen, the clock, or the records first made under earlier definitions.
+
 ## How the figures are written
+
+*Added by parcel VIZ2, 2026-12-16:* the writer also draws vertical reference lines, each with an optional label near its foot (`Panel.vline`), and short notes at a value (`Panel.note`); `Reader.walk` lists a folder's files of given names at any depth. None of the six earlier figures uses them, and each is the same bytes as before.
 
 - **The writer** is `viz/svg.py`: panels, linear, log and category axes with ticks from a nice-number rule in `decimal`, polylines, markers, error bars, a band, reference lines, bars, a legend, title and source lines. It does not smooth, fit or clip: a value outside its axis is refused, `VIZ-AXIS-RANGE`.
 - **Determinism.** No time, no random, no environment and no absolute path reaches a figure. Coordinates are written to the hundredth of a pixel by `"%.2f"`, never as `-0.00`; attributes are sorted; text is printable ASCII or refused, `VIZ-NOT-ASCII`; LF line ends and one final newline. Each value drawn from a record also sits on its element exactly: an int as written, a count ratio as the record's own two integers, a record's float as Python's `repr`. A float worked by `stats/` (the D8 curve and figures, the tolerances) is first rounded to 9 significant digits by `viz.svg.worked` (limit 3).
@@ -122,3 +188,12 @@ The generator is `viz/`: the standard library, and `stats/` for a theory curve. 
 | V16 | The card's count equals round 1's at all five amplitudes, so E0's lowest panel is a row of zeros | MEASURED | `test_viz_e0_card_counts_equal_softwares` | that test |
 | V17 | The same records in another order make the same figure: the timed generations, E2's entries, the card's parts and the pulses, each reversed | MEASURED | `python -m pytest tests/test_viz_writer.py -k does_not_depend_on_the_records_order` | that test |
 | V18 | In each of D2's and D3's outputs, each station's hits of each kind counted from the window rows are what its two summary rows print, at four stations | MEASURED | `test_viz_launch_window_counts_are_the_summary_tables` | that test |
+| V20 | *Added by VIZ2, 2026-12-16:* the nine figures in this folder, VIZ2's three among them, are what `python -m viz` makes from the committed records, byte for byte; the six earlier figures are the same bytes as before VIZ2 | MEASURED | `python -m pytest tests/test_viz_figures.py -k "committed_figure or folder_holds or registry"`; `git diff` of the six, empty | a figure or a record changed alone |
+| V21 | E2W's whitened filter in the colour, worked by `stats.coloured` from the whitened entry's coefficients and `e0` at amplitude 1/1: d 2.007275, its own figure 0.3749, the tolerance 0.01699; each the judge's printed value, the tolerance the page's | MEASURED | `test_viz2_e2w_figure_is_held_to_the_judges_print` | that test |
+| V22 | E2W's vertical lines are at the part's `change`, frame 131,072, and at its one reset after the change, frame 196,608; the set named before the run is the whitening learner's at t = 43 | READ | `docs/studies/e2w/ew-e2w-part.json`: `change`, `resets`, `named` | the part |
+| V23 | E3W's dashed line is the parts' `pfa`, 0.01; at MPP the three detectors found 1,334, 1,334 and 1,342 of 102,400 | READ | the four parts' `pfa` and `models.<model>.found`; the judge's station lines | the parts |
+| V24 | Under v1.1's card records, 298 runs were compared with the model's run of the same case and 0 differed; day by day, D1 to D11: 4, 24, 40, 41, 51, 46, 10, 12, 11, 11, 48 | COMPUTED | `viz/figures.py`, `card_v11`'s rule; counted again by a simpler rule in `test_viz2_card_counts_agree_with_the_day_table_where_it_prints_one` | an output with a run's line in no shape, which the figure refuses |
+| V25 | Where CARD-v11.md's day table prints a day's run count, it is the figure's: D5 51, D8 12, D11 48 | MEASURED | `test_viz2_card_counts_agree_with_the_day_table_where_it_prints_one` | that test |
+| V26 | VIZ2's named controls each fail as named, on copies: a record changed by one count, and a figure edited by hand, for each of its three figures; a station's reading changed in E3W's judge's output; a line in no run's shape; a digit, and a label not in the table, in the diagram; an image link to no figure, reported by `links` | MEASURED | `python -m pytest tests/test_viz2_figures.py tests/test_viz2_diagram.py tests/test_viz2_readme.py -k control` | those tests |
+| V27 | Runs are the card figure's unit: the judges print a count of records for some forms only, not for E2K's, E2W's and E3W's runs, the timed generations or the flips | READ | the 25 judges' outputs under `docs/studies/r10-records/` | an output that prints records for every run |
+| V28 | E3W's y axis linear from 0 to 1; E2W's two lines labelled in words; the diagram written by hand, outside this folder | DECISION | the lead's ruling, 2026-12-16 16:15, VIZ2's `lead.md` | that ledger |

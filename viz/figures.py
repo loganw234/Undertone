@@ -16,6 +16,7 @@ import math
 import re
 from fractions import Fraction
 
+from stats import coloured
 from stats.theory import deflection, pd_matched
 from stats.tolerance import tolerance
 
@@ -548,6 +549,389 @@ def launch_windows(r):
     return fig.render(LEGEND_X, top + 8)
 
 
+# ---------------------------------------------------------------- stage E2W, the learner that whitens
+
+E2W_PART = "docs/studies/e2w/ew-e2w-part.json"
+E2W_JUDGE = "docs/studies/e2w/judge-output.txt"
+E2W_HEADER = re.compile(r"E2W in software, .*; Pfa [0-9.]+, amplitude (\d+)/(\d+), pulse (\w+)")
+E2W_FIXED = re.compile(r"  the (frozen model|whitened filter) +d [0-9.]+ in the colour; found (\d+) of (\d+) .*")
+E2W_SET = re.compile(r"    (whitening|reset) +t +(\d+), made at (\d+) from \d+ blocks, order (\d+)"
+                     r"(?:, law \([^)]*\))?: d [0-9.]+; found (\d+) .*")
+E2W_NAMED = re.compile(r"  THE REPORTED MODEL, named before the run: the whitening learner's set at t = (\d+), "
+                       r"order (\d+): found (\d+) of (\d+), .*")
+
+
+def parse_e2w_judge(text):
+    """What E2W's judge printed: (amplitude, pulse name, {frozen model|whitened filter: found},
+    {(model, t): (u, order, found)}, (named t, order, found)). A line that begins as one of these and
+    is not in its shape is refused VIZ-PARSE, and so is a judge's output missing any of them."""
+    header, fixed, sets, named = None, {}, {}, None
+    for number, line in enumerate(text.split("\n"), 1):
+        def refuse(what):
+            raise VizRefusal("VIZ-PARSE", "%s line %d is not %s: %r" % (E2W_JUDGE, number, what, line))
+        if line.startswith("E2W in software"):
+            m = E2W_HEADER.fullmatch(line)
+            if not m or header:
+                refuse("the one header")
+            header = (int(m.group(1)), int(m.group(2))), m.group(3)
+        elif line.startswith("  the frozen model") or line.startswith("  the whitened filter"):
+            m = E2W_FIXED.fullmatch(line)
+            if not m:
+                refuse("a fixed model's line")
+            fixed[m.group(1)] = int(m.group(2))
+        elif line.startswith("    whitening") or line.startswith("    reset"):
+            m = E2W_SET.fullmatch(line)
+            if not m or (m.group(1), int(m.group(2))) in sets:
+                refuse("a learner's set, once")
+            sets[(m.group(1), int(m.group(2)))] = (int(m.group(3)), int(m.group(4)), int(m.group(5)))
+        elif line.startswith("  THE REPORTED MODEL"):
+            m = E2W_NAMED.fullmatch(line)
+            if not m or named:
+                refuse("the one reported model")
+            named = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+    if not header or sorted(fixed) != ["frozen model", "whitened filter"] or not sets or not named:
+        raise VizRefusal("VIZ-PARSE", "%s lacks its header, a fixed model, the sets or the reported model" % E2W_JUDGE)
+    return header[0], header[1], fixed, sets, named
+
+
+def e2w_whitening(r):
+    part = r.json(E2W_PART)
+    judge = r.text(E2W_JUDGE)
+    n = field(part, "n", "int", E2W_PART)
+    m = field(part, "m", "int", E2W_PART)
+    pfa = field(part, "pfa", "number", E2W_PART)
+    profile = field(part, "profile", "str", E2W_PART)
+    change = field(part, "change", "int", E2W_PART)
+    end = field(part, "training_end", "int", E2W_PART)
+    resets = field(part, "resets", "list", E2W_PART)
+    law = field(part, "law", "list", E2W_PART)
+    amplitude = fraction_pair(part, "amplitude", E2W_PART)
+    named_t = field(field(part, "named", "dict", E2W_PART), "whitening", "int", E2W_PART + " named")
+    if len(law) != 5 or not all(type(v) is int for v in law) or law[2] <= 0 or law[4] <= 0:
+        raise VizRefusal("VIZ-RECORD-FIELD", "%s field 'law' is %r, not [a1, a2, their denominator, "
+                         "sigma_w's numerator, its denominator] of ints" % (E2W_PART, law))
+    after = [x for x in resets if type(x) is int and x > change]
+    if len(resets) != 2 or not all(type(x) is int for x in resets) or len(after) != 1:
+        raise VizRefusal("VIZ-RECORD-FIELD", "%s field 'resets' is %r: not two frames, one after the change"
+                         % (E2W_PART, resets))
+    reset = after[0]
+    entries = []
+    for i, e in enumerate(field(part, "entries", "list", E2W_PART)):
+        where = "%s entries[%d]" % (E2W_PART, i)
+        row = {"where": where, "model": field(e, "model", "str", where), "found": field(e, "found", "int", where),
+               "k": field(e, "k", "int", where), "m": field(e, "m", "int", where),
+               "coefficients": field(e, "coefficients", "list", where)}
+        if row["model"] in ("whitening", "reset"):
+            row.update(t=field(e, "t", "int", where), u=field(e, "u", "int", where),
+                       order=field(e, "order", "int", where))
+        entries.append(row)
+
+    def one(model):
+        found = [e for e in entries if e["model"] == model]
+        if len(found) != 1:
+            raise VizRefusal("VIZ-RECORD-FIELD", "%s holds %d entries of model %r, not 1" % (E2W_PART, len(found), model))
+        return found[0]
+
+    frozen, white = one("frozen"), one("whitened")
+    learners = {}
+    for model in ("whitening", "reset"):
+        rows = sorted((e for e in entries if e["model"] == model), key=lambda e: e["t"])
+        ts = [e["t"] for e in rows]
+        if not rows or len(set(ts)) != len(ts):
+            raise VizRefusal("VIZ-RECORD-FIELD", "%s: the %s learner's t are %r" % (E2W_PART, model, ts))
+        learners[model] = rows
+    orders = {model: agree([(e["where"], e) for e in rows], "order", "the %s learner's sets" % model)
+              for model, rows in learners.items()}
+    named = [e for e in learners["whitening"] if e["t"] == named_t]
+    if len(named) != 1:
+        raise VizRefusal("VIZ-RECORD-FIELD", "%s names t %d, and the whitening learner has %d sets there"
+                         % (E2W_PART, named_t, len(named)))
+    named = named[0]
+
+    # The judge's printed counts against the part's, each one.
+    amp, pulse_name, fixed, sets, reported = parse_e2w_judge(judge)
+    if amp != amplitude:
+        raise VizRefusal("VIZ-RECORD-PAIR", "the judge's amplitude %d/%d, the part's %d/%d" % (amp + amplitude))
+    for label, e in (("frozen model", frozen), ("whitened filter", white)):
+        if fixed[label] != e["found"]:
+            raise VizRefusal("VIZ-RECORD-PAIR", "the judge's %s found %d, the part's %d" % (label, fixed[label], e["found"]))
+    part_sets = dict(((e["model"], e["t"]), (e["u"], e["order"], e["found"])) for rows in learners.values() for e in rows)
+    if sets != part_sets:
+        raise VizRefusal("VIZ-RECORD-PAIR", "the judge's sets (model, t): (u, order, found) differ from the part's: "
+                         "%r against %r" % (sorted(set(sets.items()) ^ set(part_sets.items())), len(part_sets)))
+    if reported != (named["t"], named["order"], named["found"]):
+        raise VizRefusal("VIZ-RECORD-PAIR", "the judge's reported model is t, order, found %r; the part's named set %r"
+                         % (reported, (named["t"], named["order"], named["found"])))
+
+    # The whitened filter's own figure in the colour: stats/' formula, the judge's way (V4).
+    pulse = r.pulses()
+    if pulse_name not in pulse:
+        raise VizRefusal("VIZ-RECORD-FIELD", "the judge's pulse %r is not in PULSES" % pulse_name)
+    num, den = amplitude
+    if any(s * num % den for s in pulse[pulse_name]):
+        raise VizRefusal("VIZ-RECORD-FIELD", "amplitude %d/%d does not scale %s to integers" % (num, den, pulse_name))
+    injected = [s * num // den for s in pulse[pulse_name]]
+    colour = coloured.Colour(ar=(Fraction(law[0], law[2]), Fraction(law[1], law[2])),
+                             sigma_w=Fraction(law[3], law[4]))
+    d_white = coloured.deflection(white["coefficients"], injected, colour)
+    d_frozen = coloured.deflection(frozen["coefficients"], injected, colour)
+    pe = (named["k"] + 1) / (named["m"] + 1)
+    check = coloured.check_whitened(named["found"], n, pe, d_white, d_frozen, m)
+    expected, tol = worked(check["expected"]), worked(check["tolerance"])
+
+    yvals = [Ratio(e["found"], n) for e in entries] + [expected + tol]
+    fig = Figure("e2w-whitening", "Stage E2W: when the noise changes colour, the learner that whitens",
+                 ["Each point a learner's set at a snapshot, all scored on the same %d held-out injections of %s,"
+                  % (n, pulse_name),
+                  "each at its own threshold; profile %s, Pfa %s. The colour changes at frame %d, and both"
+                  % (profile, repr(pfa), change),
+                  "learners' sums are reset at frame %d; the set named before the run is ringed." % reset,
+                  "Authority: stats/ (D8 in the colour, stats/coloured.py). Software only: the card adds nothing."],
+                 WIDTH)
+    top_px = fig.top_of_plots()
+    xaxis = LinearAxis("training frame (the frame of each snapshot)", [end])
+    main = fig.add_panel(Panel("main", PLOT_LEFT, top_px, PLOT_WIDTH, 320, xaxis,
+                               LinearAxis("efficiency (found / injections)", yvals)))
+    main.hband("whitened-figure-band", expected - tol, expected + tol, SERIES["green"])
+    main.hline("whitened-figure", expected, SERIES["green"], dash="dashed", width=1.0,
+               extra={"data-d": repr(worked(d_white)), "data-tolerance": repr(tol),
+                      "data-pfa-effective": "%d/%d" % (named["k"] + 1, named["m"] + 1)})
+    main.hline("whitened", Ratio(white["found"], n), SERIES["green"], width=2.0)
+    main.hline("frozen", Ratio(frozen["found"], n), SERIES["grey"], width=2.0,
+               extra={"data-d": repr(worked(d_frozen))})
+    main.vline("change-at", change, SERIES["grey"], dash="dashed", width=1.0, label="the colour changes", row=1)
+    main.vline("reset-at", reset, SERIES["grey"], dash="dotted", width=1.0, label="the learners' sums are reset")
+    style = {"whitening": (SERIES["blue"], "circle"), "reset": (SERIES["orange"], "square")}
+    for model, rows in learners.items():
+        colour_, shape = style[model]
+        main.line(model + "-line", [(e["u"], Ratio(e["found"], n)) for e in rows], colour_, width=1.0)
+        for e in rows:
+            main.point(model, e["u"], Ratio(e["found"], n), colour_, shape=shape, filled=True,
+                       size=3.5 if shape == "circle" else 3.0, extra={"data-t": str(e["t"])})
+    main.point("named", named["u"], Ratio(named["found"], n), SERIES["blue"], shape="circle", filled=False,
+               size=7.0, extra={"data-t": str(named["t"])})
+    fig.legend("marker", SERIES["blue"], "the learner that whitens (order %d)" % orders["whitening"], shape="circle")
+    fig.legend("marker", SERIES["orange"], "v1.0's learner that resets (order %d)" % orders["reset"], shape="square")
+    fig.legend("marker", SERIES["blue"], "the set named before the run", shape="circle", filled=False)
+    fig.legend("line", SERIES["green"], "the filter whitened for the colour")
+    fig.legend("line", SERIES["green"], "its own figure (stats/)", dash="dashed")
+    fig.legend("band", SERIES["green"], "and its tolerance")
+    fig.legend("line", SERIES["grey"], "the frozen model")
+    fig.source(r.log)
+    return fig.render(LEGEND_X, top_px + 8)
+
+
+# ---------------------------------------------------------------- stage E3W, four stations
+
+E3W_FOLDER = "docs/studies/e3w"
+E3W_JUDGE = "docs/studies/e3w/judge-output.txt"
+E3W_STATION = re.compile(r"  ([A-Z]{3}), order (\d+): found of (\d+), the matched filter (\d+), v1\.0 (\d+), "
+                         r"the named model (\d+); held: (yes|no)")
+E3W_READINGS = re.compile(r"  THE REPORTED READINGS, the named model against the matched filter at every station: "
+                          r"(.*)")
+E3W_READING = re.compile(r"([A-Z]{3}) ([A-Z]+)")
+E3W_MODELS = (("matched", "the matched filter of e0", "grey"), ("v1", "v1.0's learner", "orange"),
+              ("named", "the learner that whitens, its named set", "blue"))
+E3W_OFFSETS = (-0.25, 0.0, 0.25)       # each bar's centre from its slot's centre, in slots
+E3W_BAR_WIDTH = 0.22                   # of a station's slot
+
+
+def parse_e3w_judge(text):
+    """([(station, order, n, (matched, v1, named), held)], {station: reading}) from E3W's judge.
+
+    A line that begins as a station's line, or as the readings' line, and is not in its shape is
+    refused VIZ-PARSE; so is an output with no station line, or no readings' line, or one whose
+    readings do not name each station once, in the stations' order."""
+    stations, readings = [], None
+    for number, line in enumerate(text.split("\n"), 1):
+        if re.match(r"  [A-Z]{3}, order", line):
+            m = E3W_STATION.fullmatch(line)
+            if not m:
+                raise VizRefusal("VIZ-PARSE", "%s line %d is not a station's line: %r" % (E3W_JUDGE, number, line))
+            stations.append((m.group(1), int(m.group(2)), int(m.group(3)),
+                             (int(m.group(4)), int(m.group(5)), int(m.group(6))), m.group(7)))
+        elif line.startswith("  THE REPORTED READINGS"):
+            m = E3W_READINGS.fullmatch(line)
+            if not m or readings is not None:
+                raise VizRefusal("VIZ-PARSE", "%s line %d is not the one readings' line: %r" % (E3W_JUDGE, number, line))
+            readings = []
+            for item in m.group(1).split(", "):
+                one = E3W_READING.fullmatch(item)
+                if not one:
+                    raise VizRefusal("VIZ-PARSE", "%s line %d: %r is not a station and a reading" % (E3W_JUDGE, number, item))
+                readings.append((one.group(1), one.group(2)))
+    if not stations or readings is None:
+        raise VizRefusal("VIZ-PARSE", "%s has no station line or no readings' line" % E3W_JUDGE)
+    if [s for s, _ in readings] != [s[0] for s in stations]:
+        raise VizRefusal("VIZ-PARSE", "%s: the readings name %r, the station lines %r"
+                         % (E3W_JUDGE, [s for s, _ in readings], [s[0] for s in stations]))
+    return stations, dict(readings)
+
+
+def e3w_stations(r):
+    judge = r.text(E3W_JUDGE)
+    stations, readings = parse_e3w_judge(judge)
+    rows = []
+    for station, order, n_judge, counts, held in stations:
+        rel = "%s/e3w-%s-part.json" % (E3W_FOLDER, station)
+        part = r.json(rel)
+        if field(part, "station", "str", rel) != station:
+            raise VizRefusal("VIZ-RECORD-PAIR", "%s names station %r" % (rel, part["station"]))
+        n = field(part, "n", "int", rel)
+        models = field(part, "models", "dict", rel)
+        found = tuple(field(field(models, key, "dict", rel + " models"), "found", "int", rel + " models." + key)
+                      for key, _, _ in E3W_MODELS)
+        reading = field(field(field(field(part, "comparisons", "dict", rel), "named_vs_matched", "dict",
+                                    rel + " comparisons"), "judge", "dict", rel + " comparisons.named_vs_matched"),
+                        "reading", "str", rel + " comparisons.named_vs_matched.judge")
+        if (order, n_judge, counts) != (field(part, "order", "int", rel), n, found):
+            raise VizRefusal("VIZ-RECORD-PAIR", "the judge's %s line has order, n, found %r; %s has %r"
+                             % (station, (order, n_judge, counts), rel, (part["order"], n, found)))
+        if readings[station] != reading:
+            raise VizRefusal("VIZ-RECORD-PAIR", "the judge reads %s %s; %s reads %s"
+                             % (station, readings[station], rel, reading))
+        rows.append({"where": rel, "station": station, "order": order, "n": n, "found": found, "held": held,
+                     "reading": reading, "pfa": field(part, "pfa", "number", rel),
+                     "profile": field(part, "profile", "str", rel)})
+    pfa = agree([(row["where"], row) for row in rows], "pfa", "the stations' parts")
+    profile = agree([(row["where"], row) for row in rows], "profile", "the stations' parts")
+    n = agree([(row["where"], row) for row in rows], "n", "the stations' parts")
+
+    fig = Figure("e3w-stations", "Stage E3W: real seismic noise at four stations",
+                 ["The share of %d held-out injections of e0 each detector found at each station, each at its own"
+                  % n,
+                  "threshold; profile %s. Each station is labelled with the judge's reading of the learner that"
+                  % profile,
+                  "whitens against the matched filter. The dashed line is the false-alarm rate, Pfa %s: what a"
+                  % repr(pfa),
+                  "detector that sees nothing finds. Where all three sit on it, none sees the pulse, and a",
+                  "reading there is a reading of three blind detectors, not a success.",
+                  "Authority: stats/ (E3W's judge). Software only: the card adds nothing."],
+                 WIDTH)
+    top_px = fig.top_of_plots()
+    xaxis = CategoryAxis("station: the learner that whitens against the matched filter",
+                         ["%s: %s" % (row["station"], row["reading"]) for row in rows])
+    yaxis = LinearAxis("efficiency (found / injections)", [1])
+    main = fig.add_panel(Panel("main", PLOT_LEFT, top_px, PLOT_WIDTH, 300, xaxis, yaxis))
+    for slot, row in enumerate(rows):
+        for (key, _, colour), offset, found in zip(E3W_MODELS, E3W_OFFSETS, row["found"]):
+            main.bar(key, slot, 0, Ratio(found, row["n"]), SERIES[colour], offset=offset, width=E3W_BAR_WIDTH,
+                     extra={"data-station": row["station"], "data-found": str(found),
+                            "data-reading": row["reading"], "data-order": str(row["order"]),
+                            "data-held": row["held"]})
+    main.hline("false-alarm-rate", pfa, SERIES["red"], dash="dashed", width=1.5)
+    for key, label, colour in E3W_MODELS:
+        fig.legend("bar", SERIES[colour], label)
+    fig.legend("line", SERIES["red"], "the false-alarm rate", dash="dashed")
+    fig.source(r.log)
+    return fig.render(LEGEND_X, top_px + 8)
+
+
+# ---------------------------------------------------------------- the card under v1.1
+
+CARD_V11 = "docs/studies/CARD-v11.md"
+CARD_V11_RECORDS = "docs/studies/r10-records"
+CARD_V11_OUTPUTS = ("compare-output.txt", "judge-output.txt", "timed-judge-output.txt", "timed-kept-judge-output.txt")
+DAY_START = re.compile(r"\| D\d+ [^|]")
+DAY_ROW = re.compile(r"\| (D\d+) ([^|]+?) \| [^|]* \| [^|]* \| [^|]* \| "
+                     r"\[r10-records/([a-z0-9]+)/\]\(r10-records/([a-z0-9]+)/\) \|")
+RUN_SHAPES = (
+    re.compile(r"== [A-Z0-9-]+ RUN \S+: ((IDENTICAL|DIFFERENT)\b.*)"),
+    re.compile(r"  \S+ +((IDENTICAL|DIFFERENT): .*)"),
+    re.compile(r"  gen \d+ +\S+ +((IDENTICAL|DIFFERENT); .*)"),
+    re.compile(r"the flip control, \S+: against the flipped (?:blob|set)'s own model run ((IDENTICAL|DIFFERENT); .*)"),
+)
+NOT_A_RUN = re.compile(r"== E1C SWAP .*")   # repeats the swap's piece line, which is counted
+
+
+def parse_card_days(text):
+    """[(day, form, folder)] from CARD-v11.md's day table, in its order. A row that begins "| D<n> "
+    and a word, and is not in the table's shape, is refused VIZ-PARSE."""
+    days = []
+    for number, line in enumerate(text.split("\n"), 1):
+        if DAY_START.match(line):
+            m = DAY_ROW.fullmatch(line)
+            if not m or m.group(3) != m.group(4):
+                raise VizRefusal("VIZ-PARSE", "%s line %d is not a day's row: %r" % (CARD_V11, number, line))
+            days.append((m.group(1), m.group(2), m.group(3)))
+    if not days:
+        raise VizRefusal("VIZ-PARSE", "%s holds no day's row" % CARD_V11)
+    if len(set(d[2] for d in days)) != len(days):
+        raise VizRefusal("VIZ-PARSE", "%s names a record folder twice" % CARD_V11)
+    return days
+
+
+def count_runs(text, rel):
+    """(runs, runs not IDENTICAL) in one judge's printed output. A run is a line in one of RUN_SHAPES.
+    A line holding IDENTICAL or DIFFERENT in none of them, and not NOT_A_RUN, is refused VIZ-PARSE."""
+    runs = differ = 0
+    for number, line in enumerate(text.split("\n"), 1):
+        for shape in RUN_SHAPES:
+            m = shape.fullmatch(line)
+            if m:
+                runs += 1
+                differ += m.group(2) != "IDENTICAL"
+                break
+        else:
+            if line.startswith("== ") and " RUN " in line:
+                raise VizRefusal("VIZ-PARSE", "%s line %d is a run's line in no run's shape: %r" % (rel, number, line))
+            if ("IDENTICAL" in line or "DIFFERENT" in line) and not NOT_A_RUN.fullmatch(line):
+                raise VizRefusal("VIZ-PARSE", "%s line %d names a verdict in no run's shape: %r" % (rel, number, line))
+    return runs, differ
+
+
+def card_v11(r):
+    days = parse_card_days(r.text(CARD_V11))
+    folders = [d[2] for d in days]
+    counts = dict((f, [0, 0]) for f in folders)
+    for rel in r.walk(CARD_V11_RECORDS, CARD_V11_OUTPUTS):
+        folder = rel[len(CARD_V11_RECORDS) + 1:].split("/", 1)[0]
+        if folder not in counts:
+            raise VizRefusal("VIZ-RECORD-PAIR", "%s is in no day of %s" % (rel, CARD_V11))
+        runs, differ = count_runs(r.text(rel), rel)
+        counts[folder][0] += runs
+        counts[folder][1] += differ
+    for f in folders:
+        if counts[f][0] == 0:
+            raise VizRefusal("VIZ-RECORD-PAIR", "%s's day has no run in %s/%s" % (f, CARD_V11_RECORDS, f))
+    runs = [counts[f][0] for f in folders]
+    differ = [counts[f][1] for f in folders]
+    forms = ", ".join("%s %s" % (day, form) for day, form, _ in days)
+    words, line = [], ""
+    for item in forms.split(", "):
+        if line and len(line) + len(item) + 2 > 96:
+            words.append(line + ",")
+            line = item
+        else:
+            line = item if not line else line + ", " + item
+    words.append(line)
+
+    fig = Figure("card-v11", "The card under v1.1: every run compared with the model's",
+                 ["Each bar a card day of v1.1's record (CARD-v11.md): its runs, each compared word for word, after",
+                  "the run, with the model's run of the same case; beneath, how many differed. A control's run counts",
+                  "as one run, against its own model run. D8 ran in s24x3, every other day in s16x1.",
+                  "Authority: the model. Bit identity, not a measurement: nothing about sensitivity."] + words,
+                 WIDTH)
+    top_px = fig.top_of_plots()
+    xaxis = CategoryAxis("card day", [day for day, _, _ in days])
+    main = fig.add_panel(Panel("main", PLOT_LEFT, top_px, PLOT_WIDTH, 240, xaxis,
+                               LinearAxis("runs compared with the model", runs)))
+    for slot, ((day, form, folder), n_runs) in enumerate(zip(days, runs)):
+        main.bar("runs", slot, 0, n_runs, SERIES["blue"], width=0.6,
+                 extra={"data-day": day, "data-folder": folder})
+        main.note("runs-count", slot, n_runs, str(n_runs), dy=-4, size=10)
+    strip = fig.add_panel(Panel("differed", PLOT_LEFT, top_px + 240 + 64, PLOT_WIDTH, 50, xaxis,
+                                LinearAxis("differed", differ + [1], most=1)))
+    for slot, ((day, form, folder), n_diff) in enumerate(zip(days, differ)):
+        strip.point("differed", slot, n_diff, SERIES["red"], shape="circle", filled=True, size=3.0,
+                    extra={"data-day": day, "data-folder": folder})
+        strip.note("differed-count", slot, n_diff, str(n_diff), dy=-8, size=10)
+    fig.legend("bar", SERIES["blue"], "runs compared word for word")
+    fig.legend("marker", SERIES["red"], "runs that differed", shape="circle")
+    fig.source(r.log)
+    return fig.render(LEGEND_X, top_px + 8)
+
+
 FIGURES = (
     ("e0-efficiency.svg", e0_efficiency),
     ("e1-learning.svg", e1_learning),
@@ -555,4 +939,7 @@ FIGURES = (
     ("card-timed.svg", card_timed),
     ("pulses.svg", pulses),
     ("launch-windows.svg", launch_windows),
+    ("e2w-whitening.svg", e2w_whitening),
+    ("e3w-stations.svg", e3w_stations),
+    ("card-v11.svg", card_v11),
 )

@@ -6,7 +6,9 @@ come from a nice-number rule worked in `decimal.Decimal` (`nice_ticks`). It
 draws grid lines, tick labels, axis labels (the y one turned), a title and
 subtitle lines; polylines, solid or dashed; markers (circle, square, triangle,
 diamond, filled or open); vertical error bars with caps; a horizontal band;
-horizontal reference lines; bars; a legend; and the source lines.
+horizontal reference lines; vertical reference lines, each with an optional
+label near its foot; bars; a note, a short text placed at a value; a legend; and
+the source lines.
 
 WHAT IT WILL NOT DO. Smooth, interpolate or fit; clip (a value outside its axis
 is refused, VIZ-AXIS-RANGE); measure text (a width is estimated as
@@ -428,6 +430,28 @@ class Panel:
              "stroke": "none"}
         a.update(extra or {})
         self.els.append(El("rect", a))
+
+    def vline(self, series, x, colour, dash="solid", width=1.5, label=None, row=0, extra=None):
+        """A vertical reference line at x, the panel's full height. `label`, if given, is written near the
+        line's foot, to its right, `row` lines up (labels of near lines kept apart by hand)."""
+        xx = self.px(x)
+        a = {"data-series": series, "data-x": exact(x), "x1": xx, "x2": xx, "y1": self.top,
+             "y2": self.top + self.height, "stroke": colour, "stroke-width": str(width)}
+        if DASHES[dash]:
+            a["stroke-dasharray"] = DASHES[dash]
+        a.update(extra or {})
+        self.els.append(El("line", a))
+        if label is not None:
+            t = text_el(xx + 4, self.top + self.height - 8 - 14 * row, label, size=11, cls="muted")
+            t.attrs["data-series"] = series + "-label"
+            self.els.append(t)
+
+    def note(self, series, x, y, s, dx=0.0, dy=0.0, size=11, anchor="middle", cls="ink", extra=None):
+        """A short text at the value (x, y), moved dx, dy pixels; the value's exact form carried."""
+        t = text_el(self.px(x) + dx, self.py(y) + dy, s, size=size, cls=cls, anchor=anchor)
+        t.attrs.update({"data-series": series, "data-x": exact(x), "data-y": exact(y)})
+        t.attrs.update(extra or {})
+        self.els.append(t)
 
 
 class Figure:

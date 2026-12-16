@@ -1,0 +1,119 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="530" viewBox="0 0 900 530" font-family="sans-serif" role="img" aria-label="How a run goes through the card">
+<title>How a run goes through the card</title>
+<style>@media (prefers-color-scheme: dark){.bg{fill:#0d1117}.ink{fill:#e6edf3}.muted{fill:#9198a1}.grid{stroke:#30363d}.axis{stroke:#e6edf3}}</style>
+<defs>
+<marker id="arrow" markerHeight="8" markerUnits="userSpaceOnUse" markerWidth="8" orient="auto" refX="7" refY="4">
+<path class="ink" d="M0,0 L8,4 L0,8 z" fill="#1f2328"/>
+</marker>
+</defs>
+<rect class="bg" fill="#ffffff" height="530" width="900" x="0" y="0"/>
+<text class="ink" fill="#1f2328" font-size="16" font-weight="bold" text-anchor="start" x="16" y="26">How a run goes through the card</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16" y="46">Structure, not a result: each box and arrow rests on a design page named in this folder's README.</text>
+<g data-box="host">
+<rect class="axis" fill="none" height="220" stroke="#1f2328" stroke-width="1.5" width="180" x="16" y="80"/>
+<text class="ink" fill="#1f2328" font-size="13" font-weight="bold" text-anchor="middle" x="106" y="140">host</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="160">the host library</text>
+<text class="muted" fill="#57606a" font-size="11" text-anchor="middle" x="106" y="236">counts crossings of</text>
+<text class="muted" fill="#57606a" font-size="11" text-anchor="middle" x="106" y="252">the score words</text>
+</g>
+<g data-box="judge">
+<rect class="axis" fill="none" height="150" stroke="#1f2328" stroke-width="1.5" width="180" x="16" y="350"/>
+<text class="ink" fill="#1f2328" font-size="12" font-weight="bold" text-anchor="middle" x="106" y="374">a judge, after the run</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="398">compares the score words,</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="414">word for word, with the</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="430">reference model's run</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="446">of the same case,</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="106" y="462">worked in advance</text>
+</g>
+<g data-box="card">
+<rect class="axis" fill="none" height="440" stroke="#1f2328" stroke-dasharray="6 4" stroke-width="1.5" width="556" x="312" y="70"/>
+<text class="ink" fill="#1f2328" font-size="13" font-weight="bold" text-anchor="start" x="322" y="88">the card</text>
+</g>
+<g data-box="register-port">
+<rect class="axis" fill="none" height="30" stroke="#1f2328" stroke-width="1.5" width="522" x="330" y="96"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="591" y="115">register port</text>
+</g>
+<g data-box="memory">
+<rect class="axis" fill="none" height="330" stroke="#1f2328" stroke-width="1.5" width="80" x="330" y="150"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="370" y="300">the card's</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="370" y="316">memory</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="370" y="332">(HBM)</text>
+</g>
+<g data-box="replay">
+<rect class="axis" fill="none" height="40" stroke="#1f2328" stroke-width="1.5" width="150" x="480" y="160"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="555" y="184">replay of a recording</text>
+</g>
+<g data-box="source">
+<rect class="axis" fill="none" height="40" stroke="#1f2328" stroke-width="1.5" width="150" x="680" y="160"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="755" y="184">noise source</text>
+</g>
+<g data-box="injector">
+<rect class="axis" fill="none" height="40" stroke="#1f2328" stroke-width="1.5" width="350" x="480" y="240"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="655" y="264">injector: adds known pulses</text>
+</g>
+<g data-box="core">
+<rect class="axis" fill="none" height="50" stroke="#1f2328" stroke-width="1.5" width="190" x="480" y="340"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="575" y="361">detector core:</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="575" y="377">filter bank and head</text>
+</g>
+<g data-box="weight-store">
+<rect class="axis" fill="none" height="34" stroke="#1f2328" stroke-width="1.5" width="190" x="480" y="390"/>
+<text class="ink" fill="#1f2328" font-size="10" text-anchor="middle" x="575" y="411">weight store: active and shadow</text>
+</g>
+<g data-box="learner">
+<rect class="axis" fill="none" height="84" stroke="#1f2328" stroke-width="1.5" width="110" x="742" y="340"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="797" y="376">learner,</text>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="797" y="392">which whitens</text>
+</g>
+<g data-arrow="host-to-registers">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="196" x2="330" y1="111" y2="111"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="254" y="104">registers and</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="254" y="126">weights, over PCIe</text>
+</g>
+<g data-arrow="host-to-memory">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="196" x2="330" y1="190" y2="190"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="254" y="183">a recording</text>
+</g>
+<g data-arrow="memory-to-host">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="330" x2="196" y1="270" y2="270"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="254" y="263">score words, read</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="254" y="285">back over PCIe</text>
+</g>
+<g data-arrow="host-to-judge">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="106" x2="106" y1="300" y2="350"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="112" y="329">the score words</text>
+</g>
+<g data-arrow="memory-to-replay">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="410" x2="480" y1="180" y2="180"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="445" y="173">its frames</text>
+</g>
+<g data-arrow="frames-to-injector">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="555" x2="555" y1="200" y2="240"/>
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="755" x2="755" y1="200" y2="240"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="655" y="224">frames, one or the other</text>
+</g>
+<g data-arrow="injector-to-core">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="530" x2="530" y1="280" y2="340"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="536" y="314">frames with pulses</text>
+</g>
+<g data-arrow="injector-to-learner">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="820" x2="820" y1="280" y2="340"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="end" x="814" y="302">where each pulse is;</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="end" x="814" y="316">never to the core</text>
+</g>
+<g data-arrow="core-to-learner">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="670" x2="742" y1="360" y2="360"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="706" y="354">the frames</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="706" y="374">it reads</text>
+</g>
+<g data-arrow="learner-to-weights">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="742" x2="670" y1="407" y2="407"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="706" y="400">new weights,</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="706" y="420">then a swap</text>
+</g>
+<g data-arrow="core-to-memory">
+<line class="axis" marker-end="url(#arrow)" stroke="#1f2328" stroke-width="1.5" x1="480" x2="410" y1="365" y2="365"/>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="445" y="358">a score word</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="middle" x="445" y="380">every frame</text>
+</g>
+</svg>

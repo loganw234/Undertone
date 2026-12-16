@@ -70,6 +70,21 @@ class Reader:
         found.sort()
         return [rel for _, rel in found]
 
+    def walk(self, folder, names):
+        """Every file under `folder`, at any depth, whose own name is one of `names`: paths relative
+        to the root, sorted as text. Nothing is logged here; each file is logged when it is read.
+        Refused VIZ-RECORD-MISSING when there is none."""
+        top = os.path.join(self.root, *folder.split("/"))
+        found = []
+        for here, dirs, files in os.walk(top):
+            for name in files:
+                if name in names:
+                    rel = os.path.relpath(os.path.join(here, name), self.root)
+                    found.append(rel.replace(os.sep, "/"))
+        if not found:
+            raise VizRefusal("VIZ-RECORD-MISSING", "no file named %s under %s" % (" or ".join(names), folder))
+        return sorted(found)
+
     def json(self, rel):
         data = self.raw(rel)
         try:

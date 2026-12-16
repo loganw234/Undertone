@@ -419,13 +419,19 @@ def test_viz_pulses_figure_refuses_more_pulses_than_colours():
 
 
 COPIED = ["vectors/e0c/round1", "docs/studies/e0-card", "docs/studies/e1", "docs/studies/e2", "docs/studies/d2",
-          "docs/studies/d3", "docs/figures"]
+          "docs/studies/d3", "docs/figures", "docs/studies/e2w", "docs/studies/e3w", "docs/studies/r10-records",
+          "docs/studies/CARD-v11.md"]
 
 
 @pytest.fixture
 def tree(tmp_path):
     for rel in COPIED:
-        shutil.copytree(os.path.join(ROOT, *rel.split("/")), os.path.join(str(tmp_path), *rel.split("/")))
+        src, dst = os.path.join(ROOT, *rel.split("/")), os.path.join(str(tmp_path), *rel.split("/"))
+        if os.path.isdir(src):
+            shutil.copytree(src, dst)
+        else:                                       # a single record, CARD-v11.md
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            shutil.copy2(src, dst)
     os.makedirs(os.path.join(str(tmp_path), "spec"))
     shutil.copy2(os.path.join(ROOT, "spec", "constants.py"), os.path.join(str(tmp_path), "spec", "constants.py"))
     return str(tmp_path)
@@ -437,12 +443,12 @@ def fig_path(tree, name):
 
 def test_viz_command_check_and_write(tree, capsys):
     assert main(["--check", "--root", tree]) == 0
-    assert capsys.readouterr().out == "OK figures: 6 figure(s) equal what the records make\n"
+    assert capsys.readouterr().out == "OK figures: 9 figure(s) equal what the records make\n"
     open(fig_path(tree, "pulses.svg"), "ab").write(b" ")
     assert main(["--check", "--root", tree]) == 1
     assert capsys.readouterr().out == "STALE docs/figures/pulses.svg: run python -m viz and commit it with its records\n"
     assert main(["--root", tree]) == 0
-    assert capsys.readouterr().out.split("\n")[:6] == ["wrote docs/figures/%s" % n for n, _ in F.FIGURES]
+    assert capsys.readouterr().out.split("\n")[:9] == ["wrote docs/figures/%s" % n for n, _ in F.FIGURES]
     assert main(["--check", "--root", tree]) == 0
     os.remove(fig_path(tree, "pulses.svg"))
     assert main(["--check", "--root", tree]) == 1                  # a missing figure is stale
@@ -469,7 +475,7 @@ def test_viz_an_unknown_figure_is_refused_and_nothing_is_written(tree, capsys):
 
 def test_viz_python_dash_m_viz_check_on_the_tree():
     p = subprocess.run([sys.executable, "-m", "viz", "--check"], cwd=ROOT, capture_output=True, text=True)
-    assert (p.returncode, p.stdout) == (0, "OK figures: 6 figure(s) equal what the records make\n"), p.stderr
+    assert (p.returncode, p.stdout) == (0, "OK figures: 9 figure(s) equal what the records make\n"), p.stderr
 
 
 # ---------------------------------------------------------------- the imports

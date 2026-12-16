@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="938" height="924" viewBox="0 0 938 924" font-family="sans-serif" role="img" aria-label="The card under v1.1: every run compared with the model's">
+<title>The card under v1.1: every run compared with the model's</title>
+<style>@media (prefers-color-scheme: dark){.bg{fill:#0d1117}.ink{fill:#e6edf3}.muted{fill:#9198a1}.grid{stroke:#30363d}.axis{stroke:#e6edf3}}</style>
+<rect class="bg" fill="#ffffff" height="924.00" width="938.00" x="0.00" y="0.00"/>
+<text class="ink" fill="#1f2328" font-size="16" font-weight="bold" text-anchor="start" x="16.00" y="26.00">The card under v1.1: every run compared with the model's</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="46.00">Each bar a card day of v1.1's record (CARD-v11.md): its runs, each compared word for word, after</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="62.00">the run, with the model's run of the same case; beneath, how many differed. A control's run counts</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="78.00">as one run, against its own model run. D8 ran in s24x3, every other day in s16x1.</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="94.00">Authority: the model. Bit identity, not a measurement: nothing about sensitivity.</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="110.00">D1 LRN-C, D2 round 6, D3 round 7, D4 E0, D5 E1, D6 round 8, D7 E2K, D8 S24C, D9 E1W, D10 E2W,</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="126.00">D11 E3W</text>
+<g class="panel" data-height="240.00" data-left="84.00" data-panel="main" data-top="150.00" data-width="440.00" data-x-hi="11" data-x-lo="0" data-x-scale="category" data-y-hi="6E+1" data-y-lo="0E+1" data-y-scale="linear">
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="390.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="394.00">0</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="350.00" y2="350.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="354.00">10</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="310.00" y2="310.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="314.00">20</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="270.00" y2="270.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="274.00">30</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="230.00" y2="230.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="234.00">40</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="190.00" y2="190.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="194.00">50</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="150.00" y2="150.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="154.00">60</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="104.00" x2="104.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="104.00" y="406.00">D1</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="144.00" x2="144.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="144.00" y="406.00">D2</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="184.00" x2="184.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="184.00" y="406.00">D3</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="224.00" x2="224.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="224.00" y="406.00">D4</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="264.00" x2="264.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="264.00" y="406.00">D5</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="304.00" x2="304.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="304.00" y="406.00">D6</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="344.00" x2="344.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="344.00" y="406.00">D7</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="384.00" x2="384.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="384.00" y="406.00">D8</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="424.00" x2="424.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="424.00" y="406.00">D9</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="464.00" x2="464.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="464.00" y="406.00">D10</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="504.00" x2="504.00" y1="150.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="504.00" y="406.00">D11</text>
+<rect class="axis" fill="none" height="240.00" stroke="#1f2328" stroke-width="1" width="440.00" x="84.00" y="150.00"/>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" x="304.00" y="426.00">card day</text>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" transform="rotate(-90 32.00 270.00)" x="32.00" y="270.00">runs compared with the model</text>
+<rect data-day="D1" data-folder="lrnc" data-series="runs" data-x="0" data-y0="0" data-y1="4" fill="#2f6fd0" height="16.00" stroke="none" width="24.00" x="92.00" y="374.00"/>
+<text class="ink" data-series="runs-count" data-x="0" data-y="4" fill="#1f2328" font-size="10" text-anchor="middle" x="104.00" y="370.00">4</text>
+<rect data-day="D2" data-folder="r6" data-series="runs" data-x="1" data-y0="0" data-y1="24" fill="#2f6fd0" height="96.00" stroke="none" width="24.00" x="132.00" y="294.00"/>
+<text class="ink" data-series="runs-count" data-x="1" data-y="24" fill="#1f2328" font-size="10" text-anchor="middle" x="144.00" y="290.00">24</text>
+<rect data-day="D3" data-folder="r7" data-series="runs" data-x="2" data-y0="0" data-y1="40" fill="#2f6fd0" height="160.00" stroke="none" width="24.00" x="172.00" y="230.00"/>
+<text class="ink" data-series="runs-count" data-x="2" data-y="40" fill="#1f2328" font-size="10" text-anchor="middle" x="184.00" y="226.00">40</text>
+<rect data-day="D4" data-folder="e0" data-series="runs" data-x="3" data-y0="0" data-y1="41" fill="#2f6fd0" height="164.00" stroke="none" width="24.00" x="212.00" y="226.00"/>
+<text class="ink" data-series="runs-count" data-x="3" data-y="41" fill="#1f2328" font-size="10" text-anchor="middle" x="224.00" y="222.00">41</text>
+<rect data-day="D5" data-folder="e1" data-series="runs" data-x="4" data-y0="0" data-y1="51" fill="#2f6fd0" height="204.00" stroke="none" width="24.00" x="252.00" y="186.00"/>
+<text class="ink" data-series="runs-count" data-x="4" data-y="51" fill="#1f2328" font-size="10" text-anchor="middle" x="264.00" y="182.00">51</text>
+<rect data-day="D6" data-folder="r8" data-series="runs" data-x="5" data-y0="0" data-y1="46" fill="#2f6fd0" height="184.00" stroke="none" width="24.00" x="292.00" y="206.00"/>
+<text class="ink" data-series="runs-count" data-x="5" data-y="46" fill="#1f2328" font-size="10" text-anchor="middle" x="304.00" y="202.00">46</text>
+<rect data-day="D7" data-folder="e2k" data-series="runs" data-x="6" data-y0="0" data-y1="10" fill="#2f6fd0" height="40.00" stroke="none" width="24.00" x="332.00" y="350.00"/>
+<text class="ink" data-series="runs-count" data-x="6" data-y="10" fill="#1f2328" font-size="10" text-anchor="middle" x="344.00" y="346.00">10</text>
+<rect data-day="D8" data-folder="s24c" data-series="runs" data-x="7" data-y0="0" data-y1="12" fill="#2f6fd0" height="48.00" stroke="none" width="24.00" x="372.00" y="342.00"/>
+<text class="ink" data-series="runs-count" data-x="7" data-y="12" fill="#1f2328" font-size="10" text-anchor="middle" x="384.00" y="338.00">12</text>
+<rect data-day="D9" data-folder="e1w" data-series="runs" data-x="8" data-y0="0" data-y1="11" fill="#2f6fd0" height="44.00" stroke="none" width="24.00" x="412.00" y="346.00"/>
+<text class="ink" data-series="runs-count" data-x="8" data-y="11" fill="#1f2328" font-size="10" text-anchor="middle" x="424.00" y="342.00">11</text>
+<rect data-day="D10" data-folder="e2w" data-series="runs" data-x="9" data-y0="0" data-y1="11" fill="#2f6fd0" height="44.00" stroke="none" width="24.00" x="452.00" y="346.00"/>
+<text class="ink" data-series="runs-count" data-x="9" data-y="11" fill="#1f2328" font-size="10" text-anchor="middle" x="464.00" y="342.00">11</text>
+<rect data-day="D11" data-folder="e3w" data-series="runs" data-x="10" data-y0="0" data-y1="48" fill="#2f6fd0" height="192.00" stroke="none" width="24.00" x="492.00" y="198.00"/>
+<text class="ink" data-series="runs-count" data-x="10" data-y="48" fill="#1f2328" font-size="10" text-anchor="middle" x="504.00" y="194.00">48</text>
+</g>
+<g class="panel" data-height="50.00" data-left="84.00" data-panel="differed" data-top="454.00" data-width="440.00" data-x-hi="11" data-x-lo="0" data-x-scale="category" data-y-hi="1" data-y-lo="0" data-y-scale="linear">
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="504.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="508.00">0</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="454.00" y2="454.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="458.00">1</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="104.00" x2="104.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="104.00" y="520.00">D1</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="144.00" x2="144.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="144.00" y="520.00">D2</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="184.00" x2="184.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="184.00" y="520.00">D3</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="224.00" x2="224.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="224.00" y="520.00">D4</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="264.00" x2="264.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="264.00" y="520.00">D5</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="304.00" x2="304.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="304.00" y="520.00">D6</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="344.00" x2="344.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="344.00" y="520.00">D7</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="384.00" x2="384.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="384.00" y="520.00">D8</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="424.00" x2="424.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="424.00" y="520.00">D9</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="464.00" x2="464.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="464.00" y="520.00">D10</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="504.00" x2="504.00" y1="454.00" y2="504.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="504.00" y="520.00">D11</text>
+<rect class="axis" fill="none" height="50.00" stroke="#1f2328" stroke-width="1" width="440.00" x="84.00" y="454.00"/>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" x="304.00" y="540.00">card day</text>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" transform="rotate(-90 32.00 479.00)" x="32.00" y="479.00">differed</text>
+<circle cx="104.00" cy="504.00" data-day="D1" data-folder="lrnc" data-series="differed" data-x="0" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="0" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="104.00" y="496.00">0</text>
+<circle cx="144.00" cy="504.00" data-day="D2" data-folder="r6" data-series="differed" data-x="1" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="1" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="144.00" y="496.00">0</text>
+<circle cx="184.00" cy="504.00" data-day="D3" data-folder="r7" data-series="differed" data-x="2" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="2" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="184.00" y="496.00">0</text>
+<circle cx="224.00" cy="504.00" data-day="D4" data-folder="e0" data-series="differed" data-x="3" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="3" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="224.00" y="496.00">0</text>
+<circle cx="264.00" cy="504.00" data-day="D5" data-folder="e1" data-series="differed" data-x="4" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="4" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="264.00" y="496.00">0</text>
+<circle cx="304.00" cy="504.00" data-day="D6" data-folder="r8" data-series="differed" data-x="5" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="5" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="304.00" y="496.00">0</text>
+<circle cx="344.00" cy="504.00" data-day="D7" data-folder="e2k" data-series="differed" data-x="6" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="6" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="344.00" y="496.00">0</text>
+<circle cx="384.00" cy="504.00" data-day="D8" data-folder="s24c" data-series="differed" data-x="7" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="7" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="384.00" y="496.00">0</text>
+<circle cx="424.00" cy="504.00" data-day="D9" data-folder="e1w" data-series="differed" data-x="8" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="8" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="424.00" y="496.00">0</text>
+<circle cx="464.00" cy="504.00" data-day="D10" data-folder="e2w" data-series="differed" data-x="9" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="9" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="464.00" y="496.00">0</text>
+<circle cx="504.00" cy="504.00" data-day="D11" data-folder="e3w" data-series="differed" data-x="10" data-y="0" fill="#d03a3a" r="3.00" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" data-series="differed-count" data-x="10" data-y="0" fill="#1f2328" font-size="10" text-anchor="middle" x="504.00" y="496.00">0</text>
+</g>
+<g class="legend">
+<rect fill="#2f6fd0" height="12.00" stroke="none" width="16.00" x="552" y="152.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="162.00">runs compared word for word</text>
+<circle cx="560" cy="176.00" fill="#d03a3a" r="3.50" stroke="#d03a3a" stroke-width="1.5"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="180.00">runs that differed</text>
+</g>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="552.00">source: docs/studies/CARD-v11.md  sha256 05e9dd223a2f2a55dcccc90d905506bd7167aac09c599b9a10c657f07e6b775b</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="566.00">source: docs/studies/r10-records/e0/compare-output.txt  sha256 24d2be13f0c3ea3944bd20411a68a6bcb5965dbe5982b6ec129ee179be485cce</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="580.00">source: docs/studies/r10-records/e0/timed-judge-output.txt  sha256 02fea20ca51e1dbcc66b0cd1dc5ad56cd413b990b001ee720ea8ca27c55508a8</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="594.00">source: docs/studies/r10-records/e0/timed-kept-judge-output.txt  sha256 b625defd3c9b4e8314151399b048b9891d3c1c63caf15f881eb6a645f7997278</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="608.00">source: docs/studies/r10-records/e1/compare-output.txt  sha256 5449b36d87ab6cd34888172d8a3a72f9c301e0af29edb7cbc4b82ad3b38680b6</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="622.00">source: docs/studies/r10-records/e1w/e1w-full/compare-output.txt  sha256 d9991782d7b19f486e624d613ae20b85c01f9764c601b95a44b12e16d41920b7</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="636.00">source: docs/studies/r10-records/e1w/e1w-short/compare-output.txt  sha256 5997adea23e90199feed78e946227da22805c75248a5782c2cf6243b1becf427</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="650.00">source: docs/studies/r10-records/e2k/full/compare-output.txt  sha256 7e7e9eceaf0ebb63b1b45f476471cc9dd467928d89770505dc1d81b9afedce74</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="664.00">source: docs/studies/r10-records/e2k/short/compare-output.txt  sha256 fc0301e4dd92bcdab63e8f2742ff015752a8074ef72bd770b7105dd96600bee2</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="678.00">source: docs/studies/r10-records/e2w/full/compare-output.txt  sha256 83e6de909e29f4d05076a82df4ac81778d3f450ee93e422ebe1f0cb1d1f79693</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="692.00">source: docs/studies/r10-records/e2w/short/compare-output.txt  sha256 e24108db101f178af3b8323914e834751d904f7d1b5051fb6a3522789da28963</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="706.00">source: docs/studies/r10-records/e3w/e3w-full/compare-output.txt  sha256 ddc0f54e714fdbae3084271a69d375e9ed4d57e18baf1ccb811d231dc141717e</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="720.00">source: docs/studies/r10-records/lrnc/compare-output.txt  sha256 f691f3f270f11b1968daaeb51a98d21690a305b6b7b9ff68b1b8fc6307d434e9</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="734.00">source: docs/studies/r10-records/r6/lrnc/img-v11a/compare-output.txt  sha256 1944ec15b25b2b85dfc7cc9cef19052f9944891e77987d62675942cd1d125c4d</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="748.00">source: docs/studies/r10-records/r6/timed/img-v11a/timed-judge-output.txt  sha256 33c6eab5f4606d837c1357a713652dd90b4968e52ff048d41b73e37b939d82ac</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="762.00">source: docs/studies/r10-records/r6/timed/img-v11a/timed-kept-judge-output.txt  sha256 272f66331ab4f7411c8301ff26d645c1794d38a328cc3f3befb2f1dc4d94f1ba</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="776.00">source: docs/studies/r10-records/r7/e2-full/compare-output.txt  sha256 545bff4be727010d5945c4ffbb5362ecedb676261f219c9296922dec91afa41d</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="790.00">source: docs/studies/r10-records/r7/e2-short/compare-output.txt  sha256 74de41b946fa34a1bb4727c3414d808006ebd1756c86ecc5f6a58a7a24ed735a</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="804.00">source: docs/studies/r10-records/r7/lrnc/compare-output.txt  sha256 fbc0040f5af53cb17131b8dccb99a4a318453c3f1c82f29a41de406738350558</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="818.00">source: docs/studies/r10-records/r7/timed/timed-judge-output.txt  sha256 2026270b66d72ec6f11ad0d01861641e11b53117b8f3a8d64181ecd39af4bd24</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="832.00">source: docs/studies/r10-records/r7/timed/timed-kept-judge-output.txt  sha256 5184b3eb1476e94c615f907c3481f8a08852555b8dfb4ee2435d49109a08aec9</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="846.00">source: docs/studies/r10-records/r8/e1f-full/compare-output.txt  sha256 ea6a502549f3ada68d66429259f4a5b4b52571cf330c7dda2ef16e0a40850f57</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="860.00">source: docs/studies/r10-records/r8/e1f-short/compare-output.txt  sha256 7e14d19a68efd904cd44a5df62aa0ccb6e2999b64b07755df4447dac3b24b8e2</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="874.00">source: docs/studies/r10-records/r8/e3-full/compare-output.txt  sha256 7d940a953d16d259a65c49ccc02bcbc7a2046850ddc43ca010c1b17ca57d5a52</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="888.00">source: docs/studies/r10-records/r8/e3-short/compare-output.txt  sha256 4f182dc16f7b3b37ba2213f4b3dd0b4bd6209be02794c3a6ec5f294fdb6c52a9</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="902.00">source: docs/studies/r10-records/s24c/judge-output.txt  sha256 01c6751c142b4d0f048fb04e73983bffda8fddd5b18ea2ad6e98781202c6189c</text>
+</svg>

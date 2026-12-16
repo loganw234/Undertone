@@ -4,6 +4,28 @@ A research project: a small machine-learning model in FPGA fabric whose weights 
 
 The name is the thing it listens for: a faint signal under the noise. The project began as AOTPU, "Adaptable OpenTPU"; the survey found OpenTPU long unmaintained, and the owner renamed it on 2026-11-21. The first round's records keep the old name.
 
+## At a glance
+
+![How a run goes through the card](docs/diagrams/chain.svg)
+
+How a run goes through the card. The host writes the registers and the weights over PCIe. On the card, the noise source, or a recording replayed from the card's memory, feeds the injector, which adds known pulses and tells only the learner where they are. The detector core scores every frame and writes each score word to the card's memory, and the host reads them back. After the run, a judge compares the score words, word for word, with the reference model's run of the same case. The diagram shows structure, not a result; each label rests on a design page named in [its README](docs/diagrams/README.md).
+
+![The definition's pulses](docs/figures/pulses.svg)
+
+What it listens for: the shapes the injector adds, faint, to the noise, and that the detector is to find. There are two, `e0` and `e1`, each 64 integers of the definition. Authority: the definition.
+
+![Stage E2W: when the noise changes colour](docs/figures/e2w-whitening.svg)
+
+When the noise changes colour, in software (stage E2W): the learner that whitens, at its set named before the run, finds 38% of the held-out injections, where the frozen model finds 15% and v1.0's learner that resets 16%. It reaches the filter whitened for that colour. Authority: the statistics, `stats/`.
+
+![Stage E3W: real seismic noise at four stations](docs/figures/e3w-stations.svg)
+
+On real seismic noise at four stations, in software (stage E3W), the learner that whitens is ahead of the matched filter at CDM. It is short at HDH, as predicted before the run, and at SRN, where it was predicted to reach it. At MPP none of the three detectors sees the pulse, and all three sit at the dashed line, the false-alarm rate: the reading there, REACHES, is one of three blind detectors, not a success. Authority: the statistics.
+
+![The card under v1.1: every run compared with the model's](docs/figures/card-v11.svg)
+
+On the card, under v1.1's definition, every run of every card day was compared word for word with the model's run of the same case, and none differed. That is bit identity, and it adds nothing to the results about sensitivity above. Authority: the model.
+
 ## v1.1: what it claims
 
 v1.1 is the tag `v1.1`, on `f6265a8`: the tree at the end of round 10, under the definition whose hash begins `2f704b5f`. It adds a learner that whitens, from the reference model to the card, and the 24-bit three-channel format on the card. It claims what v1.0 claims (the section below), made again under v1.1's definition, and the additions here, each on its own authority ([D0](docs/studies/D0-rough-design.md), section 2), and nothing else.

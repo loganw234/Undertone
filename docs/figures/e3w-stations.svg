@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="854" height="576" viewBox="0 0 854 576" font-family="sans-serif" role="img" aria-label="Stage E3W: real seismic noise at four stations">
+<title>Stage E3W: real seismic noise at four stations</title>
+<style>@media (prefers-color-scheme: dark){.bg{fill:#0d1117}.ink{fill:#e6edf3}.muted{fill:#9198a1}.grid{stroke:#30363d}.axis{stroke:#e6edf3}}</style>
+<rect class="bg" fill="#ffffff" height="576.00" width="854.00" x="0.00" y="0.00"/>
+<text class="ink" fill="#1f2328" font-size="16" font-weight="bold" text-anchor="start" x="16.00" y="26.00">Stage E3W: real seismic noise at four stations</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="46.00">The share of 102400 held-out injections of e0 each detector found at each station, each at its own</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="62.00">threshold; profile s16x1. Each station is labelled with the judge's reading of the learner that</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="78.00">whitens against the matched filter. The dashed line is the false-alarm rate, Pfa 0.01: what a</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="94.00">detector that sees nothing finds. Where all three sit on it, none sees the pulse, and a</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="110.00">reading there is a reading of three blind detectors, not a success.</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="126.00">Authority: stats/ (E3W's judge). Software only: the card adds nothing.</text>
+<g class="panel" data-height="300.00" data-left="84.00" data-panel="main" data-top="150.00" data-width="440.00" data-x-hi="4" data-x-lo="0" data-x-scale="category" data-y-hi="1.0" data-y-lo="0.0" data-y-scale="linear">
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="450.00" y2="450.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="454.00">0</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="390.00" y2="390.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="394.00">0.2</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="330.00" y2="330.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="334.00">0.4</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="270.00" y2="270.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="274.00">0.6</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="210.00" y2="210.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="214.00">0.8</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="84.00" x2="524.00" y1="150.00" y2="150.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="end" x="78.00" y="154.00">1</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="139.00" x2="139.00" y1="150.00" y2="450.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="139.00" y="466.00">MPP: REACHES</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="249.00" x2="249.00" y1="150.00" y2="450.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="249.00" y="466.00">CDM: AHEAD</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="359.00" x2="359.00" y1="150.00" y2="450.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="359.00" y="466.00">HDH: SHORT</text>
+<line class="grid" stroke="#d0d7de" stroke-width="1" x1="469.00" x2="469.00" y1="150.00" y2="450.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="middle" x="469.00" y="466.00">SRN: SHORT</text>
+<rect class="axis" fill="none" height="300.00" stroke="#1f2328" stroke-width="1" width="440.00" x="84.00" y="150.00"/>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" x="304.00" y="486.00">station: the learner that whitens against the matched filter</text>
+<text class="ink" fill="#1f2328" font-size="12" text-anchor="middle" transform="rotate(-90 32.00 300.00)" x="32.00" y="300.00">efficiency (found / injections)</text>
+<rect data-found="1334" data-held="yes" data-order="2" data-reading="REACHES" data-series="matched" data-station="MPP" data-x="0" data-y0="0" data-y1="1334/102400" fill="#808080" height="3.91" stroke="none" width="24.20" x="99.40" y="446.09"/>
+<rect data-found="1334" data-held="yes" data-order="2" data-reading="REACHES" data-series="v1" data-station="MPP" data-x="0" data-y0="0" data-y1="1334/102400" fill="#c8640a" height="3.91" stroke="none" width="24.20" x="126.90" y="446.09"/>
+<rect data-found="1342" data-held="yes" data-order="2" data-reading="REACHES" data-series="named" data-station="MPP" data-x="0" data-y0="0" data-y1="1342/102400" fill="#2f6fd0" height="3.93" stroke="none" width="24.20" x="154.40" y="446.07"/>
+<rect data-found="68000" data-held="yes" data-order="1" data-reading="AHEAD" data-series="matched" data-station="CDM" data-x="1" data-y0="0" data-y1="68000/102400" fill="#808080" height="199.22" stroke="none" width="24.20" x="209.40" y="250.78"/>
+<rect data-found="74626" data-held="yes" data-order="1" data-reading="AHEAD" data-series="v1" data-station="CDM" data-x="1" data-y0="0" data-y1="74626/102400" fill="#c8640a" height="218.63" stroke="none" width="24.20" x="236.90" y="231.37"/>
+<rect data-found="82845" data-held="yes" data-order="1" data-reading="AHEAD" data-series="named" data-station="CDM" data-x="1" data-y0="0" data-y1="82845/102400" fill="#2f6fd0" height="242.71" stroke="none" width="24.20" x="264.40" y="207.29"/>
+<rect data-found="42319" data-held="yes" data-order="1" data-reading="SHORT" data-series="matched" data-station="HDH" data-x="2" data-y0="0" data-y1="42319/102400" fill="#808080" height="123.98" stroke="none" width="24.20" x="319.40" y="326.02"/>
+<rect data-found="11485" data-held="yes" data-order="1" data-reading="SHORT" data-series="v1" data-station="HDH" data-x="2" data-y0="0" data-y1="11485/102400" fill="#c8640a" height="33.65" stroke="none" width="24.20" x="346.90" y="416.35"/>
+<rect data-found="8933" data-held="yes" data-order="1" data-reading="SHORT" data-series="named" data-station="HDH" data-x="2" data-y0="0" data-y1="8933/102400" fill="#2f6fd0" height="26.17" stroke="none" width="24.20" x="374.40" y="423.83"/>
+<rect data-found="15742" data-held="yes" data-order="1" data-reading="SHORT" data-series="matched" data-station="SRN" data-x="3" data-y0="0" data-y1="15742/102400" fill="#808080" height="46.12" stroke="none" width="24.20" x="429.40" y="403.88"/>
+<rect data-found="15782" data-held="yes" data-order="1" data-reading="SHORT" data-series="v1" data-station="SRN" data-x="3" data-y0="0" data-y1="15782/102400" fill="#c8640a" height="46.24" stroke="none" width="24.20" x="456.90" y="403.76"/>
+<rect data-found="10031" data-held="yes" data-order="1" data-reading="SHORT" data-series="named" data-station="SRN" data-x="3" data-y0="0" data-y1="10031/102400" fill="#2f6fd0" height="29.39" stroke="none" width="24.20" x="484.40" y="420.61"/>
+<line data-series="false-alarm-rate" data-y="0.01" stroke="#d03a3a" stroke-dasharray="6 4" stroke-width="1.5" x1="84.00" x2="524.00" y1="447.00" y2="447.00"/>
+</g>
+<g class="legend">
+<rect fill="#808080" height="12.00" stroke="none" width="16.00" x="552" y="152.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="162.00">the matched filter of e0</text>
+<rect fill="#c8640a" height="12.00" stroke="none" width="16.00" x="552" y="170.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="180.00">v1.0's learner</text>
+<rect fill="#2f6fd0" height="12.00" stroke="none" width="16.00" x="552" y="188.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="198.00">the learner that whitens, its named set</text>
+<line stroke="#d03a3a" stroke-dasharray="6 4" stroke-width="2" x1="548" x2="572" y1="212.00" y2="212.00"/>
+<text class="ink" fill="#1f2328" font-size="11" text-anchor="start" x="580.00" y="216.00">the false-alarm rate</text>
+</g>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="498.00">source: docs/studies/e3w/judge-output.txt  sha256 0f8861247082bf9dd059ca56f38bf6ac70b3b9dc25ed983b187d84bc06b684ce</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="512.00">source: docs/studies/e3w/e3w-MPP-part.json  sha256 7f9c07454dcee211c8e6f12a9b0da12f15acbb5684418b521460f850fb94563c</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="526.00">source: docs/studies/e3w/e3w-CDM-part.json  sha256 cb76b3db2ba400a49677e5eb4c71d66c43e01e6027444379d6df82280bd871b9</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="540.00">source: docs/studies/e3w/e3w-HDH-part.json  sha256 f89b3b37734ba3f68a7fa726445a2ec011ec8973a6f9def9b1b0b0e9fd54bd08</text>
+<text class="muted" fill="#57606a" font-size="10" text-anchor="start" x="16.00" y="554.00">source: docs/studies/e3w/e3w-SRN-part.json  sha256 52a91b2991271708f31f3464800b1da568a1018a3cf5f063c9a463a65011871f</text>
+</svg>
