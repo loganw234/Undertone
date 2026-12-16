@@ -183,6 +183,7 @@ Round 10 ran on the branch `r10`, at `14542ce` when its close began. What the ro
    - the tag `v1.1`;
    - the GitHub release.
    His word of 2026-12-15, "Go ahead with the close tonight, nice work today", is read as leave for the close and its two closing verifiers, not for any of these.
+   *Restated on 2026-12-16,* on his word "Yes, go ahead with the release": the first two steps are taken. The second size with `--require-all` on `95efdd0` passed, the bare `== VERDICT: PASS` with none skipped (run `20261216-093706-95efdd0`). The first size had passed on the same tree before its commit (run `20261215-201704-803ad52`). The README has the section "v1.1: what it claims" ([VALIDATION.md](VALIDATION.md), v1.1's first two steps). The push, the tag `v1.1` and the GitHub release are each still asked of him.
 2. **v1.1, as it stands at round 10's close,** item by item against the plan's "What v1.1 is":
    - **1. A learner that whitens, in the model:** done, LRN-W, merged as `366073f` ([model/lrn-w.md](model/lrn-w.md)). At order 0 it is v1.0's learner word for word.
    - **2. Its stages in software:** done, the full runs of 2026-12-14, recorded as `1ae3248`. E1W PASS, reaching the matched filter; E2W PASS, gaining over the frozen model and reaching the whitened filter; E3W, the try, held at every station: MPP REACHES, CDM AHEAD, HDH SHORT, SRN SHORT. Each is a sensitivity result in software.
@@ -1101,6 +1102,12 @@ He answered:
 > Go ahead with the close tonight, nice work today
 
 *The lead's reading:* the close runs tonight on round 9's pattern: the closing documents, the first size, the close's commit, the closing verifier VCLOSE10 with four plants and its narrow pass VNARROW10 with two, each answered, and the round's close recorded. It is not leave to push, tag or release, nor to run `--require-all` on the second size: each of v1.1's release steps is asked of him. Nothing runs on the box tonight.
+
+**2026-12-16, before 09:29** (round 10's ledger, 09:35). Asked "Start v1.1's release with --require-all on both sizes?", with the buttons "Yes, start it" and "Not tonight":
+
+> Yes, go ahead with the release
+
+*The lead's reading:* it starts the release and covers its work in the tree, on v1.0's pattern: `--require-all` on both sizes, the README's "v1.1: what it claims", a verifier pass on that section with plants, its answers, and the first size on the final tree. It is not taken as the push, the tag or the GitHub release. Each of those publishes, and each is put to him once the tree is ready, with the notes shown.
 
 ## Standing rules
 

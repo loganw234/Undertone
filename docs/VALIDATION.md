@@ -4058,3 +4058,49 @@ Every parcel's work went past a verifier but:
 - **Found:** a date beside its source. The plan's correction moved round 5's `kill -STOP` to 2026-11-26. It set it against round 5's ledger entry, headed 2026-11-27 07:44.
 
 **Round 10 stands at 25 of 27** with the plan's passes, and 19 of 21 on the round's work and its close. Both of the narrow pass's plants were in the clone only, and the tree has neither. It found nothing else wrong. It names what it did not do: no figure outside the diff, and the ROADMAP's breakdown of 6 and 15 taken as unchanged text.
+
+## 2026-12-16 - v1.1's first two steps: `--require-all` on both sizes, and the README's claim
+
+### What ran
+
+**v1.1's first step,** on Logan's "Yes, go ahead with the release". He gave it on 2026-12-16 in answer to the lead's question at round 10's close, "Start v1.1's release with --require-all on both sizes?". The step was the gate with `--require-all` on both sizes at round 10's closed tip, `95efdd0`.
+- **The lead's reading** of his word, in the round's ledger at 09:35: it starts the release and covers its work in the tree. It does not cover the push, the tag or the GitHub release. Each of those publishes, and each is put to him once the tree is ready.
+- **How it ran:**
+  - Under B1688 (desktop shared) and B1689 (docker-desktop shared), 09:37 to 10:45, both released at 10:12:36.
+  - Before cft-debris's notice B1624 (desktop, from 10:15: a fit at below-normal priority) and well before its 24-hour run in WSL from 12:00.
+  - One gate of ours, no other container. The image was `undertone-sim:fa8df81e62d66711`.
+
+| run | what | clock | verdict |
+|---|---|---|---|
+| `20261216-093706-95efdd0` | the second size, `--with rtl --require-all`, on `95efdd0`, the tree clean | 09:37:06 to 10:12:26 on 2026-12-16 (35 min 20 s) | **`== VERDICT: PASS`**, the bare line: passed 22, failed 0, skipped 0, not selected 0 of 22. `model-tests` 3,926 tests, 0 skipped, 1,217 s; `rtl-benches` 736 s, 465 tests in 67 runs of 61 benches, 354,422 records identical to the model's, 342 mutant runs each failed as named, 409 build logs read; eleven controls, each CONTROL-DETECTED, `rtl-spec`'s with all 1,271 of its faults and `rtl-benches`' with all 23 |
+| `20261215-201704-803ad52` | the first size, `--require-all`, on the tree of `95efdd0` before its commit: the three files it commits, uncommitted on `803ad52`, and nothing after | 20:17:04 to 20:39:26 on 2026-12-15 (22 min 22 s) | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`: passed 16, failed 0, skipped 0. `model-tests` 3,926 tests, 0 skipped, 1,264 s; eight controls, each CONTROL-DETECTED (round 10's VNARROW10 section) |
+
+**v1.1's second step,** in the same word. The README gains the section "v1.1: what it claims", above v1.0's, which is kept as it was. It says:
+- **two claims,** each on its authority:
+  - bit identity with the model, in simulation and on one card, at its image's clock: in s16x1 on `img-v11a`, every card day made again and v1.1's three forms; in s24x3 on `img-v11b`, S24C's cases; every card record the gate judges made under v1.1's definition;
+  - sensitivity results in software: v1.0's, which stand, and E1W's, E2W's and E3W's, each with its own figure;
+- **that the card adds nothing to sensitivity;**
+- **the gate,** the runs above;
+- **what v1.1 does not claim:**
+  - the learner that whitens under s24x3 on the card;
+  - sensitivity under s24x3;
+  - a law above order 2, or between channels;
+  - reaching the matched filter on real noise in general;
+  - a clock above 100 MHz;
+  - any card but the one U50, or live data;
+  - sensitivity outside each stage's terms;
+  - a clock read on the card;
+  - the card's records in the tree;
+  - the gate on another machine.
+
+"Where it stands" loses its "Not yet shown" list and its paragraph on the two authorities, both now in the new section. It says the gate passed, and that the push, the tag and the release are still to come. "Does it still hold?" restates its note on the skips.
+
+Also on this tree: the plan's track G and the ROADMAP's open item 1 are restated with the runs, and his word is added to the ROADMAP.
+
+### What it shows, and what it does not
+
+- **It shows** that at `95efdd0` every stage of the gate ran and passed, with no check skipped by name. So every card record the gate holds under the tree's definition is under it, every bench is the model's word for word, and every control finds its planted faults.
+- **It does not show** anything the gate's checks cannot see; each check's file says what that is. It adds nothing to sensitivity, and nothing about the card beyond the records the gate holds.
+- **The section's figures** are each read from the page it cites. The section adds no figure of its own besides the gate's counts above.
+- **The gate writes no record of its flags** (VV10's point, 2026-12-08). Since round 10's P0-10, each run's folder keeps `invocations`, with each invocation's flags: for this run, one line, `2026-12-16 09:37:06 -0700 verify/run.sh --with rtl --require-all`, and its interpreter, `python` (Python 3.12.15), `python3` passed over since it does not run.
+- **Not yet taken:** the push, the tag `v1.1` and the GitHub release, each still to be asked of him.
