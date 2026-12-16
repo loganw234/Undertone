@@ -3370,7 +3370,7 @@ Each parcel was designed first, ruled by the lead, built, then verified on a sea
 - **S24B,** the build's `--profile s16x1|s24x3`, s16x1 by default: s24x3 set at packaging, as a third argument to the packaging Tcl, each HDL parameter read back and the build refused `PACKAGE-PROFILE` otherwise; the manifest's `profile`, `hdl_params` and `instance_params`, and `profile_check` refusing `MANIFEST-PROFILE` ([rtl/s24b.md](rtl/s24b.md); `3fb2ff5`, then `3e67fd2` and `e952a81` answering its verifier; merged `3a35a00`).
 - **STW,** the whitened matched filter's statistics in coloured noise, from a primary source, in `stats/coloured.py`, importing nothing of `model/`, and the gate row `statistics-coloured`, the eighteenth ([model/stw.md](model/stw.md); `a1dd082` and `107473e`, then `b4c9bc7` and `cba8628` answering its verifier; merged `dc0c10f`).
 - **E2K,** the colour try: the coloured stream's generator `model/colour.py`, the experiment cast for the fabric's learner with its prediction committed before the full run, its judge, the seam test with STW's figures, and its cut, expectations and box script for the card ([model/e2k.md](model/e2k.md); `d30a69e` to `2171fd0`, then `fae9055` and `d87f2c1` answering its verifier; merged `a215c32`, whose tree is `d87f2c1`'s).
-- **S24C,** s24x3's thirteen runs for the card with the model's expectations, judge and box script, and three bench rows: the library's learner calls under s24x3 (`s24c-learn-s24x3`, `s24c-rich-s24x3`) and the learner on replayed frames (`s24c-learn-replay-s16x1`) ([host/s24c.md](host/s24c.md); `cae4bc9`, `64ef4a2` answering VS24C, `e55c2df` the replay row, `61ee216` answering VS24C2; merged `f89c328`).
+- **S24C,** s24x3's thirteen runs for the card with the model's expectations, judge and box script, and three bench rows: the library's learner calls under s24x3 (`s24c-learn-s24x3`, `s24c-rich-s24x3`) and the learner on replayed frames (`s24c-learn-replay-s16x1`) ([host/s24c.md](host/s24c.md); `cae4bc9`, `64ef4a2` answering VS24C, `e55c2df` the replay row, `61ee216` answering VS24C2; merged `f89c328`). *Restated by the lead at round 10's close:* S24C has 12 runs for the card, not thirteen. Its cases' order, made on 2026-12-11, has 12 lines (e0_1477, e0, e0_flip, e0_swap, hidden, hidden_swap; replay, replay_order; flow, rich, moved, flow-again), as `docs/host/s24c.md`'s own table of runs 1 to 12 has; "13" was a miscount (round 10's ledger, 2026-12-11 06:14), and the card days of 2026-12-11 and 2026-12-15 ran 12.
 
 **The lead's own pieces:**
 - wave 0 on the box: round 3 to 6's folders hashed there (20,045, 242, 12,280 and 46 files), every file missing from the desktop copied back first (r3 9,328, r4 35, r5 5,649, r6 15), each folder ALL-HERE, then removed under the plan's answer 2: `/data` free from 10,393,403,392 to 23,206,420,480 bytes (the ledger, 07:10 and 07:17); round 8's image put on the box and checked by SHA-256 (07:20);
@@ -3777,3 +3777,252 @@ Also on this tree: the plan's track G and W6, and the ROADMAP's round 9 bullet a
   - read back by `gh release view`, its body equals the notes file, 6,572 characters.
 - **This record, on "Yes, record and push":** the README, the ROADMAP and the plan say the tag and the release were made, and the README's section names the tag. It comes after the tag, so the tagged tree still says both were to come, which was true of it. Documents only, past the four document stages. `main` moves to it by a fast-forward and alone is pushed. The tag does not move.
 - **What the release does not add:** anything beyond the tagged tree. Its claims, and their limits, are the README's section's, each resting on the authority it names.
+
+## 2026-12-10 to 15 - round 10: v1.1's learner that whitens, from the model to the card; the first s24x3 image and card day; v1.1's two images; every card record made again
+
+Round 10's plan, [plans/R10-v1.1-the-learner-that-whitens.md](plans/R10-v1.1-the-learner-that-whitens.md), was approved by Logan on 2026-12-10, after 05:27:13 and before 05:29:20 ("Approved, along with longer training windows if needed"). It had three drafts, `4cd271d`, `fe2042e` and `66e3795`, past two verifier passes on Sonnet (VR10P and VR10N). Its tracks:
+- A: the learner that whitens, in the model and the definition (parcel LRN-W);
+- B: its RTL (parcel RTL-W);
+- C: white and coloured noise cast for it, E1W and E2W, and the host's calls (parcel EW);
+- D: real noise cast for it, E3W (parcel E3W);
+- E: the lead's foundation, P0-10 and P0-11, and the records made again;
+- F: the build and the card, the lead's;
+- G: v1.1's release, at the close, each step on his word.
+
+His later words, each in the ROADMAP:
+- S24C's card day on the s24x3 image ("Yes, Friday 08:00", 2026-12-10);
+- its record ("Yes commit it", 2026-12-11);
+- the week's end ("Not today, that wraps up this weeks work I believe", 2026-12-11);
+- the branch pushed alone as a backup ("Yes push the branch for a backup", 2026-12-11);
+- the software records and the card day ("Yes record them, if the card is free today or tomorrow you can run the card day", 2026-12-14);
+- the card records into the tree, then their commit ("Yes, record them" and "Yes, commit it", 2026-12-15);
+- and the close ("Go ahead with the close tonight, nice work today", 2026-12-15).
+
+The round ran on the local branch `r10`, cut at `cb17547` (the opening commit, 05:30:57 on `r10-plan`) on 2026-12-10. Its last work commit is v1.1's card records, `14542ce`, on 2026-12-15 at 16:53:55; this record follows it. `r10` was pushed alone once, on his word, as a backup: `origin/r10` is `4f2a80f`. `main` and the tag `v1.0` were not touched. Its folder, `Data/runs/2026-12-10-r10/`, is not committed; its ledgers, briefs, box scripts and copied-back logs, the full runs, and the card days' scripts, cases and runs are there. The plan's own folder is `Data/runs/2026-12-10-r10-plan/`.
+
+### What ran: four parcels on Opus, verified on Sonnet
+
+Each parcel was designed first, ruled by the lead, built, then verified on a sealed clone with faults the lead planted. Into `r10`, each merge by `git merge --no-ff`:
+- **LRN-W,** the learner that whitens, in the model: `model/whiten.py`, `model/learner.py` and `model/run.py`, the gate row `learner-whitens`, `vectors/lrn-w/` and five test files ([model/lrn-w.md](model/lrn-w.md); `6a28e64`, `d63d6bd`, `b8a4f2c`, `c99aed6`, `c4b1057`, then `a309ad2` answering its verifier; merged `366073f`). Its design was ruled at 06:04: the order set by the host, 0 to 2, at `lrn_order` 0xD58, with `lrn_cap_order` at 0xD5C, the refusals LEARN_ORDER 61 and WHITEN_LAW 62, and F = 24.
+- **The definition,** the lead's, on `lead/r10-spec`: `4c21eeb`, its hash `2f704b5f8281...`, with `[learn] order_max = 2` and `law_frac_bits = 24`, the two rows, the two names, the generator's keys and the three generated copies. It reached `r10` with RTL-W's and LRN-W's merges, on the second size.
+- **RTL-W,** the learner that whitens in RTL, held to LRN-W's model under both profiles, and the kernel's rows ([rtl/rtlw.md](rtl/rtlw.md); `5013df8`, `ef83dd6`, `f5d8491`, the merge of `c4b1057` as `e92fc32`, `2981b03`, then `d4fb7b8` answering its verifier; merged `144549f`).
+- **EW,** E1W and E2W cast for the learner that whitens, with E2W on 4,096 windows by his word, the host's calls (`lrn_set_order`, `lrn_open`'s `order_max`, `lrn_registers` reading the two rows last), and the card forms ([model/ew.md](model/ew.md), [host/ew.md](host/ew.md); `a626da1` to `c3d995c`, then `1e2cec4` answering VEW and `00ddbd1` answering VEW2; merged `91081fd`).
+- **E3W,** E3 at the four stations for the learner that whitens, `order_max` held at 2 and orders 3 to 8 measured in software for the record ([model/e3w.md](model/e3w.md), [host/e3w.md](host/e3w.md)):
+  - part 1, the software experiment, the order step and its `order.json` committed before any full run (`98e4609` to `05a27f4`, then `8358266` answering VE3W; merged `24bf106`), and `7c961b7`, the order step's control at training block 128 (merged `a59d222`);
+  - part 2, the card form (`3492fa7`, `0bb3c09`; merged `36a9b3d`).
+
+**The lead's own pieces:**
+- P0-10 and P0-11 (`4d9de6e`): the gate takes an interpreter only if it runs, names one passed over, refuses a `PYTHON` that does not run (PYTHON-DOES-NOT-RUN), and keeps `invocations` in each run's folder; trap 40;
+- the runner naming every inner skip, not the first 20 (`a7c300f`);
+- the software records made again under `2f704b5f...` (`e376d6a` on `lead/r10-records`; merged `d12f8e5`): every part equal to the committed one in every key but `spec_sha256`, every judge's output byte for byte;
+- `78c4599`, `tests/test_rtlw_solve.py`'s seed moved off E3W's ruled seeds, which the merge found;
+- `9e1c140`, words only;
+- on the box: the s24x3 link `l-s24a`, the kernel out of context under both profiles, the links `l-v11a` and `l-v11b`;
+- S24C's card day and its record (`4f2a80f`; [studies/CARD-s24c.md](studies/CARD-s24c.md), `docs/studies/s24c-card/`, 87 files of 129,522 bytes);
+- E1W's, E2W's and E3W's full runs, and their records by a fresh agent on Opus, read and gated by the lead (`1ae3248`; [studies/E1W-software.md](studies/E1W-software.md), [studies/E2W-software.md](studies/E2W-software.md), [studies/E3W-software.md](studies/E3W-software.md));
+- v1.1's card day and its records, by four helpers on Opus and the lead, reviewed on Sonnet (`14542ce`; [studies/CARD-v11.md](studies/CARD-v11.md), `docs/studies/r10-records/`, 859 files);
+- the merges, with no conflict, `tests/gates.toml` and `rtl/tb/benches.toml` checked by parsing as the union of both sides at each (trap 15).
+
+The merges were made on `r10` directly (`144549f`, `366073f`, `d12f8e5` at 11:59 on 12-10; `24bf106` at 13:08), or on a lead branch to which `r10` was fast-forwarded on a pass (`91081fd` and `a59d222` on `lead/r10-ew-e3w`, 12-11 05:22; `36a9b3d` and `9e1c140` on `lead/r10-e3w3`, 12-11 08:40). `4f2a80f` and `1ae3248` reached `r10` by fast-forward from `lead/r10-s24c` and `lead/r10-sw-records`.
+
+### Measured: the gate runs of the round
+
+Every run of `verify/run.sh` the ledgers name, the lead's and the parcels' and the verifiers', with its verdict as the ledger gives it. "The 26" are the plan's L8 skips by name once the definition moved (06:36 entry): E0C-CARD-STALE 2, E0C-PREMISE-STALE 1, E1-RECORD-STALE 1, E1C-CARD-STALE 1, E1C-E1-RECORD-STALE 1, E1F-RECORD-STALE 1, E2-RECORD-STALE 1, E2F-RECORD-STALE 1, E2K-CARD-STALE 2, E2K-RECORD-STALE 1, E3-RECORD-STALE 1, E3C-E3-RECORD-STALE 4, LRN-C-CARD-STALE 1, R6-CARD-STALE 2, R7-CARD-STALE 3, R8-CARD-STALE 3; the parcels' baseline from `4c21eeb`. "The 14" are its card records alone, once the software records were made again: E0C 2, E1C 1, E2K 2, LRN-C 1, R6 2, R7 3, R8 3, each `*-CARD-STALE`; `r10`'s baseline from `d12f8e5`. "The 15" are the 14 and `S24C-CARD-STALE`, from `4f2a80f`. The first ran with `PYTHON` unset and failed; the rest with `PYTHON=python`, but `20261210-054613-cb17547`, which ran with `PYTHON` unset on P0-11 and passed `python3` over.
+
+| run | whose, on what | verdict |
+|---|---|---|
+| `20261210-051546-bf251b0` | the plan's first draft, `PYTHON` unset | the four document stages each FAILED, rc 49: `python3` is the Store's alias (trap 40) |
+| `20261210-051614-bf251b0` | the same, `PYTHON=python` | PASS for the selected stages |
+| `20261210-051709-4ef6aac` | the first draft's correction | PASS for the selected stages |
+| `20261210-052250-4cd271d` | the second draft | PASS for the selected stages |
+| `20261210-052646-fe2042e` | the third draft | PASS for the selected stages |
+| `20261210-053044-66e3795` | the lead's, the opening `cb17547` | PASS for the selected stages |
+| `20261210-054613-cb17547` | the lead's, P0-10 and P0-11 uncommitted, `PYTHON` unset, 05:46:13 to 06:02, B1006 | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`, no inner skip; "passed over, since it does not run: python3"; `model-tests` 931 s |
+| `20261210-060900-4d9de6e` | the lead's, the definition uncommitted on `lead/r10-spec`, 06:08 to 06:26:35, B1010 | `== VERDICT: FAIL`, `model-tests` 2 failed, 3,369 passed, 26 skipped: two stale-record controls, restated |
+| `20261210-062640-4d9de6e` | the same, restated, B1013 | PASS for the first size, 26 inner checks skipped by name, the 26; `model-tests` 3,397 tests, 940 s. Committed as `4c21eeb` |
+| `20261210-064727-6a28e64` | LRN-W's first size, 06:47:27 to 07:03:49, B1019 | PASS for the first size, the 26; 3,527 tests, 912 s; `registry` 19 rows |
+| `20261210-071124-d63d6bd` | LRN-W's second, B1021 | PASS, the 26; 3,529 tests |
+| `20261210-071514-4d9de6e` | the lead's, the runner's fix uncommitted, 07:15:14 to 07:36:42, B1023, "with three runs of ours and QRO-Crate's walk on the desktop beside it" | PASS for the first size; 3,390 tests, 0 skipped, 1,189 s. Committed as `a7c300f` |
+| `20261210-073742-b8a4f2c` | LRN-W's third, B1027 | PASS, the 26; 3,530 tests |
+| `20261210-093021-c4b1057` | LRN-W's at its READY, 09:30:05 to 09:55:12, B1039, beside the reruns | PASS for the first size, the 26; `model-tests` 1,362 s |
+| `20261210-095458-53cb4ea` | E3W's first size, 09:54:57 to 10:19:28, B1044 | `== VERDICT: FAIL`, `registry` and `ctl-registry` on one test's name claiming a gate with no row; `model-tests` 3,570 tests, 0 failed, the 26 |
+| `20261210-102224-bcb390e` | E3W's on the rename, 10:22:22 to 10:42:33, B1053 | PASS for the first size, the 26 |
+| `20261210-103920-e92fc32` | RTL-W's second size, 10:39:17 to 11:16:44, B1062 | `== VERDICT: FAIL`, 21 of 22: `model-tests` 1 failed (`test_rtl_r_every_mutant_on_the_two_files_applies`, a count of 14 rows that RTL-W's two rows make 16), 3,510 passed, the 26; `rtl-benches` 918 s, 465 tests in 67 runs of 61 benches, 354,422 records identical, 340 mutant runs each failed as named; every control CONTROL-DETECTED |
+| `20261210-104941-63c64fd` | VLRN-W's, in its clone | PASS for the selected stages |
+| `20261210-105039-c3d995c` | EW's first size, 10:50:37 to 11:17:24, B1065 | PASS for the first size, the 26; 3,713 tests, 1,517 s |
+| `20261210-111723-e92fc32` | RTL-W's `--only registry,ctl-registry` on its count fix, uncommitted | registry and ctl-registry ok (RTL-W's ledger) |
+| `20261210-111832-c4b1057` | the lead's, the records on `lead/r10-records` uncommitted, 11:18:31 to 11:36:01, B1072 | `== VERDICT: FAIL`, 15 passed, 1 failed, 6 not selected: `model-tests` 3,515 passed, 1 failed, the 14; the E2K card record's test held its copy of E2K's part byte for byte, restated |
+| `20261210-111904-05a27f4` | E3W part 1, 11:19:03 to 11:37:32, B1073 | PASS for the first size, the 26 |
+| `20261210-112450-882fb59` | VRTL-W's, in its clone | PASS for the selected stages |
+| `20261210-113747-a309ad2` | LRN-W's on its fixes, 11:37:45 to 11:57:40, B1079 | PASS for the first size, the 26; 3,560 tests, 1,123 s |
+| `20261210-114003-2981b03` | RTL-W's `--only links,paths,claims,eol,registry` | `claims` failed on a `\|` in a register row (RTL-W's ledger) |
+| `20261210-114236-2981b03` | RTL-W's, the same, reworded | all 10 ok |
+| `20261210-114358-5defdb0` | VEW's, in its clone | PASS for the selected stages only: 17 of 22 not run |
+| `20261210-115156-8b88226` | VE3W's, in its clone | PASS for the selected stages only: 17 of 22 not run |
+| `20261210-115919-d12f8e5` | the lead's, **r10's second size on the merge of RTL-W, LRN-W and the records,** 11:59:18 to 12:40:21 (41 min 3 s), B1088 and B1089 | `== VERDICT: PASS, with 0 stage(s) and 14 inner check(s) skipped by name above (--require-all makes a skip a failure)`, the 14; `model-tests` 3,569 tests, 965 s; `rtl-benches` 1,341 s, 465 tests in 67 runs of 61 benches, 354,422 records identical, 342 mutant runs each failed as named (RTL-W's 340 and M19, M20); `rtl-spec` 635 values; every control CONTROL-DETECTED |
+| `20261210-124054-8358266` | E3W's answers to VE3W, 12:40:51 to 13:07:11, beside the lead's rerun of VE3W's mutants | PASS for the first size, the 26; 3,575 tests, 1,460 s |
+| `20261210-125644-1d3f829` | VEW2's, in its clone | PASS for the selected stages |
+| `20261210-130827-24bf106` | the lead's, r10 with E3W part 1, 13:08:25 to 13:28:52, B1100 | `== VERDICT: FAIL`, 15 passed, 1 failed: `model-tests` 1 failed, 3,599 passed, the 14; E3W's seed guard found RTL-W's seed 2026121020 in `tests/test_rtlw_solve.py`; `registry` 19 rows, 391 gate-claiming tests |
+| `20261210-133103-78c4599` | the lead's, the seed moved, 13:31:02 to 13:50:27 (19 min 25 s), B1108 | `== VERDICT: PASS for the first size: ... with 0 stage(s) and 14 inner check(s) skipped by name above`, the 14; 3,614 tests, 1,088 s; every control CONTROL-DETECTED |
+| `20261211-052154-a59d222` | the lead's, **the second size on the merge of EW and E3W's `7c961b7`,** 05:21:53 to 05:58:49 (36 min 56 s), B1344 and B1345, alone on the desktop | `== VERDICT: PASS, with 0 stage(s) and 14 inner check(s) skipped by name above`, the 14; `model-tests` 3,856 tests, 1,170 s; `rtl-benches` 880 s; `ctl-rtl-benches` all 23 planted faults, `ctl-rtl-spec` all 1,271, `ctl-rtl-image` all 3 |
+| `20261211-081447-a59d222` | E3W's `--only links,paths,claims,eol`, part 2 uncommitted | PASS for the selected stages (E3W's ledger) |
+| `20261211-081941-0bb3c09` | E3W part 2, 08:19:41 to 08:38:50 (19 min 9 s), B1397 | PASS for the first size, the 14 |
+| `20261211-084039-9e1c140` | the lead's, r10 with E3W part 2 and the lead's words, 08:40:38 to 08:59:17 (18 min 39 s), B1403 | `== VERDICT: PASS for the first size: ... with 0 stage(s) and 14 inner check(s) skipped by name above (--require-all makes a skip a failure)`, the 14; 3,865 tests |
+| `20261211-091332-4f2a80f` | the lead's, S24C's record, 09:13:31 to 09:32:20 (18 min 49 s), B1409 | PASS for the first size, **15** inner checks skipped by name, the 15; 3,871 tests |
+| `20261214-161704-1ae3248` | the lead's, the software records of E1W, E2W and E3W, in their worktree, 16:17:03 to 16:41:46, B1597 | PASS for the first size, the 15; 3,883 tests, 1,394.94 s of pytest; no `E1W-`, `E2W-` or `E3W-RECORD-STALE` |
+| `20261215-145107-1ae3248` | the lead's, `--require-all`, the card records uncommitted, 14:51:06 to 15:11:11, B1645 | `FAIL`: E3W's seed guard found twelve E3W seeds in the committed copy of E3W's cases, `docs/studies/r10-records/e3w/cases/e3w/cases.json` |
+| `20261215-151248-1ae3248` | the lead's, `--require-all`, the guard's own files gaining `docs/studies/r10-records/e3w/`, 15:12:47 to 15:34:33, B1645 | `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`; `model-tests` 3,926 tests, 0 failed, 0 errored, **0 skipped** (1,211 s). Committed after as `14542ce`, nothing edited after the run began |
+
+**Runs the state folders hold that no ledger names,** each read by its `invocations` and markers: `20261210-102037-53cb4ea` (E3W, `--only registry,ctl-registry`, both ok), `20261210-104853-bcb390e` (E3W, `--only registry,ctl-registry,generated,ctl-generated`, all ok), `20261210-103915-c4b1057` (the records' worktree, `--only links,paths,claims,eol,generated`, all ok), `20261210-114104-2981b03` (RTL-W, the ten document and registry stages, all ok), `20261211-091303-9e1c140` (the lead's, `--only links,paths,claims,eol`, all ok, BELIEVED to be the 09:13 entry's document stages on S24C's record), and `20261214-142036-4f2a80f` and `20261214-142212-4f2a80f` (the records' agent, `--only links,paths,claims,eol`, all ok). Their verdict lines were printed to a console and kept nowhere.
+
+Beside them, runs that are not the gate: RTL-W's simulation steps, each under its own booking (step 1, 2a, 2b-i, 2b-ii and 3a; the lead's ledger, 09:58 and 10:29); the reruns of the software records, 09:29:42 to 09:51:34 on 12-10; E3W's order step, 10:43:23 to 10:47:09; the lead's rerun of VE3W's mutants, 12:40:39 to 13:07:10; E3W's H6 on the stand-in, 08:19:45 to 08:27:28 on 12-11; S24C's cases, 05:59:51 to 06:14:11 on 12-11; the full runs, 12:36:44 to 12:57:23 on 12-14; v1.1's cases, 13:57:23 to 16:13:48 on 12-14; and the verifiers' own test runs, below.
+
+**The skips.** From `4c21eeb` every parcel's first size skipped exactly the 26 by name. From `d12f8e5` `r10`'s skipped exactly the 14, from `4f2a80f` the 15. **From `20261215-151248-1ae3248` on, none:** the card records made again ended all fifteen, and `--require-all` passed on the first size. **The second size with `--require-all` has not been run in the round;** it is G's first step, asked of him. The close's own first size, on the close's documents uncommitted, with `--require-all`, under B1663 (desktop shared, 19:35 to 20:20, released at 19:56:18), with no container running and no other gate of ours: run `20261215-193501-14542ce`, 19:35:01 to 19:56:11, exit 0, `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`; `model-tests` 3,926 tests, 0 failed, 0 errored, 0 skipped, 1,185 s; `registry` 19 rows and 425 gate-claiming tests; links 1,345, claims 1,844 rows; every control CONTROL-DETECTED.
+
+### Measured: the verifiers
+
+| pass | found |
+|---|---|
+| the plan's two passes (VR10P, VR10N) | 4 of 4, 2 of 2 |
+| VLRN-W | 3 of 3 |
+| VRTL-W | 3 of 3 |
+| VEW | 3 of 3 |
+| VE3W | 3 of 3 |
+| VEW2 (EW's answer and VEW's undone list) | 3 of 3 |
+
+**Round 10: 21 of 21,** the plan's passes among them: found 4 + 2 + 3 + 3 + 3 + 3 + 3 = 21, of 4 + 2 + 3 + 3 + 3 + 3 + 3 = 21 planted, in the table's order; 15 of 15 on the round's own work. Each count is the lead's, in the ledgers at each report (the plan's ledger, 05:24, 05:27; the round's, 11:02, 11:26, 11:48, 12:03 and 13:07), set against the lead's plant lists in the scratchpad: `VR10P-plants.md` (4), `VR10N-plants.md` (2), and `plants/VLRN-W.md`, `VRTL-W.md`, `VEW.md`, `VE3W.md` and `VEW2.md` (3 each). Every verifier ran on Sonnet.
+
+**What the count does not say:**
+- **Four of the five round passes were narrow by their own clocks:** VEW 19 minutes of its 60, stopped short of context; VE3W 20 of 60; VEW2 10 of 45; VRTL-W read one of its five benches (its clock 11:22:48 to 11:25:01). VLRN-W ran 10:45:06 to about 11:01:00.
+- **VEW's third plant,** "0.0039" for 0.0029 in `docs/model/ew.md`, was found as a disagreement between files; VEW did not settle which was right. The lead counts it found.
+- **Every plant was of one of three kinds:** shipped code weakened where no test reaches (VRTL-W's `d12` sign in `learn.sv`, VEW's `guard_intact` clause, VE3W's replay end check), an assertion taken out (VLRN-W, VRTL-W, VEW, VE3W, VEW2), and a figure or a claim in prose (all five, and VLRN-W's `lrn_order` claim against the code). The plan's passes added his word altered (VR10P's "ideally" dropped), arithmetic, a row against its source, and an omission (VR10N's `R8-`). **So round 10 found every kind it planted; that the briefs' clause-by-clause reading is why is BELIEVED** (round 9's close).
+
+**Their own runs,** each on its sealed clone, each after a FREE check, none of the gate:
+- VR10P and VR10N: reading only;
+- VLRN-W: LRN-W's five files, 133 passed in 12.14 s; v1.0's `test_lrn_b_*` and `test_lrn_d_*`, 287 passed in 72.14 s; 24 one-place faults of its own;
+- VRTL-W: 13 passed in 17.32 s;
+- VEW: EW's tests with the plants in, 183 passed in 205.52 s;
+- VE3W: E3W's tests with the plants in, 42 passed in 104.54 s; about 40 faults of its own in scratch copies and 10 edits of `prediction.json`;
+- VEW2: EW's tests with the plants in, 225 passed in 342.84 s;
+- and each its document stages, in the table above.
+
+**What the verifiers found that was the work's own,** each answered by a test, a fix, a restatement or a stated limit (the ledger has each):
+- **VR10P and VR10N:** five points and two more, answered in the second and third drafts (`fe2042e`, `66e3795`).
+- **VLRN-W:** three one-place faults of its 24 that left all 133 of LRN-W's tests passing (`channel_weights` taking channel 0's energy as the least; `stationary` true for any law longer than 2; `_check_order` allowing 2p = T + 1), and six lines of `lrn-w.md`. Answered in `a309ad2`: a test for each fault, each shown failing on a copy; "DONE 37 caught, 0 survived". No code of `model/` changed.
+- **VRTL-W:** four decisions of `learn_whiten` no mutant reaches alone, a control missing from `test_rtlw_solve.py`, and its "fabric" a Python restatement. Answered in `d4fb7b8`: M19 and M20 on E_c's cross terms, each failing as predicted; a fourth control; limits 3, 12 and 13 naming the unseen terms; the restatement named as such.
+- **VEW:** 13 one-line mutants of its own uncaught in EW's judges and `check_run`, a stale sentence in `ew.md`, and 16 one-assert tests. Answered in `1e2cec4`: C15, `check_run`'s 12 reasons by 21 plants; 35 of 35 of VEW's edits caught.
+- **VE3W:** checks no test trips, among them `check_order_rows`' role test, which guards the discipline; assertions short of their names; nine statements. Answered in `8358266`, and **no second verifier:** the lead ran VE3W's own mutants against it, 44 CAUGHT, 6 MISSED (each ruled equivalent, redundant or out of reach, the last answered by `7c961b7`'s training block 128), 1 DOES-NOT-APPLY caught by hand.
+- **VEW2:** four conditions of `check_run` no plant reached (M5, M6, M12, M15), the host page's "add nothing" claim unasserted (M10, M11), EW30's claim, and line 13's rows. Answered in `00ddbd1`: the four planted and caught; E1W reads its log's last line; "add nothing" restated as an argument, its premise held by a test.
+- **The parcels' own findings, recorded for this close:** RTL-W's RQ6, that at p <= 2 the triangle on the rounded law refuses every estimate the positive-definite check refuses, COMPUTED and held by 242,011 small cases and 74,400 at the real widths with three controls; RTL-W's finding at LRN-W's control 4, answered in `b8a4f2c`; E3W's finding that `with_order`'s window was [0, 0] under E1F's layout, answered by EW in `4a8ede1`, whose own earlier test had encoded the bug; LRN-W's finding that the runner cut the SKIPPED lines at 20 (`a7c300f`); RTL-W's finding that `docs/rtl/rtle.md` row 201 is stale (`clears-before-the-copy` at record 624), left for this close.
+
+**Plants that were not a verifier's,** for the record and not in the count: the lead's five in `verify/run.sh` for P0-10 and P0-11, each failing a test; the runner's cut put back on each path, each failing its test; eight new refusals in the generator's test; the lead's 12 in S24C's record and judges, 12 found; the records' agent's 18 in E1W's, E2W's and E3W's records, 16 caught (the two not caught, a byte of a hash field the judge does not read, are in those tests' "What it cannot see"); the card records' helper 3's 20 planted record swaps, caught. The card records' review on Sonnet had no plants, and reported NONE FOUND in each of its six kinds.
+
+### Measured: the results
+
+- **The definition** moved once, with LRN-W: `4c21eeb`, its hash `2f704b5f8281...`, by `lrn_order` 0xD58, `lrn_cap_order` 0xD5C, LEARN_ORDER 61 and WHITEN_LAW 62, `order_max = 2` and `law_frac_bits = 24`.
+- **The learner that whitens, in the model** (LRN-W): at order 0 it is v1.0's learner. Every earlier learner test passed unchanged, and the software records made again under the new definition (09:29:42 to 09:51:34 on 12-10) gave every part the committed one in every key but `spec_sha256` and every judge's output byte for byte: E1, E2, E2F, E1F and E2K PASS; E3 MPP REACHES, CDM REACHES, HDH SHORT, SRN REACHES, as before.
+- **Its RTL** (RTL-W): held to the model word for word under both profiles by every bench and mutant of the second size at `d12f8e5` and `a59d222` (above).
+- **The kernel out of context under both profiles** (`box_ooc10.sh` at `5013df8`, nice 19, B1046, 09:55:44 to 10:27:31 on 12-10; the ledger, 10:29), against round 9's at `3fb2ff5`:
+
+  | | s24x3, 1,195 s | round 9 | s16x1, 712 s | round 9 |
+  |---|---|---|---|---|
+  | CLB LUTs | 195,583 | 177,303 (+18,280, +10.3 %) | 86,347 | 76,885 (+9,462, +12.3 %) |
+  | registers | 143,056 | 133,852 (+9,204) | 69,322 | 64,142 (+5,180) |
+  | CARRY8 | 4,890 | 3,754 | 4,077 | 3,342 |
+  | DSP slices | 833 | 786 (+47) | 764 | 738 (+26) |
+  | block RAM tiles, UltraRAM | 58, 48 | 58, 48 | 58, 48 | 58, 48 |
+  | WNS at 100 MHz | +3.991 ns | +3.991 ns | +4.012 ns | +4.002 ns |
+  | failing endpoints | 0 of 527,755 | 0 | 0 of 302,099 | 0 |
+
+  Read as trap 31 says: no register-to-register path fails; nothing about closing in the shell.
+- **The first s24x3 image, `l-s24a`** (a full link of `cb17547`, v1.0's RTL and definition, s24x3, the split, no strategy, nice 19, B1004; the ledger, 07:45, 08:45 and 09:04): 05:32:50 to 09:00:34, `build exit 0`, 3 h 27 min 44 s against T3's ESTIMATE of about 3 h 30 min.
+  - the placement judged PASS at 07:14:55, WNS estimate +0.035 ns; its router began at K50's `impl_1`'s checksums, 1344ff9a7 and 2a1d01c6e;
+  - `route_design` completed in 1 h 10 min 56 s, peak 14,444.805 MB: **`Number of Failed Nets = 0`**, WNS +0.023 ns, TNS 0, WHS +0.009 ns, THS 0;
+  - the image 48,945,670 bytes, SHA-256 `c7e4c9a9...86f0`, DATA_CLK 100 MHz (trap 20), kept as `img-s24a`;
+  - **the script's manifest check could not find `xclbinutil`** (it ran without XRT's setup); run again by the lead after `source /opt/xilinx/xrt/setup.sh`: OK, and its control CONTROL-DETECTED;
+  - **K50's open question is answered:** the default run's route, let finish, routes every net. Round 9's belief that the learner's crowding of SLR1 caused K49's partial route is not supported.
+- **v1.1's s16x1 image, `l-v11a`** (a full link of `d12f8e5`, B1103; the ledger, 15:31): 13:18:09 to 15:24:14 on 12-10, 2 h 06 min; the judge PASS at 14:25:38, place WNS estimate 0.035; failed nets 0; WNS 0.055, 0 failing of 740,636 endpoints, WHS 0.009; DATA_CLK 100 MHz; the manifest's check OK and its control CONTROL-DETECTED; the image `4d33a6c9...f4f8`, kept as `img-v11a`.
+- **v1.1's s24x3 image, `l-v11b`** (a full link of `d12f8e5`, B1130 then B1131; the ledger, 15:34, 17:55, 18:40 and 20:33): 15:30:51 to 20:30:53 on 12-10, 5 h 00 min of wall time, **paused 45 min 23 s** (17:55:20 to 18:40:43) over the start of cft-fp256's night on its terms, 26 pids in state T in the route's Phase 4, so about 4 h 15 min of run; the judge PASS at 17:02:52; failed nets 0; WNS 0.045, 0 failing of 964,080 endpoints, WHS 0.009; DATA_CLK 100 MHz; the least MemAvailable 20,658 MiB against the floor of 8,192; the manifest's check OK and its control CONTROL-DETECTED; the image `71cdecbf...25bd`, kept as `img-v11b`. **That one pause did not cost the image is MEASURED for this link alone.**
+- **S24C's card day, 2026-12-11, 08:01:13 to 08:02:50 by the box's clock: PASS** ([studies/CARD-s24c.md](studies/CARD-s24c.md); the ledger, 08:01 and 08:09). On `img-s24a` (`cb17547`, 100 MHz), the host and cases of `cb17547`, under v1.0's definition `7f0620d6...`, judged in a worktree at `cb17547`, under B1034 and B1035:
+  - `PASS s24c.shapes`: the image s24x3, its 17 capability registers the build's;
+  - the 12 runs IDENTICAL: first light's six, the replay's two, and LRN-C's four; `== LRN-C CARD VERDICT: PASS`, `== S24C CARD VERDICT: PASS`; e0_flip, replay_order and moved SEEN where predicted;
+  - copied back 681,406,122 bytes, 75 OK against the box's hashes, 69 against the folder's `SHA256SUMS`, then removed from the box;
+  - **the first s24x3 card day.** Its record is held on `r10` by its files' hashes, with what needs v1.0's model skipped by name, `S24C-CARD-STALE` (L19).
+- **The full runs in software, 2026-12-14, 12:36:44 to 12:57:23** (20 min 39 s, from a detached worktree at `4f2a80f`, B1572; the ledger, 12:58):
+  - **E1W, `== E1W SOFTWARE VERDICT: PASS`:** the named set at order 2 found 50,241 of 100,000, 0.50241; against E0's D8, 0.5003, +0.69 se, INSIDE (V2 REACHES); v1.0's set by a second pass 50,246, the named set over it -0.00005, se 0.00007, z -0.68 (V3, reported);
+  - **E2W, `== E2W SOFTWARE VERDICT: PASS`:** the frozen model 0.15232, the whitened filter 0.37840, the named set (t = 43, order 2) 18,767 of 50,000, 0.37534; V3 GAINS +0.22302 over the frozen model, se 0.00446, z +50.03; V4 REACHES, 0.37534 against the whitened filter's figure, 0.37493, +0.10 se; V5 POWER, v1.0's set -51.41 se OUTSIDE;
+  - **E3W, `== E3W SOFTWARE: the experiment held at every station`:** MPP REACHES (order 2), CDM AHEAD (order 1, cost -0.14497, se 0.02110), HDH SHORT (order 1, +0.32604, se 0.02254), SRN SHORT (order 1, +0.05577, se 0.00705). MPP and HDH as predicted; CDM better than predicted and SRN worse, SRN also SHORT against v1.0;
+  - recorded on his word as `1ae3248`, the parts byte for byte as `parts.sha256`.
+- **v1.1's card day, 2026-12-15: PASS** ([studies/CARD-v11.md](studies/CARD-v11.md); the ledger, 08:03 to 11:18). The card's part ran 08:00:09 to 09:49:58 (CARD-v11.md, RV1, from the first line of D1's day log; the ledger's 08:00:07 is the start command's own time, two seconds before, the log's name `card-lrnc-080007`), under B1580 and B1581; on `img-v11a` (s16x1) but D8, on `img-v11b` (s24x3); the host and every case at `4f2a80f`, under `2f704b5f...`; each run copied back, CHECKED, judged from a worktree at `4f2a80f`, then removed:
+  - **D1 to D8, every older card record made again:** LRN-C's (D1), round 6's (D2), round 7's (D3), E0's (D4), E1's (D5), round 8's (D6), E2K's (D7), and S24C's on `img-v11b` (D8). Every run IDENTICAL, every judge PASS; each set a probe solves from the card's score words the model's; E1's, E3's and E2K's judges' outputs their software's byte for byte, and E2F's and E1F's verdicts the software's, every count or field of the part the software part's;
+  - **D9 to D11, the learner that whitens on the card for the first time:** E1W short and full, 3 and 8 runs (D9); E2W short and full, 4 and 7 runs, its order-0 run `f-learner0-p0` among them (D10); E3W full, 48 runs (D11); 70 runs in all, every run IDENTICAL; the sets solved from the card's score words the model's at all 64 taps (E2W's `named-full.blob` and `named0-full.blob`; E3W's 8 PROBE lines, one for each learner run); each experiment's judge printing its software output byte for byte (E1W 8 lines, E2W 32, E3W 115);
+  - no DIFFERENT, no FAIL, the card HEALTHY before and after every start; D5 16 min 48 s on the box against 16 min 50 s on 12-08; D11 17 min 44 s against an ESTIMATE of about 20 minutes;
+  - E3W's judge ran 11:02:12 to 11:17:27, after B1545's hour: `== E3W VERDICT full: PASS`;
+  - recorded on his words as `14542ce`: 859 record files under `docs/studies/r10-records/`, eight stale card record tests switched to the new records and three new ones; the eleven tests 106 passed, none skipped.
+- **The plan's W rows as they fell** (the plan's close restates each with its basis): W1, W5, W6 and W8 met; W2, W3 and W4 MEASURED in software; W7 MEASURED on the card, E2W's and E3W's forms; W9's records made again and `--require-all` passed on the first size, its second size still G's.
+
+### Which authority this rests on
+
+- **Bit identity rests on the model.** The RTL in simulation under both profiles, both sizes of the gate, S24C's day on `img-s24a` and v1.1's day on `img-v11a` and `img-v11b`: every record of every card run, every learner operation and register, each replay's frames as the records show them, and each set a probe solves from the card's own score words are the model's. Each card result is on one card, in its profile, at its image's 100 MHz: s24x3 on `img-s24a` under v1.0's definition; s16x1 on `img-v11a` and s24x3 on `img-v11b` under v1.1's. None of it is evidence about sensitivity.
+- **Sensitivity rests on `stats/`.** E1W's, E2W's and E3W's readings are their results in software, by D8's tolerance and STW's figures, for one noise level, one pulse, s16x1, E2W in one colour and E3W at four stations of one recording each. Read from the card's records, E0's efficiencies, E1's, E2F's, E3's, E1F's, E2K's, E1W's, E2W's and E3W's are their software results given again, and add nothing to what software said. **There is no sensitivity figure under s24x3.**
+- **The links are build results.** The out-of-context figures are synthesis's own, of one kernel with its inputs free, and decide nothing. The judges and the routes rest on neither authority.
+
+### What the round shows, and what it does not
+
+**Shows:** a learner that whitens, defined in the model with order 0 v1.0's learner word for word; in software against the statistics, reaching the matched filter in white noise and the whitened filter in the colour try's stream; at E3's four stations, a try recorded as it fell, two stations as predicted, CDM ahead and SRN short; in RTL, the model's word for word under both profiles; on the card in s16x1, its three forms the model's word for word and its learned sets solved from the card's own score words, among them E3W's learner runs, which replayed E3's recordings from HBM and learned on them in the fabric; the first s24x3 images, one of v1.0's RTL and one of v1.1's, each at 100 MHz with every net routed; S24C's cases on the card under s24x3, twice, every record the model's; every card record made again under v1.1's definition, so the first size passes `--require-all`.
+
+**Does not show:**
+- a clock above 100 MHz;
+- any sensitivity on the card that software does not hold, and any sensitivity under s24x3;
+- a law of higher order than 2 in the fabric; orders 3 to 8 are E3W's software figures for the record;
+- covariance between channels; live data;
+- that a pause of a link is safe in general: one pause, one link;
+- the second size under `--require-all`, the README's "v1.1: what it claims", the push, the tag `v1.1` and the release: G's steps, each still to be asked.
+
+### The lead's calls in the round, each a departure or a decision, for Logan
+
+- **`order_max` stays 2** (06:14 on 12-10): E3W's forecast above order 2 was an ESTIMATE, and a higher bound changes the fabric's solve on the critical path; **orders 3 to 8 measured in software instead,** reported and not judged.
+- **E2W on 4,096 windows a label,** by his word on longer windows (06:04); **EW's order-0 sets ruled in part** (06:36): the full runs keep the literal second pass at order 0.
+- **The definition on a lead branch,** reaching `r10` only with RTL-W's merge, on the second size (06:04, 06:44).
+- **No second size again for a count fix** (RTL-W's 14 to 16, 11:05) **or for one restated record test** (11:38): the second size on the merge ran everything.
+- **A second verifier for EW, VEW2,** since VEW's pass was narrow (11:48); **none for E3W,** the lead running VE3W's own mutants instead (12:03).
+- **EW's merge on the second size,** since its host changes reach `rtl-benches` (13:18, 13:19); moved to 12-11 after the day's window closed, then brought forward to 05:22 when cft-REBOUND's R4 ended.
+- **`rtl/tb/bench_rtlw_rtle.py`'s seed not moved** (05:22 on 12-11): a new seed is a new bench; E3W names it in its seed limit.
+- **The pause of `l-v11b` taken over a stop at 17:30** (15:34 on 12-10), on cft-fp256's terms through the desk.
+- **S24C's record held by its files' hashes,** with `S24C-CARD-STALE`, settled before its commit (09:13 on 12-11).
+- **E3W's seed guard's own files** gain `docs/studies/e3w/` (12-14, 14:23) and `docs/studies/r10-records/e3w/` (12-15, 15:35): the seeds there are E3W's own output.
+- **v1.1's card day on Tuesday,** not Monday, for the cases' time (13:57 on 12-14); no card start in cft-debris's B1545 hour, on its terms.
+
+### The lead's slips
+
+- **A design ruled before it was read whole:** EW's, "Read whole" at 06:04, its sections 5 to 8 read at 06:10:53 (06:11). The ruling stood.
+- **Times written that were not read:** "about 06:13" and "about 06:12" (06:11), "06:44" for 06:43:58 and "about 06:46" for 06:44:20 (06:45), "about 10:47" (11:02), "about 11:28" (11:38). Each corrected in the ledger.
+- **A wrong booking number told to LRN-W** (B1016 for B1019), corrected at once (06:54); **a wrong instruction to E3W,** to measure a full-run judge's cost before `order.json`, retracted a minute later (07:07).
+- **A `du -sh Data` run unbooked** from 07:15:18, stopped at 07:37 (07:37).
+- **The runner's cut at 20 skips seen at 06:36 and not fixed** until LRN-W named it (07:19).
+- **LRN-W taken as READY on its gate alone,** with no verifier (found at about 10:30; VLRN-W then, 10:45).
+- **The records' tests chosen from memory,** missing the E2K card record's test (11:38).
+- **Trial merges read as enough:** the seed guard reads the whole tree, and only a gate on the merge saw it (13:31 on 12-10); **and again at the card records,** where neither the helpers nor the review ran the guard (15:35 on 12-15).
+- **"EW changes" written from the parcel's whole diff,** not which commit (13:19).
+- **The run sheet's step 4 "corrected" before the script was read,** and restored (15:36).
+- **A start 12 seconds before its booking** (06:14 on 12-11), and **three commands in cft-debris's window before its terms were read** (07:43 on 12-11).
+- **"87 jobs" for 102** (14:03 on 12-14), and **the carry line without MPP** (corrected 14:23 on 12-14).
+- **An end ESTIMATE 45 minutes early,** said to be unknown when given (20:33 on 12-10).
+- **E3W's full judge run 15 min 15 s unbooked,** past a 10-minute short-work slot, its time not estimated before the start (11:18 on 12-15). The desk was told.
+- **The parcels' slips, each in its ledger:** one-line python starts without the TimeSheet's check in the same command (LRN-W, E3W, EW, RTL-W, each inside a FREE window); E3W's short form on the stand-in, 13 min 31 s unasked and unbooked (07:18:15 to 07:31:46); RTL-W's search cut by `head` (trap 38), run again uncut; EW's test that encoded its own bug.
+
+### Changed after the last pass, and not seen by a verifier
+
+Every parcel's work went past a verifier but:
+- each parcel's answers to its verifier: LRN-W's `a309ad2`, RTL-W's `d4fb7b8`, EW's `00ddbd1` (its `1e2cec4` was VEW2's), E3W's `8358266` (held instead by the lead's rerun of VE3W's mutants) and `7c961b7`, each read by the lead;
+- **E3W's part 2,** the card form (`3492fa7`, `0bb3c09`), which no verifier read; its H6 on the stand-in passed and its card day passed;
+- the definition (`4c21eeb`), P0-10 and P0-11 (`4d9de6e`) and the runner's fix (`a7c300f`), each with the lead's own plants;
+- the software records (`e376d6a`) and the seed's move (`78c4599`);
+- the merges, with no conflict, and the union checks of the two manifests;
+- the lead's words (`9e1c140`);
+- S24C's record (`4f2a80f`), with the lead's 12 plants;
+- E1W's, E2W's and E3W's records (`1ae3248`), by an agent whose 18 plants found 16, read by the lead;
+- v1.1's card records (`14542ce`), by four helpers, reviewed on Sonnet with no plants;
+- the box's and the card days' scripts, which are not in the tree;
+- the restatements made at the close, by an agent of the lead's with the Edit tool, each kept beside its earlier sentence, in 15 files: `docs/rtl/krnl.md` (rows K51 to K54, and restatements in section 7 and K50), `docs/rtl/rtle.md` (`clears-before-the-copy`, row E51), `docs/model/lrn-w.md` (limits 9 to 11, rows T1 and E1, new rows E2 and T2), and 26 sentences found putting round 10's done work in the future, in `docs/rtl/s24b.md`, `docs/rtl/rtlr.md`, `docs/rtl/rtlw.md`, `docs/host/s24c.md`, `docs/host/ew.md`, `docs/host/e3w.md`, `docs/model/ew.md`, `docs/model/e3w.md`, `docs/studies/E1W-software.md`, `docs/studies/E2W-software.md`, `docs/studies/E3W-software.md` and `docs/studies/SYN-learn.md`, each with its register row where it adds a figure; and S24C's "13 runs", a miscount, restated as 12 beside `docs/host/s24c.md`'s row S23 and beside round 9's entry in this file (round 10's ledger, 2026-12-11 06:14). With this file and the next item's four, `docs/ROADMAP.md`, the plan, `CLAUDE.md` and `README.md`, these are the close's 20 changed files;
+- this entry, the ROADMAP's, the plan's, CLAUDE.md's and the README's lines on the round's close, which the round's closing verifiers read next.

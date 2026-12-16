@@ -4,6 +4,8 @@ Round 10, parcel E3W. The card form of [E3W](../model/e3w.md), ruled self-contai
 
 The card's result, when there is one, is **bit identity on one card, in s16x1, at its image's own clock**: every record of every run the model's. Its readings are the software's read again from the card's records, and add nothing to what software said about sensitivity.
 
+*Restated by the lead at round 10's close:* **there is an image, and the full form has run on the card.** `img-v11a` is the s16x1 link of d12f8e5, at 100 MHz. On it, v1.1's card day of 2026-12-15 ran E3W's full form as D11, by `hw/e3w/box_e3w.sh`'s first live run, 09:32:14 to 09:49:58: 48 runs IDENTICAL, 8 probes the model's named set at all 64 taps, and each station's part the software part's, key for key. The judge, run on the desktop from 11:02:12 to 11:17:27, printed the experiment's output on the software parts byte for byte, 115 lines, and `== E3W VERDICT full: PASS` ([CARD-v11.md](../studies/CARD-v11.md), D11; the record [r10-records/e3w/](../studies/r10-records/e3w/); H8). That is bit identity on one card, in s16x1, at 100 MHz. Its readings, MPP REACHES, CDM AHEAD, HDH SHORT and SRN SHORT, are E3W's software result given again ([E3W-software.md](../studies/E3W-software.md)). The short form did not run on the card.
+
 ## 1. Where things are
 
 | file | what it does | state |
@@ -95,6 +97,7 @@ The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,6
 - **W3, the update's length in the fabric: settled by the definition** (the lead, 06:40). An update named at u is finished at u + `update_frames`, 256 frames (`spec/undertone.toml`, [learn]; `docs/rtl/learn.md`, section 2.4), at every order; until then a commit is refused UPDATE_UNFINISHED. c = E + 8,192 is far past it. Meeting that inside T1's spare is RTL-W's requirement, and RTL-W's measured clocks are its evidence when they come.
 - **W7, the stand-in that whitens, and EW's host call for the order: settled.** These are EW's `OrderReplayCard` and `run_with` (`hw/ew/order.py`) and EW's host lines: `lrn_set_order`, `lrn_open`'s `order_max`, and run_case's "order" and `--order-max` (`docs/host/ew.md`). They are imported, not edited, and merged through r10.
 - **W8, the image:** v1.1's s16x1, and its clock, read from the image. RTL-W is merged into r10, and its s16x1 image, `img-v11a` of d12f8e5, was built on 2026-12-10. It has not been on the card.
+  *Restated by the lead at round 10's close:* it has: `img-v11a` ran v1.1's card day on 2026-12-15, E3W's full form among it as D11, at DATA_CLK 100 MHz (H8).
 
 ## 7. Limits
 
@@ -102,6 +105,7 @@ The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,6
 2. **The sizes of traces are an ESTIMATE,** E3C's figure for its pieces.
 3. **On the card, bit identity only:** the readings are the software's, read again.
 4. **The full form's own lines have not run anywhere.** Its layouts and its 48 runs are read from the cut in the gate, but nothing has made its cases, its expectations or its judge on the stand-in. That covers the load runs of a case made in one pass, their records removed once IDENTICAL, and its part's curve on E3S's 128 training blocks with each station's spans. Those lines read held-out recordings, and the stand-in's form of them would need a station of its own. The short form runs the rest of the code: the learn runs, the probe, the reads, the part and the judge. The first full-form run of `expect` is the lead's desktop step, before the card day. Its `compare` runs after the copy back, and the box keeps every file it reads, reads.bin, head.bin and the learn runs' records.bin, so a fault found there can be fixed and the judge run again without the card.
+   *Restated by the lead at round 10's close:* **the full form's own lines have run.** Its cases and expectations were made on the desktop at 4f2a80f on 2026-12-14, in the lead's `make_cases_v11.sh`, 13:57:23 to 16:13:48, 102 of 102 jobs passed for the whole day. Its 48 runs went on the card on 2026-12-15, and its `compare` judged the copy back PASS, its judge's output the software's byte for byte (H8). No fault had to be fixed. The full form's lines are still not run on the stand-in.
 
 ## 8. Register
 
@@ -114,3 +118,4 @@ The whole short form on the stand-in (`python hw/e3w/e3w.py short <folder>`, 2,6
 | H5 | 48 runs, self-contained, the order-0 learner run among them | DECISION | the lead's ruling of 2026-12-10 06:14 (A5) | another ruling |
 | H6 | the short form on the stand-in is every line the model's; it took 13 min 31 s beside two gates, and 7 min 43 s beside one | MEASURED | `python hw/e3w/e3w.py short <folder>`: 2026-12-10 07:18:15 to 07:31:46, before EW's code was merged; 2026-12-11 08:19:45 to 08:27:28, on `0bb3c09`, the merged tree | a run of it on a later tree that does not PASS |
 | H7 | `tests/test_e3w_card.py` takes 1 to 2 minutes, one process | MEASURED | 107.6 s for 8 of its 9 tests, 2026-12-10 07:33; all 9 in 70.28 s on `a59d222` with part 2, 2026-12-11 08:11:45 to 08:12:57 | the gate's own log |
+| H8 | *The lead's, round 10's close.* The full form on the card, 2026-12-15, on `img-v11a` (d12f8e5, s16x1, DATA_CLK 100 MHz): the box's day 09:32:14 to 09:49:58, 17 min 44 s, against H4's ESTIMATE of about 20 minutes; 48 runs IDENTICAL, 0 DIFFERENT; 8 probes rank 64, the set the software part names at all 64 taps; each station's part the software part's, key for key; the judge 11:02:12 to 11:17:27, its output the software's byte for byte, 115 lines, `== E3W VERDICT full: PASS`. The cases and expectations were made at 4f2a80f by `make_cases_v11.sh`, 2026-12-14 13:57:23 to 16:13:48, 102 of 102 passed | READ | the round's ledger, `lead.md`, 2026-12-14 16:15, 2026-12-15 09:52 and 11:18; [CARD-v11.md](../studies/CARD-v11.md), D11 and RV14; [r10-records/e3w/](../studies/r10-records/e3w/) | the record with another line |

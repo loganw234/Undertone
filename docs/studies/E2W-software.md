@@ -106,6 +106,7 @@ The statistics package: D8; STW's `stats/coloured.py` for each set's deflection 
 ## Limits
 
 1. **Software only.** No card day of E2W has run. Its cases and judge are parcel EW's ([host/ew.md](../host/ew.md), section 6).
+   *Restated by the lead at round 10's close:* E2W's card day has run, as D10 of v1.1's card day on 2026-12-15, on `img-v11a` (s16x1, 100 MHz). Both forms' runs were IDENTICAL. The full form's part from the card's reads was this page's part entry by entry, and its judge's output this page's byte for byte: `== E2W VERDICT short: PASS` and `full: PASS` ([CARD-v11.md](CARD-v11.md); WB14). That is bit identity on one card. The gain of +0.22302 stays this page's software result: the card gave it again and added nothing to it.
 2. **One part, one seed.** V3 to V5 rest on one training draw of each learner's set.
 3. **One colour, one pulse, one noise level, one profile (s16x1).** The colour's law is of order 2, the learner's own order, so the law it fits can be the truth. Real noise need not be so: that is E3W's ([E3W-software.md](E3W-software.md)).
 4. **The drift's direction and its frame are known in advance,** and the resets' frames are the layout's. Nothing here is real data.
@@ -131,3 +132,4 @@ The statistics package: D8; STW's `stats/coloured.py` for each set's deflection 
 | WB11 | E2K's reset learner in this colour: -0.00548 over the frozen model, z -2.09 | READ | [E2K-software.md](E2K-software.md), T3 and EK2 | that page |
 | WB12 | T2: a learner that whitened perfectly finds about 0.3719 at 4,096 windows a label | ESTIMATE | [R10's plan](../plans/R10-v1.1-the-learner-that-whitens.md), T2 | this run's named set, 0.37211 by its d |
 | WB13 | EW's gate and verifiers before the run: the second size at `a59d222`, the first size at `4f2a80f` with 15 skips by name | READ | [ew.md](../model/ew.md), EW28 to EW32; the lead's ledger, 2026-12-11 05:59 and 09:32 | those records |
+| WB14 | *The lead's, round 10's close.* E2W on the card, 2026-12-15, D10, on `img-v11a` (d12f8e5, s16x1, DATA_CLK 100 MHz): short and full forms, 4 and 7 runs IDENTICAL, the probe solving `named-short.blob`, `named-full.blob` and `named0-full.blob` at all 64 taps, s-changed SEEN at record 100,016, the full form's card part this page's part entry by entry and the judge's output on it this page's byte for byte, PASS both | READ | [CARD-v11.md](CARD-v11.md), D10 and RV14; [r10-records/e2w/](r10-records/e2w/) | the record with another line |

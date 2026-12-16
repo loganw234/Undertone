@@ -34,6 +34,7 @@ None of the three uses URAM. Each `learn` build is at the definition's values in
   - its look-up tables are 2.19 hundredths under s16x1 and 8.56 under s24x3;
   - its registers are 1.52 and 5.04 hundredths of the card's 1,743,360.
 - **There is no sum for s24x3.** That profile is not on the card, and the kernel was never synthesised under it.
+  *Restated by the lead at round 10's close:* both are now past. The kernel was synthesised under s24x3 out of context in round 9, on 3fb2ff5, and in round 10 with the whitening learner, on 5013df8 ([rtlw.md](../rtl/rtlw.md), W14). In round 10 s24x3 also reached the card, on two images, each at 100 MHz: `img-s24a` on 2026-12-11 ([CARD-s24c.md](CARD-s24c.md)) and `img-v11b` on 2026-12-15 ([CARD-v11.md](CARD-v11.md), D8). This page's sum is still not made for s24x3, and its figures are round 5's learner's.
 
 ## What the counts suggest
 
@@ -81,6 +82,7 @@ The same synthesis of `learn` under s16x1 was made again with a clock on its por
 4. **Where each array went is BELIEVED.** The netlist was not read, and the report's hierarchy has one level.
 5. **The learner's ports are free here.** In the simulation tops the learner reads state of the core and the injector by hierarchical name (learn.md, limit 3). The view ports KRNL-L added to `core.sv` and `inject.sv` for the kernel (`docs/rtl/krnl-learn.md`) are not counted, nor is the read path's OR in the kernel.
 6. **The kernel was never synthesised under s24x3,** so the learner's cost under that profile has no kernel to sit beside.
+   *Restated by the lead at round 10's close:* it has been since, out of context in rounds 9 and 10 ([rtlw.md](../rtl/rtlw.md), W14) and in round 10's two s24x3 links ([krnl.md](../rtl/krnl.md)). This page does not set its figures beside them.
 
 **This page measures and decides nothing.** Logan's word of 2026-11-26 put the learner into the kernel under s16x1 the same day; the link's own reports measure what it costs there.
 
