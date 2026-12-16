@@ -4104,3 +4104,50 @@ Also on this tree: the plan's track G and the ROADMAP's open item 1 are restated
 - **The section's figures** are each read from the page it cites. The section adds no figure of its own besides the gate's counts above.
 - **The gate writes no record of its flags** (VV10's point, 2026-12-08). Since round 10's P0-10, each run's folder keeps `invocations`, with each invocation's flags: for this run, one line, `2026-12-16 09:37:06 -0700 verify/run.sh --with rtl --require-all`, and its interpreter, `python` (Python 3.12.15), `python3` passed over since it does not run.
 - **Not yet taken:** the push, the tag `v1.1` and the GitHub release, each still to be asked of him.
+
+## 2026-12-16 - the README's v1.1 section verified line by line (VV11): all three of its planted faults found; one sentence reworded; the first size on the final tree
+
+### What ran
+
+- **VV11, on Sonnet,** a line-by-line pass on the section that will be v1.1's release notes, as VV10B was for v1.0. Its clock read 10:14:54 to 10:15:47, a short pass of fifteen tool calls.
+- **Its clone:** a sealed clone of `r10` at `40e8c35`, the section's commit, with three plants folded in by `--amend`. The parent, `95efdd0`, kept its hash.
+- **The plants** were written before the clone to a file its brief did not allow, and its brief did not allow the ledger.
+- **Its brief** asked for:
+  - a table of every figure, name and quoted word in the section, each against its cited page's own words;
+  - each claim against its authority;
+  - the list of limits against the plan's *Does not show*, the studies' and CARD-v11.md's limits, and the README's earlier "Not yet shown".
+  It warned that v1.0's first verifier had checked figures against other copies of themselves. It named the one clause not yet true, the first size on the tree that adds the section, to be marked NOT YET.
+- **What it did:**
+  - a table of 37 items, 35 MATCH and 2 NO MATCH;
+  - the document stages, run `20261216-101501-6b4e697`, each OK.
+- **Its report** is kept whole in the round's folder, `reports/VV11.md`.
+
+### Measured
+
+**Planted: 3 of 3.**
+- **A figure against its cited page:** E2W's 18,767 of 50,000 made 18,676. **Found,** against `E2W-software.md`'s table.
+- **A fact against its record:** E3W's two short stations swapped, HDH given as predicted to reach the filter and SRN as predicted short. **Found,** against `E3W-software.md`'s readings and table.
+- **A limit left out:** the bullet "sensitivity under s24x3" deleted from "What v1.1 does not claim". **Found,** against the plan's *Does not show* and the README's earlier list.
+
+**v1.1's verifier before the push: 3 of 3.** All three plants were in the clone only, and the tree has none of them.
+
+### Its other points, and the answers
+
+| its point | the answer |
+|---|---|
+| "each replayed from the card's memory" can be read as covering E1W, which ran on the noise source's frames | Reworded: E1W in white noise from the noise source, and "two streams replayed from the card's memory", E2W's coloured noise and E3W's real seismic noise |
+| The clause "the first size with `--require-all` passed on the tree that adds it" is not yet true, and nothing else rests on it | True by design. The run below, on the final tree, makes it so before the push |
+
+**The push's hazards,** by the lead's own search of every line a push of `r10` to `main` would add: 68 commits and 1,098 files over `origin/main` (`bf251b0`, an ancestor). The search found no Windows or POSIX user path, no IPv4 address, no mail address, no private key and no token. The mail-like strings are `@pytest` and `@cocotb` decorators alone. No added file is over 518,105 bytes, `docs/VALIDATION.md`, and none is an image, a recording or an archive.
+
+**The gate on the final tree, uncommitted** (the reworded sentence and this section, on `40e8c35`):
+- **Booking:** B1691, desktop shared, 10:20 to 11:00, released at 10:40:12. Beside it ran cft-debris's notice B1624, whose fit runs at below-normal priority. No other gate of ours and no container.
+- **The first size with `--require-all`,** run `20261216-102003-40e8c35`, 10:20:03 to 10:40:08, exit 0:
+  - `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`;
+  - passed 16, failed 0, skipped 0;
+  - `model-tests` 3,926 tests, 0 skipped, 1,115 s; `registry` 19 rows;
+  - eight controls, each CONTROL-DETECTED.
+  - Its `invocations` names `verify/run.sh --require-all`.
+- **No second size on this tree:** documents only since `95efdd0`, where the second size passed.
+- **Written after the run:** this paragraph, in this file only.
+
