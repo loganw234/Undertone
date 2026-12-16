@@ -4048,3 +4048,13 @@ Every parcel's work went past a verifier but:
 - **The two seconds at the card day's start and D5's start** are each explained where they are written. No change.
 
 **Its slips, by its own report:** a grep printed one line of the ledger past its limit, which named only the close's commit; and two empty heredocs that ran nothing.
+
+### The narrow pass, VNARROW10
+
+**VNARROW10, on Sonnet,** read the answers to VCLOSE10 (`803ad52`) on a sealed clone, with the lead's two plants folded in. The plants were written in no file its brief allowed. Its brief allowed this ledger to the entry of 20:11, VCLOSE10's report, and round 5's one entry the answers cite. Its clock read 20:12:12 to 20:12:55, a short pass of eight tool calls. Its report is kept whole in the round's folder, `reports/VNARROW10.md`.
+
+**Its plants, 2 of 2 found:**
+- **Found:** a count that did not sum. This section's "15 caught and 2 that did not apply" of 17 became "16 caught". It set it against VCLOSE10's report and the ledger.
+- **Found:** a date beside its source. The plan's correction moved round 5's `kill -STOP` to 2026-11-26. It set it against round 5's ledger entry, headed 2026-11-27 07:44.
+
+**Round 10 stands at 25 of 27** with the plan's passes, and 19 of 21 on the round's work and its close. Both of the narrow pass's plants were in the clone only, and the tree has neither. It found nothing else wrong. It names what it did not do: no figure outside the diff, and the ROADMAP's breakdown of 6 and 15 taken as unchanged text.
