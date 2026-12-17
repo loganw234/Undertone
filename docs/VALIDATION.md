@@ -4176,3 +4176,39 @@ Also on this tree: the plan's track G and the ROADMAP's open item 1 are restated
 - **This record:** the README, CLAUDE.md, the ROADMAP and the plan say the tag and the release were made, and the README's section names the tag. It comes after the tag, so the tagged tree still says all three were to come, which was true of it. Documents only, past the four document stages. `main` moves to it by a fast-forward, and `main` and `r10` are pushed. The tag does not move.
 - **What the release does not add:** anything beyond the tagged tree. Its claims, and their limits, are the README's section's, each resting on the authority it names.
 
+## 2026-12-16 - parcel VIZ2: figures for the README, made from the records; its verifiers found 4 of 6 planted faults; merged into `main` on Logan's word
+
+**Asked for.** After v1.1's release, Logan: "Lets do a small visuals parcel, aiming to make the readme a bit more approachable, aim for 3-6 visual assets for the project using the data we have". One parcel, VIZ2, on Opus, design first, in a worktree cut from `0a3ebf2`; its verifiers on Sonnet. Its brief, ledger, reports and gate logs are in the lead's folder `Data/runs/2026-12-16-viz2/`, not in the tree.
+
+**What it added** (`docs/figures/README.md`, rows V20 to V28 and limit 11; `docs/diagrams/README.md`):
+- **Three figures made by round 5's generator, `viz/`, under its rules unchanged:** every number read from a committed record, worked from such numbers by a stated rule, or `stats/`' formula at a record's parameters; each made again by a test and required byte for byte; each read back against its record.
+  - `e2w-whitening.svg`: stage E2W, the learner that whitens and v1.0's learner that resets at each snapshot, the frozen model, the whitened filter measured and its own figure with its tolerance, worked by `stats.coloured` and held to the judge's printed 2.007275, 0.3749 and 0.01699. Authority: the statistics.
+  - `e3w-stations.svg`: stage E3W, the matched filter, v1.0's learner and the learner that whitens at each of the four stations, with the judge's reading, on a linear axis with the false-alarm rate as a line. At MPP all three found 1.30% to 1.31%, near the line at 1.00%. Authority: the statistics.
+  - `card-v11.svg`: the card records of v1.1's definition, 298 runs over the eleven card days of CARD-v11.md, each compared with the model's run of the same case, and 0 that differed, drawn as a row of zeros. Runs are its unit, since the judges print a count of records for some forms only. Authority: the model.
+- **One diagram drawn by hand,** `docs/diagrams/chain.svg`: how a run goes through the card, from the host over PCIe to the noise source or the replay, the injector, the detector core with its weight store, and the learner, and the score words back to a judge that compares them with the model's run after the run. It carries no number and names no machine; each label has a row naming the page it rests on.
+- **The README's section "At a glance",** after the opening paragraphs: the diagram, round 5's `pulses.svg` and the three figures, each with a caption that says only what the claims sections say and names its authority. No other line of the README changed.
+- **Dropped:** a faint pulse under the noise. No committed record holds a stretch of noise samples long enough: `vectors/mod-a/noise.json` holds 8 frames a profile, and the parcel searched all 819 committed JSON files, uncut. The model was not run to make some.
+- **A brief error of the lead's:** the brief put the scorer on the card. It has no RTL, and the counting is the host's ([R4's plan](plans/R4-card-e0-and-drift.md), row L16); the diagram keeps it off the card.
+
+**The gate.** Each of VIZ2's two commits was made on the first size's PASS line, each the only gate of ours on the desktop, each booked:
+- `eec89ff`, on run `20261216-163519-0a3ebf2`, 16:35:19 to 16:55:19, under B1698: model-tests 3,962 tests, 0 skipped;
+- `ee6c6e9`, the verifier's fixes, on run `20261216-171011-eec89ff`, 17:10:11 to 17:31:01, under B1701: model-tests 3,976 tests, 0 skipped. That run's id names `eec89ff` because it ran on the fixes uncommitted over it, as its log's first line says ("9 uncommitted path(s)"); the commit followed on its PASS line with those nine files.
+- Each printed `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`. Nothing under `rtl/`, `spec/` or `docker/` changed, so the second size was not run.
+- VIZ2 ran two one-line programs without asking the TimeSheet first, at about 16:03 and 16:27, each reading one file; the desktop read FREE each time. Each is in its ledger.
+
+**The verifiers.**
+- **VVIZ2** (16:58:50 to 17:05:02), in a sealed clone with four faults planted by the lead, found two: the frozen model's and v1.0's learner's percentages swapped in the E2W caption, and D6's count written 45 for 46 in row V24. It missed two: the E3W reading check skipped for one station in `viz/figures.py`, which no test saw, and an assertion taken out of the card's day-table test. Its value table read 61 MATCH. Its real points:
+  - **the diagram's arrow from the learner to the weight store said "then a swap";** the learner writes the core's shadow, "then the host commits through the core's own commit" ([learn.md](rtl/learn.md), the update). Fixed: the arrow carries the weights to the shadow, and the host's box names the commit;
+  - **E3W's "sit on it" overstated** MPP's 1.30% to 1.31% against 1.00%. Fixed: "near", in the figure and the caption;
+  - **no test holds a caption's words, or the diagram's geometry or arrows.** Stated as limits: those rest on a verifier's reading, not on the gate.
+- **From its missed plant,** the E3W reading and count controls changed CDM alone. Fixed: each now runs for all four stations, 4 and 12 cases.
+- **VNARROW-VIZ2** (17:32:17 to 17:34:51), on the fixes, with two planted, found both: MPP's case cut from the per-station reading control, and a quote of learn.md altered in the diagram's table. It found nothing else wrong.
+- **4 of 6.** The two missed were the kinds the brief warned of: shipped code weakened where no test could see it, and an assertion taken out of a test.
+- **The lead's own look:** the five images rendered by headless Edge, light and dark, into the lead's scratch; each legible and unclipped at its own size.
+
+**What it does not add:** any claim. Each caption restates the claims sections above it, on the authority each names, and the card's figure is bit identity, which adds nothing to sensitivity.
+
+**The merge.** Asked "Merge VIZ2 into main and push it?", Logan answered "Merge and push" (2026-12-16, before 18:04), and then "Go ahead and take care of it tonight". `main` was fast-forwarded to `ee6c6e9` at 18:04. This record is documents only, on `main`; `main` alone is pushed. `r10` and the tags `v1.0` and `v1.1` do not move.
+
+**This record's gate:** the first size on `main` with this record, run `20261216-184004-ee6c6e9`, 18:40:04 to 19:01:23, under B1703, the only gate of ours: model-tests 3,976 tests, 0 skipped, all eight controls detected, `== VERDICT: PASS for the first size: the 6 rtl stage(s) of 22 were NOT run (--with rtl runs them)`. Written after the run: this paragraph, in this file only, past the four document stages.
+

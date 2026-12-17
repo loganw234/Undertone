@@ -4,6 +4,7 @@ The lead's file. It holds Logan's decisions as he gave them, the plan of record,
 
 ## Where the project stands (2026-12-16)
 
+- **After v1.1, parcel VIZ2 (2026-12-16): figures for the README.** On Logan's word "Lets do a small visuals parcel, ...": three figures made by `viz/` from committed records (E2W, E3W's four stations, and the card under v1.1's definition), one diagram drawn by hand of how a run goes through the card, and the README's section "At a glance" showing them with round 5's pulses. Each commit on a first size PASS; its verifiers found 4 of 6 planted faults and one real error in the diagram, fixed. Merged into `main` on his word "Merge and push", and that evening's "Go ahead and take care of it tonight"; `main` alone pushed. It adds no claim. The record is in [VALIDATION.md](VALIDATION.md), 2026-12-16, parcel VIZ2.
 - **Round 10 (2026-12-10 to 15), v1.1's first round, the learner that whitens from the model to the card, on the local branch `r10`. Closed on Logan's word of 2026-12-15, "Go ahead with the close tonight, nice work today". `main` has not moved: on his word of 2026-12-11, "Yes push the branch for a backup", `r10` alone was pushed as a backup at `4f2a80f`, and `origin/r10` is still there; the round's later commits are not pushed.** *Then* released as v1.1 on his words of 2026-12-16, "Yes, go ahead with the release" and "Yes go ahead with all four". `main` and `r10` were pushed at `f6265a8`, the annotated tag `v1.1` was put there, and [the GitHub release "Undertone v1.1"](https://github.com/loganw234/Undertone/releases/tag/v1.1) was published (VALIDATION.md, 2026-12-16). Approved by Logan on 2026-12-10, "Approved, along with longer training windows if needed": the learner that whitens, from the model through software, RTL and the kernel to the card; s24x3 on the card; every card record made again under v1.1's definition. The record is in [VALIDATION.md](VALIDATION.md), round 10's entry, and the plan's close ([plans/R10-v1.1-the-learner-that-whitens.md](plans/R10-v1.1-the-learner-that-whitens.md)).
   - **Four parcels on Opus, verified on Sonnet:**
     - LRN-W, the learner that whitens, in the model: the host sets its order, 0 to 2, and at order 0 it is v1.0's learner word for word ([model/lrn-w.md](model/lrn-w.md));
@@ -1114,6 +1115,22 @@ He answered:
 > Yes go ahead with all four
 
 *The lead's reading:* the four steps as asked, in that order, and nothing more. No other branch is pushed, and the tag does not move with the record.
+
+**2026-12-16, before 15:59** (VIZ2's ledger, 16:01), after v1.1's release:
+
+> Lets do a small visuals parcel, aiming to make the readme a bit more approachable, aim for 3-6 visual assets for the project using the data we have
+
+*The lead's reading:* one parcel, VIZ2, on Opus, design first, with verifiers on Sonnet: new figures made by `viz/` from committed records, one diagram drawn by hand, and one new section of the README that shows 3 to 6 images. It commits on its own branch; merging into `main` and pushing are asked of him.
+
+**2026-12-16, before 18:04** (VIZ2's ledger, 18:04). Asked "Merge VIZ2 into main and push it?", with the buttons "Merge and push" and "Merge, hold push", the plan put beside it: fast-forward `main`, a record in VALIDATION.md, the first size again, and `main` alone pushed, "tomorrow from 06:00 unless you want it tonight":
+
+> Merge and push
+
+*The lead's reading:* that plan, from 06:00 on 2026-12-17, since his word named no time; the fast-forward, which runs nothing, made at once. Then, before 18:36:
+
+> Go ahead and take care of it tonight
+
+*The lead's reading:* the same plan, that evening. `main` alone is pushed; `r10` and the tags `v1.0` and `v1.1` do not move.
 
 ## Standing rules
 
