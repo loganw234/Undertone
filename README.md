@@ -20,7 +20,7 @@ When the noise changes colour, in software (stage E2W): the learner that whitens
 
 ![Stage E3W: real seismic noise at four stations](docs/figures/e3w-stations.svg)
 
-On real seismic noise at four stations, in software (stage E3W), the learner that whitens is ahead of the matched filter at CDM. It is short at HDH, as predicted before the run, and at SRN, where it was predicted to reach it. At MPP none of the three detectors sees the pulse, and all three sit at the dashed line, the false-alarm rate: the reading there, REACHES, is one of three blind detectors, not a success. Authority: the statistics.
+On real seismic noise at four stations, in software (stage E3W), the learner that whitens is ahead of the matched filter at CDM. It is short at HDH, as predicted before the run, and at SRN, where it was predicted to reach it. At MPP none of the three detectors sees the pulse, and all three sit near the dashed line, the false-alarm rate: the reading there, REACHES, is one of three blind detectors, not a success. Authority: the statistics.
 
 ![The card under v1.1: every run compared with the model's](docs/figures/card-v11.svg)
 

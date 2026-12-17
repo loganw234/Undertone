@@ -16,6 +16,9 @@ Drawn figures: structure, not results. Each is written by hand as a fixed SVG, u
   - the sample formats;
   - the learner's reset;
   - the kernel's refusals.
+- **What its test holds, and what it does not** (`tests/test_viz2_diagram.py`):
+  - It holds: the bytes (ASCII, LF, no CR), the XML, the dark rule, no digit in any label, every label in this table and every row of the table on the diagram, and that each row's pages exist.
+  - It does not hold: the geometry, which way an arrow points, which label sits in which box or on which arrow, or whether a page says what its row says it says. Those are held by a verifier's reading, not by the gate.
 - **The scorer of D0's section 4 is not on the card.** It has no RTL; the card's records are raw score words, and any counting is the host's ([R4's plan](../plans/R4-card-e0-and-drift.md), row L16). The brief put it on the card. The lead's ruling of 2026-12-16 16:15, Q1, put the counting in the host's box.
 - **Where the comparison is made.** On a card day each run's score words are copied back, checked by SHA-256 and judged, and the judge compares them with the model's run of the same case, worked before the day ([CARD-v11.md](../studies/CARD-v11.md), its method; `hw/card/card.py`, its docstring: "Every expectation is the model's", and `compare` prints IDENTICAL or DIFFERENT). The host library drives the run and does not compare.
 
@@ -32,6 +35,8 @@ Drawn figures: structure, not results. Each is written by hand as a fixed SVG, u
 | `Structure, not a result: each box and arrow rests on a design page named in this folder's README.` | the subtitle | this page |
 | `host` | the host | [host.md](../host/host.md), sections 1 and 2 |
 | `the host library` | the host | [host.md](../host/host.md), section 1 |
+| `names the commit,` | the host | [learn.md](../rtl/learn.md), section 2: "then the host commits through the core's own commit"; [host.md](../host/host.md), section 3 (`commit`, `swap`; `lrn_commit`) |
+| `which swaps the shadow in` | the host | [krnl-learn.md](../rtl/krnl-learn.md), section 3 (the commit); [host.md](../host/host.md), section 3 (`swap`) |
 | `counts crossings of` | the host | [R4's plan](../plans/R4-card-e0-and-drift.md), row L16; [conventions.md](../model/conventions.md), (c) |
 | `the score words` | the host; the arrow from the host to the judge | [R4's plan](../plans/R4-card-e0-and-drift.md), row L16; [CARD-v11.md](../studies/CARD-v11.md), the day's rule |
 | `a judge, after the run` | the judge | [CARD-v11.md](../studies/CARD-v11.md), the day's rule: each run "copied back, checked by SHA-256, judged" |
@@ -66,7 +71,7 @@ Drawn figures: structure, not results. Each is written by hand as a fixed SVG, u
 | `the frames` | the arrow from the detector core to the learner | [krnl-learn.md](../rtl/krnl-learn.md), section 3: "Its frames are the core's own wires" |
 | `it reads` | the same arrow | [krnl-learn.md](../rtl/krnl-learn.md), section 3 |
 | `new weights,` | the arrow from the learner to the weight store | [krnl-learn.md](../rtl/krnl-learn.md), section 3: the core's port carries the learner's write |
-| `then a swap` | the same arrow | [krnl-learn.md](../rtl/krnl-learn.md), section 3 (the commit) |
+| `to the shadow` | the same arrow | [learn.md](../rtl/learn.md), section 2, the update: "written with a head weight of 1 into the core's shadow"; the learner does not swap |
 | `a score word` | the arrow from the detector core to the card's memory | [krnl.md](../rtl/krnl.md), sections 1 and 2 |
 | `every frame` | the same arrow | [conventions.md](../model/conventions.md), (b): a score record's index is the newest sample's; [krnl.md](../rtl/krnl.md), section 1 |
 

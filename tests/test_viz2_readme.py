@@ -7,6 +7,10 @@
 - The brief's named control: an image link to a figure that does not exist is reported by the gate's
   own `links` check (`tools/check_tree.check_links`). Shown on a copy: a scratch repository holding the
   section alone and stand-ins for what it links to, first clean, then with one image's target renamed.
+
+What this does not hold: the captions' words and figures. A caption that misstates a percentage, a
+count or a reading passes here, and passes the `links` stage. Each caption is held by a verifier's
+reading against the figure's section in docs/figures/README.md and its records, not by the gate.
 """
 import importlib.util
 import os

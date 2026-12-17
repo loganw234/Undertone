@@ -101,7 +101,7 @@ The generator is `viz/`: the standard library, and `stats/` for a theory curve. 
 - **Shows:** at each station, in the judge's order, the share of the held-out injections that three detectors found: the matched filter of `e0`, v1.0's learner, and the learner that whitens (its named set). It also shows:
   - each station's label, with the judge's reading of the learner that whitens against the matched filter;
   - a dashed line at the parts' `pfa`, the false-alarm rate: what a detector that sees nothing finds.
-- **The axis is linear, from 0 to 1** (the lead's ruling, 2026-12-16): at MPP the three bars and the dashed line sit together at the floor, which is the reading. MPP's REACHES is a reading of three blind detectors ([E3W-software.md](../studies/E3W-software.md)), and the subtitle says so.
+- **The axis is linear, from 0 to 1** (the lead's ruling, 2026-12-16): at MPP the three bars sit near the dashed line, a little above it, at the floor, which is the reading. MPP's REACHES is a reading of three blind detectors ([E3W-software.md](../studies/E3W-software.md)), and the subtitle says so.
 - **Reads:** `docs/studies/e3w/judge-output.txt`, its station lines and its readings line, and each station's `e3w-<station>-part.json`. The figure is refused `VIZ-RECORD-PAIR` when the judge's order, n or counts differ from a part's, or when its reading differs from the part's `comparisons.named_vs_matched.judge.reading`. It is refused `VIZ-PARSE` when a line begins as a station's or the readings' and is not in that shape.
 - **Authority:** `stats/` (E3W's judge). Software only; the card adds nothing.
 - **Does not show:** the costs and their standard errors, the carry and density checks, the curve of training blocks, or orders 3 to 8.
@@ -164,6 +164,12 @@ The generator is `viz/`: the standard library, and `stats/` for a theory curve. 
 8. **Text widths are estimated,** 0.6 of the font size a character, and the font is the viewer's sans-serif. A wider font can make a label overlap its neighbour.
 9. **Dark mode rests on the viewer** honouring `prefers-color-scheme` inside an SVG shown as an image. One that does not shows the light set on its own white background (BELIEVED for GitHub's viewer; not tried).
 10. **The figures are no new evidence.** Each shows what its record already says. A bit-identity pass is not evidence about sensitivity, nor a sensitivity curve about the fabric (D0, section 2): each figure names the authority it rests on.
+11. **The captions of the main README's "At a glance" are not held by the gate** (*added by parcel VIZ2, 2026-12-16*). Its test, `tests/test_viz2_readme.py`, holds:
+    - the section's placement;
+    - its count of images, each followed by a caption;
+    - each image's link, through the `links` stage.
+
+    It does not hold a caption's words or figures. A caption that misstates a percentage, a count or a reading passes the gate; each caption is held by a verifier's reading against the figure's section here. The same is so of the diagram's geometry and arrows (`docs/diagrams/README.md`).
 
 ## Register
 

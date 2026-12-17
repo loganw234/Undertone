@@ -329,15 +329,44 @@ def refused(name, fn, *args):
     return e.value.detail
 
 
-def test_viz2_control_a_stations_reading_changed_in_the_judges_output_is_refused(tree):
-    replace_in(tree, E3W_JUDGE, b"every station: MPP REACHES, CDM AHEAD,", b"every station: MPP REACHES, CDM SHORT,")
+# Each station's line in E3W's judge output, as committed: (station, order, matched, v1.0, named), and its reading.
+# The two controls below change one station at a time, every station in turn, so a check weakened for one station
+# alone is caught (the lead's ruling of 2026-12-16 17:05: CDM alone left the other three unseen).
+E3W_LINES = [("MPP", 2, 1334, 1334, 1342), ("CDM", 1, 68000, 74626, 82845), ("HDH", 1, 42319, 11485, 8933),
+             ("SRN", 1, 15742, 15782, 10031)]
+E3W_READS = {"MPP": "REACHES", "CDM": "AHEAD", "HDH": "SHORT", "SRN": "SHORT"}
+E3W_OTHER = {"REACHES": "SHORT", "AHEAD": "SHORT", "SHORT": "REACHES"}
+
+
+def e3w_readings_line(reads):
+    return ("every station: " + ", ".join("%s %s" % (s, reads[s]) for s, *_ in E3W_LINES)).encode("ascii")
+
+
+def e3w_station_line(station, order, counts):
+    return ("  %s, order %d: found of 102400, the matched filter %d, v1.0 %d, the named model %d;"
+            % ((station, order) + tuple(counts))).encode("ascii")
+
+
+@pytest.mark.parametrize("station", [s for s, *_ in E3W_LINES])
+def test_viz2_control_a_stations_reading_changed_in_the_judges_output_is_refused(tree, station):
+    changed = dict(E3W_READS)
+    changed[station] = E3W_OTHER[E3W_READS[station]]
+    replace_in(tree, E3W_JUDGE, e3w_readings_line(E3W_READS), e3w_readings_line(changed))
     detail = refused("VIZ-RECORD-PAIR", viz.figures.e3w_stations, Reader(tree))
-    assert "CDM" in detail and "AHEAD" in detail
+    assert detail == "the judge reads %s %s; %s/e3w-%s-part.json reads %s" % (
+        station, changed[station], viz.figures.E3W_FOLDER, station, E3W_READS[station])
 
 
-def test_viz2_control_a_stations_count_changed_in_the_judges_output_alone_is_refused(tree):
-    replace_in(tree, E3W_JUDGE, b"v1.0 74626,", b"v1.0 74627,")
-    refused("VIZ-RECORD-PAIR", viz.figures.e3w_stations, Reader(tree))
+@pytest.mark.parametrize("station,which", [(s, w) for s, *_ in E3W_LINES for w in range(3)],
+                         ids=["%s-%s" % (s, m) for s, *_ in E3W_LINES for m in ("matched", "v1", "named")])
+def test_viz2_control_a_stations_count_changed_in_the_judges_output_alone_is_refused(tree, station, which):
+    _, order, *counts = [row for row in E3W_LINES if row[0] == station][0]
+    changed = list(counts)
+    changed[which] += 1
+    replace_in(tree, E3W_JUDGE, e3w_station_line(station, order, counts), e3w_station_line(station, order, changed))
+    detail = refused("VIZ-RECORD-PAIR", viz.figures.e3w_stations, Reader(tree))
+    assert detail == "the judge's %s line has order, n, found %r; %s/e3w-%s-part.json has %r" % (
+        station, (order, 102400, tuple(changed)), viz.figures.E3W_FOLDER, station, (order, 102400, tuple(counts)))
 
 
 def test_viz2_control_e2w_judge_and_part_must_agree(tree):

@@ -804,7 +804,7 @@ def e3w_stations(r):
                   % profile,
                   "whitens against the matched filter. The dashed line is the false-alarm rate, Pfa %s: what a"
                   % repr(pfa),
-                  "detector that sees nothing finds. Where all three sit on it, none sees the pulse, and a",
+                  "detector that sees nothing finds. Where all three sit near it, none sees the pulse, and a",
                   "reading there is a reading of three blind detectors, not a success.",
                   "Authority: stats/ (E3W's judge). Software only: the card adds nothing."],
                  WIDTH)

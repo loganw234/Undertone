@@ -6,7 +6,7 @@
 <text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="46.00">The share of 102400 held-out injections of e0 each detector found at each station, each at its own</text>
 <text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="62.00">threshold; profile s16x1. Each station is labelled with the judge's reading of the learner that</text>
 <text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="78.00">whitens against the matched filter. The dashed line is the false-alarm rate, Pfa 0.01: what a</text>
-<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="94.00">detector that sees nothing finds. Where all three sit on it, none sees the pulse, and a</text>
+<text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="94.00">detector that sees nothing finds. Where all three sit near it, none sees the pulse, and a</text>
 <text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="110.00">reading there is a reading of three blind detectors, not a success.</text>
 <text class="muted" fill="#57606a" font-size="12" text-anchor="start" x="16.00" y="126.00">Authority: stats/ (E3W's judge). Software only: the card adds nothing.</text>
 <g class="panel" data-height="300.00" data-left="84.00" data-panel="main" data-top="150.00" data-width="440.00" data-x-hi="4" data-x-lo="0" data-x-scale="category" data-y-hi="1.0" data-y-lo="0.0" data-y-scale="linear">

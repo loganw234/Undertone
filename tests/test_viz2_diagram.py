@@ -10,8 +10,9 @@ What `diagram_findings` holds, each a finding when it fails:
   code that exists.
 
 The controls, each on a copy of the text: a digit put in a label is caught, and so is a label not in
-the table. What this cannot see: whether a label says what its page says. That is the reader's, and the
-verifier's.
+the table. What this cannot see: whether a label says what its page says; the geometry; which way an
+arrow points; and which label sits in which box or on which arrow. Those are the reader's, and the
+verifier's (docs/diagrams/README.md, "What its test holds, and what it does not").
 """
 import os
 import re
